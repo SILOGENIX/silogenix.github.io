@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veltrix — Open VLSI, Verilog Play &amp; Interview Preparation</title>
+  <meta name="description" content="Veltrix: Open-access VLSI engineering hub featuring Verilog Play, Interview Preparation, Topics, and Roadmaps." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html" class="active">Home</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="interview.html">Interview Preparation</a>
+        <a href="topics.html">Topics</a>
+        <a href="roadmaps.html">Roadmaps</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill">Open-Access VLSI &bull; veltrix-vlsi.github.io</div>
+          <h1>Learn <span class="accent">VLSI &amp; Verilog</span> with real-time browser simulation.</h1>
+          <p class="lead">
+            <strong>Veltrix</strong> is a clean, free semiconductor learning platform organized into dedicated sections—practice live RTL in <strong>Verilog Play</strong> or review core concepts in <strong>Interview Preparation</strong>.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="verilog-play.html">01. Verilog Play</a>
+            <a class="btn btn-ghost" href="interview.html">02. Interview Preparation</a>
+          </div>
+          <dl class="hero-stats">
+            <div>
+              <dt>6 RTL Examples</dt>
+              <dd>Real-time code editing</dd>
+            </div>
+            <div>
+              <dt>Testbench &amp; Waves</dt>
+              <dd>Instant SVG waveforms</dd>
+            </div>
+            <div>
+              <dt>Interview Prep</dt>
+              <dd>Gates, Clocks &amp; Flops</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="code-preview-card" aria-label="Full Adder RTL preview">
+          <div class="pane-bar">
+            <div class="pane-title">
+              <span class="dot green"></span>
+              <strong>Verilog Play &bull; full_adder.v</strong>
+            </div>
+            <a href="verilog-play.html" class="file-chip" style="text-decoration:none;">Open Lab &rarr;</a>
+          </div>
+          <pre class="code-block"><code><span class="kw">module</span> full_adder (
+  <span class="kw">input  wire</span> a, b, cin,
+  <span class="kw">output wire</span> sum, cout
+);
+  <span class="kw">assign</span> sum  = a ^ b ^ cin;
+  <span class="kw">assign</span> cout = (a &amp; b) | (b &amp; cin) | (a &amp; cin);
+<span class="kw">endmodule</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Explore Veltrix Sections</h2>
+          <p>Select a subsection to launch the interactive Verilog playground or study VLSI fundamentals.</p>
+        </div>
+
+        <div class="grid-2">
+          <a class="card card-link" href="verilog-play.html">
+            <span class="tag green">01 &bull; Interactive Lab</span>
+            <h3>Verilog Play</h3>
+            <p>
+              Practice 6 numbered basic RTL examples (Full Adder, Half Adder, Gate Logics, D Flip-Flop, 2:1 Mux, 4-Bit Counter) with real-time Verilog modification, parallel testbench editing, and live waveforms.
+            </p>
+            <span class="card-cta">Open Verilog Play &rarr;</span>
+          </a>
+
+          <a class="card card-link" href="interview.html">
+            <span class="tag amber">02 &bull; Q&amp;A + Quiz</span>
+            <h3>Interview Preparation</h3>
+            <p>
+              Categorized VLSI interview questions starting from logic gates, universal gates, XOR/XNOR, clocks, and D/JK flip-flops—plus an interactive practice quiz and timing formulas.
+            </p>
+            <span class="card-cta">Open Interview Preparation &rarr;</span>
+          </a>
+
+          <a class="card card-link" href="topics.html">
+            <span class="tag">03 &bull; Reference</span>
+            <h3>VLSI Topics</h3>
+            <p>
+              Searchable directory spanning Digital Logic, Verilog/SV, Verification, STA, CDC, Physical Design, DFT, Protocols, and CMOS.
+            </p>
+            <span class="card-cta">Browse Topics &rarr;</span>
+          </a>
+
+          <a class="card card-link" href="roadmaps.html">
+            <span class="tag violet">04 &bull; Guided Path</span>
+            <h3>Learning Roadmaps</h3>
+            <p>
+              Structured 5-stage VLSI progression from basic gates and RTL design to verification, timing closure, and silicon sign-off.
+            </p>
+            <span class="card-cta">View Roadmaps &rarr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (`veltrix-vlsi.github.io`).</p>
+      <div class="footer-links">
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="interview.html">Interview Preparation</a>
+        <a href="topics.html">Topics</a>
+        <a href="roadmaps.html">Roadmaps</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

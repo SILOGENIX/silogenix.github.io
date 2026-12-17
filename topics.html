@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VLSI Topics — Veltrix Directory</title>
+  <meta name="description" content="Searchable VLSI topics directory covering Digital Logic, Verilog RTL, Verification, STA, CDC, Physical Design, DFT, Protocols, and CMOS." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="interview.html">Interview Questions</a>
+        <a href="topics.html" class="active">Topics</a>
+        <a href="roadmaps.html">Roadmaps</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Subpage 03 &bull; Domain Directory</div>
+        <h1>VLSI <span class="accent">Topics Explorer</span></h1>
+        <p class="lead">
+          Filter by semiconductor domain or search across digital electronics, RTL, verification, physical design, DFT, protocols, and CMOS.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="toolbar">
+          <input id="topic-search" class="search-input" type="search" placeholder="Search topics (e.g., Full Adder, CDC, STA, AXI, JK)..." aria-label="Search VLSI topics" />
+          <div class="filter-group" role="tablist" aria-label="Filter topics by domain">
+            <button type="button" class="filter-btn active" data-topic-filter="all">All</button>
+            <button type="button" class="filter-btn" data-topic-filter="rtl">Digital &amp; RTL</button>
+            <button type="button" class="filter-btn" data-topic-filter="dv">Verification</button>
+            <button type="button" class="filter-btn" data-topic-filter="pd">Timing &amp; PD</button>
+            <button type="button" class="filter-btn" data-topic-filter="dft">DFT &amp; CMOS</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <article class="card" data-topic-cat="rtl">
+            <span class="tag">Digital Foundations</span>
+            <h3>Boolean Logic &amp; Universal Gates</h3>
+            <p>AND, OR, NOT, XOR, XNOR, NAND/NOR universality, K-Maps, and combinational minimization.</p>
+          </article>
+
+          <article class="card" data-topic-cat="rtl">
+            <span class="tag">Arithmetic RTL</span>
+            <h3>Half Adder, Full Adder &amp; ALU</h3>
+            <p>Ripple-carry vs. carry-lookahead adders, multipliers, and synthesizable Verilog datapaths.</p>
+          </article>
+
+          <article class="card" data-topic-cat="rtl">
+            <span class="tag">Sequential Logic</span>
+            <h3>Clocks, Latches &amp; Flip-Flops</h3>
+            <p>D, JK, and T flip-flops, synchronous vs. asynchronous reset, counters, and Moore/Mealy FSMs.</p>
+          </article>
+
+          <article class="card" data-topic-cat="dv">
+            <span class="tag green">Verification</span>
+            <h3>Self-Checking Testbenches</h3>
+            <p>Stimulus generation, <code>$monitor</code>/<code>$display</code> debugging, reference models, and file I/O.</p>
+          </article>
+
+          <article class="card" data-topic-cat="dv">
+            <span class="tag green">Verification</span>
+            <h3>SystemVerilog Assertions &amp; UVM</h3>
+            <p>Immediate/concurrent assertions (SVA), constrained random stimulus, functional coverage, and UVM phases.</p>
+          </article>
+
+          <article class="card" data-topic-cat="pd">
+            <span class="tag amber">Timing &amp; CDC</span>
+            <h3>Clock Domain Crossing (CDC)</h3>
+            <p>Metastability, MTBF, 2-flop synchronizers, handshake protocols, and Gray-coded Async FIFOs.</p>
+          </article>
+
+          <article class="card" data-topic-cat="pd">
+            <span class="tag amber">Timing &amp; Sign-Off</span>
+            <h3>Static Timing Analysis (STA)</h3>
+            <p>Setup/hold paths, SDC constraints, clock skew, On-Chip Variation (OCV), and timing closure.</p>
+          </article>
+
+          <article class="card" data-topic-cat="pd">
+            <span class="tag amber">Back-End</span>
+            <h3>RTL-to-GDSII Physical Design</h3>
+            <p>Synthesis, floorplanning, power grid, standard-cell placement, CTS, routing, and DRC/LVS sign-off.</p>
+          </article>
+
+          <article class="card" data-topic-cat="dft">
+            <span class="tag violet">DFT &amp; Silicon</span>
+            <h3>Scan Chains, ATPG, MBIST &amp; JTAG</h3>
+            <p>Stuck-at/transition fault models, scan compression, March algorithms, and IEEE 1149.1 boundary scan.</p>
+          </article>
+
+          <article class="card" data-topic-cat="dft">
+            <span class="tag violet">Devices &amp; Power</span>
+            <h3>CMOS, FinFET &amp; Low Power</h3>
+            <p>Inverter VTC, logical effort, CV&sup2;f dynamic power, leakage, clock gating, and MTCMOS.</p>
+          </article>
+
+          <article class="card" data-topic-cat="rtl">
+            <span class="tag">SoC Protocols</span>
+            <h3>AXI, APB, I2C, PCIe &amp; CXL</h3>
+            <p>On-chip AMBA handshakes, serial buses, high-speed interconnects, and chiplet interfaces.</p>
+          </article>
+
+          <article class="card" data-topic-cat="pd">
+            <span class="tag amber">Open-Source EDA</span>
+            <h3>Yosys, OpenROAD &amp; OpenLane</h3>
+            <p>Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (`veltrix-vlsi.github.io`).</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="interview.html">Interview Questions</a>
+        <a href="roadmaps.html">Roadmaps</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

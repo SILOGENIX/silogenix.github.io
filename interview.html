@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interview Questions — Veltrix VLSI Prep</title>
+  <meta name="description" content="Foundational VLSI interview questions covering logic gates, universal gates, XOR/XNOR, clocks, D and JK flip-flops, STA, and CDC." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="interview.html" class="active">Interview Questions</a>
+        <a href="topics.html">Topics</a>
+        <a href="roadmaps.html">Roadmaps</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Subpage 02 &bull; Foundational to Advanced</div>
+        <h1>VLSI <span class="accent">Interview Questions</span></h1>
+        <p class="lead">
+          Structured Q&amp;As starting from logic gates, universal gates, XOR/XNOR, clocks, and flip-flops (including JK flops), followed by an interactive practice quiz and key formulas.
+        </p>
+      </div>
+    </section>
+
+    <section id="gates" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>1. Logic Gates &amp; Boolean Basics</h2>
+          <p>Core combinational building blocks tested in every digital electronics interview.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <span class="tag">Q1</span>
+            <h3>What is a logic gate?</h3>
+            <p>
+              A logic gate is an elementary digital circuit made from transistors (usually CMOS) that implements a Boolean function. It takes one or more binary inputs (<code>0</code> or <code>1</code>) and produces a single binary output based on a fixed truth table.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="tag">Q2</span>
+            <h3>What are the types of logic gates?</h3>
+            <p>
+              Gates fall into three groups: <strong>Basic gates</strong> (AND, OR, NOT), <strong>Universal gates</strong> (NAND, NOR), and <strong>Derived / Arithmetic gates</strong> (XOR, XNOR), plus buffers/tri-state buffers used for drive strength and bus sharing.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="tag">Q3</span>
+            <h3>What are universal gates and why?</h3>
+            <p>
+              <strong>NAND</strong> and <strong>NOR</strong> are universal gates because <em>any</em> Boolean expression or digital circuit (NOT, AND, OR, XOR, adders, and even flip-flops) can be built using only NAND gates or only NOR gates. In CMOS, NAND/NOR are also faster and smaller than AND/OR.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="tag">Q4</span>
+            <h3>What do you mean by XOR and XNOR?</h3>
+            <p>
+              <strong>XOR (Exclusive-OR)</strong> outputs <code>1</code> when its two inputs are <em>different</em> (<code>A ^ B</code>), making it ideal for binary addition (Full/Half Adder sum) and parity generation. <strong>XNOR (Exclusive-NOR)</strong> outputs <code>1</code> when inputs are <em>equal</em> (<code>~(A ^ B)</code>), acting as a 1-bit equality comparator.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="flops" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>2. Clocks &amp; Flip-Flops (Flop Logics)</h2>
+          <p>How synchronous digital circuits measure time, store state, and use D and JK flip-flops.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <span class="tag violet">Q5</span>
+            <h3>What is a clock?</h3>
+            <p>
+              A clock is a periodic square-wave timing signal oscillating between <code>0</code> and <code>1</code> that synchronizes sequential elements across a chip. Key parameters are <strong>Period (T)</strong>, <strong>Frequency (1/T)</strong>, <strong>Duty Cycle</strong>, and <strong>Rising (posedge) / Falling (negedge) edges</strong>.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="tag violet">Q6</span>
+            <h3>What is a flip-flop (flop) vs. a latch?</h3>
+            <p>
+              A <strong>flip-flop</strong> is an <em>edge-triggered</em> 1-bit memory element that captures its input only on a clock edge (e.g., <code>posedge clk</code>). A <strong>latch</strong> is <em>level-sensitive</em>—transparent whenever its enable is high. Synchronous ASICs use flip-flops to prevent glitches and simplify timing analysis.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="tag violet">Q7</span>
+            <h3>How do we use a JK flip-flop?</h3>
+            <p>
+              A <strong>JK flip-flop</strong> improves on the SR flip-flop by eliminating the forbidden <code>S=1, R=1</code> state. On each clock edge:
+              <code>J=0, K=0</code> &rarr; <strong>Hold</strong> (<code>Q</code> unchanged);
+              <code>J=0, K=1</code> &rarr; <strong>Reset</strong> (<code>Q=0</code>);
+              <code>J=1, K=0</code> &rarr; <strong>Set</strong> (<code>Q=1</code>);
+              <code>J=1, K=1</code> &rarr; <strong>Toggle</strong> (<code>Q_next = ~Q</code>).
+              Connecting <code>J=K=1</code> turns a JK flop into a divide-by-2 frequency divider or ripple counter stage.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="tag violet">Q8</span>
+            <h3>Blocking (<code>=</code>) vs. Non-Blocking (<code>&lt;=</code>) in Verilog?</h3>
+            <p>
+              Use <strong>non-blocking (<code>&lt;=</code>)</strong> inside clocked <code>always @(posedge clk)</code> blocks so all flip-flops sample current values and update concurrently. Use <strong>blocking (<code>=</code>)</strong> inside combinational <code>always @(*)</code> blocks to model immediate signal evaluation.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>3. Interactive Practice Quiz &amp; Key Formulas</h2>
+          <p>Click an option to check your answer immediately.</p>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="quiz-card">
+              <h3>Q1. Which two gates are called "universal gates"?</h3>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false">A. AND and OR</button>
+                <button type="button" class="quiz-opt" data-correct="true">B. NAND and NOR</button>
+                <button type="button" class="quiz-opt" data-correct="false">C. XOR and XNOR</button>
+              </div>
+              <p class="quiz-explain hidden">Correct! Any Boolean function—and even memory elements—can be built using only NAND or only NOR gates.</p>
+            </div>
+
+            <div class="quiz-card">
+              <h3>Q2. In a JK flip-flop, what happens on a clock edge when J = 1 and K = 1?</h3>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false">A. Output is forced to 0 (Reset)</button>
+                <button type="button" class="quiz-opt" data-correct="false">B. Invalid / forbidden state</button>
+                <button type="button" class="quiz-opt" data-correct="true">C. Output toggles (Q becomes ~Q)</button>
+              </div>
+              <p class="quiz-explain hidden">Correct! Unlike an SR flip-flop, J=1, K=1 is valid and toggles the output—useful for counters and clock dividers.</p>
+            </div>
+
+            <div class="quiz-card">
+              <h3>Q3. Which timing check is independent of the clock frequency?</h3>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false">A. Setup time check</button>
+                <button type="button" class="quiz-opt" data-correct="true">B. Hold time check</button>
+                <button type="button" class="quiz-opt" data-correct="false">C. Maximum frequency check</button>
+              </div>
+              <p class="quiz-explain hidden">Correct! Hold checks compare data launched and captured on the same clock edge, so slowing the clock does not fix hold violations.</p>
+            </div>
+          </div>
+
+          <div>
+            <article class="card" style="margin-bottom: 1rem;">
+              <span class="tag amber">STA Equations</span>
+              <h3>Setup &amp; Hold Timing</h3>
+              <p>Fundamental single-cycle register-to-register constraints:</p>
+              <div class="formula-box">Setup: T_clk_to_q + T_comb + T_setup &le; T_clk + T_skew</div>
+              <div class="formula-box">Hold:  T_clk_to_q + T_comb &ge; T_hold + T_skew</div>
+            </article>
+
+            <article class="card" style="margin-bottom: 1rem;">
+              <span class="tag green">Boolean &amp; Power</span>
+              <h3>Full Adder &amp; CMOS Dynamic Power</h3>
+              <p>Core equations for combinational arithmetic and switching power:</p>
+              <div class="formula-box">Sum = A ^ B ^ Cin | Cout = (A&amp;B) | (B&amp;Cin) | (A&amp;Cin)</div>
+              <div class="formula-box">P_dyn = &alpha; &middot; C_load &middot; V_dd&sup2; &middot; f_clk</div>
+            </article>
+
+            <article class="card">
+              <span class="tag violet">CDC Formula</span>
+              <h3>Binary to Gray Code</h3>
+              <p>Used in asynchronous FIFO pointers so only 1 bit changes per step:</p>
+              <div class="formula-box">gray = bin ^ (bin &gt;&gt; 1)</div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (`veltrix-vlsi.github.io`).</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="topics.html">Topics</a>
+        <a href="roadmaps.html">Roadmaps</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

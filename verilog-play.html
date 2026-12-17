@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verilog Play — Veltrix Interactive RTL &amp; Testbench Lab</title>
+  <meta name="description" content="Practice basic Verilog RTL examples (Full Adder, Half Adder, Gate Logics, D Flip-Flop, 2:1 Mux, 4-Bit Counter) with live waveforms on Veltrix." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="verilog-play.html" class="active">Verilog Play</a>
+        <a href="interview.html">Interview Questions</a>
+        <a href="topics.html">Topics</a>
+        <a href="roadmaps.html">Roadmaps</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Subpage 01 &bull; Live Browser Simulator</div>
+        <h1>Verilog <span class="accent">Play</span></h1>
+        <p class="lead">
+          Choose any of the 6 basic RTL examples below, modify the Verilog RTL or testbench side-by-side, and view the live waveform and console output on the same page.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="example-tabs" role="tablist" aria-label="Verilog RTL examples">
+          <button type="button" class="example-tab active" data-example="full_adder">
+            <small>Example 1</small>
+            <span>Full Adder</span>
+          </button>
+          <button type="button" class="example-tab" data-example="half_adder">
+            <small>Example 2</small>
+            <span>Half Adder</span>
+          </button>
+          <button type="button" class="example-tab" data-example="logic_gates">
+            <small>Example 3</small>
+            <span>Gate Logics</span>
+          </button>
+          <button type="button" class="example-tab" data-example="dff">
+            <small>Example 4</small>
+            <span>D Flip-Flop</span>
+          </button>
+          <button type="button" class="example-tab" data-example="mux2">
+            <small>Example 5</small>
+            <span>2:1 Mux</span>
+          </button>
+          <button type="button" class="example-tab" data-example="counter4">
+            <small>Example 6</small>
+            <span>4-Bit Counter</span>
+          </button>
+        </div>
+
+        <div class="lab-header">
+          <div>
+            <h2 id="example-heading">Example 1: Full Adder</h2>
+            <p id="example-desc">3-input combinational adder generating sum and carry-out.</p>
+          </div>
+          <div class="lab-controls">
+            <label class="select-wrap" for="preset-select">
+              <span>Example:</span>
+              <select id="preset-select" aria-label="Choose Verilog example">
+                <option value="full_adder" selected>Example 1: Full Adder</option>
+                <option value="half_adder">Example 2: Half Adder</option>
+                <option value="logic_gates">Example 3: Gate Logics</option>
+                <option value="dff">Example 4: D Flip-Flop</option>
+                <option value="mux2">Example 5: 2:1 Multiplexer</option>
+                <option value="counter4">Example 6: 4-Bit Up-Counter</option>
+              </select>
+            </label>
+            <label class="auto-toggle">
+              <input type="checkbox" id="auto-run" checked />
+              <span>Auto-Run</span>
+            </label>
+            <button type="button" id="reset-btn" class="btn btn-ghost btn-sm">Reset</button>
+            <button type="button" id="run-btn" class="btn btn-primary btn-sm">Run Simulation</button>
+          </div>
+        </div>
+
+        <div class="editor-grid">
+          <div class="editor-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot green"></span>
+                <strong>Design RTL</strong>
+                <span class="file-chip" id="rtl-filename">full_adder.v</span>
+              </div>
+              <span class="pane-hint">Editable Verilog</span>
+            </div>
+            <textarea id="rtl-editor" class="code-editor" spellcheck="false" aria-label="Verilog RTL code editor"></textarea>
+          </div>
+
+          <div class="editor-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot amber"></span>
+                <strong>Testbench</strong>
+                <span class="file-chip" id="tb-filename">tb_full_adder.v</span>
+              </div>
+              <span class="pane-hint">Parallel Stimulus</span>
+            </div>
+            <textarea id="tb-editor" class="code-editor" spellcheck="false" aria-label="Verilog testbench code editor"></textarea>
+          </div>
+        </div>
+
+        <div id="sim-status" class="sim-status ok" role="status" aria-live="polite">
+          Ready — edit either pane to re-simulate.
+        </div>
+
+        <div class="results-grid">
+          <div class="result-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <strong>Signal Waveform</strong>
+                <span class="file-chip" id="wave-range">0 – 80 ns</span>
+              </div>
+              <span class="pane-hint" id="wave-hover">Hover waveform to inspect values</span>
+            </div>
+            <div id="waveform-container" class="waveform-container"></div>
+          </div>
+
+          <div class="result-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <strong>Simulation Console</strong>
+                <span class="file-chip">$monitor / $display</span>
+              </div>
+              <span class="pane-hint" id="log-count">0 lines</span>
+            </div>
+            <pre id="sim-console" class="sim-console"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (`veltrix-vlsi.github.io`).</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="interview.html">Interview Questions</a>
+        <a href="topics.html">Topics</a>
+        <a href="roadmaps.html">Roadmaps</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="verilog-sim.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

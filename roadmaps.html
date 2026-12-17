@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning Roadmaps — Veltrix VLSI Paths</title>
+  <meta name="description" content="Step-by-step VLSI learning roadmaps from digital logic and Verilog RTL to verification, STA, and physical design." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="interview.html">Interview Questions</a>
+        <a href="topics.html">Topics</a>
+        <a href="roadmaps.html" class="active">Roadmaps</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Subpage 04 &bull; Step-by-Step Paths</div>
+        <h1>VLSI Learning <span class="accent">Roadmaps</span></h1>
+        <p class="lead">
+          Follow a clear progression from basic gates and Verilog RTL up to verification, static timing analysis, and physical tape-out.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="roadmap-list">
+          <article class="roadmap-step">
+            <div class="step-stage">Stage 01 &bull; Foundations</div>
+            <div>
+              <h3>Digital Electronics &amp; Gate Logics</h3>
+              <p>Master binary arithmetic, basic/universal gates (NAND, NOR), XOR/XNOR, adders, multiplexers, and sequential flip-flops (D, JK).</p>
+              <div class="chip-row">
+                <span class="mini-chip">Gates &amp; K-Maps</span>
+                <span class="mini-chip">Half &amp; Full Adder</span>
+                <span class="mini-chip">D &amp; JK Flops</span>
+                <a class="mini-chip" style="text-decoration:none;color:#38bdf8;" href="verilog-play.html?ex=full_adder">Practice in Verilog Play &rarr;</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="roadmap-step">
+            <div class="step-stage">Stage 02 &bull; Front-End RTL</div>
+            <div>
+              <h3>Verilog, FSMs &amp; Microarchitecture</h3>
+              <p>Write clean synthesizable RTL using blocking vs. non-blocking rules, finite state machines, counters, pipelines, and protocol blocks (UART/I2C/AXI).</p>
+              <div class="chip-row">
+                <span class="mini-chip">assign vs always</span>
+                <span class="mini-chip">Moore / Mealy FSM</span>
+                <span class="mini-chip">Counters &amp; FIFOs</span>
+                <a class="mini-chip" style="text-decoration:none;color:#38bdf8;" href="verilog-play.html?ex=counter4">Try Counter Sample &rarr;</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="roadmap-step">
+            <div class="step-stage">Stage 03 &bull; Verification</div>
+            <div>
+              <h3>Testbenches, SVA &amp; UVM</h3>
+              <p>Verify designs with self-checking testbenches, waveform inspection, SystemVerilog Assertions, constrained random tests, and UVM environments.</p>
+              <div class="chip-row">
+                <span class="mini-chip">$monitor &amp; $display</span>
+                <span class="mini-chip">SVA &amp; Coverage</span>
+                <span class="mini-chip">UVM</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="roadmap-step">
+            <div class="step-stage">Stage 04 &bull; Timing &amp; CDC</div>
+            <div>
+              <h3>STA &amp; Clock Domain Crossing</h3>
+              <p>Close setup and hold timing with SDC constraints, analyze clock skew/OCV, and safely cross clock domains using 2-FF synchronizers and Async FIFOs.</p>
+              <div class="chip-row">
+                <span class="mini-chip">Setup / Hold</span>
+                <span class="mini-chip">Metastability &amp; MTBF</span>
+                <span class="mini-chip">Gray Code FIFO</span>
+                <a class="mini-chip" style="text-decoration:none;color:#38bdf8;" href="interview.html#quiz">Check STA Quiz &rarr;</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="roadmap-step">
+            <div class="step-stage">Stage 05 &bull; Physical &amp; DFT</div>
+            <div>
+              <h3>RTL-to-GDSII, DFT &amp; Sign-Off</h3>
+              <p>Take synthesized netlists through floorplanning, power planning, placement, CTS, routing, scan/ATPG/MBIST, IR drop, and DRC/LVS tape-out checks.</p>
+              <div class="chip-row">
+                <span class="mini-chip">Floorplan &amp; CTS</span>
+                <span class="mini-chip">Scan &amp; JTAG</span>
+                <span class="mini-chip">DRC / LVS</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (`veltrix-vlsi.github.io`).</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="interview.html">Interview Questions</a>
+        <a href="topics.html">Topics</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
