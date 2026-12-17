@@ -1148,9 +1148,7 @@ quizOptions.forEach((btn) => {
   btn.setAttribute("aria-label", "Search all Veltrix topics");
   btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Search</span><span class="veltrix-search-kbd">/</span>`;
 
-  const toggleBtn = navInner.querySelector(".nav-toggle");
-  if (toggleBtn) navInner.insertBefore(btn, toggleBtn);
-  else navInner.appendChild(btn);
+  navInner.appendChild(btn);
 
   const modal = document.createElement("div");
   modal.id = "veltrix-search-modal";
