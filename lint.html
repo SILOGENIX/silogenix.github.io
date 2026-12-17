@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lint — Veltrix Interactive RTL Checker</title>
+  <meta name="description" content="Interactive Verilog RTL linter: edit RTL on the left and view immediate lint error logs and rule diagnostics on the right." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="lint.html" class="active">Lint</a>
+        <a href="cdc.html">CDC</a>
+        <a href="synthesis.html">Synthesis</a>
+        <a href="basic-ips.html">Basic IPs</a>
+        <a href="interview.html">Interview Prep</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Section 03 &bull; Interactive Static RTL Quality &amp; Live Log</div>
+        <h1>RTL <span class="accent">Lint</span></h1>
+        <p class="lead">
+          Select an RTL lint category on the left or modify the Verilog RTL panel directly—any lint error or warning is auto-detected immediately and logged in the right-hand panel.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2 id="lint-heading">All-Rules Lint Lab (ALU Control)</h2>
+            <p id="lint-desc">Default hardware module packed with all 7 lint rules—fix or modify lines to watch the log update live.</p>
+          </div>
+          <div class="lab-controls">
+            <label class="auto-toggle">
+              <input type="checkbox" id="lint-auto" checked />
+              <span>Auto-Lint</span>
+            </label>
+            <button type="button" id="lint-reset" class="btn btn-ghost btn-sm">Reset</button>
+            <button type="button" id="lint-run" class="btn btn-primary btn-sm">Run Lint</button>
+          </div>
+        </div>
+
+        <div class="lp-workspace">
+          <aside class="lp-palette" aria-label="Lint categories">
+            <div class="lp-group">
+              <h3>Combined Lab</h3>
+              <button type="button" class="lp-add-btn vp-select-btn active" data-lint="all_lint">All-Rules Lint Lab</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>Lint Categories</h3>
+              <button type="button" class="lp-add-btn vp-select-btn" data-lint="latch">Inferred Latch</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-lint="blocking_seq">Blocking in Sequential</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-lint="nba_comb">Non-Blocking in Comb</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-lint="width_mismatch">Width &amp; Case Default</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-lint="sens_list">Incomplete Sensitivity</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-lint="multi_driver">Multi-Driven Signal</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>Clean Reference</h3>
+              <button type="button" class="lp-add-btn vp-select-btn" data-lint="clean_rtl">Clean Synthesizable RTL</button>
+            </div>
+          </aside>
+
+          <div class="vp-main-col">
+            <div class="editor-grid">
+              <div class="editor-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <span class="dot green"></span>
+                    <strong>RTL Window</strong>
+                    <span class="file-chip" id="lint-file">mux_latch.v</span>
+                  </div>
+                  <span class="pane-hint">Auto-checks on edit</span>
+                </div>
+                <textarea id="lint-editor" class="code-editor" style="min-height:360px;" spellcheck="false" aria-label="Verilog RTL for lint analysis"></textarea>
+              </div>
+
+              <div class="result-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <strong>Immediate Lint Results &amp; Log</strong>
+                    <span class="file-chip" id="lint-summary">0 errors</span>
+                  </div>
+                  <span class="pane-hint">Live Rule Output</span>
+                </div>
+                <div id="lint-results" class="vlsi-report" style="min-height:205px;max-height:220px;"></div>
+                <div class="pane-bar" style="border-top:1px solid var(--border);">
+                  <div class="pane-title">
+                    <strong>Lint Console Log</strong>
+                  </div>
+                  <span class="pane-hint">Severity &bull; Rule &bull; Line</span>
+                </div>
+                <pre id="lint-log" class="sim-console" style="min-height:130px;max-height:155px;"></pre>
+              </div>
+            </div>
+
+            <div id="lint-status" class="sim-status ok" role="status" aria-live="polite">
+              Ready — edit the RTL to run static lint rules.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="lint-guide">
+      <div class="container">
+        <div class="section-head">
+          <h2>Interactive Lint Rule Explorer &amp; Student Guide</h2>
+          <p>Filter rules by severity, inspect why each bug breaks hardware, or click <strong>Test in RTL Lab</strong> to load it above.</p>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-group" role="tablist" aria-label="Filter lint rules by severity">
+            <button type="button" class="filter-btn active" data-lint-sev="all">All Rules (7)</button>
+            <button type="button" class="filter-btn" data-lint-sev="ERR">Errors Only</button>
+            <button type="button" class="filter-btn" data-lint-sev="WARN">Warnings Only</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" data-lint-load="clean_rtl">Load Clean Reference RTL</button>
+        </div>
+
+        <div class="grid-2">
+          <article class="card" data-rule-sev="ERR">
+            <span class="sev-badge err" style="align-self:flex-start;margin-bottom:0.55rem;">LINT-001 &bull; ERROR</span>
+            <h3>Inferred Latch in Combinational Logic</h3>
+            <p>
+              <strong>Why it happens:</strong> When an <code>if</code> statement inside <code>always @(*)</code> has no <code>else</code> branch, hardware must "remember" the old output value when the condition is false—forcing synthesis to build an unintended latch instead of pure combinational gates.
+            </p>
+            <div class="formula-box">// Buggy: missing else&#10;always @(*) if (en) y = a;</div>
+            <div class="formula-box">// Fixed: default or else&#10;always @(*) y = en ? a : 1'b0;</div>
+            <a class="card-cta" href="#lint-heading" data-lint-load="latch">Test in RTL Lab &rarr;</a>
+          </article>
+
+          <article class="card" data-rule-sev="ERR">
+            <span class="sev-badge err" style="align-self:flex-start;margin-bottom:0.55rem;">LINT-002 &bull; ERROR</span>
+            <h3>Blocking Assignment (<code>=</code>) in Sequential Block</h3>
+            <p>
+              <strong>Why it happens:</strong> Inside <code>always @(posedge clk)</code>, blocking <code>=</code> updates immediately in line order. Across multiple flops (e.g., a shift register), the second flop can capture the new value on the same clock edge, causing simulation race conditions.
+            </p>
+            <div class="formula-box">// Buggy: blocking in flop&#10;always @(posedge clk) q = d;</div>
+            <div class="formula-box">// Fixed: non-blocking&#10;always @(posedge clk) q &lt;= d;</div>
+            <a class="card-cta" href="#lint-heading" data-lint-load="blocking_seq">Test in RTL Lab &rarr;</a>
+          </article>
+
+          <article class="card" data-rule-sev="WARN">
+            <span class="sev-badge warn" style="align-self:flex-start;margin-bottom:0.55rem;">LINT-003 &bull; WARN</span>
+            <h3>Non-Blocking (<code>&lt;=</code>) in Combinational Block</h3>
+            <p>
+              <strong>Why it happens:</strong> Non-blocking <code>&lt;=</code> schedules updates at the end of the simulator time step. In combinational blocks, chained signals can evaluate against stale values during the same delta cycle.
+            </p>
+            <div class="formula-box">// Buggy:&#10;always @(*) y &lt;= a &amp; b;</div>
+            <div class="formula-box">// Fixed:&#10;always @(*) y = a &amp; b;</div>
+            <a class="card-cta" href="#lint-heading" data-lint-load="nba_comb">Test in RTL Lab &rarr;</a>
+          </article>
+
+          <article class="card" data-rule-sev="WARN">
+            <span class="sev-badge warn" style="align-self:flex-start;margin-bottom:0.55rem;">LINT-004 &bull; WARN</span>
+            <h3>Missing <code>default</code> Branch in <code>case</code></h3>
+            <p>
+              <strong>Why it happens:</strong> If a <code>case</code> statement does not cover every possible bit combination (or omits <code>default:</code>), synthesis may infer a latch or produce X-propagation mismatches in simulation.
+            </p>
+            <div class="formula-box">// Buggy: 2'b11 uncovered&#10;case (op) 2'b00: y=a; 2'b01: y=b; endcase</div>
+            <div class="formula-box">// Fixed: include default&#10;case (op) 2'b00: y=a; default: y=b; endcase</div>
+            <a class="card-cta" href="#lint-heading" data-lint-load="width_mismatch">Test in RTL Lab &rarr;</a>
+          </article>
+
+          <article class="card" data-rule-sev="WARN">
+            <span class="sev-badge warn" style="align-self:flex-start;margin-bottom:0.55rem;">LINT-005 &bull; WARN</span>
+            <h3>Bit-Width Mismatch on Assignment</h3>
+            <p>
+              <strong>Why it happens:</strong> Assigning an 8-bit literal (<code>8'hFF</code>) to a 4-bit signal silently truncates the upper bits, or assigning a narrower value zero-extends unexpectedly—often hiding a sizing bug.
+            </p>
+            <div class="formula-box">// Buggy (y is 4-bit):&#10;y = 8'hFF;</div>
+            <div class="formula-box">// Fixed: match declared width&#10;y = 4'hF;</div>
+            <a class="card-cta" href="#lint-heading" data-lint-load="width_mismatch">Test in RTL Lab &rarr;</a>
+          </article>
+
+          <article class="card" data-rule-sev="ERR">
+            <span class="sev-badge err" style="align-self:flex-start;margin-bottom:0.55rem;">LINT-006 &bull; ERROR</span>
+            <h3>Multi-Driven Signal Contention</h3>
+            <p>
+              <strong>Why it happens:</strong> Driving the same wire or reg from two separate <code>assign</code> statements or two different <code>always</code> blocks shorts two drivers together in hardware, producing <code>X</code> (unknown) contention.
+            </p>
+            <div class="formula-box">// Buggy: two drivers on y&#10;assign y = a; assign y = b;</div>
+            <div class="formula-box">// Fixed: single mux driver&#10;assign y = sel ? a : b;</div>
+            <a class="card-cta" href="#lint-heading" data-lint-load="multi_driver">Test in RTL Lab &rarr;</a>
+          </article>
+
+          <article class="card" data-rule-sev="WARN">
+            <span class="sev-badge warn" style="align-self:flex-start;margin-bottom:0.55rem;">LINT-007 &bull; WARN</span>
+            <h3>Incomplete Sensitivity List</h3>
+            <p>
+              <strong>Why it happens:</strong> Writing <code>always @(a)</code> when the block also reads <code>b</code> causes simulation to ignore changes on <code>b</code>, while synthesis still builds hardware sensitive to both—creating a sim/synth mismatch.
+            </p>
+            <div class="formula-box">// Buggy: 'b' missing&#10;always @(a) y = a &amp; b;</div>
+            <div class="formula-box">// Fixed: wildcard sensitivity&#10;always @(*) y = a &amp; b;</div>
+            <a class="card-cta" href="#lint-heading" data-lint-load="sens_list">Test in RTL Lab &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="cdc.html">CDC</a>
+        <a href="synthesis.html">Synthesis</a>
+        <a href="basic-ips.html">Basic IPs</a>
+        <a href="interview.html">Interview Prep</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="lint.js"></script>
+</body>
+</html>

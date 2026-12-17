@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verification Hub — Veltrix DV, SVA &amp; Testbenches</title>
+  <meta name="description" content="Centralized VLSI verification hub on Veltrix: jump to RTL testbenches, AMBA bus checks, Lint, CDC, SVA assertions, and UVM architecture." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="lint.html">Lint</a>
+        <a href="cdc.html">CDC</a>
+        <a href="synthesis.html">Synthesis</a>
+        <a href="basic-ips.html">Basic IPs</a>
+        <a href="interview.html">Interview Prep</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Verification Hub &bull; Simulation, SVA, Lint &amp; CDC Sign-Off</div>
+        <h1>Centralized <span class="accent">Verification Hub</span></h1>
+        <p class="lead">
+          One launchpad for every functional and static verification check in Veltrix—from live Verilog and AMBA IP testbenches to static RTL Lint, CDC checks, SVA assertions, and UVM architecture.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>1. Interactive Verification Environments</h2>
+          <p>Jump directly into any live browser verification workbench.</p>
+        </div>
+
+        <div class="grid-4">
+          <a class="card card-link" href="verilog-play.html">
+            <span class="tag green">RTL Sim</span>
+            <h3>Verilog Play</h3>
+            <p>Edit RTL + parallel testbenches for adders, gates, muxes, and counters with waveforms.</p>
+            <span class="card-cta">Launch TB Runner &rarr;</span>
+          </a>
+
+          <a class="card card-link" href="basic-ips.html">
+            <span class="tag">SoC &amp; AMBA</span>
+            <h3>Basic IP Testbenches</h3>
+            <p>Run self-checking PASS/FAIL testbenches on APB, AHB-Lite, AXI4-Lite, FIFO, SPI, and UART.</p>
+            <span class="card-cta">Verify IP Blocks &rarr;</span>
+          </a>
+
+          <a class="card card-link" href="lint.html">
+            <span class="tag amber">Static Check</span>
+            <h3>RTL Lint Checker</h3>
+            <p>Auto-detect inferred latches, blocking/non-blocking hazards, and multi-drivers live.</p>
+            <span class="card-cta">Run RTL Lint &rarr;</span>
+          </a>
+
+          <a class="card card-link" href="cdc.html">
+            <span class="tag violet">Clock Domains</span>
+            <h3>CDC Synchronizer Lab</h3>
+            <p>Test whether 2-FF, toggle, mux-hold, or Gray FIFO synchronizers fit broken crossings.</p>
+            <span class="card-cta">Verify CDC Fit &rarr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>2. SystemVerilog Assertions (SVA) &amp; UVM Essentials</h2>
+          <p>Key protocol checks and coverage practices used alongside simulation testbenches.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <span class="tag green">SVA &bull; Protocol Checks</span>
+            <h3>APB &amp; AXI Handshake Assertions</h3>
+            <p>Concurrent properties verify that valid/select signals stay stable until handshake completion:</p>
+            <div class="formula-box">property p_apb_access;&#10;  @(posedge pclk) disable iff (!presetn)&#10;  (psel &amp;&amp; !penable) |-&gt; ##1 (psel &amp;&amp; penable);&#10;endproperty&#10;assert property (p_apb_access);</div>
+            <div class="formula-box">property p_axi_aw_hold;&#10;  @(posedge aclk) (awvalid &amp;&amp; !awready) |-&gt; ##1 awvalid;&#10;endproperty</div>
+          </article>
+
+          <article class="card">
+            <span class="tag violet">UVM &amp; Coverage</span>
+            <h3>UVM Component &amp; Closure Checklist</h3>
+            <table class="mini-table" style="text-align:left;">
+              <thead><tr><th>Layer</th><th>Role in Verification</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Sequence / Item</strong></td><td>Generates constrained-random transactions (read/write/burst).</td></tr>
+                <tr><td><strong>Driver &amp; Monitor</strong></td><td>Drives pin-level timing on virtual interface; samples transactions passively.</td></tr>
+                <tr><td><strong>Scoreboard</strong></td><td>Compares observed DUT outputs against golden reference model.</td></tr>
+                <tr><td><strong>Code &amp; Func Cov</strong></td><td>Line/branch/toggle coverage + covergroups confirm 100% corner-case testing.</td></tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="lint.html">Lint</a>
+        <a href="cdc.html">CDC</a>
+        <a href="synthesis.html">Synthesis</a>
+        <a href="basic-ips.html">Basic IPs</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

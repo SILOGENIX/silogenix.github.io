@@ -14,6 +14,8 @@
   const autoClkCheckbox = document.getElementById("lp-auto-clk");
   const resetBtn = document.getElementById("lp-reset");
   const clearBtn = document.getElementById("lp-clear");
+  const exportSvgBtn = document.getElementById("lp-export-svg");
+  const exportVBtn = document.getElementById("lp-export-v");
   const statsEl = document.getElementById("lp-stats");
   const wireStatusEl = document.getElementById("lp-wire-status");
   const readoutEl = document.getElementById("lp-readout");
@@ -101,6 +103,46 @@
       default:
         return "";
     }
+  }
+
+  const TRUTH_TABLES = {
+    AND:  { cols: ["A", "B", "Y"], rows: [[0,0,0],[0,1,0],[1,0,0],[1,1,1]] },
+    OR:   { cols: ["A", "B", "Y"], rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,1]] },
+    NOT:  { cols: ["A", "Y"],      rows: [[0,1],[1,0]] },
+    NAND: { cols: ["A", "B", "Y"], rows: [[0,0,1],[0,1,1],[1,0,1],[1,1,0]] },
+    NOR:  { cols: ["A", "B", "Y"], rows: [[0,0,1],[0,1,0],[1,0,0],[1,1,0]] },
+    XOR:  { cols: ["A", "B", "Y"], rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,0]] },
+    XNOR: { cols: ["A", "B", "Y"], rows: [[0,0,1],[0,1,0],[1,0,0],[1,1,1]] },
+    DFF:  { cols: ["D", "R", "Q+"], rows: [[0,0,0],[1,0,1],["x",1,0]] },
+    JKFF: { cols: ["J", "K", "Q+"], rows: [[0,0,"Q"],[0,1,0],[1,0,1],[1,1,"~Q"]] },
+    TFF:  { cols: ["T", "Q+"],      rows: [[0,"Q"],[1,"~Q"]] }
+  };
+
+  function buildTruthTablePopover(n) {
+    const tt = TRUTH_TABLES[n.type];
+    if (!tt) return "";
+    let html = `<div class="lp-tt-popover"><div class="lp-tt-title">${n.type} Truth Table</div><table class="lp-tt-table"><thead><tr>`;
+    tt.cols.forEach((c) => (html += `<th>${c}</th>`));
+    html += `</tr></thead><tbody>`;
+    tt.rows.forEach((row) => {
+      let isActive = false;
+      if (n.type === "NOT") isActive = row[0] === (n.inputs.A ? 1 : 0);
+      else if (["AND","OR","NAND","NOR","XOR","XNOR"].includes(n.type)) {
+        isActive = row[0] === (n.inputs.A ? 1 : 0) && row[1] === (n.inputs.B ? 1 : 0);
+      } else if (n.type === "JKFF") {
+        isActive = row[0] === (n.inputs.J ? 1 : 0) && row[1] === (n.inputs.K ? 1 : 0);
+      } else if (n.type === "DFF") {
+        const r = n.inputs.RST ? 1 : 0;
+        isActive = r === 1 ? row[1] === 1 : row[1] === 0 && row[0] === (n.inputs.D ? 1 : 0);
+      } else if (n.type === "TFF") {
+        isActive = row[0] === (n.inputs.T ? 1 : 0);
+      }
+      html += `<tr class="${isActive ? "active-row" : ""}">`;
+      row.forEach((v) => (html += `<td>${v}</td>`));
+      html += `</tr>`;
+    });
+    html += `</tbody></table></div>`;
+    return html;
   }
 
   let nodes = [];
@@ -432,7 +474,8 @@
     const fill = outHigh ? "rgba(74, 222, 128, 0.12)" : "#111b2e";
     const textFill = outHigh ? "#dcfce7" : "#e2e8f0";
 
-    let html = `<div class="lp-gate-wrap">`;
+    let html = buildTruthTablePopover(n);
+    html += `<div class="lp-gate-wrap">`;
     html += `<button type="button" class="lp-del-node lp-gate-del" title="Remove cell" aria-label="Remove cell">&times;</button>`;
     html += getGateSvg(n.type, stroke, fill, textFill);
 
@@ -479,7 +522,8 @@
       (def.cat === "flop" && n.q === 1);
     if (isActiveHigh) el.classList.add("is-high");
 
-    let bodyHtml = `<div class="lp-node-head"><span>${escapeHtml(n.label)}</span><button type="button" class="lp-del-node" title="Remove cell" aria-label="Remove cell">&times;</button></div>`;
+    let bodyHtml = buildTruthTablePopover(n);
+    bodyHtml += `<div class="lp-node-head"><span>${escapeHtml(n.label)}</span><button type="button" class="lp-del-node" title="Remove cell" aria-label="Remove cell">&times;</button></div>`;
     bodyHtml += `<div class="lp-node-body">`;
 
     bodyHtml += `<div class="lp-pins-col left">`;
@@ -691,6 +735,118 @@
   if (stepClkBtn) {
     stepClkBtn.addEventListener("click", pulseClocks);
   }
+  function downloadTextFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+  }
+
+  function exportSchematicSvg() {
+    const w = Math.max(760, canvas.scrollWidth);
+    const h = Math.max(440, canvas.scrollHeight);
+    let out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="background:#080f1c;font-family:ui-monospace,Menlo,monospace;">`;
+    const nodeMap = Object.fromEntries(nodes.map((n) => [n.id, n]));
+    for (const wire of wires) {
+      const p1 = getPinCenter(wire.fromNode, "out", wire.fromPin);
+      const p2 = getPinCenter(wire.toNode, "in", wire.toPin);
+      if (!p1 || !p2) continue;
+      const src = nodeMap[wire.fromNode];
+      const val = src && src.outputs[wire.fromPin] ? 1 : 0;
+      out += `<path d="${bezierPath(p1, p2)}" fill="none" stroke="${val ? "#4ade80" : "#64748b"}" stroke-width="2.4"/>`;
+    }
+    for (const n of nodes) {
+      const def = CELL_DEFS[n.type];
+      if (def.isGate) {
+        const stroke = n.outputs.Y ? "#4ade80" : "#38bdf8";
+        out += `<g transform="translate(${n.x},${n.y})">${getGateSvg(n.type, stroke, "#111b2e", "#e2e8f0")}</g>`;
+      } else {
+        out += `<g transform="translate(${n.x},${n.y})"><rect width="118" height="66" rx="8" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/>`;
+        out += `<text x="59" y="24" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">${escapeHtml(n.label)}</text>`;
+        const stateTxt = n.type === "LED" ? `OUT=${n.inputs.in}` : (def.cat === "flop" ? `Q=${n.q}` : `${n.val}`);
+        out += `<text x="59" y="46" fill="#4ade80" font-size="11" text-anchor="middle">${stateTxt}</text></g>`;
+      }
+    }
+    out += `</svg>`;
+    downloadTextFile("veltrix-schematic.svg", out, "image/svg+xml");
+  }
+
+  function exportVerilogCode() {
+    const sanitize = (s, fallback) => {
+      const clean = String(s || "").toLowerCase().replace(/[^a-z0-9_]/g, "_").replace(/^_+|_+$/g, "");
+      return clean && /^[a-z_]/.test(clean) ? clean : fallback;
+    };
+    const inNodes = nodes.filter((n) => n.type === "INPUT" || n.type === "CLOCK");
+    const outNodes = nodes.filter((n) => n.type === "LED");
+    const portNames = [];
+    const netOf = {};
+    inNodes.forEach((n, i) => {
+      const name = sanitize(n.label, `in_${i}`);
+      portNames.push(`  input  wire ${name}`);
+      netOf[`${n.id}:${n.type === "CLOCK" ? "clk" : "out"}`] = name;
+    });
+    outNodes.forEach((n, i) => {
+      const name = sanitize(n.label, `out_${i}`);
+      portNames.push(`  output wire ${name}`);
+      netOf[`${n.id}:in`] = name;
+    });
+    const internalWires = [];
+    nodes.forEach((n) => {
+      if (n.type !== "INPUT" && n.type !== "CLOCK" && n.type !== "LED") {
+        const outPin = CELL_DEFS[n.type].outputs[0];
+        const wName = `w_${n.id}`;
+        internalWires.push(wName);
+        netOf[`${n.id}:${outPin}`] = wName;
+      }
+    });
+    const driverFor = (nodeId, pin) => {
+      const w = wires.find((x) => x.toNode === nodeId && x.toPin === pin);
+      return w && netOf[`${w.fromNode}:${w.fromPin}`] ? netOf[`${w.fromNode}:${w.fromPin}`] : "1'b0";
+    };
+
+    let v = `module veltrix_circuit (\n${portNames.join(",\n")}\n);\n`;
+    if (internalWires.length) v += `  wire ${internalWires.join(", ")};\n\n`;
+    nodes.forEach((n) => {
+      const def = CELL_DEFS[n.type];
+      if (def.isGate) {
+        const a = driverFor(n.id, "A");
+        const b = driverFor(n.id, "B");
+        const y = `w_${n.id}`;
+        const exprMap = {
+          AND: `${a} & ${b}`, OR: `${a} | ${b}`, NOT: `~${a}`,
+          NAND: `~(${a} & ${b})`, NOR: `~(${a} | ${b})`,
+          XOR: `${a} ^ ${b}`, XNOR: `~(${a} ^ ${b})`
+        };
+        v += `  assign ${y} = ${exprMap[n.type]};\n`;
+      } else if (def.cat === "flop") {
+        const clk = driverFor(n.id, "CLK");
+        const rName = `reg_${n.id}`;
+        v += `  reg ${rName};\n  assign w_${n.id} = ${rName};\n`;
+        if (n.type === "DFF") {
+          v += `  always @(posedge ${clk}) ${rName} <= ${driverFor(n.id, "RST")} ? 1'b0 : ${driverFor(n.id, "D")};\n`;
+        } else if (n.type === "TFF") {
+          v += `  always @(posedge ${clk}) ${rName} <= ${driverFor(n.id, "T")} ? ~${rName} : ${rName};\n`;
+        } else if (n.type === "JKFF") {
+          v += `  always @(posedge ${clk}) case ({${driverFor(n.id, "J")}, ${driverFor(n.id, "K")}}) 2'b00: ${rName}<=${rName}; 2'b01: ${rName}<=1'b0; 2'b10: ${rName}<=1'b1; 2'b11: ${rName}<=~${rName}; endcase\n`;
+        }
+      }
+    });
+    outNodes.forEach((n, i) => {
+      const outName = netOf[`${n.id}:in`] || `out_${i}`;
+      v += `  assign ${outName} = ${driverFor(n.id, "in")};\n`;
+    });
+    v += `endmodule\n`;
+    downloadTextFile("veltrix_circuit.v", v, "text/plain");
+  }
+
+  if (exportSvgBtn) exportSvgBtn.addEventListener("click", exportSchematicSvg);
+  if (exportVBtn) exportVBtn.addEventListener("click", exportVerilogCode);
+
   if (autoClkCheckbox) {
     autoClkCheckbox.addEventListener("change", () => {
       clearInterval(autoClkTimer);

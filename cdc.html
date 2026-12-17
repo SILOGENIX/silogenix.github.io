@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CDC — Veltrix Diagram-Based Clock Domain Crossing</title>
+  <meta name="description" content="Explore diagram-based CDC violations and synchronizer mechanisms interactively on Veltrix: 2-FF, Toggle Pulse, Mux-Hold Handshake, Gray Async FIFO, and Reset Sync." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="lint.html">Lint</a>
+        <a href="cdc.html" class="active">CDC</a>
+        <a href="synthesis.html">Synthesis</a>
+        <a href="basic-ips.html">Basic IPs</a>
+        <a href="interview.html">Interview Prep</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Section 04 &bull; Diagram-Based CDC Violations &amp; Synchronizers</div>
+        <h1>Clock Domain Crossing (<span class="accent">CDC</span>)</h1>
+        <p class="lead">
+          Play with interactive CDC schematics, step signals across source and destination clocks, and explore every major CDC violation and synchronizer architecture with clear diagrams below.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="cdc-lab">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2 id="cdc-heading">1-Bit Control Crossing (Unsynced Hardware)</h2>
+            <p id="cdc-desc">Pick a hardware crossing with a CDC problem, then drag or click a synchronizer to test if it fits.</p>
+          </div>
+          <div class="lab-controls">
+            <button type="button" id="cdc-toggle-in" class="btn btn-ghost btn-sm">Toggle Input (0/1)</button>
+            <button type="button" id="cdc-step-dst" class="btn btn-primary btn-sm">Step DST Clock</button>
+            <button type="button" id="cdc-clear-sync" class="btn btn-ghost btn-sm">Clear Synchronizer</button>
+            <button type="button" id="cdc-reset" class="btn btn-ghost btn-sm">Reset</button>
+          </div>
+        </div>
+
+        <div class="lp-workspace">
+          <aside class="lp-palette" aria-label="CDC hardware problems and synchronizers">
+            <div class="lp-group">
+              <h3>1. Hardware Scenarios</h3>
+              <button type="button" class="lp-add-btn vp-select-btn active" data-cdc="ctrl_problem">1-Bit Control Crossing</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-cdc="pulse_problem">Fast-to-Slow Pulse</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-cdc="bus_problem">Multi-Bit Data Bus</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-cdc="glitch_problem">Glitchy Gate Crossing</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-cdc="reset_problem">Async Reset Release</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>2. Place Synchronizer</h3>
+              <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="ff2">2-FF Synchronizer</button>
+              <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="toggle">Toggle + Edge-Detect</button>
+              <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="mux_hold">Mux-Hold Handshake</button>
+              <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="fifo">Gray Async FIFO</button>
+              <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="src_reg_ff2">SRC Reg + 2-FF Sync</button>
+              <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="reset_sync">Reset Sync (AASD)</button>
+            </div>
+          </aside>
+
+          <div class="vp-main-col">
+            <div class="editor-grid">
+              <div class="result-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <span class="dot green"></span>
+                    <strong>Interactive CDC Diagram Window</strong>
+                    <span class="file-chip" id="cdc-placed-chip">No Synchronizer</span>
+                  </div>
+                  <span class="pane-hint" id="cdc-sim-state">SRC=1 &rarr; DST=0</span>
+                </div>
+                <div class="cdc-play-stage">
+                  <div id="cdc-drop-slot" class="cdc-drop-slot">
+                    Drag or click any synchronizer on the left to place it into this crossing slot
+                  </div>
+                  <div id="cdc-diagram" class="diagram-container" style="min-height:190px;"></div>
+                </div>
+                <pre id="cdc-rtl" class="sim-console" style="min-height:140px;border-top:1px solid var(--border);"></pre>
+              </div>
+
+              <div class="result-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <strong>CDC Problem &amp; Fit Check</strong>
+                    <span class="file-chip" id="cdc-badge">VIOLATION</span>
+                  </div>
+                  <span class="pane-hint">Live Synchronizer Verdict</span>
+                </div>
+                <div id="cdc-problem-box" class="vlsi-report" style="min-height:130px;"></div>
+                <div class="pane-bar" style="border-top:1px solid var(--border);">
+                  <div class="pane-title">
+                    <strong>Synchronizer Fit Result</strong>
+                  </div>
+                  <span class="pane-hint">Compatibility</span>
+                </div>
+                <div id="cdc-report" class="vlsi-report" style="min-height:160px;"></div>
+              </div>
+            </div>
+
+            <div id="cdc-status" class="sim-status err" role="status" aria-live="polite">
+              CDC violation active — place a matching synchronizer to fix it.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cdc-violations">
+      <div class="container">
+        <div class="section-head">
+          <h2>1. Categories of CDC Violations (What Goes Wrong)</h2>
+          <p>Ordered taxonomy of clock-domain crossing bugs caught in CDC sign-off—click any diagram to play with it above.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <span class="sev-badge err" style="align-self:flex-start;margin-bottom:0.55rem;">Violation 1 &bull; Metastability</span>
+            <h3>Missing Synchronizer (Direct Crossing)</h3>
+            <p>Sampling an asynchronous signal directly with a single destination flop violates setup/hold windows, causing metastable output voltage and unpredictable logic failure.</p>
+            <svg viewBox="0 0 380 110" width="100%" style="margin-top:0.6rem;font-family:ui-monospace,Menlo,monospace;" aria-label="Direct unsynchronized crossing diagram">
+              <rect x="10" y="14" width="110" height="82" rx="8" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-dasharray="3 3"/>
+              <text x="65" y="30" fill="#38bdf8" font-size="9" text-anchor="middle" font-weight="700">CLK_SRC</text>
+              <rect x="30" y="42" width="70" height="40" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/>
+              <polygon points="30,68 38,73 30,78" fill="none" stroke="#f59e0b" stroke-width="1.4"/>
+              <text x="67" y="65" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">SRC FF</text>
+              <line x1="100" y1="62" x2="278" y2="62" stroke="#f87171" stroke-width="2.2" stroke-dasharray="5 3"/>
+              <text x="190" y="52" fill="#fca5a5" font-size="9" text-anchor="middle" font-weight="700">NO SYNC (METASTABLE)</text>
+              <rect x="260" y="14" width="110" height="82" rx="8" fill="rgba(248,113,113,0.06)" stroke="#f87171" stroke-dasharray="3 3"/>
+              <text x="315" y="30" fill="#fca5a5" font-size="9" text-anchor="middle" font-weight="700">CLK_DST</text>
+              <rect x="278" y="42" width="70" height="40" rx="6" fill="#111b2e" stroke="#f87171" stroke-width="1.6"/>
+              <polygon points="278,68 286,73 278,78" fill="none" stroke="#f59e0b" stroke-width="1.4"/>
+              <text x="315" y="65" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">DST FF</text>
+            </svg>
+            <a class="card-cta" href="#cdc-lab" data-cdc-jump="unsynced">Load in CDC Lab &rarr;</a>
+          </article>
+
+          <article class="card">
+            <span class="sev-badge err" style="align-self:flex-start;margin-bottom:0.55rem;">Violation 2 &bull; Data Coherency</span>
+            <h3>Multi-Bit Bus Skew</h3>
+            <p>Routing Skew causes individual bits of a multi-bit bus (like <code>0111 &rarr; 1000</code>) to be captured on different <code>clk_dst</code> cycles, creating corrupted intermediate values.</p>
+            <svg viewBox="0 0 380 110" width="100%" style="margin-top:0.6rem;font-family:ui-monospace,Menlo,monospace;" aria-label="Multi-bit bus skew violation diagram">
+              <rect x="14" y="22" width="84" height="66" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/>
+              <text x="56" y="59" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">SRC [3:0]</text>
+              <line x1="98" y1="36" x2="278" y2="36" stroke="#4ade80" stroke-width="1.7"/>
+              <path d="M 98 55 L 175 55 L 195 66 L 278 66" fill="none" stroke="#f87171" stroke-width="2"/>
+              <line x1="98" y1="76" x2="278" y2="76" stroke="#f59e0b" stroke-width="1.7"/>
+              <text x="188" y="28" fill="#fca5a5" font-size="8.5" text-anchor="middle" font-weight="700">UNEQUAL BIT SKEW</text>
+              <rect x="278" y="22" width="88" height="66" rx="6" fill="#111b2e" stroke="#f87171" stroke-width="1.6"/>
+              <text x="322" y="59" fill="#fca5a5" font-size="9.5" text-anchor="middle" font-weight="700">CORRUPT [3:0]</text>
+            </svg>
+            <a class="card-cta" href="#cdc-lab" data-cdc-jump="multibit_bug">Load in CDC Lab &rarr;</a>
+          </article>
+
+          <article class="card">
+            <span class="sev-badge warn" style="align-self:flex-start;margin-bottom:0.55rem;">Violation 3 &bull; Glitch Hazard</span>
+            <h3>Combinational Logic Before CDC</h3>
+            <p>Putting an AND/OR/MUX gate directly in front of a clock-domain boundary creates combinational glitches that a synchronizer can accidentally latch.</p>
+            <svg viewBox="0 0 380 110" width="100%" style="margin-top:0.6rem;font-family:ui-monospace,Menlo,monospace;" aria-label="Combinational glitch before CDC diagram">
+              <rect x="14" y="18" width="58" height="30" rx="5" fill="#111b2e" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="43" y="37" fill="#e2e8f0" font-size="9" text-anchor="middle">FF_A</text>
+              <rect x="14" y="62" width="58" height="30" rx="5" fill="#111b2e" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="43" y="81" fill="#e2e8f0" font-size="9" text-anchor="middle">FF_B</text>
+              <line x1="72" y1="33" x2="122" y2="46" stroke="#38bdf8" stroke-width="1.5"/>
+              <line x1="72" y1="77" x2="122" y2="64" stroke="#38bdf8" stroke-width="1.5"/>
+              <path d="M 122 36 L 146 36 A 18 18 0 0 1 146 72 L 122 72 Z" fill="#111b2e" stroke="#f59e0b" stroke-width="1.7"/>
+              <text x="141" y="57" fill="#fde68a" font-size="8.5" text-anchor="middle" font-weight="700">AND</text>
+              <line x1="164" y1="54" x2="254" y2="54" stroke="#f87171" stroke-width="2" stroke-dasharray="4 2"/>
+              <text x="209" y="42" fill="#fca5a5" font-size="8.5" text-anchor="middle" font-weight="700">GLITCH!</text>
+              <rect x="254" y="34" width="104" height="40" rx="6" fill="#111b2e" stroke="#f59e0b" stroke-width="1.6"/>
+              <text x="306" y="58" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">2-FF SYNC</text>
+            </svg>
+            <a class="card-cta" href="#cdc-lab" data-cdc-jump="comb_glitch">Load in CDC Lab &rarr;</a>
+          </article>
+
+          <article class="card">
+            <span class="sev-badge err" style="align-self:flex-start;margin-bottom:0.55rem;">Violation 4 &bull; Reconvergence</span>
+            <h3>Reconvergence Skew</h3>
+            <p>Even if two control signals each have their own 2-FF synchronizer, differing metastability resolution times can make them arrive 1 cycle apart and fail when recombined.</p>
+            <svg viewBox="0 0 380 110" width="100%" style="margin-top:0.6rem;font-family:ui-monospace,Menlo,monospace;" aria-label="CDC reconvergence skew diagram">
+              <rect x="16" y="18" width="60" height="30" rx="5" fill="#111b2e" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="46" y="37" fill="#e2e8f0" font-size="8.5" text-anchor="middle">SIG_0</text>
+              <rect x="16" y="62" width="60" height="30" rx="5" fill="#111b2e" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="46" y="81" fill="#e2e8f0" font-size="8.5" text-anchor="middle">SIG_1</text>
+              <line x1="76" y1="33" x2="120" y2="33" stroke="#38bdf8" stroke-width="1.5"/>
+              <line x1="76" y1="77" x2="120" y2="77" stroke="#38bdf8" stroke-width="1.5"/>
+              <rect x="120" y="18" width="84" height="30" rx="5" fill="#111b2e" stroke="#4ade80" stroke-width="1.5"/>
+              <text x="162" y="37" fill="#e2e8f0" font-size="8.5" text-anchor="middle">2-FF SYNC 0</text>
+              <rect x="120" y="62" width="84" height="30" rx="5" fill="#111b2e" stroke="#4ade80" stroke-width="1.5"/>
+              <text x="162" y="81" fill="#e2e8f0" font-size="8.5" text-anchor="middle">2-FF SYNC 1</text>
+              <line x1="204" y1="33" x2="262" y2="46" stroke="#f87171" stroke-width="1.7"/>
+              <line x1="204" y1="77" x2="262" y2="64" stroke="#f87171" stroke-width="1.7"/>
+              <path d="M 262 36 Q 272 54 262 72 L 288 72 Q 308 72 318 54 Q 308 36 288 36 Z" fill="#111b2e" stroke="#f87171" stroke-width="1.7"/>
+              <text x="290" y="58" fill="#fca5a5" font-size="8.5" text-anchor="middle" font-weight="700">GATE</text>
+            </svg>
+            <a class="card-cta" href="#cdc-lab" data-cdc-jump="reconverge">Load in CDC Lab &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="cdc-synchronizers">
+      <div class="container">
+        <div class="section-head">
+          <h2>2. CDC Synchronizer Mechanisms (How to Fix Them)</h2>
+          <p>Standard synchronizers ordered from simple 1-bit control signals up to high-throughput buses and resets.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <span class="tag green">Mechanism 1 &bull; 1-Bit Control</span>
+            <h3>2-Flip-Flop Synchronizer</h3>
+            <p>Two back-to-back destination-clock flops isolate metastability inside <code>FF1</code> so <code>FF2</code> drives clean synchronous logic.</p>
+            <svg viewBox="0 0 380 110" width="100%" style="margin-top:0.6rem;font-family:ui-monospace,Menlo,monospace;" aria-label="2-FF synchronizer diagram">
+              <rect x="8" y="14" width="76" height="82" rx="8" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-dasharray="3 3"/>
+              <text x="46" y="30" fill="#38bdf8" font-size="9.5" text-anchor="middle" font-weight="700">CLK_SRC</text>
+              <rect x="20" y="42" width="52" height="38" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="46" y="65" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">SRC FF</text>
+              <line x1="72" y1="61" x2="128" y2="61" stroke="#f59e0b" stroke-width="1.8"/>
+              <rect x="114" y="14" width="254" height="82" rx="8" fill="rgba(74,222,128,0.06)" stroke="#4ade80" stroke-dasharray="3 3"/>
+              <text x="241" y="30" fill="#4ade80" font-size="9.5" text-anchor="middle" font-weight="700">CLK_DST DOMAIN</text>
+              <rect x="128" y="42" width="56" height="38" rx="6" fill="#111b2e" stroke="#4ade80" stroke-width="1.5"/>
+              <text x="156" y="65" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">FF1</text>
+              <line x1="184" y1="61" x2="218" y2="61" stroke="#4ade80" stroke-width="1.8"/>
+              <rect x="218" y="42" width="56" height="38" rx="6" fill="#111b2e" stroke="#4ade80" stroke-width="1.5"/>
+              <text x="246" y="65" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">FF2</text>
+              <line x1="274" y1="61" x2="306" y2="61" stroke="#4ade80" stroke-width="1.8"/>
+              <rect x="306" y="42" width="48" height="38" rx="6" fill="#111b2e" stroke="#4ade80" stroke-width="1.5"/>
+              <text x="330" y="65" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">DST</text>
+            </svg>
+            <a class="card-cta" href="#cdc-lab" data-cdc-jump="two_ff">Load in CDC Lab &rarr;</a>
+          </article>
+
+          <article class="card">
+            <span class="tag amber">Mechanism 2 &bull; 1-Bit Pulse</span>
+            <h3>Toggle + Edge-Detect Synchronizer</h3>
+            <p>Converts a fast 1-cycle pulse into a level toggle, syncs via 2-FF, then XORs <code>FF2</code> and <code>FF3</code> to emit a clean destination pulse.</p>
+            <svg viewBox="0 0 380 110" width="100%" style="margin-top:0.6rem;font-family:ui-monospace,Menlo,monospace;" aria-label="Toggle pulse synchronizer diagram">
+              <rect x="10" y="38" width="60" height="38" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="40" y="61" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">TOG FF</text>
+              <line x1="70" y1="57" x2="104" y2="57" stroke="#38bdf8" stroke-width="1.8"/>
+              <rect x="104" y="38" width="52" height="38" rx="6" fill="#111b2e" stroke="#4ade80" stroke-width="1.5"/>
+              <text x="130" y="61" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">FF1</text>
+              <line x1="156" y1="57" x2="180" y2="57" stroke="#4ade80" stroke-width="1.8"/>
+              <rect x="180" y="38" width="52" height="38" rx="6" fill="#111b2e" stroke="#4ade80" stroke-width="1.5"/>
+              <text x="206" y="61" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">FF2</text>
+              <line x1="232" y1="57" x2="256" y2="57" stroke="#4ade80" stroke-width="1.8"/>
+              <rect x="256" y="38" width="46" height="38" rx="6" fill="#111b2e" stroke="#4ade80" stroke-width="1.5"/>
+              <text x="279" y="61" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">FF3</text>
+              <path d="M 244 57 L 244 22 L 328 22 L 328 42" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
+              <line x1="302" y1="57" x2="318" y2="57" stroke="#a78bfa" stroke-width="1.5"/>
+              <path d="M 316 36 Q 324 50 316 64" fill="none" stroke="#a78bfa" stroke-width="1.6"/>
+              <path d="M 321 36 Q 329 50 321 64 L 338 64 Q 352 64 360 50 Q 352 36 338 36 Z" fill="#111b2e" stroke="#4ade80" stroke-width="1.6"/>
+              <text x="340" y="53" fill="#dcfce7" font-size="8" text-anchor="middle" font-weight="700">XOR</text>
+            </svg>
+            <a class="card-cta" href="#cdc-lab" data-cdc-jump="pulse_sync">Load in CDC Lab &rarr;</a>
+          </article>
+
+          <article class="card">
+            <span class="tag">Mechanism 3 &bull; Multi-Bit Bus</span>
+            <h3>Mux-Hold + Req/Ack Handshake</h3>
+            <p>Keeps multi-bit data stable while a 2-FF synchronized <code>req</code> enables the destination capture flop, preventing bit-skew without a full FIFO.</p>
+            <svg viewBox="0 0 380 110" width="100%" style="margin-top:0.6rem;font-family:ui-monospace,Menlo,monospace;" aria-label="Mux-hold handshake CDC diagram">
+              <rect x="14" y="18" width="84" height="30" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="56" y="37" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">DATA [7:0]</text>
+              <line x1="98" y1="33" x2="246" y2="33" stroke="#38bdf8" stroke-width="2"/>
+              <rect x="14" y="64" width="64" height="30" rx="6" fill="#111b2e" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="46" y="83" fill="#fde68a" font-size="8.5" text-anchor="middle" font-weight="700">REQ</text>
+              <line x1="78" y1="79" x2="116" y2="79" stroke="#f59e0b" stroke-width="1.6"/>
+              <rect x="116" y="64" width="76" height="30" rx="6" fill="#111b2e" stroke="#4ade80" stroke-width="1.5"/>
+              <text x="154" y="83" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">2-FF SYNC</text>
+              <path d="M 192 79 L 222 79 L 222 52 L 246 52" fill="none" stroke="#4ade80" stroke-width="1.6"/>
+              <rect x="246" y="20" width="96" height="46" rx="6" fill="#111b2e" stroke="#4ade80" stroke-width="1.6"/>
+              <text x="294" y="47" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">DST REG (EN)</text>
+            </svg>
+            <a class="card-cta" href="#cdc-lab" data-cdc-jump="mux_hold">Load in CDC Lab &rarr;</a>
+          </article>
+
+          <article class="card">
+            <span class="tag violet">Mechanism 4 &bull; High-Throughput Data</span>
+            <h3>Gray-Coded Asynchronous FIFO</h3>
+            <p>Converts read/write pointers to Gray code (1-bit transition per step) before 2-FF syncing across domains while data stays stationary in dual-port SRAM.</p>
+            <svg viewBox="0 0 380 110" width="100%" style="margin-top:0.6rem;font-family:ui-monospace,Menlo,monospace;" aria-label="Gray-coded async FIFO diagram">
+              <rect x="12" y="20" width="72" height="34" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="48" y="41" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">WR PTR</text>
+              <line x1="84" y1="37" x2="110" y2="37" stroke="#38bdf8" stroke-width="1.6"/>
+              <rect x="110" y="20" width="78" height="34" rx="6" fill="#111b2e" stroke="#a78bfa" stroke-width="1.5"/>
+              <text x="149" y="41" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">BIN2GRAY</text>
+              <line x1="188" y1="37" x2="214" y2="37" stroke="#a78bfa" stroke-width="1.6"/>
+              <rect x="214" y="20" width="70" height="34" rx="6" fill="#111b2e" stroke="#4ade80" stroke-width="1.5"/>
+              <text x="249" y="41" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">2-FF SYNC</text>
+              <line x1="284" y1="37" x2="310" y2="37" stroke="#4ade80" stroke-width="1.6"/>
+              <rect x="310" y="20" width="58" height="34" rx="6" fill="#111b2e" stroke="#4ade80" stroke-width="1.5"/>
+              <text x="339" y="41" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">EMPTY</text>
+              <rect x="76" y="66" width="228" height="32" rx="6" fill="#111b2e" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="190" y="86" fill="#fde68a" font-size="9" text-anchor="middle" font-weight="700">DUAL-PORT FIFO RAM [DATA BUS]</text>
+            </svg>
+            <a class="card-cta" href="#cdc-lab" data-cdc-jump="async_fifo">Load in CDC Lab &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="cdc-matrix">
+      <div class="container">
+        <div class="section-head">
+          <h2>3. Multi-Stage Synchronizer Comparison Matrix</h2>
+          <p>Quick reference to pick the right CDC synchronizer by signal type, latency, and hardware cost.</p>
+        </div>
+
+        <div class="card">
+          <table class="mini-table" style="text-align:left;">
+            <thead>
+              <tr>
+                <th>Synchronizer</th>
+                <th>Best For</th>
+                <th>Frequency Ratio</th>
+                <th>Latency</th>
+                <th>Hardware Cost</th>
+                <th>Do NOT Use When</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>2-FF Synchronizer</strong></td>
+                <td>1-bit slow level/control</td>
+                <td>Any (level held &ge; 1.5&times; dst)</td>
+                <td>2–3 DST cycles</td>
+                <td>Very Low (2 flops)</td>
+                <td>Multi-bit buses or narrow fast pulses</td>
+              </tr>
+              <tr>
+                <td><strong>Toggle + Edge-Detect</strong></td>
+                <td>1-bit pulse events</td>
+                <td>Fast &rarr; Slow or Slow &rarr; Fast</td>
+                <td>3–4 DST cycles</td>
+                <td>Low (4 flops + XOR)</td>
+                <td>Back-to-back pulses faster than 2 DST cycles</td>
+              </tr>
+              <tr>
+                <td><strong>Mux-Hold + Req/Ack</strong></td>
+                <td>Low-rate multi-bit bus</td>
+                <td>Any (closed-loop)</td>
+                <td>4–6 cycles / word</td>
+                <td>Medium (mux + 2 syncs)</td>
+                <td>Continuous every-cycle data streaming</td>
+              </tr>
+              <tr>
+                <td><strong>Gray Async FIFO</strong></td>
+                <td>High-throughput data bus</td>
+                <td>Independent read/write</td>
+                <td>2–3 sync cycles</td>
+                <td>High (SRAM + Gray logic)</td>
+                <td>Single static configuration bit</td>
+              </tr>
+              <tr>
+                <td><strong>Reset Sync (AASD)</strong></td>
+                <td>Async chip/block reset</td>
+                <td>N/A (async assert)</td>
+                <td>0 assert / 2 release</td>
+                <td>Low (2 preset/clear flops)</td>
+                <td>Normal synchronous data signals</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="lint.html">Lint</a>
+        <a href="synthesis.html">Synthesis</a>
+        <a href="basic-ips.html">Basic IPs</a>
+        <a href="interview.html">Interview Prep</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="cdc.js"></script>
+</body>
+</html>

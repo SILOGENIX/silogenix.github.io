@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synthesis — Veltrix RTL-to-Hardware &amp; Genus / DC Guide</title>
+  <meta name="description" content="Real-time RTL-to-hardware synthesis visualization plus complete ASIC synthesis flow, input/output files, logs, and Cadence Genus / Synopsys DC reports on Veltrix." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="lint.html">Lint</a>
+        <a href="cdc.html">CDC</a>
+        <a href="synthesis.html" class="active">Synthesis</a>
+        <a href="basic-ips.html">Basic IPs</a>
+        <a href="interview.html">Interview Prep</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Section 05 &bull; Real-Time Hardware Replication &amp; Genus / DC Sign-Off</div>
+        <h1>RTL <span class="accent">Synthesis</span></h1>
+        <p class="lead">
+          Edit Verilog RTL in the left panel to see a real-time schematic replication of the synthesized hardware on the right—then review the complete synthesis flow, input/output files, and Genus vs. Design Compiler reports below.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2 id="syn-heading">Full Adder Synthesis</h2>
+            <p id="syn-desc">Behavioral XOR/AND/OR equations mapped to standard library cells.</p>
+          </div>
+          <div class="lab-controls">
+            <label class="select-wrap" for="syn-goal">
+              <span>Goal:</span>
+              <select id="syn-goal">
+                <option value="balanced" selected>Balanced</option>
+                <option value="area">Area Optimized</option>
+                <option value="speed">Speed Optimized</option>
+              </select>
+            </label>
+            <label class="select-wrap" for="syn-clk">
+              <span>Target Clk (ns):</span>
+              <input type="number" id="syn-clk" value="5" min="1" max="50" style="width:52px;background:transparent;border:0;color:var(--text);font-weight:600;outline:none;" />
+            </label>
+            <button type="button" id="syn-run" class="btn btn-primary btn-sm">Synthesize</button>
+          </div>
+        </div>
+
+        <div class="lp-workspace">
+          <aside class="lp-palette" aria-label="Synthesis examples">
+            <div class="lp-group">
+              <h3>Synthesis Targets</h3>
+              <button type="button" class="lp-add-btn vp-select-btn active" data-syn="full_adder">Full Adder Netlist</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-syn="mux_tree">Mux &amp; Priority Logic</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-syn="counter_en">Counter + Enable</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-syn="icg">Clock Gating (ICG)</button>
+            </div>
+          </aside>
+
+          <div class="vp-main-col">
+            <div class="editor-grid">
+              <div class="editor-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <span class="dot green"></span>
+                    <strong>RTL Code</strong>
+                    <span class="file-chip" id="syn-file">full_adder.v</span>
+                  </div>
+                  <span class="pane-hint">Auto-synthesizes on edit</span>
+                </div>
+                <textarea id="syn-editor" class="code-editor" style="min-height:365px;" spellcheck="false" aria-label="Verilog RTL for synthesis"></textarea>
+              </div>
+
+              <div class="result-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <strong>Generated Hardware Replication</strong>
+                    <span class="file-chip" id="syn-cells-badge">0 cells</span>
+                  </div>
+                  <span class="pane-hint" id="syn-slack-hint">Est. Slack</span>
+                </div>
+                <div id="syn-diagram" class="diagram-container" style="min-height:205px;"></div>
+                <div id="syn-report" class="vlsi-report" style="min-height:145px;max-height:190px;border-top:1px solid var(--border);"></div>
+              </div>
+            </div>
+
+            <div id="syn-status" class="sim-status ok" role="status" aria-live="polite">
+              Synthesis complete.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="syn-flow">
+      <div class="container">
+        <div class="section-head">
+          <h2>1. Complete ASIC Synthesis Flow</h2>
+          <p>How Cadence Genus and Synopsys Design Compiler (DC) transform RTL into a timing-clean gate-level netlist.</p>
+        </div>
+
+        <div class="grid-4">
+          <article class="card">
+            <span class="tag">Step 1 &bull; Read &amp; Elaborate</span>
+            <h3>RTL Parsing &amp; GTECH</h3>
+            <p>Reads Verilog/SV files, resolves parameters, checks syntax/lint, and elaborates into unmapped generic boolean/register structures.</p>
+          </article>
+
+          <article class="card">
+            <span class="tag green">Step 2 &bull; Constraints &amp; Libs</span>
+            <h3>SDC &amp; Liberty Loading</h3>
+            <p>Applies clock definitions, I/O delays, and exceptions from <code>.sdc</code> alongside standard-cell delay/power tables from <code>.lib</code>/<code>.db</code>.</p>
+          </article>
+
+          <article class="card">
+            <span class="tag amber">Step 3 &bull; Tech Mapping</span>
+            <h3>Generic &rarr; Mapped Cells</h3>
+            <p>Optimizes logic expressions, inserts clock gating (ICG), and maps generic gates/flops onto foundry standard cells (e.g., <code>NAND2_X1</code>, <code>DFFQ_X2</code>).</p>
+          </article>
+
+          <article class="card">
+            <span class="tag violet">Step 4 &bull; Sign-Off Export</span>
+            <h3>Netlist, Reports &amp; Handoff</h3>
+            <p>Writes the gate-level Verilog netlist, mapped SDC, SDF delays, and QoR/timing/area/power reports for P&amp;R and formal equivalence (LEC/Formality).</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="syn-files">
+      <div class="container">
+        <div class="section-head">
+          <h2>2. Required Input Files &amp; Generated Outputs</h2>
+          <p>Every file fed into synthesis and every artifact produced—along with what each file contains.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <span class="tag">Inputs Required</span>
+            <h3>What Goes Into Synthesis</h3>
+            <table class="mini-table" style="text-align:left;">
+              <thead><tr><th>File</th><th>Contents &amp; Purpose</th></tr></thead>
+              <tbody>
+                <tr><td><code>*.v / *.sv / flist</code></td><td>Synthesizable RTL source files and filelist order.</td></tr>
+                <tr><td><code>design.sdc</code></td><td><code>create_clock</code>, input/output delays, false/multicycle paths, max transition/cap.</td></tr>
+                <tr><td><code>stdcell.lib / .db</code></td><td>Liberty cell timing tables (NLDM/CCS), pin caps, area, and leakage/internal power.</td></tr>
+                <tr><td><code>tech.lef / .capTbl</code></td><td>Physical cell sizes, metal layers, and RC parasitic tables (for physical synthesis).</td></tr>
+                <tr><td><code>power.upf / .cpf</code></td><td>Low-power domains, retention flops, isolation cells, and level shifters.</td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card">
+            <span class="tag green">Outputs Produced</span>
+            <h3>What Comes Out of Synthesis</h3>
+            <table class="mini-table" style="text-align:left;">
+              <thead><tr><th>File</th><th>Contents &amp; Downstream Use</th></tr></thead>
+              <tbody>
+                <tr><td><code>mapped_netlist.v</code></td><td>Gate-level Verilog netlist using foundry cells; handed to P&amp;R (Innovus/ICC2) &amp; LEC.</td></tr>
+                <tr><td><code>mapped.sdc</code></td><td>Updated constraints with synthesized clocks/scan/ICG names for P&amp;R.</td></tr>
+                <tr><td><code>design.sdf</code></td><td>Standard Delay Format cell &amp; estimated net delays for gate-level simulation.</td></tr>
+                <tr><td><code>design.db / .ddc</code></td><td>Saved tool binary database for reloading or incremental optimization.</td></tr>
+                <tr><td><code>scan_def / .scandef</code></td><td>Scan-chain ordering info when DFT scan insertion runs during synthesis.</td></tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="syn-tools">
+      <div class="container">
+        <div class="section-head">
+          <h2>3. Cadence Genus vs. Synopsys Design Compiler (DC) Reports &amp; Logs</h2>
+          <p>Tool-by-tool report commands, filenames, and exact metrics verified in each log and report.</p>
+        </div>
+
+        <div class="card">
+          <table class="mini-table" style="text-align:left;">
+            <thead>
+              <tr>
+                <th>Check / Domain</th>
+                <th>Synopsys DC Command &amp; File</th>
+                <th>Cadence Genus Command &amp; File</th>
+                <th>Contents &amp; Results Checked</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Timing Paths</strong></td>
+                <td><code>report_timing &gt; timing.rpt</code></td>
+                <td><code>report_timing &gt; timing.rpt</code></td>
+                <td>Launch/capture flops, slack (WNS/TNS), cell &amp; net delays, setup/hold margins.</td>
+              </tr>
+              <tr>
+                <td><strong>QoR Summary</strong></td>
+                <td><code>report_qor &gt; qor.rpt</code></td>
+                <td><code>report_qor &gt; qor.rpt</code></td>
+                <td>Path-group WNS, TNS, violating path count, leaf cell count, total cell area.</td>
+              </tr>
+              <tr>
+                <td><strong>Area Breakdown</strong></td>
+                <td><code>report_area &gt; area.rpt</code></td>
+                <td><code>report_area &gt; area.rpt</code></td>
+                <td>Combinational, sequential, non-combinational, macro, and total area in &micro;m&sup2;.</td>
+              </tr>
+              <tr>
+                <td><strong>Power Analysis</strong></td>
+                <td><code>report_power &gt; power.rpt</code></td>
+                <td><code>report_power &gt; power.rpt</code></td>
+                <td>Internal, switching, and leakage power across hierarchy using toggle activity.</td>
+              </tr>
+              <tr>
+                <td><strong>Clock Gating</strong></td>
+                <td><code>report_clock_gating &gt; cg.rpt</code></td>
+                <td><code>report_clock_gating &gt; cg.rpt</code></td>
+                <td>Count of gated vs. ungated flops, ICG cells inserted, and dynamic power savings.</td>
+              </tr>
+              <tr>
+                <td><strong>Design &amp; Timing Lint</strong></td>
+                <td><code>check_design</code> / <code>check_timing</code></td>
+                <td><code>check_design</code> / <code>check_timing_intent</code></td>
+                <td>Unloaded outputs, multi-driven nets, missing clocks, unconstrained endpoints.</td>
+              </tr>
+              <tr>
+                <td><strong>Run Log</strong></td>
+                <td><code>dc_shell.log</code></td>
+                <td><code>genus.log</code></td>
+                <td>Step-by-step elaboration warnings, inferred latches, compile passes, and DRC summary.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="syn-script-gen">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2>4. Genus / DC Tcl Script Generator</h2>
+            <p>Generate a ready-to-run synthesis script for your current RTL module and download it as <code>.tcl</code>.</p>
+          </div>
+          <div class="lab-controls">
+            <label class="select-wrap" for="syn-tool">
+              <span>Tool:</span>
+              <select id="syn-tool">
+                <option value="genus" selected>Cadence Genus</option>
+                <option value="dc">Synopsys DC</option>
+              </select>
+            </label>
+            <label class="auto-toggle">
+              <input type="checkbox" id="syn-icg-opt" checked />
+              <span>Clock Gating</span>
+            </label>
+            <button type="button" id="syn-copy-tcl" class="btn btn-ghost btn-sm">Copy Script</button>
+            <button type="button" id="syn-dl-tcl" class="btn btn-primary btn-sm">Download .tcl</button>
+            <button type="button" id="syn-dl-rpt" class="btn btn-ghost btn-sm">Download timing.rpt</button>
+          </div>
+        </div>
+
+        <div class="result-pane">
+          <div class="pane-bar">
+            <div class="pane-title">
+              <span class="dot green"></span>
+              <strong>Generated Synthesis Script</strong>
+              <span class="file-chip" id="syn-tcl-name">run_genus.tcl</span>
+            </div>
+            <span class="pane-hint" id="syn-tcl-hint">Ready to run</span>
+          </div>
+          <pre id="syn-tcl-out" class="sim-console" style="min-height:220px;"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="lint.html">Lint</a>
+        <a href="cdc.html">CDC</a>
+        <a href="basic-ips.html">Basic IPs</a>
+        <a href="interview.html">Interview Prep</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="synthesis.js"></script>
+</body>
+</html>

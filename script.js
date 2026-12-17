@@ -24,87 +24,142 @@ if (navToggle && navLinks) {
 // --- Visual SVG Block Diagrams for Verilog Play ---
 const DIAGRAMS = {
   full_adder: {
-    label: "1-Bit Full Adder Gate View",
-    svg: `<svg viewBox="0 0 380 180" width="100%" style="max-width:380px;font-family:ui-monospace,Menlo,monospace;">
-      <text x="14" y="42" fill="#38bdf8" font-size="12" font-weight="700">a</text>
-      <text x="14" y="72" fill="#38bdf8" font-size="12" font-weight="700">b</text>
-      <text x="14" y="132" fill="#38bdf8" font-size="12" font-weight="700">cin</text>
-      <line x1="36" y1="38" x2="105" y2="38" stroke="#38bdf8" stroke-width="1.8"/>
-      <line x1="36" y1="68" x2="105" y2="68" stroke="#38bdf8" stroke-width="1.8"/>
-      <line x1="36" y1="128" x2="210" y2="128" stroke="#38bdf8" stroke-width="1.8"/>
-      <rect x="105" y="24" width="76" height="58" rx="8" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/>
-      <text x="143" y="57" fill="#e2e8f0" font-size="11" text-anchor="middle" font-weight="700">XOR1</text>
-      <rect x="210" y="44" width="84" height="54" rx="8" fill="#111b2e" stroke="#4ade80" stroke-width="1.6"/>
-      <text x="252" y="75" fill="#e2e8f0" font-size="11" text-anchor="middle" font-weight="700">SUM = ^</text>
-      <line x1="181" y1="53" x2="210" y2="53" stroke="#94a3b8" stroke-width="1.6"/>
-      <line x1="195" y1="128" x2="195" y2="82" stroke="#38bdf8" stroke-width="1.6"/>
-      <line x1="195" y1="82" x2="210" y2="82" stroke="#38bdf8" stroke-width="1.6"/>
-      <rect x="105" y="108" width="189" height="46" rx="8" fill="#111b2e" stroke="#f59e0b" stroke-width="1.6"/>
-      <text x="200" y="135" fill="#fde68a" font-size="10.5" text-anchor="middle" font-weight="700">MAJ3 (ab | bc | ac)</text>
-      <line x1="294" y1="71" x2="332" y2="71" stroke="#4ade80" stroke-width="2"/>
-      <line x1="294" y1="131" x2="332" y2="131" stroke="#4ade80" stroke-width="2"/>
-      <text x="338" y="75" fill="#4ade80" font-size="12" font-weight="700">sum</text>
-      <text x="338" y="135" fill="#4ade80" font-size="12" font-weight="700">cout</text>
+    label: "1-Bit Full Adder Schematic",
+    svg: `<svg viewBox="0 0 400 190" width="100%" style="max-width:400px;font-family:ui-monospace,Menlo,monospace;">
+      <text x="12" y="34" fill="#38bdf8" font-size="11.5" font-weight="700">a</text>
+      <text x="12" y="60" fill="#38bdf8" font-size="11.5" font-weight="700">b</text>
+      <text x="12" y="138" fill="#38bdf8" font-size="11.5" font-weight="700">cin</text>
+
+      <!-- Input wires & taps -->
+      <line x1="28" y1="30" x2="94" y2="30" stroke="#38bdf8" stroke-width="1.8"/>
+      <line x1="28" y1="56" x2="94" y2="56" stroke="#38bdf8" stroke-width="1.8"/>
+      <line x1="56" y1="30" x2="56" y2="144" stroke="#38bdf8" stroke-width="1.5"/>
+      <circle cx="56" cy="30" r="2.6" fill="#38bdf8"/>
+      <line x1="56" y1="144" x2="104" y2="144" stroke="#38bdf8" stroke-width="1.5"/>
+      <line x1="72" y1="56" x2="72" y2="164" stroke="#38bdf8" stroke-width="1.5"/>
+      <circle cx="72" cy="56" r="2.6" fill="#38bdf8"/>
+      <line x1="72" y1="164" x2="104" y2="164" stroke="#38bdf8" stroke-width="1.5"/>
+
+      <!-- XOR1 (a ^ b) -->
+      <path d="M 90 19 Q 100 43 90 67" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M 97 19 Q 107 43 97 67 L 118 67 Q 138 67 148 43 Q 138 19 118 19 Z" fill="#111b2e" stroke="#a78bfa" stroke-width="1.8"/>
+      <text x="121" y="47" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">XOR1</text>
+
+      <!-- XOR1 -> XOR2 & AND2 -->
+      <line x1="148" y1="43" x2="212" y2="43" stroke="#94a3b8" stroke-width="1.7"/>
+      <circle cx="172" cy="43" r="2.6" fill="#94a3b8"/>
+      <line x1="172" y1="43" x2="172" y2="96" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="172" y1="96" x2="206" y2="96" stroke="#94a3b8" stroke-width="1.5"/>
+
+      <!-- cin -> XOR2 & AND2 -->
+      <line x1="38" y1="134" x2="188" y2="134" stroke="#38bdf8" stroke-width="1.6"/>
+      <circle cx="188" cy="134" r="2.6" fill="#38bdf8"/>
+      <line x1="188" y1="134" x2="188" y2="69" stroke="#38bdf8" stroke-width="1.5"/>
+      <line x1="188" y1="69" x2="212" y2="69" stroke="#38bdf8" stroke-width="1.5"/>
+      <line x1="188" y1="116" x2="206" y2="116" stroke="#38bdf8" stroke-width="1.5"/>
+
+      <!-- XOR2 -> sum -->
+      <path d="M 208 32 Q 218 56 208 80" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M 215 32 Q 225 56 215 80 L 236 80 Q 256 80 266 56 Q 256 32 236 32 Z" fill="#111b2e" stroke="#4ade80" stroke-width="1.8"/>
+      <text x="239" y="60" fill="#dcfce7" font-size="9" text-anchor="middle" font-weight="700">XOR2</text>
+      <line x1="266" y1="56" x2="352" y2="56" stroke="#4ade80" stroke-width="2"/>
+      <text x="358" y="60" fill="#4ade80" font-size="11.5" font-weight="700">sum</text>
+
+      <!-- AND1 (a & b) -->
+      <path d="M 104 134 L 128 134 A 20 20 0 0 1 128 174 L 104 174 Z" fill="#111b2e" stroke="#38bdf8" stroke-width="1.7"/>
+      <text x="124" y="157" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">AND</text>
+
+      <!-- AND2 (xor1 & cin) -->
+      <path d="M 206 86 L 230 86 A 20 20 0 0 1 230 126 L 206 126 Z" fill="#111b2e" stroke="#38bdf8" stroke-width="1.7"/>
+      <text x="226" y="109" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">AND</text>
+
+      <!-- AND1 & AND2 -> OR -> cout -->
+      <line x1="250" y1="106" x2="274" y2="106" stroke="#94a3b8" stroke-width="1.6"/>
+      <line x1="274" y1="106" x2="274" y2="122" stroke="#94a3b8" stroke-width="1.6"/>
+      <line x1="274" y1="122" x2="292" y2="122" stroke="#94a3b8" stroke-width="1.6"/>
+      <line x1="148" y1="154" x2="274" y2="154" stroke="#94a3b8" stroke-width="1.6"/>
+      <line x1="274" y1="154" x2="274" y2="144" stroke="#94a3b8" stroke-width="1.6"/>
+      <line x1="274" y1="144" x2="292" y2="144" stroke="#94a3b8" stroke-width="1.6"/>
+
+      <path d="M 288 111 Q 299 133 288 155 L 310 155 Q 332 155 344 133 Q 332 111 310 111 Z" fill="#111b2e" stroke="#f59e0b" stroke-width="1.8"/>
+      <text x="315" y="136" fill="#fde68a" font-size="9" text-anchor="middle" font-weight="700">OR</text>
+      <line x1="344" y1="133" x2="352" y2="133" stroke="#4ade80" stroke-width="2"/>
+      <text x="358" y="137" fill="#4ade80" font-size="11.5" font-weight="700">cout</text>
     </svg>`
   },
   half_adder: {
-    label: "1-Bit Half Adder",
+    label: "1-Bit Half Adder Schematic",
     svg: `<svg viewBox="0 0 360 165" width="100%" style="max-width:360px;font-family:ui-monospace,Menlo,monospace;">
-      <text x="16" y="48" fill="#38bdf8" font-size="12" font-weight="700">a</text>
-      <text x="16" y="118" fill="#38bdf8" font-size="12" font-weight="700">b</text>
-      <line x1="36" y1="44" x2="120" y2="44" stroke="#38bdf8" stroke-width="1.8"/>
-      <line x1="36" y1="114" x2="120" y2="114" stroke="#38bdf8" stroke-width="1.8"/>
-      <line x1="74" y1="44" x2="74" y2="104" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 2"/>
-      <line x1="74" y1="104" x2="120" y2="104" stroke="#38bdf8" stroke-width="1.5"/>
-      <line x1="90" y1="114" x2="90" y2="58" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 2"/>
-      <line x1="90" y1="58" x2="120" y2="58" stroke="#38bdf8" stroke-width="1.5"/>
-      <rect x="120" y="28" width="110" height="44" rx="8" fill="#111b2e" stroke="#4ade80" stroke-width="1.6"/>
-      <text x="175" y="54" fill="#e2e8f0" font-size="11.5" text-anchor="middle" font-weight="700">XOR (a ^ b)</text>
-      <rect x="120" y="92" width="110" height="44" rx="8" fill="#111b2e" stroke="#f59e0b" stroke-width="1.6"/>
-      <text x="175" y="118" fill="#fde68a" font-size="11.5" text-anchor="middle" font-weight="700">AND (a &amp; b)</text>
-      <line x1="230" y1="50" x2="292" y2="50" stroke="#4ade80" stroke-width="2"/>
-      <line x1="230" y1="114" x2="292" y2="114" stroke="#4ade80" stroke-width="2"/>
-      <text x="298" y="54" fill="#4ade80" font-size="12" font-weight="700">sum</text>
-      <text x="298" y="118" fill="#4ade80" font-size="12" font-weight="700">carry</text>
+      <text x="16" y="42" fill="#38bdf8" font-size="12" font-weight="700">a</text>
+      <text x="16" y="122" fill="#38bdf8" font-size="12" font-weight="700">b</text>
+      <line x1="34" y1="38" x2="124" y2="38" stroke="#38bdf8" stroke-width="1.8"/>
+      <line x1="34" y1="118" x2="124" y2="118" stroke="#38bdf8" stroke-width="1.8"/>
+      <circle cx="74" cy="38" r="2.8" fill="#38bdf8"/>
+      <line x1="74" y1="38" x2="74" y2="100" stroke="#38bdf8" stroke-width="1.5"/>
+      <line x1="74" y1="100" x2="128" y2="100" stroke="#38bdf8" stroke-width="1.5"/>
+      <circle cx="94" cy="118" r="2.8" fill="#38bdf8"/>
+      <line x1="94" y1="118" x2="94" y2="62" stroke="#38bdf8" stroke-width="1.5"/>
+      <line x1="94" y1="62" x2="124" y2="62" stroke="#38bdf8" stroke-width="1.5"/>
+
+      <!-- XOR Gate -->
+      <path d="M 118 24 Q 132 50 118 76" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 127 24 Q 141 50 127 76 L 154 76 Q 182 76 196 50 Q 182 24 154 24 Z" fill="#111b2e" stroke="#4ade80" stroke-width="2"/>
+      <text x="160" y="54" fill="#dcfce7" font-size="10.5" text-anchor="middle" font-weight="700">XOR</text>
+
+      <!-- AND Gate -->
+      <path d="M 128 88 L 160 88 A 24 24 0 0 1 160 136 L 128 136 Z" fill="#111b2e" stroke="#f59e0b" stroke-width="2"/>
+      <text x="155" y="116" fill="#fde68a" font-size="10.5" text-anchor="middle" font-weight="700">AND</text>
+
+      <line x1="196" y1="50" x2="288" y2="50" stroke="#4ade80" stroke-width="2"/>
+      <line x1="184" y1="112" x2="288" y2="112" stroke="#4ade80" stroke-width="2"/>
+      <text x="296" y="54" fill="#4ade80" font-size="12" font-weight="700">sum</text>
+      <text x="296" y="116" fill="#4ade80" font-size="12" font-weight="700">carry</text>
     </svg>`
   },
   logic_gates: {
-    label: "Basic & Universal Gates",
-    svg: `<svg viewBox="0 0 380 185" width="100%" style="max-width:380px;font-family:ui-monospace,Menlo,monospace;">
-      <text x="12" y="96" fill="#38bdf8" font-size="12" font-weight="700">a, b</text>
-      <line x1="48" y1="92" x2="88" y2="92" stroke="#38bdf8" stroke-width="2"/>
-      <line x1="88" y1="24" x2="88" y2="162" stroke="#38bdf8" stroke-width="1.8"/>
-      <g font-size="10.5" font-weight="700">
-        <line x1="88" y1="24" x2="122" y2="24" stroke="#38bdf8" stroke-width="1.5"/>
-        <rect x="122" y="11" width="120" height="25" rx="6" fill="#111b2e" stroke="#38bdf8"/>
-        <text x="182" y="27" fill="#e2e8f0" text-anchor="middle">AND: a &amp; b</text>
-        <line x1="242" y1="24" x2="288" y2="24" stroke="#4ade80" stroke-width="1.8"/>
-        <text x="295" y="27" fill="#4ade80">y_and</text>
+    label: "Basic & Universal Gate Symbols",
+    svg: `<svg viewBox="0 0 380 218" width="100%" style="max-width:380px;font-family:ui-monospace,Menlo,monospace;">
+      <text x="10" y="112" fill="#38bdf8" font-size="12" font-weight="700">a, b</text>
+      <line x1="44" y1="108" x2="78" y2="108" stroke="#38bdf8" stroke-width="2"/>
+      <line x1="78" y1="22" x2="78" y2="194" stroke="#38bdf8" stroke-width="1.8"/>
 
-        <line x1="88" y1="58" x2="122" y2="58" stroke="#38bdf8" stroke-width="1.5"/>
-        <rect x="122" y="45" width="120" height="25" rx="6" fill="#111b2e" stroke="#38bdf8"/>
-        <text x="182" y="61" fill="#e2e8f0" text-anchor="middle">OR: a | b</text>
-        <line x1="242" y1="58" x2="288" y2="58" stroke="#4ade80" stroke-width="1.8"/>
-        <text x="295" y="61" fill="#4ade80">y_or</text>
+      <!-- Row 1: AND -->
+      <line x1="78" y1="22" x2="128" y2="22" stroke="#38bdf8" stroke-width="1.6"/>
+      <path d="M 128 8 L 156 8 A 14 14 0 0 1 156 36 L 128 36 Z" fill="#111b2e" stroke="#38bdf8" stroke-width="1.8"/>
+      <text x="148" y="26" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">AND</text>
+      <line x1="170" y1="22" x2="270" y2="22" stroke="#4ade80" stroke-width="1.8"/>
+      <text x="278" y="26" fill="#4ade80" font-size="11" font-weight="700">y_and</text>
 
-        <line x1="88" y1="92" x2="122" y2="92" stroke="#38bdf8" stroke-width="1.5"/>
-        <rect x="122" y="79" width="120" height="25" rx="6" fill="#111b2e" stroke="#a78bfa"/>
-        <text x="182" y="95" fill="#e2e8f0" text-anchor="middle">XOR: a ^ b</text>
-        <line x1="242" y1="92" x2="288" y2="92" stroke="#4ade80" stroke-width="1.8"/>
-        <text x="295" y="95" fill="#4ade80">y_xor</text>
+      <!-- Row 2: OR -->
+      <line x1="78" y1="65" x2="130" y2="65" stroke="#38bdf8" stroke-width="1.6"/>
+      <path d="M 126 51 Q 136 65 126 79 L 148 79 Q 168 79 178 65 Q 168 51 148 51 Z" fill="#111b2e" stroke="#38bdf8" stroke-width="1.8"/>
+      <text x="151" y="69" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">OR</text>
+      <line x1="178" y1="65" x2="270" y2="65" stroke="#4ade80" stroke-width="1.8"/>
+      <text x="278" y="69" fill="#4ade80" font-size="11" font-weight="700">y_or</text>
 
-        <line x1="88" y1="126" x2="122" y2="126" stroke="#38bdf8" stroke-width="1.5"/>
-        <rect x="122" y="113" width="120" height="25" rx="6" fill="#111b2e" stroke="#f59e0b"/>
-        <text x="182" y="129" fill="#fde68a" text-anchor="middle">NAND: ~(a &amp; b)</text>
-        <line x1="242" y1="126" x2="288" y2="126" stroke="#4ade80" stroke-width="1.8"/>
-        <text x="295" y="129" fill="#4ade80">y_nand</text>
+      <!-- Row 3: XOR -->
+      <line x1="78" y1="108" x2="124" y2="108" stroke="#38bdf8" stroke-width="1.6"/>
+      <path d="M 120 94 Q 130 108 120 122" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M 127 94 Q 137 108 127 122 L 149 122 Q 169 122 179 108 Q 169 94 149 94 Z" fill="#111b2e" stroke="#a78bfa" stroke-width="1.8"/>
+      <text x="152" y="112" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">XOR</text>
+      <line x1="179" y1="108" x2="270" y2="108" stroke="#4ade80" stroke-width="1.8"/>
+      <text x="278" y="112" fill="#4ade80" font-size="11" font-weight="700">y_xor</text>
 
-        <line x1="88" y1="160" x2="122" y2="160" stroke="#38bdf8" stroke-width="1.5"/>
-        <rect x="122" y="147" width="120" height="25" rx="6" fill="#111b2e" stroke="#f59e0b"/>
-        <text x="182" y="163" fill="#fde68a" text-anchor="middle">NOR: ~(a | b)</text>
-        <line x1="242" y1="160" x2="288" y2="160" stroke="#4ade80" stroke-width="1.8"/>
-        <text x="295" y="163" fill="#4ade80">y_nor</text>
-      </g>
+      <!-- Row 4: NAND -->
+      <line x1="78" y1="151" x2="128" y2="151" stroke="#38bdf8" stroke-width="1.6"/>
+      <path d="M 128 137 L 156 137 A 14 14 0 0 1 156 165 L 128 165 Z" fill="#111b2e" stroke="#f59e0b" stroke-width="1.8"/>
+      <circle cx="176" cy="151" r="4.5" fill="#111b2e" stroke="#f59e0b" stroke-width="1.8"/>
+      <text x="147" y="155" fill="#fde68a" font-size="9" text-anchor="middle" font-weight="700">NAND</text>
+      <line x1="181" y1="151" x2="270" y2="151" stroke="#4ade80" stroke-width="1.8"/>
+      <text x="278" y="155" fill="#4ade80" font-size="11" font-weight="700">y_nand</text>
+
+      <!-- Row 5: NOR -->
+      <line x1="78" y1="194" x2="130" y2="194" stroke="#38bdf8" stroke-width="1.6"/>
+      <path d="M 126 180 Q 136 194 126 208 L 148 208 Q 168 208 178 194 Q 168 180 148 180 Z" fill="#111b2e" stroke="#f59e0b" stroke-width="1.8"/>
+      <circle cx="184" cy="194" r="4.5" fill="#111b2e" stroke="#f59e0b" stroke-width="1.8"/>
+      <text x="151" y="198" fill="#fde68a" font-size="9" text-anchor="middle" font-weight="700">NOR</text>
+      <line x1="189" y1="194" x2="270" y2="194" stroke="#4ade80" stroke-width="1.8"/>
+      <text x="278" y="198" fill="#4ade80" font-size="11" font-weight="700">y_nor</text>
     </svg>`
   },
   dff: {

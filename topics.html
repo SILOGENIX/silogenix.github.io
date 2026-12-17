@@ -29,9 +29,11 @@
         <a href="index.html">Home</a>
         <a href="logic-play.html">Simulate Logic Cells</a>
         <a href="verilog-play.html">Verilog Play</a>
-        <a href="interview.html">Interview Preparation</a>
-        <a href="topics.html" class="active">Topics</a>
-        <a href="roadmaps.html">Roadmaps</a>
+        <a href="lint.html">Lint</a>
+        <a href="cdc.html">CDC</a>
+        <a href="synthesis.html">Synthesis</a>
+        <a href="basic-ips.html">Basic IPs</a>
+        <a href="interview.html">Interview Prep</a>
       </nav>
     </div>
   </header>
@@ -133,6 +135,20 @@
             <p>Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130.</p>
           </article>
         </div>
+
+        <div class="section-head" style="margin-top:2.5rem;">
+          <h2>Searchable VLSI Glossary</h2>
+          <p>Quick definitions filtered live by the search bar above.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card" data-topic-cat="rtl"><h3>DUT &amp; Testbench</h3><p>Design Under Test (the RTL module being verified) paired with a simulation wrapper driving stimulus and checking outputs.</p></article>
+          <article class="card" data-topic-cat="pd"><h3>WNS &amp; TNS</h3><p>Worst Negative Slack (worst single violating path) and Total Negative Slack (sum of all negative path slacks) in STA.</p></article>
+          <article class="card" data-topic-cat="pd"><h3>Metastability &amp; MTBF</h3><p>Indeterminate flop output state from setup/hold violations at async crossings; Mean Time Between Failures improves exponentially per sync flop.</p></article>
+          <article class="card" data-topic-cat="dv"><h3>SVA &amp; Functional Coverage</h3><p>SystemVerilog Assertions check temporal protocol rules while coverage tracks which corner cases stimulus actually exercised.</p></article>
+          <article class="card" data-topic-cat="rtl"><h3>AMBA (APB / AHB / AXI)</h3><p>ARM on-chip bus family: APB (low-power registers), AHB (pipelined single-channel), and AXI (5-channel burst &amp; out-of-order).</p></article>
+          <article class="card" data-topic-cat="dft"><h3>ICG (Integrated Clock Gating)</h3><p>Standard cell combining a latch and AND gate to safely disable clocks to idle flip-flops and cut dynamic power.</p></article>
+        </div>
       </div>
     </section>
   </main>
@@ -144,8 +160,10 @@
         <a href="index.html">Home</a>
         <a href="logic-play.html">Simulate Logic Cells</a>
         <a href="verilog-play.html">Verilog Play</a>
-        <a href="interview.html">Interview Preparation</a>
-        <a href="roadmaps.html">Roadmaps</a>
+        <a href="lint.html">Lint</a>
+        <a href="cdc.html">CDC</a>
+        <a href="synthesis.html">Synthesis</a>
+        <a href="basic-ips.html">Basic IPs</a>
       </div>
     </div>
   </footer>

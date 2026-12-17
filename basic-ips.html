@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basic IPs — Veltrix Testable RTL IP Projects</title>
+  <meta name="description" content="Explore essential digital IP projects (Sync FIFO, SPI TX, UART TX, PWM Timer, Round-Robin Arbiter, APB Slave) with editable RTL, self-checking testbenches, and live waveforms on Veltrix." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="lint.html">Lint</a>
+        <a href="cdc.html">CDC</a>
+        <a href="synthesis.html">Synthesis</a>
+        <a href="basic-ips.html" class="active">Basic IPs</a>
+        <a href="interview.html">Interview Prep</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Section 06 &bull; Testable Digital IP Projects</div>
+        <h1>Basic <span class="accent">IPs</span></h1>
+        <p class="lead">
+          Experiment with reusable SoC building blocks—pick an IP project on the left, modify its RTL or self-checking testbench side-by-side, and run live waveform + PASS/FAIL verification right in your browser.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2 id="ip-heading">Synchronous FIFO (4x8)</h2>
+            <p id="ip-desc">Single-clock 4-entry 8-bit FIFO with full/empty flags and push/pop testbench.</p>
+          </div>
+          <div class="lab-controls">
+            <label class="auto-toggle">
+              <input type="checkbox" id="ip-auto" checked />
+              <span>Auto-Run</span>
+            </label>
+            <button type="button" id="ip-reset" class="btn btn-ghost btn-sm">Reset</button>
+            <button type="button" id="ip-run" class="btn btn-primary btn-sm">Run Testbench</button>
+          </div>
+        </div>
+
+        <div class="lp-workspace">
+          <aside class="lp-palette" aria-label="Basic IP projects">
+            <div class="lp-group">
+              <h3>AMBA Protocols</h3>
+              <button type="button" class="lp-add-btn vp-select-btn" data-ip="apb_slave">AMBA APB Slave</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-ip="ahb_slave">AMBA AHB-Lite Slave</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-ip="axi_slave">AMBA AXI4-Lite Slave</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>Serial IPs</h3>
+              <button type="button" class="lp-add-btn vp-select-btn" data-ip="spi_tx">SPI Master TX</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-ip="uart_tx">UART Serial TX</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>Storage &amp; Control IPs</h3>
+              <button type="button" class="lp-add-btn vp-select-btn active" data-ip="sync_fifo">Synchronous FIFO</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-ip="pwm_timer">PWM &amp; Timer</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-ip="arbiter">Priority Arbiter</button>
+            </div>
+          </aside>
+
+          <div class="vp-main-col">
+            <div class="editor-grid">
+              <div class="editor-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <span class="dot green"></span>
+                    <strong>IP Project RTL</strong>
+                    <span class="file-chip" id="ip-rtl-file">sync_fifo.v</span>
+                  </div>
+                  <span class="pane-hint">Editable RTL</span>
+                </div>
+                <textarea id="ip-rtl-editor" class="code-editor" spellcheck="false" aria-label="IP RTL editor"></textarea>
+              </div>
+
+              <div class="editor-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <span class="dot amber"></span>
+                    <strong>Testing Environment (TB)</strong>
+                    <span class="file-chip" id="ip-tb-file">tb_sync_fifo.v</span>
+                  </div>
+                  <span class="pane-hint">Self-Checking Stimulus</span>
+                </div>
+                <textarea id="ip-tb-editor" class="code-editor" spellcheck="false" aria-label="IP Testbench editor"></textarea>
+              </div>
+            </div>
+
+            <div id="ip-status" class="sim-status ok" role="status" aria-live="polite">
+              Ready — edit the IP RTL or testbench to verify.
+            </div>
+
+            <div class="results-grid">
+              <div class="result-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <strong>IP Block Overview</strong>
+                    <span class="file-chip" id="ip-arch-chip">Storage &amp; Control</span>
+                  </div>
+                  <span class="pane-hint">Interfaces</span>
+                </div>
+                <div id="ip-overview" class="vlsi-report" style="min-height:220px;"></div>
+              </div>
+
+              <div class="result-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <strong>Signal Waveform</strong>
+                    <span class="file-chip" id="ip-wave-range">0 – 100 ns</span>
+                  </div>
+                  <span class="pane-hint" id="ip-wave-hover">Hover waveform to inspect values</span>
+                </div>
+                <div id="ip-waveform" class="waveform-container"></div>
+              </div>
+            </div>
+
+            <div class="result-pane">
+              <div class="pane-bar">
+                <div class="pane-title">
+                  <strong>Testbench Log &amp; PASS/FAIL Checks</strong>
+                  <span class="file-chip">$display / $monitor</span>
+                </div>
+                <span class="pane-hint" id="ip-log-count">0 lines</span>
+              </div>
+              <pre id="ip-console" class="sim-console"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="lint.html">Lint</a>
+        <a href="cdc.html">CDC</a>
+        <a href="synthesis.html">Synthesis</a>
+        <a href="interview.html">Interview Prep</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="verilog-sim.js"></script>
+  <script src="script.js"></script>
+  <script src="basic-ips.js"></script>
+</body>
+</html>
