@@ -19,6 +19,14 @@
   const clearBtn = document.getElementById("lp-clear");
   const exportSvgBtn = document.getElementById("lp-export-svg");
   const exportVBtn = document.getElementById("lp-export-v");
+  const genRtlBtn = document.getElementById("lp-gen-rtl");
+  const refreshRtlBtn = document.getElementById("lp-refresh-rtl");
+  const copyRtlBtn = document.getElementById("lp-copy-rtl");
+  const downloadRtlBtn = document.getElementById("lp-download-rtl");
+  const rtlPanelEl = document.getElementById("lp-rtl-panel");
+  const rtlOutputEl = document.getElementById("lp-rtl-output");
+  const rtlMetaEl = document.getElementById("lp-rtl-meta");
+  const ttReferenceEl = document.getElementById("lp-tt-reference");
   const statsEl = document.getElementById("lp-stats");
   const wireStatusEl = document.getElementById("lp-wire-status");
   const readoutEl = document.getElementById("lp-readout");
@@ -713,6 +721,7 @@
 
     renderWires();
     updateReadout();
+    updateRtlPreview();
     if (ttPinnedNodeId) {
       const pinned = nodes.find((x) => x.id === ttPinnedNodeId);
       if (pinned) renderTruthTableCard(pinned);
@@ -851,76 +860,259 @@
     downloadTextFile("veltrix-schematic.svg", out, "image/svg+xml");
   }
 
-  function exportVerilogCode() {
-    const sanitize = (s, fallback) => {
-      const clean = String(s || "").toLowerCase().replace(/[^a-z0-9_]/g, "_").replace(/^_+|_+$/g, "");
-      return clean && /^[a-z_]/.test(clean) ? clean : fallback;
+  function generateVerilogCode() {
+    if (!nodes.length) {
+      return "// Canvas is empty.\n// Add gates, flip-flops, and I/O cells above and connect wires to generate Verilog RTL.\n";
+    }
+
+    const reserved = new Set([
+      "input", "output", "inout", "wire", "reg", "logic", "module", "endmodule",
+      "assign", "always", "begin", "end", "if", "else", "case", "endcase",
+      "and", "or", "not", "nand", "nor", "xor", "xnor", "posedge", "negedge"
+    ]);
+    const usedNames = new Set();
+    const makeUniqueName = (raw, fallback) => {
+      let base = String(raw || "").toLowerCase().replace(/[^a-z0-9_]/g, "_").replace(/^_+|_+$/g, "");
+      if (!base || !/^[a-z_]/.test(base) || reserved.has(base)) base = fallback;
+      let candidate = base;
+      let suffix = 1;
+      while (usedNames.has(candidate)) {
+        candidate = `${base}_${suffix++}`;
+      }
+      usedNames.add(candidate);
+      return candidate;
     };
+
     const inNodes = nodes.filter((n) => n.type === "INPUT" || n.type === "CLOCK");
     const outNodes = nodes.filter((n) => n.type === "LED");
-    const portNames = [];
+    const portDecls = [];
     const netOf = {};
+
     inNodes.forEach((n, i) => {
-      const name = sanitize(n.label, `in_${i}`);
-      portNames.push(`  input  wire ${name}`);
+      const fallback = n.type === "CLOCK" ? `clk_${i}` : `in_${i}`;
+      const name = makeUniqueName(n.label, fallback);
+      portDecls.push(`  input  wire ${name}`);
       netOf[`${n.id}:${n.type === "CLOCK" ? "clk" : "out"}`] = name;
     });
     outNodes.forEach((n, i) => {
-      const name = sanitize(n.label, `out_${i}`);
-      portNames.push(`  output wire ${name}`);
+      const name = makeUniqueName(n.label, `out_${i}`);
+      portDecls.push(`  output wire ${name}`);
       netOf[`${n.id}:in`] = name;
     });
+
     const internalWires = [];
+    const regDecls = [];
     nodes.forEach((n) => {
       if (n.type !== "INPUT" && n.type !== "CLOCK" && n.type !== "LED") {
         const outPin = CELL_DEFS[n.type].outputs[0];
-        const wName = `w_${n.id}`;
+        const wName = makeUniqueName(`w_${n.id}`, `w_${n.id}`);
         internalWires.push(wName);
         netOf[`${n.id}:${outPin}`] = wName;
+        if (CELL_DEFS[n.type].cat === "flop") {
+          const rName = makeUniqueName(`q_${n.id}`, `q_${n.id}`);
+          regDecls.push({ nodeId: n.id, regName: rName, wireName: wName });
+        }
       }
     });
+
     const driverFor = (nodeId, pin) => {
       const w = wires.find((x) => x.toNode === nodeId && x.toPin === pin);
       return w && netOf[`${w.fromNode}:${w.fromPin}`] ? netOf[`${w.fromNode}:${w.fromPin}`] : "1'b0";
     };
+    const isWired = (nodeId, pin) => wires.some((x) => x.toNode === nodeId && x.toPin === pin);
 
-    let v = `module veltrix_circuit (\n${portNames.join(",\n")}\n);\n`;
-    if (internalWires.length) v += `  wire ${internalWires.join(", ")};\n\n`;
+    let v = `// Generated from Veltrix Simulate Logic Cells (${nodes.length} cells, ${wires.length} wires)\n`;
+    v += portDecls.length
+      ? `module veltrix_circuit (\n${portDecls.join(",\n")}\n);\n`
+      : `module veltrix_circuit ();\n`;
+
+    if (internalWires.length) v += `  wire ${internalWires.join(", ")};\n`;
+    if (regDecls.length) v += `  reg  ${regDecls.map((r) => `${r.regName} = 1'b0`).join(", ")};\n`;
+    if (internalWires.length || regDecls.length) v += `\n`;
+
+    const regMap = Object.fromEntries(regDecls.map((r) => [r.nodeId, r.regName]));
+    const assignLines = [];
+    const alwaysLines = [];
+
     nodes.forEach((n) => {
       const def = CELL_DEFS[n.type];
       if (def.isGate) {
         const a = driverFor(n.id, "A");
         const b = driverFor(n.id, "B");
-        const y = `w_${n.id}`;
+        const y = netOf[`${n.id}:Y`];
         const exprMap = {
-          AND: `${a} & ${b}`, OR: `${a} | ${b}`, NOT: `~${a}`,
-          NAND: `~(${a} & ${b})`, NOR: `~(${a} | ${b})`,
-          XOR: `${a} ^ ${b}`, XNOR: `~(${a} ^ ${b})`
+          AND: `${a} & ${b}`,
+          OR: `${a} | ${b}`,
+          NOT: `~${a}`,
+          NAND: `~(${a} & ${b})`,
+          NOR: `~(${a} | ${b})`,
+          XOR: `${a} ^ ${b}`,
+          XNOR: `~(${a} ^ ${b})`
         };
-        v += `  assign ${y} = ${exprMap[n.type]};\n`;
+        assignLines.push(`  assign ${y} = ${exprMap[n.type]};`);
       } else if (def.cat === "flop") {
-        const clk = driverFor(n.id, "CLK");
-        const rName = `reg_${n.id}`;
-        v += `  reg ${rName};\n  assign w_${n.id} = ${rName};\n`;
+        const clk = isWired(n.id, "CLK") ? driverFor(n.id, "CLK") : "clk";
+        const rName = regMap[n.id];
+        const wName = netOf[`${n.id}:Q`];
+        assignLines.push(`  assign ${wName} = ${rName};`);
         if (n.type === "DFF") {
-          v += `  always @(posedge ${clk}) ${rName} <= ${driverFor(n.id, "RST")} ? 1'b0 : ${driverFor(n.id, "D")};\n`;
+          const dSig = driverFor(n.id, "D");
+          if (isWired(n.id, "RST")) {
+            const rst = driverFor(n.id, "RST");
+            alwaysLines.push(`  always @(posedge ${clk}) begin\n    if (${rst}) ${rName} <= 1'b0;\n    else        ${rName} <= ${dSig};\n  end`);
+          } else {
+            alwaysLines.push(`  always @(posedge ${clk}) begin\n    ${rName} <= ${dSig};\n  end`);
+          }
         } else if (n.type === "TFF") {
-          v += `  always @(posedge ${clk}) ${rName} <= ${driverFor(n.id, "T")} ? ~${rName} : ${rName};\n`;
+          const tSig = driverFor(n.id, "T");
+          alwaysLines.push(`  always @(posedge ${clk}) begin\n    if (${tSig}) ${rName} <= ~${rName};\n  end`);
         } else if (n.type === "JKFF") {
-          v += `  always @(posedge ${clk}) case ({${driverFor(n.id, "J")}, ${driverFor(n.id, "K")}}) 2'b00: ${rName}<=${rName}; 2'b01: ${rName}<=1'b0; 2'b10: ${rName}<=1'b1; 2'b11: ${rName}<=~${rName}; endcase\n`;
+          const jSig = driverFor(n.id, "J");
+          const kSig = driverFor(n.id, "K");
+          alwaysLines.push(
+            `  always @(posedge ${clk}) begin\n` +
+            `    case ({${jSig}, ${kSig}})\n` +
+            `      2'b00: ${rName} <= ${rName};\n` +
+            `      2'b01: ${rName} <= 1'b0;\n` +
+            `      2'b10: ${rName} <= 1'b1;\n` +
+            `      2'b11: ${rName} <= ~${rName};\n` +
+            `    endcase\n` +
+            `  end`
+          );
         }
       }
     });
+
     outNodes.forEach((n, i) => {
       const outName = netOf[`${n.id}:in`] || `out_${i}`;
-      v += `  assign ${outName} = ${driverFor(n.id, "in")};\n`;
+      assignLines.push(`  assign ${outName} = ${driverFor(n.id, "in")};`);
     });
+
+    if (assignLines.length) v += assignLines.join("\n") + "\n";
+    if (alwaysLines.length) v += (assignLines.length ? "\n" : "") + alwaysLines.join("\n\n") + "\n";
     v += `endmodule\n`;
-    downloadTextFile("veltrix_circuit.v", v, "text/plain");
+    return v;
+  }
+
+  function updateRtlPreview() {
+    if (!rtlOutputEl) return;
+    rtlOutputEl.value = generateVerilogCode();
+    if (rtlMetaEl) {
+      const inCount = nodes.filter((n) => n.type === "INPUT" || n.type === "CLOCK").length;
+      const outCount = nodes.filter((n) => n.type === "LED").length;
+      const logicCount = nodes.length - inCount - outCount;
+      rtlMetaEl.textContent = `${inCount} inputs • ${logicCount} logic cells • ${outCount} outputs`;
+    }
+  }
+
+  function focusRtlPanel() {
+    updateRtlPreview();
+    if (rtlPanelEl) {
+      rtlPanelEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      rtlPanelEl.classList.add("lp-rtl-highlight");
+      setTimeout(() => rtlPanelEl.classList.remove("lp-rtl-highlight"), 700);
+    }
+  }
+
+  function exportVerilogCode() {
+    downloadTextFile("veltrix_circuit.v", generateVerilogCode(), "text/plain");
+  }
+
+  function getRefFlopSvg(type, stroke) {
+    const label = type === "DFF" ? "D" : type === "JKFF" ? "JK" : "T";
+    return `<svg viewBox="0 0 116 68" class="lp-gate-svg" aria-hidden="true">
+      <rect x="24" y="8" width="68" height="52" rx="7" fill="#111b2e" stroke="${stroke}" stroke-width="2"/>
+      <line x1="4" y1="22" x2="24" y2="22" stroke="${stroke}" stroke-width="2"/>
+      <line x1="4" y1="46" x2="24" y2="46" stroke="${stroke}" stroke-width="2"/>
+      <path d="M 24 40 L 32 46 L 24 52" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+      <line x1="92" y1="22" x2="112" y2="22" stroke="${stroke}" stroke-width="2"/>
+      <text x="58" y="37" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">${label}-FF</text>
+      <text x="82" y="26" fill="#4ade80" font-size="9.5" font-weight="700" text-anchor="middle">Q</text>
+    </svg>`;
+  }
+
+  function renderTruthTableReference() {
+    if (!ttReferenceEl) return;
+    const refs = [
+      { type: "AND", name: "AND Gate", cat: "Basic Gate", tagClass: "", stroke: "#38bdf8", eq: "Y = A · B", rtl: "assign y = a & b;", note: "Outputs 1 only when all inputs are 1." },
+      { type: "OR", name: "OR Gate", cat: "Basic Gate", tagClass: "", stroke: "#38bdf8", eq: "Y = A + B", rtl: "assign y = a | b;", note: "Outputs 1 when at least one input is 1." },
+      { type: "NOT", name: "NOT Gate (Inverter)", cat: "Basic Gate", tagClass: "", stroke: "#38bdf8", eq: "Y = ~A", rtl: "assign y = ~a;", note: "Complements the single input logic level." },
+      { type: "NAND", name: "NAND Gate", cat: "Universal Gate", tagClass: "amber", stroke: "#f59e0b", eq: "Y = ~(A · B)", rtl: "assign y = ~(a & b);", note: "Universal gate; outputs 0 only when both inputs are 1." },
+      { type: "NOR", name: "NOR Gate", cat: "Universal Gate", tagClass: "amber", stroke: "#f59e0b", eq: "Y = ~(A + B)", rtl: "assign y = ~(a | b);", note: "Universal gate; outputs 1 only when all inputs are 0." },
+      { type: "XOR", name: "XOR Gate", cat: "Arithmetic Gate", tagClass: "violet", stroke: "#a78bfa", eq: "Y = A ⊕ B", rtl: "assign y = a ^ b;", note: "Outputs 1 when inputs differ; used for half/full adder sum." },
+      { type: "XNOR", name: "XNOR Gate", cat: "Arithmetic Gate", tagClass: "violet", stroke: "#a78bfa", eq: "Y = ~(A ⊕ B)", rtl: "assign y = ~(a ^ b);", note: "Equivalence gate; outputs 1 when both inputs match." },
+      {
+        type: "DFF", name: "D Flip-Flop (D-FF)", cat: "Flip-Flop", tagClass: "green", stroke: "#4ade80",
+        eq: "Q+ = RST ? 0 : D (at ↑CLK)", rtl: "always @(posedge clk) q <= rst ? 0 : d;",
+        note: "Captures D on rising clock edge unless synchronous RST is 1.",
+        cols: ["CLK", "RST", "D", "Q+", "State"],
+        rows: [["↑", 0, 0, 0, "Load 0"], ["↑", 0, 1, 1, "Load 1"], ["↑", 1, "x", 0, "Reset"], ["0/1", "x", "x", "Q", "Hold"]]
+      },
+      {
+        type: "JKFF", name: "JK Flip-Flop (JK-FF)", cat: "Flip-Flop", tagClass: "green", stroke: "#4ade80",
+        eq: "Q+ = J·~Q + ~K·Q (at ↑CLK)", rtl: "case ({j, k}) ... endcase",
+        note: "Eliminates SR invalid state; J=K=1 toggles Q on rising edge.",
+        cols: ["CLK", "J", "K", "Q+", "State"],
+        rows: [["↑", 0, 0, "Q", "Hold"], ["↑", 0, 1, 0, "Reset"], ["↑", 1, 0, 1, "Set"], ["↑", 1, 1, "~Q", "Toggle"]]
+      },
+      {
+        type: "TFF", name: "T Flip-Flop (T-FF)", cat: "Flip-Flop", tagClass: "green", stroke: "#4ade80",
+        eq: "Q+ = T ⊕ Q (at ↑CLK)", rtl: "if (t) q <= ~q;",
+        note: "Inverts Q on rising clock edge when T=1; builds ripple/binary counters.",
+        cols: ["CLK", "T", "Q+", "State"],
+        rows: [["↑", 0, "Q", "Hold"], ["↑", 1, "~Q", "Toggle"], ["0/1", "x", "Q", "Hold"]]
+      }
+    ];
+
+    ttReferenceEl.innerHTML = refs.map((item) => {
+      const tt = TRUTH_TABLES[item.type];
+      const cols = item.cols || tt.cols;
+      const rows = item.rows || tt.rows;
+      const isGate = !!CELL_DEFS[item.type].isGate;
+      const symbolSvg = isGate
+        ? getGateSvg(item.type, item.stroke, "#111b2e", "#e2e8f0")
+        : getRefFlopSvg(item.type, item.stroke);
+      const thead = `<tr>${cols.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr>`;
+      const tbody = rows.map((r) => `<tr>${r.map((v) => `<td>${escapeHtml(v)}</td>`).join("")}</tr>`).join("");
+      return `
+        <article class="card lp-tt-ref-card">
+          <div class="lp-tt-ref-head">
+            <div>
+              <span class="tag ${item.tagClass}">${item.cat}</span>
+              <h3>${item.name}</h3>
+            </div>
+            <div class="lp-tt-ref-svg">${symbolSvg}</div>
+          </div>
+          <p class="lp-tt-ref-note">${item.note}</p>
+          <div class="lp-tt-ref-eq"><span>${escapeHtml(item.eq)}</span><code>${escapeHtml(item.rtl)}</code></div>
+          <table class="lp-tt-ref-table" aria-label="${item.name} truth table">
+            <thead>${thead}</thead>
+            <tbody>${tbody}</tbody>
+          </table>
+        </article>`;
+    }).join("");
   }
 
   if (exportSvgBtn) exportSvgBtn.addEventListener("click", exportSchematicSvg);
   if (exportVBtn) exportVBtn.addEventListener("click", exportVerilogCode);
+  if (genRtlBtn) genRtlBtn.addEventListener("click", focusRtlPanel);
+  if (refreshRtlBtn) refreshRtlBtn.addEventListener("click", focusRtlPanel);
+  if (downloadRtlBtn) downloadRtlBtn.addEventListener("click", exportVerilogCode);
+  if (copyRtlBtn && rtlOutputEl) {
+    copyRtlBtn.addEventListener("click", async () => {
+      const code = generateVerilogCode();
+      try {
+        await navigator.clipboard.writeText(code);
+        copyRtlBtn.textContent = "Copied!";
+        setTimeout(() => (copyRtlBtn.textContent = "Copy RTL"), 1400);
+      } catch (_) {
+        rtlOutputEl.select();
+        document.execCommand("copy");
+        copyRtlBtn.textContent = "Copied!";
+        setTimeout(() => (copyRtlBtn.textContent = "Copy RTL"), 1400);
+      }
+    });
+  }
 
   if (autoClkCheckbox) {
     autoClkCheckbox.addEventListener("change", () => {
@@ -955,5 +1147,6 @@
     ttToggleCheckbox.addEventListener("change", () => syncTtToggleUi(true));
   }
 
+  renderTruthTableReference();
   loadPreset("half_adder");
 })();

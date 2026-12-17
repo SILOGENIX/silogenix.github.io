@@ -32,6 +32,8 @@
         <a href="lint.html">Lint</a>
         <a href="cdc.html" class="active">CDC</a>
         <a href="synthesis.html">Synthesis</a>
+        <a href="timing.html">Timing</a>
+        <a href="power.html">Power</a>
         <a href="basic-ips.html">Basic IPs</a>
         <a href="interview.html">Interview Prep</a>
       </nav>
@@ -54,9 +56,10 @@
         <div class="lab-header">
           <div>
             <h2 id="cdc-heading">1-Bit Control Crossing (Unsynced Hardware)</h2>
-            <p id="cdc-desc">Pick a hardware crossing with a CDC problem, then drag or click a synchronizer to test if it fits.</p>
+            <p id="cdc-desc">Pick a single-bit or multi-bit hardware crossing with a CDC problem, then drag or click a synchronizer to test if it fits and earn a PASS mark.</p>
           </div>
           <div class="lab-controls">
+            <span class="file-chip cdc-score-chip" id="cdc-score-badge">Marks: 0 / 8 Passed</span>
             <button type="button" id="cdc-toggle-in" class="btn btn-ghost btn-sm">Toggle Input (0/1)</button>
             <button type="button" id="cdc-step-dst" class="btn btn-primary btn-sm">Step DST Clock</button>
             <button type="button" id="cdc-clear-sync" class="btn btn-ghost btn-sm">Clear Synchronizer</button>
@@ -67,22 +70,36 @@
         <div class="lp-workspace">
           <aside class="lp-palette" aria-label="CDC hardware problems and synchronizers">
             <div class="lp-group">
-              <h3>1. Hardware Scenarios</h3>
-              <button type="button" class="lp-add-btn vp-select-btn active" data-cdc="ctrl_problem">1-Bit Control Crossing</button>
+              <h3>1A. Single-Bit Hardware</h3>
+              <button type="button" class="lp-add-btn vp-select-btn active" data-cdc="ctrl_problem">1-Bit Control Level</button>
               <button type="button" class="lp-add-btn vp-select-btn" data-cdc="pulse_problem">Fast-to-Slow Pulse</button>
-              <button type="button" class="lp-add-btn vp-select-btn" data-cdc="bus_problem">Multi-Bit Data Bus</button>
               <button type="button" class="lp-add-btn vp-select-btn" data-cdc="glitch_problem">Glitchy Gate Crossing</button>
               <button type="button" class="lp-add-btn vp-select-btn" data-cdc="reset_problem">Async Reset Release</button>
             </div>
 
             <div class="lp-group">
-              <h3>2. Place Synchronizer</h3>
+              <h3>1B. Multi-Bit Hardware</h3>
+              <button type="button" class="lp-add-btn vp-select-btn" data-cdc="bus_problem">Low-Rate Bus [7:0]</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-cdc="stream_problem">Burst Stream Bus [15:0]</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-cdc="gray_problem">Multi-Bit Counter [3:0]</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-cdc="reconverge_problem">Correlated Bus Bundle</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>2A. Single-Bit Synchronizers</h3>
               <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="ff2">2-FF Synchronizer</button>
+              <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="ff3">3-FF High-MTBF Sync</button>
               <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="toggle">Toggle + Edge-Detect</button>
-              <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="mux_hold">Mux-Hold Handshake</button>
-              <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="fifo">Gray Async FIFO</button>
               <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="src_reg_ff2">SRC Reg + 2-FF Sync</button>
               <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="reset_sync">Reset Sync (AASD)</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>2B. Multi-Bit Synchronizers</h3>
+              <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="mux_hold">Mux-Hold + Req Sync</button>
+              <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="handshake">Req/Ack Handshake</button>
+              <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="fifo">Gray Async FIFO</button>
+              <button type="button" class="lp-add-btn cdc-sync-btn" draggable="true" data-place-sync="gray_enc">Gray-Code + 2-FF</button>
             </div>
           </aside>
 
@@ -128,6 +145,22 @@
             <div id="cdc-status" class="sim-status err" role="status" aria-live="polite">
               CDC violation active — place a matching synchronizer to fix it.
             </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cdc-pass-modal" class="cdc-pass-modal" role="dialog" aria-modal="true" aria-labelledby="cdc-modal-title" hidden>
+        <div class="cdc-pass-card">
+          <div class="cdc-pass-head">
+            <span class="sev-badge pass">PASS &bull; +1 MARK</span>
+            <button type="button" id="cdc-modal-close" class="lp-tt-close" aria-label="Close popup">&times;</button>
+          </div>
+          <h3 id="cdc-modal-title">Synchronizer Verified!</h3>
+          <p id="cdc-modal-body"></p>
+          <div class="cdc-pass-meta" id="cdc-modal-meta"></div>
+          <div class="cdc-pass-actions">
+            <button type="button" id="cdc-modal-next" class="btn btn-primary btn-sm">Next Hardware Scenario &rarr;</button>
+            <button type="button" id="cdc-modal-ok" class="btn btn-ghost btn-sm">Stay Here</button>
           </div>
         </div>
       </div>
@@ -403,6 +436,8 @@
         <a href="verilog-play.html">Verilog Play</a>
         <a href="lint.html">Lint</a>
         <a href="synthesis.html">Synthesis</a>
+        <a href="timing.html">Timing</a>
+        <a href="power.html">Power</a>
         <a href="basic-ips.html">Basic IPs</a>
         <a href="interview.html">Interview Prep</a>
       </div>

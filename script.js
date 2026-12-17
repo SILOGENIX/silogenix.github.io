@@ -891,7 +891,7 @@ if (rtlEditor && tbEditor && window.VeltrixVerilog) {
     });
   }
   if (resetBtn) {
-    resetBtn.addEventListener("click", () => loadPreset(presetSelect ? presetSelect.value : "full_adder"));
+    resetBtn.addEventListener("click", () => loadPreset(currentKey || "full_adder"));
   }
   if (presetSelect) {
     presetSelect.addEventListener("change", () => loadPreset(presetSelect.value));

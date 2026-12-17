@@ -32,6 +32,8 @@
         <a href="lint.html" class="active">Lint</a>
         <a href="cdc.html">CDC</a>
         <a href="synthesis.html">Synthesis</a>
+        <a href="timing.html">Timing</a>
+        <a href="power.html">Power</a>
         <a href="basic-ips.html">Basic IPs</a>
         <a href="interview.html">Interview Prep</a>
       </nav>
@@ -82,6 +84,12 @@
               <button type="button" class="lp-add-btn vp-select-btn" data-lint="sens_list">Incomplete Sensitivity</button>
               <button type="button" class="lp-add-btn vp-select-btn" data-lint="multi_driver">Multi-Driven Signal</button>
               <button type="button" class="lp-add-btn vp-select-btn" data-lint="all_lint">All-Rules Lint Lab</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>Fatal Categories</h3>
+              <button type="button" class="lp-add-btn vp-select-btn" data-lint="comb_loop">Comb Feedback Loop</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-lint="fatal_struct">Unsynthesizable / Structural</button>
             </div>
           </aside>
 
@@ -135,7 +143,8 @@
 
         <div class="toolbar">
           <div class="filter-group" role="tablist" aria-label="Filter lint rules by severity">
-            <button type="button" class="filter-btn active" data-lint-sev="all">All Rules (7)</button>
+            <button type="button" class="filter-btn active" data-lint-sev="all">All Rules (10)</button>
+            <button type="button" class="filter-btn" data-lint-sev="FATAL">Fatal Only</button>
             <button type="button" class="filter-btn" data-lint-sev="ERR">Errors Only</button>
             <button type="button" class="filter-btn" data-lint-sev="WARN">Warnings Only</button>
           </div>
@@ -219,6 +228,123 @@
             <div class="formula-box">// Fixed: wildcard sensitivity&#10;always @(*) y = a &amp; b;</div>
             <a class="card-cta" href="#lint-heading" data-lint-load="sens_list">Test in RTL Lab &rarr;</a>
           </article>
+
+          <article class="card" data-rule-sev="FATAL">
+            <span class="sev-badge fatal" style="align-self:flex-start;margin-bottom:0.55rem;">LINT-FAT-01 &bull; FATAL</span>
+            <h3>Combinational Zero-Delay Feedback Loop</h3>
+            <p>
+              <strong>Why it fails signoff:</strong> When continuous <code>assign</code> or combinational signals feed back into themselves without a flip-flop, the circuit oscillates with zero delay, hangs event-driven simulators, and breaks STA timing paths.
+            </p>
+            <div class="formula-box">// Fatal: ring feedback loop&#10;assign a = b &amp; en; assign b = a | sel;</div>
+            <div class="formula-box">// Fixed: break loop with a flop&#10;always @(posedge clk) q &lt;= a | sel;</div>
+            <a class="card-cta" href="#lint-heading" data-lint-load="comb_loop">Test in RTL Lab &rarr;</a>
+          </article>
+
+          <article class="card" data-rule-sev="FATAL">
+            <span class="sev-badge fatal" style="align-self:flex-start;margin-bottom:0.55rem;">LINT-FAT-02 &bull; FATAL</span>
+            <h3>Unsynthesizable Constructs in RTL (<code>#delay</code> / <code>initial</code> / <code>$stop</code>)</h3>
+            <p>
+              <strong>Why it fails signoff:</strong> Delay controls (<code>#10</code>), testbench tasks (<code>$finish</code>, <code>$display</code>), and non-reset <code>initial</code> blocks cannot map to ASIC standard cells and abort synthesis/elaboration signoff.
+            </p>
+            <div class="formula-box">// Fatal: time delay in design RTL&#10;always @(posedge clk) #5 q &lt;= d;</div>
+            <div class="formula-box">// Fixed: pure synthesizable edge&#10;always @(posedge clk) q &lt;= d;</div>
+            <a class="card-cta" href="#lint-heading" data-lint-load="fatal_struct">Test in RTL Lab &rarr;</a>
+          </article>
+
+          <article class="card" data-rule-sev="FATAL">
+            <span class="sev-badge fatal" style="align-self:flex-start;margin-bottom:0.55rem;">LINT-FAT-03 &bull; FATAL</span>
+            <h3>Structural / Elaboration Break (Mixed Clocks, Unbalanced Blocks, Missing Wrapper)</h3>
+            <p>
+              <strong>Why it fails signoff:</strong> Missing <code>module</code>/<code>endmodule</code>, unmatched <code>begin</code>/<code>end</code> or <code>case</code>/<code>endcase</code>, or multiple clock edges (<code>posedge clk1 or posedge clk2</code>) prevent elaboration from building a valid netlist.
+            </p>
+            <div class="formula-box">// Fatal: dual clocks on one flop&#10;always @(posedge clk1 or posedge clk2) q &lt;= d;</div>
+            <div class="formula-box">// Fixed: single clock + async reset&#10;always @(posedge clk1 or negedge rst_n) ...</div>
+            <a class="card-cta" href="#lint-heading" data-lint-load="fatal_struct">Test in RTL Lab &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="spyglass-lint">
+      <div class="container">
+        <div class="section-head">
+          <h2>Synopsys SpyGlass Lint: Input Files, Output Files &amp; Report Categories</h2>
+          <p>Industry-standard ASIC/SoC RTL lint flow inputs, generated artifacts, and severity report breakdown used before synthesis and CDC signoff.</p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 1.25rem;">
+          <article class="card">
+            <span class="tag">Inputs Required</span>
+            <h3>SpyGlass Lint Input Files</h3>
+            <table class="mini-table" style="text-align:left;">
+              <thead><tr><th>Input File</th><th>Purpose &amp; Contents</th></tr></thead>
+              <tbody>
+                <tr><td><code>*.v / *.sv / *.vhd</code></td><td>Synthesizable RTL source files under check (top module and sub-blocks).</td></tr>
+                <tr><td><code>flist.f / rtl.f</code></td><td>Ordered RTL filelist plus <code>+incdir+</code> header paths and <code>+define+</code> macros.</td></tr>
+                <tr><td><code>project.prj</code></td><td>SpyGlass project Tcl setting top module, methodology, goals (<code>lint/lint_rtl</code>), and compile flags.</td></tr>
+                <tr><td><code>design.sgdc</code></td><td>SpyGlass Design Constraints: clocks, resets, constants (<code>set_case_analysis</code>), and blackbox attributes.</td></tr>
+                <tr><td><code>waivers.awl / .swl</code></td><td>Approved violation waiver file suppressing reviewed false positives with justification tags.</td></tr>
+                <tr><td><code>stdcell.lib / macro.db</code></td><td>Liberty/blackbox timing &amp; pin-direction models for instantiated SRAMs, PLLs, or hard IPs.</td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card">
+            <span class="tag green">Outputs Generated</span>
+            <h3>SpyGlass Lint Output Files</h3>
+            <table class="mini-table" style="text-align:left;">
+              <thead><tr><th>Output File</th><th>Contents &amp; Signoff Use</th></tr></thead>
+              <tbody>
+                <tr><td><code>moresimple.rpt</code></td><td>Master violation report listing Rule ID, Severity, File:Line, and message for every hit.</td></tr>
+                <tr><td><code>dashboard.rpt</code></td><td>Goal-level pass/fail scorecard with total counts per severity and waiver percentage.</td></tr>
+                <tr><td><code>SignalUsageReport.rpt</code></td><td>Full audit of undriven inputs, unused wires/regs, floating pins, and tied constants.</td></tr>
+                <tr><td><code>WaiverReport.rpt</code></td><td>Tracks every waived violation, author/reason comment, and unused/stale waivers.</td></tr>
+                <tr><td><code>elab_summary.rpt</code></td><td>Elaborated module hierarchy, parameter overrides, and blackbox/unresolved instances.</td></tr>
+                <tr><td><code>spyglass.log</code></td><td>Complete batch execution transcript covering RTL read, compilation, goal runs, and fatal aborts.</td></tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+
+        <div class="card">
+          <span class="tag amber" style="align-self:flex-start;margin-bottom:0.55rem;">Report Categories</span>
+          <h3>SpyGlass Lint Report &amp; Severity Categories</h3>
+          <table class="mini-table" style="text-align:left;">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Example Rules / Checks</th>
+                <th>Primary Report File</th>
+                <th>Signoff Action &amp; Hardware Impact</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="sev-badge fatal">FATAL</span></td>
+                <td>Syntax/parse breaks, elaboration failures, unresolved port mismatch, comb loops, duplicate module defs</td>
+                <td><code>elab_summary.rpt</code>, <code>spyglass.log</code></td>
+                <td>Halts/invalidates lint run immediately; must fix before any downstream lint or synthesis checks are trusted.</td>
+              </tr>
+              <tr>
+                <td><span class="sev-badge err">ERROR</span></td>
+                <td>Blocking <code>=</code> in flops, inferred latches (<code>InferLatch</code>), multi-drivers (<code>W415</code>), synthesis blockers (<code>SYNTH_*</code>)</td>
+                <td><code>moresimple.rpt</code>, <code>dashboard.rpt</code></td>
+                <td>Blocks RTL freeze/handoff; causes hardware races, unwanted latches, or bus contention in silicon.</td>
+              </tr>
+              <tr>
+                <td><span class="sev-badge warn">WARNING</span></td>
+                <td>Width mismatches (<code>W116</code>), missing <code>case default</code> (<code>W71</code>), unused signals (<code>W240</code>), incomplete sensitivity (<code>W120</code>)</td>
+                <td><code>moresimple.rpt</code>, <code>SignalUsageReport.rpt</code></td>
+                <td>Must either fix in RTL or document a peer-reviewed waiver before tape-out / milestone signoff.</td>
+              </tr>
+              <tr>
+                <td><span class="sev-badge pass">INFO / WAIVED</span></td>
+                <td>Coding style conventions, dead-code notes, and approved <code>waive -rule</code> exceptions</td>
+                <td><code>WaiverReport.rpt</code>, <code>moresimple_turbo.rpt</code></td>
+                <td>Informational guidance and audited waivers reviewed during RTL quality checklists.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -233,6 +359,8 @@
         <a href="verilog-play.html">Verilog Play</a>
         <a href="cdc.html">CDC</a>
         <a href="synthesis.html">Synthesis</a>
+        <a href="timing.html">Timing</a>
+        <a href="power.html">Power</a>
         <a href="basic-ips.html">Basic IPs</a>
         <a href="interview.html">Interview Prep</a>
       </div>

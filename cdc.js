@@ -1,5 +1,6 @@
 /**
- * Veltrix CDC — Interactive CDC problem + synchronizer placement play lab.
+ * Veltrix CDC — Interactive multi-category (Single-Bit & Multi-Bit) CDC
+ * problem + synchronizer placement lab with pass marks & auto-popup feedback.
  */
 (function () {
   "use strict";
@@ -14,6 +15,7 @@
   const descEl = document.getElementById("cdc-desc");
   const badgeEl = document.getElementById("cdc-badge");
   const placedChipEl = document.getElementById("cdc-placed-chip");
+  const scoreBadgeEl = document.getElementById("cdc-score-badge");
   const simStateEl = document.getElementById("cdc-sim-state");
   const statusEl = document.getElementById("cdc-status");
   const dropSlotEl = document.getElementById("cdc-drop-slot");
@@ -25,39 +27,65 @@
   const syncBtns = document.querySelectorAll("[data-place-sync]");
   const jumpLinks = document.querySelectorAll("[data-cdc-jump]");
 
+  const modalEl = document.getElementById("cdc-pass-modal");
+  const modalCloseBtn = document.getElementById("cdc-modal-close");
+  const modalOkBtn = document.getElementById("cdc-modal-ok");
+  const modalNextBtn = document.getElementById("cdc-modal-next");
+  const modalTitleEl = document.getElementById("cdc-modal-title");
+  const modalBodyEl = document.getElementById("cdc-modal-body");
+  const modalMetaEl = document.getElementById("cdc-modal-meta");
+
   const SYNC_NAMES = {
     none: "No Synchronizer",
     ff2: "2-FF Synchronizer",
+    ff3: "3-FF High-MTBF Sync",
     toggle: "Toggle + Edge-Detect",
-    mux_hold: "Mux-Hold Handshake",
-    fifo: "Gray Async FIFO",
     src_reg_ff2: "SRC Reg + 2-FF Sync",
-    reset_sync: "Reset Sync (AASD)"
+    reset_sync: "Reset Sync (AASD)",
+    mux_hold: "Mux-Hold + Req Sync",
+    handshake: "Req/Ack Handshake",
+    fifo: "Gray Async FIFO",
+    gray_enc: "Gray-Code + 2-FF"
   };
+
+  const SCENARIO_ORDER = [
+    "ctrl_problem",
+    "pulse_problem",
+    "glitch_problem",
+    "reset_problem",
+    "bus_problem",
+    "stream_problem",
+    "gray_problem",
+    "reconverge_problem"
+  ];
 
   const SCENARIOS = {
     ctrl_problem: {
-      title: "1-Bit Control Crossing (Unsynced Hardware)",
-      desc: "Single-bit enable/flag leaves 100 MHz domain and feeds 150 MHz domain with no synchronizer.",
+      cat: "Single-Bit Control",
+      title: "1-Bit Control Level Crossing (Unsynced Hardware)",
+      desc: "Single-bit steady level leaves 100 MHz domain and feeds 150 MHz domain directly without a synchronizer.",
       srcMHz: 100,
       dstMHz: 150,
       srcLabel: "CTRL_1B",
-      problemTitle: "Metastability Risk on Direct Crossing",
-      problemDesc: "Because clk_src (100 MHz) and clk_dst (150 MHz) are asynchronous, dst_ff can sample ctrl_1b during setup/hold transition and go metastable.",
-      validSyncs: ["ff2", "src_reg_ff2"],
+      problemTitle: "Metastability Risk on Direct 1-Bit Crossing",
+      problemDesc: "Because clk_src (100 MHz) and clk_dst (150 MHz) are asynchronous, dst_ff can violate setup/hold timing and go metastable.",
+      validSyncs: ["ff2", "ff3", "src_reg_ff2"],
       fitMessages: {
-        ff2: "Fits properly! A 2-FF synchronizer isolates metastability in FF1 and delivers a clean 1-bit level signal to DST FF.",
-        src_reg_ff2: "Fits properly! Adding a source flop + 2-FF synchronizer safely crosses the 1-bit control signal.",
-        toggle: "Overkill / edge-only: Toggle + Edge-Detect turns a steady level into a 1-cycle pulse; use a 2-FF Synchronizer for level control signals.",
-        fifo: "Overkill: An Async FIFO is designed for multi-bit data streams rather than a single control bit.",
-        mux_hold: "Overkill: Mux-Hold is meant for multi-bit buses; a lightweight 2-FF Synchronizer fits best here.",
-        reset_sync: "Mismatch: A reset synchronizer holds reset behavior, not a general data/control flag."
+        ff2: "PASS! A 2-FF Synchronizer isolates metastability in FF1 and delivers a clean 1-bit level signal to DST FF (2-cycle latency).",
+        ff3: "PASS! A 3-FF Synchronizer provides even higher MTBF for high-frequency or noise-critical 1-bit level crossings (3-cycle latency).",
+        src_reg_ff2: "PASS! SRC Reg + 2-FF cleanly registers the source bit and safely crosses the clock domain.",
+        toggle: "Mismatch: Toggle + Edge-Detect converts steady levels into single-cycle pulses; use a 2-FF or 3-FF Synchronizer.",
+        mux_hold: "Overkill: Mux-Hold is for multi-bit buses rather than a single 1-bit level.",
+        handshake: "Overkill: 4-phase Req/Ack adds heavy latency for a simple 1-bit control bit.",
+        fifo: "Overkill: An Async FIFO is intended for continuous multi-bit data streams.",
+        gray_enc: "Mismatch: Gray encoding is for multi-bit contiguous counters/pointers, not a 1-bit flag.",
+        reset_sync: "Mismatch: Reset Synchronizers (AASD) are built for reset assertion/de-assertion trees."
       },
       rtlBroken: `// BROKEN HARDWARE: Direct 1-bit crossing across async clocks
 always @(posedge clk_dst) begin
   dst_ctrl <= src_ctrl; // Metastability violation!
 end`,
-      rtlFixed: `// FIXED WITH 2-FF SYNCHRONIZER:
+      rtlFixed: `// FIXED WITH 2-FF / 3-FF SYNCHRONIZER:
 always @(posedge clk_dst or negedge rst_n) begin
   if (!rst_n) sync_ff <= 2'b00;
   else        sync_ff <= {sync_ff[0], src_ctrl};
@@ -65,72 +93,55 @@ end
 assign dst_ctrl = sync_ff[1];`
     },
     pulse_problem: {
+      cat: "Single-Bit Pulse",
       title: "Fast-to-Slow Pulse Crossing (250 -> 80 MHz)",
       desc: "A 1-cycle pulse in a fast 250 MHz clock domain crosses into a slower 80 MHz domain.",
       srcMHz: 250,
       dstMHz: 80,
       srcLabel: "PULSE_1B",
       problemTitle: "Fast Pulse Dropped by Slower Destination Clock",
-      problemDesc: "A 4 ns pulse (250 MHz) is narrower than the 12.5 ns destination period (80 MHz). Even a standard 2-FF synchronizer can miss pulses that rise and fall between DST clock edges.",
+      problemDesc: "A 4 ns pulse (250 MHz) is narrower than the 12.5 ns destination period (80 MHz). A standard 2-FF synchronizer drops pulses falling between DST clock edges.",
       validSyncs: ["toggle"],
       fitMessages: {
-        toggle: "Fits properly! Toggle FF stretches the fast pulse into a steady level change, syncs via 2-FF, and XOR edge-detect recovers a clean 1-cycle DST pulse.",
-        ff2: "Does NOT fit reliably: A plain 2-FF synchronizer will drop narrow 250 MHz pulses between 80 MHz clock edges.",
-        src_reg_ff2: "Does NOT fit reliably: SRC pulse is still narrower than the 80 MHz destination period.",
-        fifo: "Overkill for a 1-bit pulse event—use Toggle + Edge-Detect.",
-        mux_hold: "Requires req/ack round-trip; Toggle + Edge-Detect fits single-bit pulses cleanly.",
-        reset_sync: "Mismatch: Reset synchronizers do not preserve pulse events."
+        toggle: "PASS! Toggle FF converts each narrow pulse into a persistent level flip, 2-FF syncs it cleanly, and XOR edge-detect outputs a 1-cycle DST pulse.",
+        ff2: "Does NOT fit: A plain 2-FF synchronizer will miss narrow 250 MHz pulses between 80 MHz clock edges.",
+        ff3: "Does NOT fit: Adding a 3rd FF improves MTBF but still misses fast pulses shorter than CLK_DST.",
+        src_reg_ff2: "Does NOT fit: SRC pulse width is still narrower than the 80 MHz destination period.",
+        fifo: "Overkill for a single-bit pulse event—use Toggle + Edge-Detect.",
+        mux_hold: "Mismatch: Mux-Hold holds multi-bit data buses with req/ack.",
+        handshake: "Overkill unless rate-limiting acknowledges are needed; Toggle + Edge-Detect handles single-bit pulse sync cleanly.",
+        gray_enc: "Mismatch: Gray code applies to multi-bit sequential counters.",
+        reset_sync: "Mismatch: Reset synchronizers do not transmit pulse events."
       },
       rtlBroken: `// BROKEN HARDWARE: Fast 250 MHz pulse into 80 MHz domain
 always @(posedge clk_dst) begin
-  sync_ff <= {sync_ff[0], fast_pulse}; // Can miss fast_pulse!
+  sync_ff <= {sync_ff[0], fast_pulse}; // Can drop fast_pulse!
 end`,
       rtlFixed: `// FIXED WITH TOGGLE + EDGE-DETECT SYNCHRONIZER:
 always @(posedge clk_src) if (fast_pulse) tog <= ~tog;
 always @(posedge clk_dst) sync <= {sync[1:0], tog};
 assign dst_pulse = sync[2] ^ sync[1];`
     },
-    bus_problem: {
-      title: "Multi-Bit Data Bus [7:0] Crossing",
-      desc: "An 8-bit binary bus crosses directly from 200 MHz to 125 MHz.",
-      srcMHz: 200,
-      dstMHz: 125,
-      srcLabel: "DATA[7:0]",
-      problemTitle: "Multi-Bit Skew & Data Corruption",
-      problemDesc: "Individual wires of an 8-bit bus have different delays and metastability resolution times. Sampling across async clocks captures torn words (mix of old and new bits).",
-      validSyncs: ["fifo", "mux_hold"],
-      fitMessages: {
-        fifo: "Fits properly! Gray-coded pointers ensure only 1 pointer bit changes per step while data[7:0] stays stationary in dual-port FIFO RAM.",
-        mux_hold: "Fits properly! Holding data[7:0] stable until a 2-FF synchronized req enables dst_reg prevents any bit skew.",
-        ff2: "Does NOT fit! Putting independent 2-FF synchronizers on each bit still causes +/- 1 cycle bit-skew across the bus.",
-        src_reg_ff2: "Does NOT fit! Parallel 2-FF chains per bit still suffer multi-bit coherency skew.",
-        toggle: "Does NOT fit! Toggle sync only handles single-bit pulses, not an 8-bit data bus.",
-        reset_sync: "Mismatch: Reset synchronizers cannot transfer multi-bit data."
-      },
-      rtlBroken: `// BROKEN HARDWARE: 8-bit bus sampled across async clocks
-always @(posedge clk_dst) begin
-  dst_bus <= src_bus; // Bits skew -> corrupted data!
-end`,
-      rtlFixed: `// FIXED WITH GRAY-CODED ASYNC FIFO (OR MUX-HOLD):
-assign wptr_gray = wptr_bin ^ (wptr_bin >> 1);
-always @(posedge clk_dst) wptr_sync <= {wptr_sync[0], wptr_gray};`
-    },
     glitch_problem: {
+      cat: "Single-Bit Glitch Guard",
       title: "Combinational Gate Before CDC Crossing",
       desc: "An AND gate combines two source signals right before crossing into clk_dst.",
       srcMHz: 120,
       dstMHz: 100,
       srcLabel: "A & B",
       problemTitle: "Combinational Glitch Hazard Before Synchronizer",
-      problemDesc: "Combinational logic (A & B) before a clock-domain boundary can produce narrow transient glitches when A and B toggle slightly apart—and the synchronizer may latch the glitch.",
+      problemDesc: "Combinational logic (A & B) directly before a CDC boundary can produce narrow glitches when inputs skew—and a bare 2-FF synchronizer can latch the glitch.",
       validSyncs: ["src_reg_ff2"],
       fitMessages: {
-        src_reg_ff2: "Fits properly! Registering (A & B) in CLK_SRC first filters out glitches before the clean signal enters the 2-FF synchronizer.",
-        ff2: "Does NOT fully fit! A 2-FF synchronizer alone can still sample combinational glitches from the upstream AND gate.",
-        toggle: "Unsafe without registering first: Upstream gate glitches can falsely flip the toggle flop.",
-        fifo: "Wrong fix: First register the combinational signal in CLK_SRC before crossing.",
-        mux_hold: "Wrong fix: Control/glitch paths should be registered in CLK_SRC then 2-FF synced.",
-        reset_sync: "Mismatch: This is a combinational data/control glitch, not a reset line."
+        src_reg_ff2: "PASS! Launching from a CLK_SRC register filters all combinational glitches before the signal enters the 2-FF synchronizer.",
+        ff2: "Does NOT fit safely: A bare 2-FF synchronizer can still capture combinational glitches from the upstream AND gate.",
+        ff3: "Does NOT fit safely: Glitch filtering must happen with a launch flip-flop in CLK_SRC before crossing.",
+        toggle: "Unsafe: Upstream gate glitches can spuriously flip the toggle flop.",
+        fifo: "Wrong fix: Register the combinational output in CLK_SRC before synchronizing.",
+        mux_hold: "Wrong fix: Register the control signal in CLK_SRC and 2-FF sync it.",
+        handshake: "Wrong fix: Register the combinational path cleanly in CLK_SRC first.",
+        gray_enc: "Mismatch: Not a multi-bit binary counter.",
+        reset_sync: "Mismatch: Not an asynchronous reset tree."
       },
       rtlBroken: `// BROKEN HARDWARE: Combinational gate feeds async boundary
 assign src_glitchy = sig_a & sig_b; // Glitches before crossing!
@@ -140,44 +151,162 @@ always @(posedge clk_src) src_clean <= sig_a & sig_b; // Glitch-free
 always @(posedge clk_dst) sync <= {sync[0], src_clean};`
     },
     reset_problem: {
+      cat: "Single-Bit Reset Tree",
       title: "Asynchronous Reset Release (RDC)",
       desc: "An external async reset feeds destination registers directly without synchronized de-assertion.",
       srcMHz: 100,
       dstMHz: 100,
       srcLabel: "ASYNC_RST",
       problemTitle: "Reset Recovery / Removal Violation",
-      problemDesc: "If async_rst_n de-asserts near a clk_dst rising edge, half the chip's flops can exit reset one cycle before the rest, corrupting FSM state.",
+      problemDesc: "When async_rst_n releases near a clk_dst rising edge, some flops exit reset one cycle before others, corrupting state machines.",
       validSyncs: ["reset_sync"],
       fitMessages: {
-        reset_sync: "Fits properly! Async-Assert / Sync-Deassert forces immediate reset entry while releasing reset cleanly aligned to clk_dst.",
-        ff2: "Partial / risky: A normal data 2-FF without async preset/clear cannot reset the chip when clk_dst is stopped.",
-        toggle: "Does NOT fit: Reset lines need Async-Assert / Sync-Deassert (AASD), not edge-toggle pulses.",
-        fifo: "Mismatch: Async FIFOs transfer data words, not global reset trees.",
-        mux_hold: "Mismatch: Reset distribution requires an AASD reset synchronizer.",
-        src_reg_ff2: "Does NOT fit: Normal synchronous flops cannot assert reset asynchronously."
+        reset_sync: "PASS! Async-Assert / Sync-Deassert (AASD) asserts reset immediately (even if CLK_DST stops) and releases cleanly aligned to CLK_DST.",
+        ff2: "Risky: A standard data 2-FF cannot assert reset asynchronously if clocks are gated.",
+        ff3: "Risky: Standard synchronous flops require active clock edges to assert reset.",
+        toggle: "Does NOT fit: Reset distribution requires AASD behavior, not edge toggles.",
+        src_reg_ff2: "Does NOT fit: Asynchronous chip reset cannot rely on source clock launch.",
+        mux_hold: "Mismatch: Mux-Hold synchronizes multi-bit data buses.",
+        handshake: "Mismatch: Req/Ack cannot drive asynchronous reset trees.",
+        fifo: "Mismatch: FIFOs transfer data words, not reset de-assertion.",
+        gray_enc: "Mismatch: Not a counter crossing."
       },
       rtlBroken: `// BROKEN HARDWARE: Unsynchronized async reset release
 always @(posedge clk_dst or negedge async_rst_n) begin
-  if (!async_rst_n) q <= 1'b0; // De-assertion violates recovery timing!
+  if (!async_rst_n) q <= 1'b0; // Recovery timing hazard!
 end`,
       rtlFixed: `// FIXED WITH RESET SYNCHRONIZER (AASD):
 always @(posedge clk_dst or negedge async_rst_n) begin
   if (!async_rst_n) rst_sync <= 2'b00;
   else              rst_sync <= {rst_sync[0], 1'b1};
 end`
+    },
+    bus_problem: {
+      cat: "Multi-Bit Low-Rate Bus",
+      title: "Multi-Bit Data Bus [7:0] (Config / Low-Rate)",
+      desc: "An occasional 8-bit configuration or packet bus crosses from 200 MHz to 125 MHz.",
+      srcMHz: 200,
+      dstMHz: 125,
+      srcLabel: "BUS[7:0]",
+      problemTitle: "Multi-Bit Bus Coherency Skew",
+      problemDesc: "Sampling 8 parallel bits directly or with independent per-bit 2-FF chains can capture mixed old/new bits on clock edges, corrupting the word.",
+      validSyncs: ["mux_hold", "handshake", "fifo"],
+      fitMessages: {
+        mux_hold: "PASS! Mux-Hold keeps BUS[7:0] stable while a 2-FF synchronized enable/req safely latches all 8 bits coherently in DST_REG.",
+        handshake: "PASS! 4-phase Req/Ack handshake holds BUS[7:0] stationary until DST acknowledges coherent capture.",
+        fifo: "PASS! A Gray Async FIFO safely transfers multi-bit buses too (higher SRAM cost if data rate is low).",
+        ff2: "Does NOT fit! Independent 2-FF chains on each bit still exhibit +/- 1 cycle bit-skew.",
+        ff3: "Does NOT fit! Parallel 3-FF chains per bit still break multi-bit word coherency.",
+        src_reg_ff2: "Does NOT fit! Still suffers independent per-bit arrival skew at DST.",
+        toggle: "Does NOT fit! Single-bit pulse sync cannot guarantee 8-bit bus coherency.",
+        gray_enc: "Risky: Arbitrary 8-bit data changes multiple bits per transaction (not +/-1 steps), so Gray encoding does not apply.",
+        reset_sync: "Mismatch: Not a reset tree."
+      },
+      rtlBroken: `// BROKEN HARDWARE: 8-bit bus sampled across async clocks
+always @(posedge clk_dst) begin
+  dst_bus <= src_bus; // Bit skew corrupts word!
+end`,
+      rtlFixed: `// FIXED WITH MUX-HOLD SYNCHRONIZER:
+always @(posedge clk_dst) begin
+  sync_en <= {sync_en[0], src_req};
+  if (sync_en[1]) dst_bus <= src_bus; // Held stable!
+end`
+    },
+    stream_problem: {
+      cat: "Multi-Bit Burst Stream",
+      title: "High-Throughput Packet Stream [15:0]",
+      desc: "Continuous every-cycle 16-bit streaming words cross from 250 MHz to 180 MHz.",
+      srcMHz: 250,
+      dstMHz: 180,
+      srcLabel: "PKT[15:0]",
+      problemTitle: "High-Rate Multi-Bit Data Loss & Overrun",
+      problemDesc: "Data updates every source cycle at 250 MHz. Multi-cycle handshakes throttle throughput too severely, and bare 2-FF syncs tear words apart.",
+      validSyncs: ["fifo"],
+      fitMessages: {
+        fifo: "PASS! A Dual-Port Gray Async FIFO buffers full-rate bursts in SRAM while synchronizing only Gray-coded read/write pointers.",
+        mux_hold: "Too slow for bursts: Mux-Hold cannot accept new data every cycle while holding for 2–3 DST cycles.",
+        handshake: "Too slow for continuous streaming: Req/Ack stalls 4–6 cycles per word.",
+        ff2: "FAILS data coherency: Individual 2-FF per bit corrupts 16-bit packet words.",
+        ff3: "FAILS data coherency: Multi-bit words cannot cross via raw multi-FF chains.",
+        src_reg_ff2: "FAILS data coherency: Parallel bits still skew across clock boundaries.",
+        toggle: "Does NOT fit: Single-bit pulse sync only.",
+        gray_enc: "Does NOT fit: Arbitrary 16-bit payloads are non-sequential values (cannot use +/-1 Gray code).",
+        reset_sync: "Mismatch: Not a reset line."
+      },
+      rtlBroken: `// BROKEN HARDWARE: Unbuffered 16-bit stream across async clocks
+always @(posedge clk_dst) begin
+  dst_pkt <= src_pkt; // Torn packets + dropped words!
+end`,
+      rtlFixed: `// FIXED WITH GRAY-CODED ASYNC FIFO:
+assign wptr_gray = wptr_bin ^ (wptr_bin >> 1);
+always @(posedge clk_dst) wptr_sync <= {wptr_sync[0], wptr_gray};`
+    },
+    gray_problem: {
+      cat: "Multi-Bit Counter",
+      title: "Multi-Bit Sequential Counter / Pointer [3:0]",
+      desc: "A 4-bit binary counter (0111 -> 1000) crosses between independent clock domains.",
+      srcMHz: 160,
+      dstMHz: 110,
+      srcLabel: "CNT[3:0]",
+      problemTitle: "Binary Counter Multi-Bit Transition Skew",
+      problemDesc: "When binary 0111 increments to 1000, all 4 bits change simultaneously. Sampling across async clocks can latch false intermediate jumps like 1111 or 0000.",
+      validSyncs: ["gray_enc", "fifo"],
+      fitMessages: {
+        gray_enc: "PASS! Converting the counter to Gray code guarantees at most 1 bit flips per count step, eliminating multi-bit skew across 2-FF sync.",
+        fifo: "PASS! Async FIFOs internally use this exact Gray-Code + 2-FF pointer technique.",
+        ff2: "FAILS on binary count: All 4 binary bits toggle on 0111->1000, causing invalid sampled counts.",
+        ff3: "FAILS on binary count: Adding a 3rd FF does not prevent 4-bit skew across bits.",
+        src_reg_ff2: "FAILS on binary count: Still sends multi-bit binary transitions across the boundary.",
+        toggle: "Does NOT fit a 4-bit counter bus.",
+        mux_hold: "Works only if counter freezes during handshake; Gray-Code + 2-FF runs at full speed with zero stall!",
+        handshake: "Unnecessary stall overhead for a monotonic counter.",
+        reset_sync: "Mismatch: Not a reset tree."
+      },
+      rtlBroken: `// BROKEN HARDWARE: Binary counter sampled across async clocks
+always @(posedge clk_dst) begin
+  dst_cnt <= {src_cnt}; // 0111->1000 can latch 1111 or 0000!
+end`,
+      rtlFixed: `// FIXED WITH GRAY-CODE CONVERSION + 2-FF SYNC:
+assign cnt_gray = cnt_bin ^ (cnt_bin >> 1); // 1-bit changes!
+always @(posedge clk_dst) cnt_sync <= {cnt_sync[0], cnt_gray};`
+    },
+    reconverge_problem: {
+      cat: "Multi-Bit Reconvergence",
+      title: "Correlated Bus Bundle (Handshake / Reconvergence)",
+      desc: "Paired address + valid/status fields cross together and must stay correlated at destination.",
+      srcMHz: 140,
+      dstMHz: 95,
+      srcLabel: "REQ+BUS",
+      problemTitle: "Reconvergence & Split-Path Skew Corruption",
+      problemDesc: "Synchronizing correlated control+data fields on independent 2-FF chains lets one path resolve a cycle earlier than the other, corrupting downstream logic.",
+      validSyncs: ["handshake", "mux_hold", "fifo"],
+      fitMessages: {
+        handshake: "PASS! A closed-loop Req/Ack handshake holds the entire correlated bundle steady until DST acknowledges unified capture.",
+        mux_hold: "PASS! Mux-Hold gates the entire correlated bundle using one synchronized enable.",
+        fifo: "PASS! Packing the correlated bundle into one wide Async FIFO entry preserves atomicity.",
+        ff2: "FAILS coherency: Separate 2-FF paths suffer +/- 1 cycle reconvergence skew.",
+        ff3: "FAILS coherency: Separate 3-FF paths still diverge by 1 clock cycle on metastability events.",
+        src_reg_ff2: "FAILS coherency: Split synchronizers can still arrive on different DST cycles.",
+        toggle: "Does NOT preserve multi-bit correlated bus payloads.",
+        gray_enc: "Does NOT fit non-monotonic bundled data.",
+        reset_sync: "Mismatch: Not an asynchronous reset line."
+      },
+      rtlBroken: `// BROKEN HARDWARE: Split 2-FF syncs reconverge in DST logic
+assign err = (sync_vld != sync_cmd); // Reconvergence skew hazard!`,
+      rtlFixed: `// FIXED WITH REQ/ACK HANDSHAKE (CORRELATED BUNDLE):
+always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
     }
   };
 
-  // Alias jumps from lower diagram cards to the matching scenario
   const JUMP_ALIAS = {
     unsynced: { scenario: "ctrl_problem", sync: "none" },
     multibit_bug: { scenario: "bus_problem", sync: "none" },
     comb_glitch: { scenario: "glitch_problem", sync: "none" },
-    reconverge: { scenario: "bus_problem", sync: "ff2" },
+    reconverge: { scenario: "reconverge_problem", sync: "none" },
     two_ff: { scenario: "ctrl_problem", sync: "ff2" },
     pulse_sync: { scenario: "pulse_problem", sync: "toggle" },
     mux_hold: { scenario: "bus_problem", sync: "mux_hold" },
-    async_fifo: { scenario: "bus_problem", sync: "fifo" },
+    async_fifo: { scenario: "stream_problem", sync: "fifo" },
     rdc: { scenario: "reset_problem", sync: "reset_sync" }
   };
 
@@ -187,6 +316,30 @@ end`
   let simStage1 = 0;
   let simStage2 = 0;
   let simDstVal = 0;
+  const passedScenarios = new Set();
+
+  function updateMarksUi() {
+    if (scoreBadgeEl) {
+      scoreBadgeEl.textContent = `Marks: ${passedScenarios.size} / ${SCENARIO_ORDER.length} Passed`;
+    }
+    scenarioBtns.forEach((btn) => {
+      btn.classList.toggle("cdc-passed", passedScenarios.has(btn.dataset.cdc));
+    });
+  }
+
+  function showPassPopup(sc, syncKey) {
+    if (!modalEl) return;
+    if (modalTitleEl) modalTitleEl.textContent = `${SYNC_NAMES[syncKey]} — Verified Fit!`;
+    if (modalBodyEl) modalBodyEl.textContent = sc.fitMessages[syncKey] || "Synchronizer passed for this crossing.";
+    if (modalMetaEl) {
+      modalMetaEl.textContent = `Category: ${sc.cat}   •   Total Score: ${passedScenarios.size} / ${SCENARIO_ORDER.length} Passed`;
+    }
+    modalEl.hidden = false;
+  }
+
+  function hidePassPopup() {
+    if (modalEl) modalEl.hidden = true;
+  }
 
   function renderAll() {
     const sc = SCENARIOS[currentScenario];
@@ -198,11 +351,11 @@ end`
     if (headingEl) headingEl.textContent = sc.title;
     if (descEl) descEl.textContent = sc.desc;
     if (placedChipEl) placedChipEl.textContent = SYNC_NAMES[placedSync] || "No Synchronizer";
-    if (badgeEl) badgeEl.textContent = isNone ? "VIOLATION" : fits ? "FITS" : "MISMATCH";
+    if (badgeEl) badgeEl.textContent = isNone ? "VIOLATION" : fits ? "PASS ✓" : "MISMATCH";
 
     if (dropSlotEl) {
       dropSlotEl.textContent = isNone
-        ? "Drop or click a synchronizer from Section 2 to place it between CLK_SRC and CLK_DST"
+        ? "Drop or click any Single-Bit or Multi-Bit synchronizer from Section 2 to test this crossing"
         : `Placed: ${SYNC_NAMES[placedSync]} — drop/click another to swap, or click Clear Synchronizer`;
     }
 
@@ -215,32 +368,32 @@ end`
     }
 
     problemBoxEl.innerHTML = `<div class="lint-item err">
-      <div class="lint-head"><span class="sev-badge err">HARDWARE PROBLEM</span><strong>${sc.problemTitle}</strong></div>
+      <div class="lint-head"><span class="sev-badge err">${sc.cat.toUpperCase()} PROBLEM</span><strong>${sc.problemTitle}</strong></div>
       <p class="lint-msg">${sc.problemDesc}</p>
     </div>`;
 
     if (isNone) {
       reportEl.innerHTML = `<div class="lint-item err">
         <div class="lint-head"><span class="sev-badge err">UNSYNCHRONIZED</span><strong>No Synchronizer Placed</strong></div>
-        <p class="lint-msg">The simulation slot is empty. Choose a synchronizer from the left palette (or drag it into the schematic slot) to test whether it resolves this CDC problem.</p>
+        <p class="lint-msg">The crossing slot is empty. Choose a Single-Bit or Multi-Bit synchronizer on the left (click or drag) to verify whether it passes this hardware scenario.</p>
       </div>`;
       if (statusEl) {
         statusEl.className = "sim-status err";
-        statusEl.textContent = `CDC Violation: ${sc.problemTitle} — place a synchronizer to test a fix.`;
+        statusEl.textContent = `CDC Violation: ${sc.problemTitle} — place a matching synchronizer to pass.`;
       }
     } else if (fits) {
       reportEl.innerHTML = `<div class="lint-item pass">
-        <div class="lint-head"><span class="sev-badge pass">FITS PROPERLY</span><strong>${SYNC_NAMES[placedSync]}</strong></div>
+        <div class="lint-head"><span class="sev-badge pass">PASS ✓</span><strong>${SYNC_NAMES[placedSync]}</strong></div>
         <p class="lint-msg">${sc.fitMessages[placedSync]}</p>
       </div>`;
       if (statusEl) {
         statusEl.className = "sim-status ok";
-        statusEl.textContent = `Verified Fit: ${SYNC_NAMES[placedSync]} cleanly resolves ${sc.title}.`;
+        statusEl.textContent = `PASS ✓ ${SYNC_NAMES[placedSync]} cleanly resolves ${sc.title} (${passedScenarios.size}/${SCENARIO_ORDER.length} scenarios passed).`;
       }
     } else {
       reportEl.innerHTML = `<div class="lint-item warn">
         <div class="lint-head"><span class="sev-badge warn">DOES NOT FIT</span><strong>${SYNC_NAMES[placedSync]}</strong></div>
-        <p class="lint-msg">${sc.fitMessages[placedSync] || "This synchronizer does not resolve this hardware CDC hazard."}</p>
+        <p class="lint-msg">${sc.fitMessages[placedSync] || "This synchronizer does not safely resolve this CDC hazard."}</p>
       </div>`;
       if (statusEl) {
         statusEl.className = "sim-status err";
@@ -267,17 +420,33 @@ end`
         <text x="235" y="83" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">${l2}</text>
         <text x="235" y="99" fill="#4ade80" font-size="9" text-anchor="middle">${simStage2}</text>
         <line x1="262" y1="86" x2="296" y2="86" stroke="${simStage2 ? stroke : "#64748b"}" stroke-width="2"/>`;
-    } else if (placedSync === "src_reg_ff2") {
+    } else if (placedSync === "ff3") {
+      innerBlocks = `
+        <line x1="94" y1="86" x2="112" y2="86" stroke="${stroke}" stroke-width="2"/>
+        <rect x="112" y="64" width="44" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.7"/>
+        <text x="134" y="83" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">FF1</text>
+        <text x="134" y="99" fill="#38bdf8" font-size="8.5" text-anchor="middle">${simStage1}</text>
+        <line x1="156" y1="86" x2="174" y2="86" stroke="${stroke}" stroke-width="2"/>
+        <rect x="174" y="64" width="44" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.7"/>
+        <text x="196" y="83" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">FF2</text>
+        <text x="196" y="99" fill="#38bdf8" font-size="8.5" text-anchor="middle">${simStage2}</text>
+        <line x1="218" y1="86" x2="236" y2="86" stroke="${stroke}" stroke-width="2"/>
+        <rect x="236" y="64" width="44" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.7"/>
+        <text x="258" y="83" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">FF3</text>
+        <text x="258" y="99" fill="#4ade80" font-size="8.5" text-anchor="middle">${simDstVal}</text>
+        <line x1="280" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2"/>`;
+    } else if (placedSync === "src_reg_ff2" || placedSync === "gray_enc") {
+      const firstLbl = placedSync === "gray_enc" ? "BIN2GRY" : "SRC REG";
       innerBlocks = `
         <line x1="94" y1="86" x2="114" y2="86" stroke="${stroke}" stroke-width="2"/>
-        <rect x="114" y="64" width="54" height="44" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.8"/>
-        <text x="141" y="83" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">SRC REG</text>
-        <text x="141" y="99" fill="#38bdf8" font-size="8.5" text-anchor="middle">${simSrcVal}</text>
-        <line x1="168" y1="86" x2="188" y2="86" stroke="${stroke}" stroke-width="2"/>
-        <rect x="188" y="64" width="84" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.8"/>
-        <text x="230" y="83" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">2-FF SYNC</text>
-        <text x="230" y="99" fill="#4ade80" font-size="8.5" text-anchor="middle">${simStage1}->${simStage2}</text>
-        <line x1="272" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2"/>`;
+        <rect x="114" y="64" width="58" height="44" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="143" y="83" fill="#e2e8f0" font-size="8.2" text-anchor="middle" font-weight="700">${firstLbl}</text>
+        <text x="143" y="99" fill="#38bdf8" font-size="8.5" text-anchor="middle">${simSrcVal}</text>
+        <line x1="172" y1="86" x2="190" y2="86" stroke="${stroke}" stroke-width="2"/>
+        <rect x="190" y="64" width="84" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.8"/>
+        <text x="232" y="83" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">2-FF SYNC</text>
+        <text x="232" y="99" fill="#4ade80" font-size="8.5" text-anchor="middle">${simStage1}->${simStage2}</text>
+        <line x1="274" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2"/>`;
     } else if (placedSync === "toggle") {
       innerBlocks = `
         <line x1="94" y1="86" x2="120" y2="86" stroke="${stroke}" stroke-width="2"/>
@@ -289,11 +458,12 @@ end`
         <path d="M 211 68 Q 221 86 211 104 L 234 104 Q 252 104 262 86 Q 252 68 234 68 Z" fill="#111b2e" stroke="${stroke}" stroke-width="1.8"/>
         <text x="236" y="90" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">XOR</text>
         <line x1="262" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2"/>`;
-    } else if (placedSync === "mux_hold") {
+    } else if (placedSync === "mux_hold" || placedSync === "handshake") {
+      const lbl = placedSync === "handshake" ? "REQ/ACK + HOLD" : "MUX-HOLD + REQ";
       innerBlocks = `
         <line x1="94" y1="74" x2="296" y2="74" stroke="${stroke}" stroke-width="2"/>
-        <rect x="140" y="90" width="110" height="32" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.6"/>
-        <text x="195" y="110" fill="${stroke}" font-size="8.8" text-anchor="middle" font-weight="700">MUX-HOLD + REQ</text>`;
+        <rect x="132" y="88" width="126" height="34" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.7"/>
+        <text x="195" y="109" fill="${stroke}" font-size="8.5" text-anchor="middle" font-weight="700">${lbl}</text>`;
     } else {
       innerBlocks = `
         <line x1="94" y1="86" x2="122" y2="86" stroke="${stroke}" stroke-width="2"/>
@@ -322,6 +492,7 @@ end`
     if (simStateEl) simStateEl.textContent = `SRC=${simSrcVal} | S1=${simStage1} | S2=${simStage2} -> DST=${simDstVal}`;
     scenarioBtns.forEach((b) => b.classList.toggle("active", b.dataset.cdc === currentScenario));
     syncBtns.forEach((b) => b.classList.toggle("active", b.dataset.placeSync === placedSync));
+    updateMarksUi();
   }
 
   function placeSync(syncKey) {
@@ -329,7 +500,15 @@ end`
     simStage1 = 0;
     simStage2 = 0;
     simDstVal = 0;
+    const sc = SCENARIOS[currentScenario];
+    const fits = sc.validSyncs.includes(placedSync);
+    if (fits) {
+      passedScenarios.add(currentScenario);
+    }
     renderAll();
+    if (fits) {
+      showPassPopup(sc, placedSync);
+    }
   }
 
   function loadScenario(key, initialSync = "none") {
@@ -339,6 +518,10 @@ end`
     simStage1 = 0;
     simStage2 = 0;
     simDstVal = 0;
+    if (SCENARIOS[currentScenario].validSyncs.includes(placedSync)) {
+      passedScenarios.add(currentScenario);
+    }
+    hidePassPopup();
     renderAll();
   }
 
@@ -392,6 +575,24 @@ end`
   if (stepDstBtn) stepDstBtn.addEventListener("click", stepDstClock);
   if (clearSyncBtn) clearSyncBtn.addEventListener("click", () => placeSync("none"));
   if (resetBtn) resetBtn.addEventListener("click", () => loadScenario(currentScenario, "none"));
+
+  if (modalCloseBtn) modalCloseBtn.addEventListener("click", hidePassPopup);
+  if (modalOkBtn) modalOkBtn.addEventListener("click", hidePassPopup);
+  if (modalNextBtn) {
+    modalNextBtn.addEventListener("click", () => {
+      const idx = SCENARIO_ORDER.indexOf(currentScenario);
+      const nextKey = SCENARIO_ORDER[(idx + 1) % SCENARIO_ORDER.length];
+      loadScenario(nextKey, "none");
+    });
+  }
+  if (modalEl) {
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) hidePassPopup();
+    });
+  }
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modalEl && !modalEl.hidden) hidePassPopup();
+  });
 
   jumpLinks.forEach((a) => {
     a.addEventListener("click", () => {

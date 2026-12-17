@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power Analysis &amp; Low-Power Design — Veltrix</title>
+  <meta name="description" content="VLSI Power Analysis: interactive Dynamic/Static/Short-Circuit CMOS power calculator, formulas, Multi-Vt & Clock Gating techniques, UPF, and power sign-off reports." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="lint.html">Lint</a>
+        <a href="cdc.html">CDC</a>
+        <a href="synthesis.html">Synthesis</a>
+        <a href="timing.html">Timing</a>
+        <a href="power.html" class="active">Power</a>
+        <a href="basic-ips.html">Basic IPs</a>
+        <a href="interview.html">Interview Prep</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Section 07 &bull; Dynamic, Leakage &amp; Low-Power VLSI Optimization</div>
+        <h1>VLSI <span class="accent">Power</span> Analysis</h1>
+        <p class="lead">
+          Calculate dynamic switching, internal short-circuit, and static leakage power interactively, study core CMOS power formulas, and explore Clock Gating, Multi-Vt, DVFS, and UPF power domains.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="pwr-lab">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2>Interactive CMOS Power Calculator &amp; Breakdown</h2>
+            <p>Tune supply voltage, frequency, switching activity, or leakage current to see real-time dynamic vs. static power impact.</p>
+          </div>
+          <div class="lab-controls">
+            <label class="select-wrap" for="pwr-preset">
+              <span>Profile:</span>
+              <select id="pwr-preset" aria-label="Choose power scenario preset">
+                <option value="nominal" selected>Nominal Core (0.90V, 500 MHz)</option>
+                <option value="turbo">High-Perf Turbo (1.10V, 1000 MHz)</option>
+                <option value="dvfs">DVFS Low-Power (0.72V, 200 MHz)</option>
+                <option value="gated">ICG + HVT Standby Mode</option>
+              </select>
+            </label>
+            <button type="button" id="pwr-reset" class="btn btn-ghost btn-sm">Reset</button>
+          </div>
+        </div>
+
+        <div class="editor-grid">
+          <div class="editor-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot green"></span>
+                <strong>Power Parameters</strong>
+              </div>
+              <span class="pane-hint" id="pwr-total-chip">Total: -- mW</span>
+            </div>
+
+            <div class="param-grid">
+              <div class="param-field">
+                <label for="pwr-vdd">Supply Voltage Vdd (V)</label>
+                <input type="number" id="pwr-vdd" step="0.05" min="0.4" max="2.5" value="0.90" />
+              </div>
+              <div class="param-field">
+                <label for="pwr-freq">Clock Frequency F (MHz)</label>
+                <input type="number" id="pwr-freq" step="25" min="10" max="5000" value="500" />
+              </div>
+              <div class="param-field">
+                <label for="pwr-alpha">Activity Factor &alpha; (0.01–1.0)</label>
+                <input type="number" id="pwr-alpha" step="0.02" min="0.01" max="1" value="0.18" />
+              </div>
+              <div class="param-field">
+                <label for="pwr-cap">Total Switched Cap C_load (pF)</label>
+                <input type="number" id="pwr-cap" step="5" min="1" max="2000" value="120" />
+              </div>
+              <div class="param-field">
+                <label for="pwr-ileak">Static Leakage I_leak (mA)</label>
+                <input type="number" id="pwr-ileak" step="0.5" min="0" max="500" value="8.5" />
+              </div>
+              <div class="param-field">
+                <label for="pwr-icg">Clock Gating Reduction (%)</label>
+                <input type="number" id="pwr-icg" step="5" min="0" max="75" value="25" />
+              </div>
+            </div>
+
+            <div class="pane-bar" style="border-top:1px solid var(--border);">
+              <div class="pane-title"><strong>Computed Power Components</strong></div>
+              <span class="pane-hint">Switching + Internal + Leakage</span>
+            </div>
+            <div id="pwr-results" class="vlsi-report" style="min-height:170px;"></div>
+          </div>
+
+          <div class="result-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot amber"></span>
+                <strong>Power Breakdown Visualizer</strong>
+              </div>
+              <span class="file-chip" id="pwr-dom-chip">Dynamic Dominant</span>
+            </div>
+            <div id="pwr-chart-svg" class="diagram-container" style="min-height:235px;"></div>
+            <div class="pane-bar" style="border-top:1px solid var(--border);">
+              <div class="pane-title"><strong>Vdd Quadratic Scaling Insight</strong></div>
+              <span class="pane-hint">P_dyn &prop; &alpha;&middot;C&middot;V&sup2;&middot;f</span>
+            </div>
+            <div id="pwr-insight" class="vlsi-report" style="min-height:110px;"></div>
+          </div>
+        </div>
+
+        <div id="pwr-status" class="sim-status ok" role="status" aria-live="polite">
+          Power estimate updated.
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pwr-formulas">
+      <div class="container">
+        <div class="section-head">
+          <h2>1. Core CMOS Power Dissipation Formulas</h2>
+          <p>Every watt consumed inside an ASIC comes from dynamic switching, short-circuit transitions, and static leakage currents.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <span class="tag">Dynamic Switching</span>
+            <h3>Capacitive Charging Power</h3>
+            <p>Energy lost charging and discharging load capacitance on <code>0&rarr;1</code> transitions. Scales <strong>quadratically</strong> with supply voltage <code>Vdd</code>.</p>
+            <div class="formula-box">P_switch = &alpha; &middot; C_load &middot; Vdd&sup2; &middot; F_clk
+
+&alpha; = switching activity factor (0.5 for clock)
+C_load = wire + gate pin capacitance</div>
+          </article>
+
+          <article class="card">
+            <span class="tag amber">Internal / Short-Circuit</span>
+            <h3>Crowbar Transition Power</h3>
+            <p>Momentary direct current from <code>Vdd</code> to <code>GND</code> while input slew leaves both PMOS and NMOS ON simultaneously.</p>
+            <div class="formula-box">P_internal = I_sc &middot; Vdd &middot; &tau;_slew &middot; F_clk
+
+Typ: ~10–15% of dynamic power; rises sharply on slow transition slopes!</div>
+          </article>
+
+          <article class="card">
+            <span class="tag violet">Static Leakage</span>
+            <h3>Subthreshold &amp; Gate Leakage</h3>
+            <p>Continuous power burned even when clocks are stopped. Grows exponentially with higher temperature and lower threshold voltage (<code>LVT</code>).</p>
+            <div class="formula-box">P_leak = Vdd &middot; I_leak(T, Vt)
+P_total = P_switch + P_internal + P_leak</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="pwr-techniques">
+      <div class="container">
+        <div class="section-head">
+          <h2>2. Low-Power Architecture, Multi-Vt &amp; Signoff Reports</h2>
+          <p>Industry optimization methods and Voltus / PrimeTime PX / Genus report artifacts used for power closure.</p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:1.25rem;">
+          <article class="card">
+            <span class="tag green">RTL &amp; Physical Techniques</span>
+            <h3>Power Reduction Methods &amp; Savings</h3>
+            <table class="mini-table" style="text-align:left;">
+              <thead><tr><th>Technique</th><th>Target Component</th><th>Typical Savings</th><th>Design Mechanism</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Clock Gating (ICG)</strong></td><td>Dynamic (Clock + Flop)</td><td>25–45%</td><td>Gates clock with latch-based <code>ICG</code> when <code>en == 0</code></td></tr>
+                <tr><td><strong>Multi-Vt Swapping</strong></td><td>Static Leakage</td><td>40–70% leak</td><td>Use <code>HVT</code> on non-critical paths; reserve <code>LVT</code> for slack</td></tr>
+                <tr><td><strong>DVFS</strong></td><td>Dynamic + Leakage</td><td>30–60%</td><td>Scales <code>Vdd</code> &amp; <code>F_clk</code> together via firmware OPPs</td></tr>
+                <tr><td><strong>Power Gating (UPF)</strong></td><td>Standby Leakage</td><td>90%+ block leak</td><td>MTCMOS sleep switches + ISO + RET flops in idle domains</td></tr>
+                <tr><td><strong>Operand Isolation</strong></td><td>Combo Dynamic</td><td>10–25%</td><td>Masks switching inputs to idle multipliers/adders</td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card">
+            <span class="tag">Power Signoff Inputs &amp; Reports</span>
+            <h3>PrimeTime PX / Voltus / Genus Files</h3>
+            <table class="mini-table" style="text-align:left;">
+              <thead><tr><th>Artifact</th><th>Type</th><th>Contents &amp; Signoff Role</th></tr></thead>
+              <tbody>
+                <tr><td><code>activity.saif / .vcd</code></td><td>Input</td><td>Real RTL/GLS toggle counts &amp; static probabilities per net</td></tr>
+                <tr><td><code>stdcell.lib</code></td><td>Input</td><td>NLDM/ECSM internal energy &amp; leakage tables across PVT</td></tr>
+                <tr><td><code>design.upf / .cpf</code></td><td>Input</td><td>Power domains, supply nets, isolation, and retention rules</td></tr>
+                <tr><td><code>power.rpt</code></td><td>Output</td><td>Hierarchy breakdown: Switching, Internal, Leakage, Total Power</td></tr>
+                <tr><td><code>clock_gating.rpt</code></td><td>Output</td><td>ICG efficiency (% of registers clock-gated vs. ungated)</td></tr>
+                <tr><td><code>ir_drop.rpt / em.rpt</code></td><td>Output</td><td>Static/Dynamic IR voltage drop and electromigration hotspots</td></tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="lint.html">Lint</a>
+        <a href="cdc.html">CDC</a>
+        <a href="synthesis.html">Synthesis</a>
+        <a href="timing.html">Timing</a>
+        <a href="power.html">Power</a>
+        <a href="basic-ips.html">Basic IPs</a>
+        <a href="interview.html">Interview Prep</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="power.js"></script>
+</body>
+</html>

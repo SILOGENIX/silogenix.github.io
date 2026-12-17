@@ -32,6 +32,8 @@
         <a href="lint.html">Lint</a>
         <a href="cdc.html">CDC</a>
         <a href="synthesis.html">Synthesis</a>
+        <a href="timing.html">Timing</a>
+        <a href="power.html">Power</a>
         <a href="basic-ips.html">Basic IPs</a>
         <a href="interview.html">Interview Prep</a>
       </nav>
@@ -77,6 +79,7 @@
               <input type="checkbox" id="lp-tt-toggle" />
               <span id="lp-tt-label">Truth Table: OFF</span>
             </label>
+            <button type="button" id="lp-gen-rtl" class="btn btn-ghost btn-sm">Generate RTL</button>
             <button type="button" id="lp-export-svg" class="btn btn-ghost btn-sm">Export SVG</button>
             <button type="button" id="lp-export-v" class="btn btn-ghost btn-sm">Export .v</button>
             <button type="button" id="lp-reset" class="btn btn-ghost btn-sm">Reset</button>
@@ -138,6 +141,33 @@
         <div id="lp-readout" class="sim-status ok" role="status" aria-live="polite">
           Live outputs will appear here.
         </div>
+
+        <div id="lp-rtl-panel" class="editor-pane lp-rtl-panel" aria-label="Generated Verilog RTL from simulated hardware">
+          <div class="pane-bar">
+            <div class="pane-title">
+              <span class="dot green"></span>
+              <strong>Generated Verilog RTL</strong>
+              <span class="file-chip">veltrix_circuit.v</span>
+              <span class="pane-hint" id="lp-rtl-meta">Auto-updates from wired cells</span>
+            </div>
+            <div class="lp-rtl-actions">
+              <button type="button" id="lp-refresh-rtl" class="btn btn-primary btn-sm">Generate RTL</button>
+              <button type="button" id="lp-copy-rtl" class="btn btn-ghost btn-sm">Copy RTL</button>
+              <button type="button" id="lp-download-rtl" class="btn btn-ghost btn-sm">Download .v</button>
+            </div>
+          </div>
+          <textarea id="lp-rtl-output" class="code-editor lp-rtl-editor" readonly spellcheck="false" aria-label="Generated Verilog RTL code"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="lp-truth-tables-section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Truth Tables &amp; Cell Reference</h2>
+          <p>Complete truth tables, characteristic equations, and schematic symbols for every logic gate and flip-flop in the simulator.</p>
+        </div>
+        <div id="lp-tt-reference" class="lp-tt-ref-grid"></div>
       </div>
     </section>
   </main>
@@ -151,6 +181,8 @@
         <a href="lint.html">Lint</a>
         <a href="cdc.html">CDC</a>
         <a href="synthesis.html">Synthesis</a>
+        <a href="timing.html">Timing</a>
+        <a href="power.html">Power</a>
         <a href="basic-ips.html">Basic IPs</a>
         <a href="interview.html">Interview Prep</a>
       </div>

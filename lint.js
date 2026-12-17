@@ -159,8 +159,46 @@ endmodule`
   input  wire b,
   output wire y
 );
-  assign y = a;
-  assign y = b;
+      assign y = a;
+      assign y = b;
+endmodule`
+    },
+    comb_loop: {
+      title: "Fatal: Combinational Feedback Loop",
+      desc: "Zero-delay combinational rings oscillate forever and fail simulation & static timing analysis.",
+      file: "comb_ring_fatal.v",
+      code: `module comb_ring_fatal (
+  input  wire en,
+  input  wire sel,
+  output wire y_out
+);
+  wire n1, n2;
+
+  // FATAL (LINT-FAT-01): Zero-delay loop n1 -> n2 -> n1
+  assign n1 = n2 & en;
+  assign n2 = n1 | sel;
+  assign y_out = n2;
+endmodule`
+    },
+    fatal_struct: {
+      title: "Fatal: Unsynthesizable / Mixed-Clock Structural Break",
+      desc: "Delays (#5), initial blocks, or dual-clock flops halt RTL elaboration & synthesis.",
+      file: "synth_fatal.v",
+      code: `module synth_fatal (
+  input  wire clk1,
+  input  wire clk2,
+  input  wire d,
+  output reg  q
+);
+  // FATAL (LINT-FAT-02): initial / #delay in RTL module
+  initial begin
+    #5 q = 1'b0;
+  end
+
+  // FATAL (LINT-FAT-03): Mixed clock edges on one sequential block
+  always @(posedge clk1 or posedge clk2) begin
+    q <= #2 d;
+  end
 endmodule`
     },
     clean_rtl: {
@@ -415,13 +453,108 @@ endmodule`
       }
     });
 
+    // Fatal 1 (LINT-FAT-01): Combinational assign feedback loops
+    const assignGraph = {};
+    const assignLine = {};
+    lines.forEach((raw, idx) => {
+      const clean = raw.replace(/\/\/.*$/, "").trim();
+      const m = clean.match(/^assign\s+([a-zA-Z_]\w*)\s*=\s*([^;]+)/);
+      if (m) {
+        const lhs = m[1];
+        const rhsIds = (m[2].match(/\b[a-zA-Z_]\w*\b/g) || []).filter((id) => !/^\d/.test(id));
+        assignGraph[lhs] = new Set([...(assignGraph[lhs] || []), ...rhsIds]);
+        assignLine[lhs] = idx + 1;
+      }
+    });
+    const loopReported = new Set();
+    Object.keys(assignGraph).forEach((start) => {
+      const stack = Array.from(assignGraph[start] || []);
+      const seen = new Set();
+      while (stack.length) {
+        const cur = stack.pop();
+        if (cur === start) {
+          if (!loopReported.has(start)) {
+            loopReported.add(start);
+            findings.push({
+              sev: "FATAL",
+              rule: "LINT-FAT-01",
+              line: assignLine[start] || 1,
+              title: `Combinational zero-delay feedback loop involving '${start}'`,
+              fix: "Break the combinational loop with a clocked flip-flop or remove cyclic dependency."
+            });
+          }
+          break;
+        }
+        if (!seen.has(cur) && assignGraph[cur]) {
+          seen.add(cur);
+          assignGraph[cur].forEach((nxt) => stack.push(nxt));
+        }
+      }
+    });
+
+    // Fatal 2 (LINT-FAT-02): Unsynthesizable delays, initial blocks, and sim stop/finish tasks
+    let totalBegins = 0;
+    let totalEnds = 0;
+    let totalCases = 0;
+    let totalEndCases = 0;
+    lines.forEach((raw, idx) => {
+      const lineNo = idx + 1;
+      const clean = raw.replace(/\/\/.*$/, "").trim();
+      if (!clean) return;
+      totalBegins += (clean.match(/\bbegin\b/g) || []).length;
+      totalEnds += (clean.match(/\bend\b/g) || []).length;
+      totalCases += (clean.match(/\bcase[xz]?\b/g) || []).length;
+      totalEndCases += (clean.match(/\bendcase\b/g) || []).length;
+
+      if (/(?:^|\s)#\s*\d+/.test(clean) || /\binitial\b/.test(clean) || /\$(?:finish|stop|display|monitor)\b/.test(clean)) {
+        findings.push({
+          sev: "FATAL",
+          rule: "LINT-FAT-02",
+          line: lineNo,
+          title: "Unsynthesizable RTL construct (#delay, initial block, or $task) inside module",
+          fix: "Remove simulation-only constructs from synthesizable RTL modules (keep them in testbenches)."
+        });
+      }
+
+      const seqHdr = clean.match(/\balways(?:_ff)?\s*@\s*\(([^)]+)\)/);
+      if (seqHdr) {
+        const edges = [];
+        const edgeRe = /\b(posedge|negedge)\s+([a-zA-Z_]\w*)/g;
+        let em;
+        while ((em = edgeRe.exec(seqHdr[1])) !== null) {
+          edges.push({ kind: em[1], sig: em[2] });
+        }
+        if (edges.length >= 2) {
+          const nonResetClks = edges.filter((e) => !/rst|reset|clr|preset/i.test(e.sig));
+          if (nonResetClks.length > 1) {
+            findings.push({
+              sev: "FATAL",
+              rule: "LINT-FAT-03",
+              line: lineNo,
+              title: `Mixed multi-clock edges (${nonResetClks.map((e) => e.sig).join(", ")}) in single always block`,
+              fix: "Use a single clock edge plus optional async reset, or split into separate clocked domains."
+            });
+          }
+        }
+      }
+    });
+
+    // Fatal 3 (LINT-FAT-03): Missing module/endmodule or unbalanced structural blocks
     if (!/\bmodule\b/.test(source) || !/\bendmodule\b/.test(source)) {
       findings.push({
-        sev: "ERR",
-        rule: "LINT-000",
+        sev: "FATAL",
+        rule: "LINT-FAT-03",
         line: 1,
-        title: "Missing 'module' or 'endmodule' wrapper",
+        title: "Missing 'module' or 'endmodule' wrapper (elaboration failure)",
         fix: "Ensure your RTL is enclosed inside module ... endmodule."
+      });
+    } else if (totalBegins !== totalEnds || totalCases !== totalEndCases) {
+      findings.push({
+        sev: "FATAL",
+        rule: "LINT-FAT-03",
+        line: lines.length,
+        title: `Unbalanced structural block (begin=${totalBegins}/end=${totalEnds}, case=${totalCases}/endcase=${totalEndCases})`,
+        fix: "Match every 'begin' with 'end' and every 'case' with 'endcase'."
       });
     }
 
@@ -430,34 +563,37 @@ endmodule`
 
   function runLint() {
     const findings = analyzeRtl(editor.value);
+    const fatals = findings.filter((f) => f.sev === "FATAL").length;
     const errs = findings.filter((f) => f.sev === "ERR").length;
     const warns = findings.filter((f) => f.sev === "WARN").length;
     const fileLabel = fileEl ? fileEl.textContent : "rtl.v";
 
     if (summaryEl) {
-      summaryEl.textContent = `${errs} error${errs === 1 ? "" : "s"} • ${warns} warning${warns === 1 ? "" : "s"}`;
+      summaryEl.textContent = `${fatals} fatal • ${errs} error${errs === 1 ? "" : "s"} • ${warns} warning${warns === 1 ? "" : "s"}`;
     }
 
     if (!findings.length) {
       resultsEl.innerHTML = `<div class="lint-item pass">
         <div class="lint-head"><span class="sev-badge pass">PASS</span><strong>LINT-CLEAN</strong></div>
-        <p class="lint-msg">No inferred latches, assignment mismatches, sensitivity issues, or multi-drivers detected.</p>
+        <p class="lint-msg">No fatal issues, inferred latches, assignment mismatches, sensitivity issues, or multi-drivers detected.</p>
       </div>`;
       if (logEl) {
-        logEl.textContent = `[PASS] ${fileLabel}: 0 errors, 0 warnings — RTL passed all static lint checks.`;
+        logEl.textContent = `[PASS] ${fileLabel}: 0 fatal, 0 errors, 0 warnings — RTL passed all static lint checks.`;
       }
       if (statusEl) {
         statusEl.className = "sim-status ok";
-        statusEl.textContent = "Lint clean — 0 errors, 0 warnings.";
+        statusEl.textContent = "Lint clean — 0 fatal, 0 errors, 0 warnings.";
       }
       return;
     }
 
+    const sevClass = (sev) => (sev === "FATAL" ? "fatal" : sev === "ERR" ? "err" : "warn");
+
     resultsEl.innerHTML = findings
       .map(
-        (f) => `<div class="lint-item ${f.sev === "ERR" ? "err" : "warn"}">
+        (f) => `<div class="lint-item ${sevClass(f.sev)}">
           <div class="lint-head">
-            <span class="sev-badge ${f.sev === "ERR" ? "err" : "warn"}">${f.sev}</span>
+            <span class="sev-badge ${sevClass(f.sev)}">${f.sev}</span>
             <strong>${f.rule}</strong>
             <span class="lint-line">Line ${f.line}</span>
           </div>
@@ -471,12 +607,12 @@ endmodule`
       logEl.textContent =
         findings
           .map((f) => `[${f.sev}][${f.rule}][${fileLabel}:${f.line}] ${f.title}`)
-          .join("\n") + `\n-- Summary: ${errs} error(s), ${warns} warning(s) --`;
+          .join("\n") + `\n-- Summary: ${fatals} fatal, ${errs} error(s), ${warns} warning(s) --`;
     }
 
     if (statusEl) {
-      statusEl.className = errs > 0 ? "sim-status err" : "sim-status ok";
-      statusEl.textContent = `Lint finished — ${errs} error(s), ${warns} warning(s) logged.`;
+      statusEl.className = (fatals > 0 || errs > 0) ? "sim-status err" : "sim-status ok";
+      statusEl.textContent = `Lint finished — ${fatals} fatal, ${errs} error(s), ${warns} warning(s) logged.`;
     }
   }
 
