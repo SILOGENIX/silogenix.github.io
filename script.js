@@ -1099,3 +1099,152 @@ quizOptions.forEach((btn) => {
     updateQuizScore();
   });
 });
+
+// --- Global Persistent Search Bar & Ctrl+K Topic Finder (All Pages) ---
+(function initGlobalSearch() {
+  const navInner = document.querySelector(".nav-inner");
+  if (!navInner) return;
+
+  const INDEX = [
+    { title: "Simulate Logic Cells", desc: "Drag gates, NAND/NOR, XOR/XNOR, D/JK/T flops, truth tables & Verilog export", tag: "Section 1", url: "logic-play.html" },
+    { title: "Verilog Play (RTL & Testbench)", desc: "Interactive Half/Full Adder, MUX, Decoders, Counters, waveforms & live code editing", tag: "Section 2", url: "verilog-play.html" },
+    { title: "Lint Checker & SpyGlass Guide", desc: "Auto-detect latches, blocking-in-sequential, combo loops, fatal rules & SpyGlass reports", tag: "Section 3", url: "lint.html" },
+    { title: "CDC Crossing & Synchronizer Lab", desc: "Interactive single-bit & multi-bit synchronizers, Toggle/Pulse, Mux, Gray FIFO placement", tag: "Section 4", url: "cdc.html" },
+    { title: "Synthesis Workspace (Genus / DC)", desc: "Real-time RTL-to-Hardware synthesis visualizer, inputs/outputs & Tcl script generator", tag: "Section 5", url: "synthesis.html" },
+    { title: "Static Timing Analysis (Timing)", desc: "Setup & Hold time calculators, C2Q delays, skew formulas & launch/capture waveforms", tag: "Section 6", url: "timing.html" },
+    { title: "VLSI Power & UPF Domains", desc: "Dynamic V^2*f*C calculator, Low-Power techniques (ICG, Multi-Vt, DVFS, MTCMOS) & UPF", tag: "Section 7", url: "power.html" },
+    { title: "Basic IPs & AMBA Protocols", desc: "Testable FIFO, SPI, UART, I2C, PWM, APB, AHB, and AXI4 RTL + self-checking testbenches", tag: "Section 8", url: "basic-ips.html" },
+    { title: "Interactive Block Diagram Builder", desc: "Wire CPUSS, Bridges, DMA, Async FIFO, PMBus visually, audit CDC & generate soc_top.v", tag: "CAD Studio", url: "block-diagram.html" },
+    { title: "Verification Hub (UVM & SVA)", desc: "Generate UVM agent/scoreboard templates, SVA assertions & functional covergroups", tag: "DV Hub", url: "verification.html" },
+    { title: "IP Showcase & Portfolio Builder", desc: "Document RTL/SoC/CDC/UVM projects & export Markdown PORTFOLIO.md, JSON, or PDF", tag: "Portfolio", url: "portfolio.html" },
+    { title: "Interview Prep Hub (101 Q&As)", desc: "All 8 categories + 31 SVG diagrams + Mastery Quiz (Samsung, Qualcomm, ADI, Rambus)", tag: "101 Q&As", url: "interview.html" },
+    { title: "VLSI Topics & A-Z Glossary", desc: "Complete front-end/back-end topic directory and searchable VLSI glossary", tag: "Glossary", url: "topics.html" },
+    { title: "VLSI Learning Roadmaps", desc: "5-stage structured roadmap from digital gates to signoff & verification", tag: "Roadmap", url: "roadmaps.html" },
+    { title: "AXI4 5 Channels, OOO, Narrow/Unaligned & 4KB Limit", desc: "AW/W/B/AR/R channels, VALID/READY SVA, ARID/AWID, WSTRB lanes & Q-Channel clock gating", tag: "AMBA Q&A", url: "interview.html#iq-axi-masterclass" },
+    { title: "AHB Multi-Master, SPLIT vs RETRY & 1KB Wrap", desc: "Dummy/Default master, HSPLITx, 2-cycle ERROR response, early termination & wrap boundary", tag: "AMBA Q&A", url: "interview.html#iq-ahb-deep-ocp" },
+    { title: "APB PSEL vs PENABLE 1-Clock Delay & Timing", desc: "SETUP phase vs ACCESS phase waveform, HREADY/PREADY wait-state protocol", tag: "AMBA Q&A", url: "interview.html#iq-apb-timing" },
+    { title: "PMBus / SMBus / I2C & Start/Stop Bit Detection", desc: "CPUSS APB bridging, SDA falling/rising on SCL=1 edge detector & async rst_n clearing", tag: "Serial IP", url: "interview.html#iq-i2c-pmbus-startstop" },
+    { title: "Divide-by-3 (50% Duty) & Divide-by-5 Clocks", desc: "Mod-3/Mod-5 counter + negedge half-cycle stretch + OR timing diagram & Verilog RTL", tag: "Clock RTL", url: "interview.html#iq-div3-50" },
+    { title: "Divide-by-4 Ripple Skew vs Synchronous Counter", desc: "Why cascading Q->CLK fails STA and how synchronous counters eliminate skew", tag: "Clock RTL", url: "interview.html#iq-div4-ripple" },
+    { title: "Toggle & Pulse Synchronizer (Fast-to-Slow)", desc: "300 MHz -> 100 MHz T-FF + 2-FF + XOR edge detector + MUX high duration rule", tag: "CDC Q&A", url: "interview.html#iq-toggle-pulse-sync" },
+    { title: "10-Bit / 8-Bit Mux Recirculation & Handshake Sync", desc: "Closed-loop Req/Ack multi-bit CDC crossing without Async FIFO", tag: "CDC Q&A", url: "interview.html#iq-mux-recirc" },
+    { title: "Asynchronous FIFO Architecture, Depth & Non-2^N (Depth 6 / 33)", desc: "Dual-port SRAM, Gray pointer wrap bit, FWFT fall-through & offset-Gray non-2^N sizing", tag: "FIFO Q&A", url: "interview.html#iq-async-fifo" },
+    { title: "MTBF Formula, Tau & Hardened SYNC_FF Placement", desc: "Resolution time, flip-flop capacity, ASYNC_REG/set_max_delay proximity constraints", tag: "CDC Q&A", url: "interview.html#iq-mtbf-capacity" },
+    { title: "Setup/Hold Violation Math & Post-Silicon Fixes", desc: "Tcomb=0 / Th=2ns hold violation, why hold kills silicon, VDD/temp/skew post-Si fixes", tag: "STA Q&A", url: "interview.html#iq-hold-fatal" },
+    { title: "Recovery/Removal Time, Negative Setup/Hold & Skew", desc: "Async reset de-assertion checks, internal FF path delays & capture skew effects", tag: "STA Q&A", url: "interview.html#iq-rec-rem-skew" },
+    { title: "Clock Muxes, Logically vs Physically Exclusive & MCP", desc: "10M/100M/Func/Test constraints, set_clock_groups, multicycle setup/hold shifts & CRPR", tag: "SDC Q&A", url: "interview.html#iq-sdc-clkmux-excl" },
+    { title: "Reset Synchronizer (Async Assert / Sync De-assert)", desc: "2-FF AASD circuit eliminating recovery/removal metastability on reset release", tag: "Reset Q&A", url: "interview.html#iq-reset-sync" },
+    { title: "Temperature Inversion (<28nm), LVT/HVT & WLM", desc: "Why SS + cold (-40C) can be worst setup in FinFET & LVT leakage tradeoff", tag: "Tech Q&A", url: "interview.html#iq-pvt-tempinv-div2" },
+    { title: "Single-Port vs Dual-Port SRAM & 32x64 Expansion", desc: "Double-pumped TDM emulation and cascading two 32x32 SRAMs to build 32x64", tag: "Memory", url: "interview.html#iq-adder32-memexp" },
+    { title: "3-Tap FIR Parallel vs 1-Multiplier Folded & CIC", desc: "Time-multiplexed single-MAC DSP datapath and multiplierless CIC decimation", tag: "DSP", url: "interview.html#iq-fir-cic" },
+    { title: "Verilog == vs ===, Timescale, Task vs Function & Wire Trap", desc: "Continuous assign vs procedural error, LHS!=RHS lint width warning & synthesis rules", tag: "Verilog", url: "interview.html#iq-eq-task-func" },
+    { title: "FPGA BRAM vs Distributed RAM vs LUT3 MUX & IEEE 1588 PTP", desc: "FDCE vs FDRE, Vivado Block Design, ILA debug, and MAC GMII hardware timestamping", tag: "FPGA/PTP", url: "interview.html#iq-fpga-bram-lut" }
+  ];
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "veltrix-nav-search-btn";
+  btn.className = "veltrix-search-btn";
+  btn.setAttribute("aria-label", "Search all Veltrix topics");
+  btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Search</span><span class="veltrix-search-kbd">Ctrl+K</span>`;
+
+  const toggleBtn = navInner.querySelector(".nav-toggle");
+  if (toggleBtn) navInner.insertBefore(btn, toggleBtn);
+  else navInner.appendChild(btn);
+
+  const modal = document.createElement("div");
+  modal.id = "veltrix-search-modal";
+  modal.className = "veltrix-search-modal";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-label", "Global Veltrix topic search");
+  modal.innerHTML = `
+    <div class="veltrix-search-dialog">
+      <div class="veltrix-search-head">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="search" id="veltrix-search-input" class="veltrix-search-input" placeholder="Search any VLSI topic (e.g. PMBus, AXI4, Div-by-3, Setup/Hold, CDC, UVM)..." autocomplete="off" />
+        <button type="button" id="veltrix-search-close" class="btn btn-sm btn-ghost">Esc</button>
+      </div>
+      <div id="veltrix-search-results" class="veltrix-search-results"></div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const inp = document.getElementById("veltrix-search-input");
+  const resultsEl = document.getElementById("veltrix-search-results");
+  const closeBtn = document.getElementById("veltrix-search-close");
+  let activeIdx = 0;
+  let currentMatches = INDEX.slice(0, 10);
+
+  function renderResults(query) {
+    const q = (query || "").trim().toLowerCase();
+    currentMatches = q
+      ? INDEX.filter((item) => (item.title + " " + item.desc + " " + item.tag).toLowerCase().includes(q)).slice(0, 12)
+      : INDEX.slice(0, 12);
+    activeIdx = 0;
+    if (!currentMatches.length) {
+      resultsEl.innerHTML = `<p style="padding:1rem;color:var(--muted);text-align:center;font-size:0.86rem;">No exact match found. Try <a href="interview.html" style="color:var(--accent);">Interview Prep (101 Q&amp;As)</a> or <a href="topics.html" style="color:var(--accent);">Topics &amp; Glossary</a>.</p>`;
+      return;
+    }
+    resultsEl.innerHTML = currentMatches.map((m, i) => `
+      <a href="${m.url}" class="veltrix-search-item${i === activeIdx ? " active" : ""}">
+        <div>
+          <strong>${m.title}</strong>
+          <small>${m.desc}</small>
+        </div>
+        <span class="veltrix-search-badge">${m.tag}</span>
+      </a>
+    `).join("");
+  }
+
+  function openSearch() {
+    modal.classList.add("open");
+    inp.value = "";
+    renderResults("");
+    setTimeout(() => inp.focus(), 20);
+  }
+
+  function closeSearch() {
+    modal.classList.remove("open");
+  }
+
+  btn.addEventListener("click", openSearch);
+  closeBtn.addEventListener("click", closeSearch);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeSearch();
+  });
+  inp.addEventListener("input", () => renderResults(inp.value));
+
+  inp.addEventListener("keydown", (e) => {
+    const items = resultsEl.querySelectorAll(".veltrix-search-item");
+    if (e.key === "ArrowDown" && items.length) {
+      e.preventDefault();
+      activeIdx = (activeIdx + 1) % items.length;
+      items.forEach((el, i) => el.classList.toggle("active", i === activeIdx));
+      items[activeIdx].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "ArrowUp" && items.length) {
+      e.preventDefault();
+      activeIdx = (activeIdx - 1 + items.length) % items.length;
+      items.forEach((el, i) => el.classList.toggle("active", i === activeIdx));
+      items[activeIdx].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter" && items[activeIdx]) {
+      e.preventDefault();
+      window.location.href = items[activeIdx].getAttribute("href");
+    } else if (e.key === "Escape") {
+      closeSearch();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (modal.classList.contains("open")) closeSearch();
+      else openSearch();
+    } else if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+      e.preventDefault();
+      openSearch();
+    } else if (e.key === "Escape" && modal.classList.contains("open")) {
+      closeSearch();
+    }
+  });
+})();
