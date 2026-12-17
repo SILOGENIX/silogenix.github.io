@@ -1,0 +1,232 @@
+/* Veltrix — UVM Testbench Templates & SVA Assertion Generator */
+(function () {
+  const protoSel = document.getElementById("uvm-proto");
+  const clkInp = document.getElementById("uvm-clk");
+  const widthSel = document.getElementById("uvm-width");
+  const layerBtns = document.querySelectorAll("[data-uvm-layer]");
+  const svArea = document.getElementById("uvm-sv-code");
+  const matrixEl = document.getElementById("uvm-matrix");
+  const fileLabel = document.getElementById("uvm-file-label");
+  const badgeEl = document.getElementById("uvm-badge");
+  const copyBtn = document.getElementById("uvm-copy-sv");
+  const dlBtn = document.getElementById("uvm-dl-sv");
+
+  if (!protoSel || !svArea) return;
+
+  let activeLayer = "env";
+
+  const PROTO_SPECS = {
+    axi4: {
+      title: "AXI4 Burst / OOO Master & Slave",
+      defaultClk: "aclk",
+      rst: "aresetn",
+      svaChecks: [
+        ["AxVALID Hold Rule", "AxVALID && !AxREADY |-> ##1 $stable(AxVALID)", "Prevents master dropping VALID mid-stall"],
+        ["4KB Boundary Guard", "(awaddr[11:0] + ((awlen + 1) << awsize)) <= 13'h1000", "Ensures burst never crosses two slave memory maps"],
+        ["WLAST Final Beat", "wvalid && wready && wlast |-> beat_cnt == awlen", "Verifies W-channel beat length matches AWLEN"]
+      ],
+      coverPoints: ["awlen (1..256)", "awburst (FIXED/INCR/WRAP)", "wstrb narrow/unaligned lanes", "outstanding ARID/AWID OOO"]
+    },
+    ahb: {
+      title: "AHB-Lite / Multi-Master SPLIT & WAIT",
+      defaultClk: "hclk",
+      rst: "hresetn",
+      svaChecks: [
+        ["Address Held During Wait", "!hready && (htrans inside {2'b10,2'b11}) |-> ##1 $stable(haddr)", "Locks HADDR whenever slave extends HREADY=0"],
+        ["2-Cycle Error Response", "(hresp != 2'b00 && !hready) |-> ##1 (hresp != 2'b00 && hready)", "Mandates 2-cycle ERROR/SPLIT/RETRY envelope"],
+        ["1KB Burst Boundary", "haddr[10] == $past(haddr[10]) || (htrans == 2'b10)", "Forces NONSEQ restart across 1KB boundary"]
+      ],
+      coverPoints: ["htrans (IDLE/BUSY/NSEQ/SEQ)", "hsize (8/16/32b)", "hburst WRAP4/8/16 wrap-around", "WAIT cycle insertion depth"]
+    },
+    apb: {
+      title: "APB3/4 Slave Peripheral",
+      defaultClk: "pclk",
+      rst: "presetn",
+      svaChecks: [
+        ["SETUP to ACCESS", "(psel && !penable) |-> ##1 (psel && penable)", "Requires 1 full SETUP cycle before PENABLE strobes"],
+        ["Control Stability", "(psel && !pready) |-> ##1 $stable({paddr,pwrite,pwdata})", "Protects address/write data during wait states"],
+        ["Access Drop After Ready", "(psel && penable && pready) |-> ##1 !penable", "Confirms clean return to IDLE or next SETUP"]
+      ],
+      coverPoints: ["paddr register decode", "pwrite READ/WRITE mix", "pready wait states (0..8)", "pstrb byte write lanes"]
+    },
+    fifo: {
+      title: "Asynchronous Gray FIFO (Dual-Clock CDC)",
+      defaultClk: "wclk",
+      rst: "wrst_n",
+      svaChecks: [
+        ["No Overflow on Full", "full |-> !wr_en", "Flags illegal write push while FIFO is full"],
+        ["No Underflow on Empty", "empty |-> !rd_en", "Flags illegal read pop while FIFO is empty"],
+        ["Gray Single-Bit Step", "$onehot(wptr_gray ^ $past(wptr_gray)) || $stable(wptr_gray)", "Guarantees strictly 1-bit Gray pointer steps"]
+      ],
+      coverPoints: ["Full/Empty corner wrap-around", "Simultaneous wr_en & rd_en", "Burst fill then drain", "FWFT word-0 zero latency"]
+    },
+    pmbus: {
+      title: "PMBus / SMBus / I2C Open-Drain Controller",
+      defaultClk: "clk_100m",
+      rst: "rst_n",
+      svaChecks: [
+        ["START Condition", "(scl_sync && $fell(sda_sync)) |-> ##[1:4] fsm_state == ADDR_SHIFT", "Verifies falling SDA on high SCL starts transaction"],
+        ["STOP Condition", "(scl_sync && $rose(sda_sync)) |-> ##1 start_active == 1'b0", "Confirms rising SDA on high SCL clears bus active"],
+        ["SDA Stable on High SCL", "(scl_sync && !start_det && !stop_det) |-> $stable(sda_sync)", "Checks bit stability while SCL is high"]
+      ],
+      coverPoints: ["STATUS_WORD / VOUT_IN cmds", "ACK vs NACK responses", "Clock stretching wait cycles", "Repeated START transitions"]
+    },
+    spi: {
+      title: "16-Cycle Custom SPI (1b R/W + 7b Addr + 8b Data)",
+      defaultClk: "sclk",
+      rst: "rst_n",
+      svaChecks: [
+        ["CS Low Active Frame", "!cs_n && (bit_cnt == 5'd15) |-> ##1 valid_frame", "Checks 16-clock frame completion before deassert"],
+        ["MISO Tri-State on Idle", "cs_n |-> (miso_oe == 1'b0)", "Prevents bus contention on shared MISO line"]
+      ],
+      coverPoints: ["R/W bit (Read vs Write)", "7-bit address min/max corners", "Back-to-back CS toggle", "CPOL/CPHA sampling modes"]
+    }
+  };
+
+  function generateCode() {
+    const p = protoSel.value;
+    const spec = PROTO_SPECS[p];
+    const clk = (clkInp.value || spec.defaultClk).trim() || spec.defaultClk;
+    const w = parseInt(widthSel.value, 10) || 32;
+    const base = `${p}_if`;
+    fileLabel.textContent = `${p}_uvm_${activeLayer}.sv`;
+    badgeEl.textContent = `${spec.title.split(" ")[0]} • ${w}-bit`;
+
+    const svaBlock = [
+      `// Inline comments highlight why each assertion and UVM block exists`,
+      `interface ${base} (input logic ${clk}, input logic ${spec.rst});`,
+      `  logic [${w - 1}:0] data;`,
+      `  logic valid, ready;`,
+      p === "apb" ? `  logic psel, penable, pwrite, pready;\n  logic [${w - 1}:0] paddr, pwdata, prdata;` : `  logic wr_en, rd_en; // Protocol control wires`,
+      "",
+      `  // --- SVA Concurrent Protocol Checks ---`,
+      ...spec.svaChecks.map(([name, expr, why], i) =>
+        `  // [${i + 1}] ${name}: ${why}\n  property p_${p}_${i};\n    @(posedge ${clk}) disable iff (!${spec.rst})\n    ${expr};\n  endproperty\n  assert property (p_${p}_${i}) else $error("SVA FAIL: ${name}");`
+      ),
+      `endinterface`
+    ];
+
+    const covBlock = [
+      `// Scoreboard + Functional Coverage Closure Collector`,
+      `class ${p}_scoreboard extends uvm_scoreboard;`,
+      `  \`uvm_component_utils(${p}_scoreboard)`,
+      `  uvm_analysis_imp #(${p}_seq_item, ${p}_scoreboard) item_export;`,
+      `  bit [${w - 1}:0] ref_queue[$]; // Golden model FIFO`,
+      "",
+      `  // Covergroup tracks key protocol corners`,
+      `  covergroup cg_${p} with function sample(${p}_seq_item tr);`,
+      ...spec.coverPoints.map((cp, idx) => `    cp_${idx}: coverpoint tr.data { bins range_${idx}[] = {[0:15], [${Math.pow(2, Math.min(w, 16)) - 4}:${Math.pow(2, Math.min(w, 16)) - 1}]}; } // ${cp}`),
+      `  endgroup`,
+      "",
+      `  function new(string name, uvm_component parent);`,
+      `    super.new(name, parent);`,
+      `    item_export = new("item_export", this);`,
+      `    cg_${p} = new();`,
+      `  endfunction`,
+      "",
+      `  function void write(${p}_seq_item tr);`,
+      `    cg_${p}.sample(tr); // Record functional coverage`,
+      `    if (tr.is_write) ref_queue.push_back(tr.data);`,
+      `    else if (ref_queue.size() > 0 && tr.data !== ref_queue.pop_front())`,
+      `      \`uvm_error("SB_MISMATCH", "Observed DUT data deviated from golden model")`,
+      `  endfunction`,
+      `endclass`
+    ];
+
+    const envBlock = [
+      `// Complete UVM Testbench Skeleton (${spec.title})`,
+      `class ${p}_seq_item extends uvm_sequence_item;`,
+      `  rand bit is_write;`,
+      `  rand bit [${w - 1}:0] data;`,
+      `  \`uvm_object_utils_begin(${p}_seq_item)`,
+      `    \`uvm_field_int(is_write, UVM_ALL_ON)`,
+      `    \`uvm_field_int(data, UVM_ALL_ON)`,
+      `  \`uvm_object_utils_end`,
+      `  function new(string name = "${p}_seq_item"); super.new(name); endfunction`,
+      `endclass`,
+      "",
+      `class ${p}_driver extends uvm_driver #(${p}_seq_item);`,
+      `  \`uvm_component_utils(${p}_driver)`,
+      `  virtual ${base} vif; // Connects class-based UVM to RTL pins`,
+      `  function new(string name, uvm_component parent); super.new(name, parent); endfunction`,
+      `  task run_phase(uvm_phase phase);`,
+      `    forever begin`,
+      `      seq_item_port.get_next_item(req);`,
+      `      @(posedge vif.${clk});`,
+      `      vif.valid <= 1'b1; vif.data <= req.data;`,
+      `      seq_item_port.item_done();`,
+      `    end`,
+      `  endtask`,
+      `endclass`,
+      "",
+      `class ${p}_env extends uvm_env;`,
+      `  \`uvm_component_utils(${p}_env)`,
+      `  ${p}_driver drv;`,
+      `  uvm_sequencer #(${p}_seq_item) sqr;`,
+      `  function new(string name, uvm_component parent); super.new(name, parent); endfunction`,
+      `  function void build_phase(uvm_phase phase);`,
+      `    super.build_phase(phase);`,
+      `    drv = ${p}_driver::type_id::create("drv", this);`,
+      `    sqr = uvm_sequencer#(${p}_seq_item)::type_id::create("sqr", this);`,
+      `  endfunction`,
+      `  function void connect_phase(uvm_phase phase);`,
+      `    drv.seq_item_port.connect(sqr.seq_item_export);`,
+      `  endfunction`,
+      `endclass`
+    ];
+
+    let out = [];
+    if (activeLayer === "sva") out = svaBlock;
+    else if (activeLayer === "cov") out = covBlock;
+    else out = [...envBlock, "", ...svaBlock];
+
+    svArea.value = out.join("\n");
+    svArea.dispatchEvent(new Event("input", { bubbles: true }));
+
+    matrixEl.innerHTML = `
+      <p><strong>Selected Target:</strong> ${spec.title} (Clock: <code>${clk}</code>, Reset: <code>${spec.rst}</code>, Bus: <code>${w}-bit</code>)</p>
+      <p style="margin-top:0.65rem;"><strong>Active Concurrent SVA Rules (${spec.svaChecks.length}):</strong></p>
+      <table class="mini-table" style="text-align:left;margin-top:0.4rem;">
+        <thead><tr><th>Assertion</th><th>Why Checked</th></tr></thead>
+        <tbody>
+          ${spec.svaChecks.map(([n, , why]) => `<tr><td><strong>${n}</strong></td><td>${why}</td></tr>`).join("")}
+        </tbody>
+      </table>
+      <p style="margin-top:0.7rem;"><strong>Key Coverpoints Tracked:</strong></p>
+      <ul style="margin:0.3rem 0 0 1.15rem;color:var(--muted);">
+        ${spec.coverPoints.map((cp) => `<li><code>${cp}</code></li>`).join("")}
+      </ul>
+    `;
+  }
+
+  protoSel.addEventListener("change", () => {
+    clkInp.value = PROTO_SPECS[protoSel.value].defaultClk;
+    generateCode();
+  });
+  clkInp.addEventListener("input", generateCode);
+  widthSel.addEventListener("change", generateCode);
+
+  layerBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      layerBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeLayer = btn.dataset.uvmLayer;
+      generateCode();
+    });
+  });
+
+  copyBtn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(svArea.value); copyBtn.textContent = "Copied!"; setTimeout(() => { copyBtn.textContent = "Copy All .sv"; }, 1400); } catch (_) {}
+  });
+
+  dlBtn.addEventListener("click", () => {
+    const blob = new Blob([svArea.value], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fileLabel.textContent;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  generateCode();
+})();

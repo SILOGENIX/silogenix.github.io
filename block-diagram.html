@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Block Diagram Builder — Veltrix SoC Architecture &amp; RTL Wrapper</title>
+  <meta name="description" content="Interactive SoC/IP Block Diagram Builder: wire hardware subsystems, detect clock-domain crossings automatically, export SVG diagrams, and auto-generate Verilog top-level wrappers." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="lint.html">Lint</a>
+        <a href="cdc.html">CDC</a>
+        <a href="synthesis.html">Synthesis</a>
+        <a href="timing.html">Timing</a>
+        <a href="power.html">Power</a>
+        <a href="basic-ips.html">Basic IPs</a>
+        <a href="interview.html">Interview Prep</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Architecture Studio &bull; Visual SoC Mapping &amp; RTL Top Generator</div>
+        <h1>Interactive <span class="accent">Block Diagram Builder</span></h1>
+        <p class="lead">
+          Map SoC subsystems visually by dragging IP blocks, wiring <code>AXI</code>/<code>AHB</code>/<code>APB</code>/<code>I2C</code>/<code>PMBus</code> buses across clock domains, auto-flagging CDC boundaries, and exporting SVG architecture diagrams or Verilog top-level wrappers.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2>1. Architecture Canvas &amp; Interconnect Workbench</h2>
+            <p>Drag blocks on the blueprint canvas, toggle <strong>Connect Mode</strong> to draw labeled bus links, and click any block to inspect its clock domain or bus width.</p>
+          </div>
+          <div class="lab-controls">
+            <select id="bd-preset" class="select-input" aria-label="Load architecture preset">
+              <option value="cpuss_pmbus">Preset: CPUSS + APB + PMBus Subsystem</option>
+              <option value="dma_async_fifo">Preset: 300MHz DMA + Async FIFO + SRAM</option>
+              <option value="axi_ahb_bridge">Preset: AXI4-to-AHB Bridge + SPI/UART</option>
+              <option value="blank">Preset: Blank Architecture Canvas</option>
+            </select>
+            <button type="button" id="bd-connect-mode" class="btn btn-sm btn-ghost">Connect Mode: OFF</button>
+            <select id="bd-wire-proto" class="select-input" aria-label="Bus protocol for new links">
+              <option value="AXI4">Wire: AXI4</option>
+              <option value="AHB-Lite">Wire: AHB-Lite</option>
+              <option value="APB">Wire: APB</option>
+              <option value="PMBus/I2C">Wire: PMBus / I2C</option>
+              <option value="SPI">Wire: SPI</option>
+              <option value="CDC Sync">Wire: CDC Sync</option>
+              <option value="CLK/RST">Wire: CLK / RST</option>
+            </select>
+            <button type="button" id="bd-export-svg" class="btn btn-sm btn-primary">Export SVG</button>
+            <button type="button" id="bd-clear" class="btn btn-sm btn-ghost">Clear</button>
+          </div>
+        </div>
+
+        <div class="lp-layout">
+          <aside class="lp-palette" aria-label="Hardware IP block palette">
+            <h3>IP Block Library</h3>
+            <p class="lp-pal-hint">Click to drop a subsystem block onto the canvas.</p>
+
+            <div class="lp-pal-group">Core &amp; Fabric</div>
+            <div class="lp-pal-grid">
+              <button type="button" class="lp-add-btn" data-bd-add="cpuss"><span class="lp-ico">&mu;C</span>CPUSS / Host</button>
+              <button type="button" class="lp-add-btn" data-bd-add="bridge"><span class="lp-ico">&#8644;</span>Bus Bridge</button>
+              <button type="button" class="lp-add-btn" data-bd-add="dma"><span class="lp-ico">DMA</span>DMA Engine</button>
+              <button type="button" class="lp-add-btn" data-bd-add="rcc"><span class="lp-ico">PLL</span>RCC / Clock</button>
+            </div>
+
+            <div class="lp-pal-group">CDC &amp; Memory</div>
+            <div class="lp-pal-grid">
+              <button type="button" class="lp-add-btn" data-bd-add="fifo"><span class="lp-ico">FIFO</span>Async FIFO</button>
+              <button type="button" class="lp-add-btn" data-bd-add="sram"><span class="lp-ico">RAM</span>SRAM Macro</button>
+              <button type="button" class="lp-add-btn" data-bd-add="cdc"><span class="lp-ico">2FF</span>CDC Sync</button>
+              <button type="button" class="lp-add-btn" data-bd-add="aes"><span class="lp-ico">AES</span>Crypto / DSP</button>
+            </div>
+
+            <div class="lp-pal-group">Peripherals &amp; I/O</div>
+            <div class="lp-pal-grid">
+              <button type="button" class="lp-add-btn" data-bd-add="pmbus"><span class="lp-ico">I2C</span>PMBus / I2C</button>
+              <button type="button" class="lp-add-btn" data-bd-add="spi"><span class="lp-ico">SPI</span>SPI / QSPI</button>
+              <button type="button" class="lp-add-btn" data-bd-add="uart"><span class="lp-ico">RX</span>UART / GPIO</button>
+              <button type="button" class="lp-add-btn" data-bd-add="custom"><span class="lp-ico">IP</span>Custom RTL</button>
+            </div>
+
+            <div class="lp-pal-group" style="margin-top:0.85rem;">Selected Block Inspector</div>
+            <div id="bd-inspector" class="bd-inspector">
+              <label>Block Name
+                <input type="text" id="bd-prop-name" class="text-input" placeholder="Select a block..." disabled />
+              </label>
+              <label>Clock Domain
+                <input type="text" id="bd-prop-clk" class="text-input" placeholder="e.g. clk_100m" disabled />
+              </label>
+              <label>Data Width (bits)
+                <input type="number" id="bd-prop-width" class="text-input" value="32" min="1" max="512" disabled />
+              </label>
+              <div style="display:flex;gap:0.45rem;margin-top:0.45rem;">
+                <button type="button" id="bd-prop-apply" class="btn btn-sm btn-primary" disabled>Apply</button>
+                <button type="button" id="bd-prop-del" class="btn btn-sm btn-ghost" disabled>Delete Block</button>
+              </div>
+            </div>
+          </aside>
+
+          <div class="lp-workspace">
+            <div id="bd-status" class="sim-status ok">Loaded preset architecture. Click blocks to inspect or toggle Connect Mode to wire interfaces.</div>
+            <div class="lp-canvas-wrap" style="min-height:460px;">
+              <svg id="bd-svg" viewBox="0 0 860 460" width="100%" height="460" style="display:block;cursor:default;" aria-label="Interactive SoC Block Diagram Canvas"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:1.35rem;">
+          <div class="editor-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot green"></span>
+                <strong>Generated Top-Level Wrapper &bull; soc_top.v</strong>
+              </div>
+              <div style="display:flex;gap:0.45rem;">
+                <button type="button" id="bd-copy-rtl" class="btn btn-sm btn-ghost">Copy Verilog</button>
+                <button type="button" id="bd-dl-rtl" class="btn btn-sm btn-primary">Download .v</button>
+              </div>
+            </div>
+            <textarea id="bd-rtl-code" class="code-editor" spellcheck="false" readonly aria-label="Auto-generated Verilog top wrapper"></textarea>
+          </div>
+
+          <div class="result-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot amber"></span>
+                <strong>CDC Boundary &amp; Architecture Audit</strong>
+              </div>
+              <span id="bd-count-chip" class="file-chip">0 Blocks &bull; 0 Links</span>
+            </div>
+            <div id="bd-audit-log" style="padding:0.95rem 1rem;font-size:0.86rem;line-height:1.6;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="verification.html">Verification Hub</a>
+        <a href="portfolio.html">IP Portfolio</a>
+        <a href="interview.html">Interview Prep</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="block-diagram.js"></script>
+</body>
+</html>

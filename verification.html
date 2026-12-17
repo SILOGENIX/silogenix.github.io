@@ -122,6 +122,66 @@
         </div>
       </div>
     </section>
+
+    <section class="section section-alt" id="uvm-sva-workbench">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2>3. Interactive UVM Testbench &amp; SVA Generator Workbench</h2>
+            <p>Select a protocol IP, configure clock/reset/width parameters and UVM layers, and generate clean commented SystemVerilog testbench + SVA assertion code.</p>
+          </div>
+          <div class="lab-controls">
+            <select id="uvm-proto" class="select-input" aria-label="Select verification protocol template">
+              <option value="axi4">Protocol: AXI4 Burst / OOO</option>
+              <option value="ahb">Protocol: AHB-Lite + SPLIT/WAIT</option>
+              <option value="apb">Protocol: APB3/4 Peripheral</option>
+              <option value="fifo">Protocol: Async Gray FIFO (CDC)</option>
+              <option value="pmbus">Protocol: I2C / PMBus / SMBus</option>
+              <option value="spi">Protocol: 16-Cycle Custom SPI</option>
+            </select>
+            <input type="text" id="uvm-clk" class="text-input" value="pclk" style="width:110px;" aria-label="Clock signal name" />
+            <select id="uvm-width" class="select-input" aria-label="Bus data width">
+              <option value="8">Width: 8-bit</option>
+              <option value="16">Width: 16-bit</option>
+              <option value="32" selected>Width: 32-bit</option>
+              <option value="64">Width: 64-bit</option>
+            </select>
+            <button type="button" id="uvm-copy-sv" class="btn btn-sm btn-ghost">Copy All .sv</button>
+            <button type="button" id="uvm-dl-sv" class="btn btn-sm btn-primary">Download .sv</button>
+          </div>
+        </div>
+
+        <div class="tier-filters" id="uvm-layer-toggles" style="margin-bottom:1rem;">
+          <button type="button" class="filter-btn active" data-uvm-layer="env">Full UVM Agent + Env</button>
+          <button type="button" class="filter-btn" data-uvm-layer="sva">Interface + SVA Only</button>
+          <button type="button" class="filter-btn" data-uvm-layer="cov">Covergroup + Scoreboard</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="editor-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot green"></span>
+                <strong id="uvm-file-label">axi4_uvm_tb.sv</strong>
+              </div>
+              <span class="file-chip">Line-Numbered SV</span>
+            </div>
+            <textarea id="uvm-sv-code" class="code-editor" spellcheck="false" style="min-height:380px;" readonly aria-label="Generated UVM and SVA SystemVerilog template"></textarea>
+          </div>
+
+          <div class="result-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot amber"></span>
+                <strong>Protocol Assertion &amp; Coverage Verification Matrix</strong>
+              </div>
+              <span id="uvm-badge" class="file-chip">SVA + UVM Ready</span>
+            </div>
+            <div id="uvm-matrix" style="padding:0.95rem 1rem;font-size:0.86rem;line-height:1.55;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -131,6 +191,8 @@
         <a href="index.html">Home</a>
         <a href="logic-play.html">Simulate Logic Cells</a>
         <a href="verilog-play.html">Verilog Play</a>
+        <a href="block-diagram.html">Block Diagrams</a>
+        <a href="portfolio.html">IP Portfolio</a>
         <a href="lint.html">Lint</a>
         <a href="cdc.html">CDC</a>
         <a href="synthesis.html">Synthesis</a>
@@ -142,5 +204,6 @@
   </footer>
 
   <script src="script.js"></script>
+  <script src="verification.js"></script>
 </body>
 </html>

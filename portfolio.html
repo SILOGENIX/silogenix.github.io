@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IP Showcase &amp; Portfolio Builder — Veltrix VLSI Projects</title>
+  <meta name="description" content="Document and showcase your RTL, CPUSS, AMBA, CDC, Synthesis, and UVM VLSI engineering projects with exportable Markdown &amp; JSON summaries." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="lint.html">Lint</a>
+        <a href="cdc.html">CDC</a>
+        <a href="synthesis.html">Synthesis</a>
+        <a href="timing.html">Timing</a>
+        <a href="power.html">Power</a>
+        <a href="basic-ips.html">Basic IPs</a>
+        <a href="interview.html">Interview Prep</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Career &amp; IP Documentation &bull; Silicon Project Portfolio</div>
+        <h1>IP Showcase &amp; <span class="accent">Portfolio Builder</span></h1>
+        <p class="lead">
+          Document your RTL, SoC integration, Lint/CDC signoff, and UVM verification projects cleanly—saved locally in your browser with one-click Markdown resume export and print-ready layout.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2>1. Documented IP &amp; SoC Projects</h2>
+            <p>Filter by specialization or add your own client/personal VLSI subsystem cards below.</p>
+          </div>
+          <div class="lab-controls">
+            <button type="button" id="pf-export-md" class="btn btn-sm btn-primary">Export Markdown (.md)</button>
+            <button type="button" id="pf-export-json" class="btn btn-sm btn-ghost">Export JSON</button>
+            <button type="button" id="pf-print" class="btn btn-sm btn-ghost">Print / PDF</button>
+            <button type="button" id="pf-reset" class="btn btn-sm btn-ghost">Reset Templates</button>
+          </div>
+        </div>
+
+        <div class="tier-filters" id="pf-filters" style="margin-bottom:1.25rem;">
+          <button type="button" class="filter-btn active" data-pf-role="all">All Projects</button>
+          <button type="button" class="filter-btn" data-pf-role="RTL Design">RTL Design</button>
+          <button type="button" class="filter-btn" data-pf-role="Lint / CDC / STA">Lint / CDC / STA</button>
+          <button type="button" class="filter-btn" data-pf-role="DV / UVM">DV / UVM</button>
+          <button type="button" class="filter-btn" data-pf-role="FPGA / PTP">FPGA / PTP</button>
+        </div>
+
+        <div id="pf-grid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="grid-2">
+          <div class="card">
+            <span class="tag green">Add IP Project</span>
+            <h2 style="margin-bottom:0.75rem;">2. Add Your Custom VLSI Project</h2>
+            <form id="pf-form" class="pf-form">
+              <div class="pf-row">
+                <label>IP / Project Title
+                  <input type="text" id="pf-title" class="text-input" placeholder="e.g. AXI4-to-APB Low-Power Bridge" required />
+                </label>
+                <label>Primary Role
+                  <select id="pf-role" class="select-input">
+                    <option value="RTL Design">RTL Design</option>
+                    <option value="Lint / CDC / STA">Lint / CDC / STA</option>
+                    <option value="DV / UVM">DV / UVM</option>
+                    <option value="FPGA / PTP">FPGA / PTP</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="pf-row">
+                <label>Bus / Protocols
+                  <input type="text" id="pf-proto" class="text-input" placeholder="e.g. APB, PMBus, I2C, AXI4" required />
+                </label>
+                <label>Clock Domains &amp; F_max
+                  <input type="text" id="pf-clk" class="text-input" placeholder="e.g. 100 MHz APB / 400 kHz SCL" required />
+                </label>
+              </div>
+
+              <div class="pf-row">
+                <label>EDA Tools &amp; Tech
+                  <input type="text" id="pf-tools" class="text-input" placeholder="e.g. SpyGlass, Design Compiler, PrimeTime, VCS" required />
+                </label>
+                <label>Signoff / Coverage Metric
+                  <input type="text" id="pf-metric" class="text-input" placeholder="e.g. 0 Lint/CDC Waivers, 98.4% Cov" required />
+                </label>
+              </div>
+
+              <label style="display:block;margin-top:0.55rem;">Architecture Summary &amp; Key Challenges Solved
+                <textarea id="pf-summary" class="text-input" rows="4" placeholder="Describe FSM design, CDC synchronizer choices (Toggle/Mux/Async FIFO), STA fixes, or UVM scoreboard architecture..." required></textarea>
+              </label>
+
+              <button type="submit" class="btn btn-primary" style="margin-top:0.8rem;">Save Project to Portfolio</button>
+            </form>
+          </div>
+
+          <div class="editor-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot amber"></span>
+                <strong>Generated Markdown Summary &bull; PORTFOLIO.md</strong>
+              </div>
+              <button type="button" id="pf-copy-md" class="btn btn-sm btn-ghost">Copy Markdown</button>
+            </div>
+            <textarea id="pf-md-preview" class="code-editor" spellcheck="false" style="min-height:390px;" readonly aria-label="Exportable Markdown portfolio preview"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="block-diagram.html">Block Diagrams</a>
+        <a href="verification.html">Verification Hub</a>
+        <a href="interview.html">Interview Prep</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="portfolio.js"></script>
+</body>
+</html>

@@ -3,6 +3,99 @@ if (yearEl) {
   yearEl.textContent = new Date().getFullYear();
 }
 
+// --- Section-Specific Premium Silicon / Chip Circuitry Background ---
+(function initSectionBackground() {
+  const waferBg = document.querySelector(".wafer-bg");
+  if (!waferBg) return;
+
+  const file = (window.location.pathname.split("/").pop() || "index.html").replace(".html", "") || "index";
+  const pageKey = file === "" ? "index" : file;
+  document.body.setAttribute("data-vlsi-bg", pageKey);
+
+  const MOTIFS = {
+    "index": `
+      <rect x="110" y="90" width="980" height="620" rx="22" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="10 6"/>
+      <rect x="180" y="150" width="360" height="220" rx="12" fill="rgba(56,189,248,0.04)" stroke="#38bdf8" stroke-width="1"/>
+      <rect x="610" y="150" width="400" height="220" rx="12" fill="rgba(167,139,250,0.04)" stroke="#a78bfa" stroke-width="1"/>
+      <rect x="180" y="420" width="830" height="210" rx="12" fill="rgba(74,222,128,0.03)" stroke="#4ade80" stroke-width="1"/>
+      <path d="M90 220 H180 M90 300 H180 M1010 260 H1120 M540 260 H610 M360 370 V420 M810 370 V420" stroke="#38bdf8" stroke-width="1.4"/>
+      <circle cx="540" cy="260" r="4" fill="#38bdf8"/><circle cx="610" cy="260" r="4" fill="#a78bfa"/>`,
+    "logic-play": `
+      <path d="M120 180 H260 L300 220 H440 M120 260 H260 M620 160 H740 A45 45 0 0 1 740 250 H620 Z M785 205 H980" fill="none" stroke="#4ade80" stroke-width="1.3"/>
+      <rect x="340" y="420" width="120" height="140" rx="10" fill="none" stroke="#38bdf8" stroke-width="1.3"/>
+      <path d="M340 530 L358 518 L340 506 M220 460 H340 M460 460 H680 L720 500 H980" fill="none" stroke="#38bdf8" stroke-width="1.2"/>
+      <circle cx="785" cy="205" r="7" fill="none" stroke="#4ade80" stroke-width="1.3"/>`,
+    "verilog-play": `
+      <path d="M80 180 H180 V130 H280 V180 H380 V130 H480 V180 H640 V130 H760 V180 H1120" fill="none" stroke="#22d3ee" stroke-width="1.3"/>
+      <path d="M80 340 H260 L300 310 H520 L560 340 H860 L900 310 H1120" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
+      <rect x="300" y="450" width="160" height="90" rx="8" fill="rgba(34,211,238,0.04)" stroke="#22d3ee"/>
+      <rect x="640" y="450" width="160" height="90" rx="8" fill="rgba(56,189,248,0.04)" stroke="#38bdf8"/>
+      <path d="M460 495 H640" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="6 4"/>`,
+    "lint": `
+      <circle cx="600" cy="400" r="240" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="8 8"/>
+      <circle cx="600" cy="400" r="150" fill="none" stroke="#f87171" stroke-width="1" stroke-dasharray="4 6"/>
+      <path d="M120 200 H420 M120 245 H360 M120 290 H480 M720 510 H1080 M760 555 H1080" stroke="#f59e0b" stroke-width="1.3"/>
+      <path d="M580 370 L620 410 M620 370 L580 410" stroke="#f87171" stroke-width="1.8"/>`,
+    "cdc": `
+      <rect x="70" y="100" width="440" height="600" rx="18" fill="rgba(56,189,248,0.03)" stroke="#38bdf8" stroke-dasharray="8 6"/>
+      <rect x="690" y="100" width="440" height="600" rx="18" fill="rgba(74,222,128,0.03)" stroke="#4ade80" stroke-dasharray="8 6"/>
+      <line x1="600" y1="50" x2="600" y2="750" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="10 8"/>
+      <path d="M360 280 H530 M670 280 H840 M360 490 H530 M670 490 H840" stroke="#a78bfa" stroke-width="1.6"/>
+      <rect x="530" y="245" width="140" height="70" rx="10" fill="rgba(167,139,250,0.08)" stroke="#a78bfa"/>
+      <rect x="530" y="455" width="140" height="70" rx="10" fill="rgba(74,222,128,0.08)" stroke="#4ade80"/>`,
+    "synthesis": `
+      <path d="M120 180 L380 300 L640 180 M120 420 L380 300 L640 420 M640 180 L900 300 L1080 300 M640 420 L900 300" fill="none" stroke="#4ade80" stroke-width="1.2"/>
+      <rect x="350" y="275" width="60" height="50" rx="6" fill="none" stroke="#22d3ee" stroke-width="1.4"/>
+      <rect x="610" y="155" width="60" height="50" rx="6" fill="none" stroke="#4ade80" stroke-width="1.4"/>
+      <rect x="610" y="395" width="60" height="50" rx="6" fill="none" stroke="#4ade80" stroke-width="1.4"/>
+      <rect x="870" y="275" width="60" height="50" rx="6" fill="none" stroke="#a78bfa" stroke-width="1.4"/>`,
+    "timing": `
+      <path d="M600 80 V240 H260 V140 M260 240 V340 M600 240 H940 V140 M940 240 V340" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+      <path d="M260 340 H150 M260 340 H370 M940 340 H830 M940 340 H1050" fill="none" stroke="#38bdf8" stroke-width="1.3"/>
+      <path d="M140 580 L320 580 L360 510 L760 510 L800 580 L1060 580" fill="none" stroke="#4ade80" stroke-width="1.4"/>
+      <circle cx="600" cy="80" r="6" fill="#f59e0b"/>`,
+    "power": `
+      <path d="M100 160 H1100 M100 320 H1100 M100 480 H1100 M100 640 H1100 M220 80 V720 M520 80 V720 M820 80 V720 M1020 80 V720" stroke="#a78bfa" stroke-width="0.9" stroke-dasharray="6 4"/>
+      <rect x="220" y="160" width="300" height="160" rx="14" fill="rgba(167,139,250,0.06)" stroke="#a78bfa" stroke-width="1.5"/>
+      <rect x="520" y="320" width="300" height="160" rx="14" fill="rgba(74,222,128,0.06)" stroke="#4ade80" stroke-width="1.5"/>`,
+    "basic-ips": `
+      <line x1="140" y1="400" x2="1060" y2="400" stroke="#38bdf8" stroke-width="3"/>
+      <rect x="180" y="160" width="170" height="110" rx="10" fill="none" stroke="#38bdf8" stroke-width="1.3"/>
+      <rect x="515" y="160" width="170" height="110" rx="10" fill="none" stroke="#a78bfa" stroke-width="1.3"/>
+      <rect x="850" y="160" width="170" height="110" rx="10" fill="none" stroke="#4ade80" stroke-width="1.3"/>
+      <rect x="340" y="510" width="190" height="110" rx="10" fill="none" stroke="#f59e0b" stroke-width="1.3"/>
+      <rect x="690" y="510" width="190" height="110" rx="10" fill="none" stroke="#22d3ee" stroke-width="1.3"/>
+      <path d="M265 270 V400 M600 270 V400 M935 270 V400 M435 400 V510 M785 400 V510" stroke="#38bdf8" stroke-width="1.4"/>`,
+    "verification": `
+      <polygon points="600,120 900,320 600,520 300,320" fill="rgba(74,222,128,0.04)" stroke="#4ade80" stroke-width="1.4"/>
+      <rect x="460" y="260" width="280" height="120" rx="12" fill="none" stroke="#a78bfa" stroke-width="1.4"/>
+      <path d="M100 620 H260 V570 H360 V620 H760 V570 H880 V620 H1100" fill="none" stroke="#38bdf8" stroke-width="1.4"/>`,
+    "block-diagram": `
+      <rect x="140" y="120" width="920" height="560" rx="26" fill="none" stroke="#38bdf8" stroke-width="1.2"/>
+      <rect x="220" y="200" width="240" height="150" rx="12" fill="none" stroke="#38bdf8"/>
+      <rect x="740" y="200" width="240" height="150" rx="12" fill="none" stroke="#4ade80"/>
+      <rect x="480" y="450" width="240" height="150" rx="12" fill="none" stroke="#a78bfa"/>
+      <path d="M460 275 H740 M340 350 V525 H480 M860 350 V525 H720" fill="none" stroke="#f59e0b" stroke-width="1.4"/>`,
+    "portfolio": `
+      <rect x="280" y="140" width="640" height="520" rx="24" fill="rgba(245,158,11,0.03)" stroke="#f59e0b" stroke-width="1.3"/>
+      <rect x="380" y="220" width="440" height="360" rx="14" fill="none" stroke="#38bdf8" stroke-width="1.2"/>
+      <path d="M230 220 H280 M230 280 H280 M230 340 H280 M230 400 H280 M230 460 H280 M920 220 H970 M920 280 H970 M920 340 H970 M920 400 H970 M920 460 H970" stroke="#f59e0b" stroke-width="1.8"/>`,
+    "interview": `
+      <circle cx="600" cy="400" r="290" fill="none" stroke="#38bdf8" stroke-width="0.9" stroke-dasharray="12 8"/>
+      <rect x="360" y="180" width="480" height="440" rx="18" fill="none" stroke="#a78bfa" stroke-width="1"/>
+      <path d="M120 400 H360 M840 400 H1080 M600 80 V180 M600 620 V720" stroke="#f59e0b" stroke-width="1.2"/>`
+  };
+
+  const inner = MOTIFS[pageKey] || MOTIFS["index"];
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "wafer-chip-svg");
+  svg.setAttribute("viewBox", "0 0 1200 800");
+  svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = inner;
+  waferBg.appendChild(svg);
+})();
+
 // Mobile navigation toggle
 const navToggle = document.querySelector(".nav-toggle");
 const navLinks = document.querySelector(".nav-links");

@@ -1733,3 +1733,172 @@ main {
     grid-template-columns: 1fr;
   }
 }
+
+/* Section-Specific Silicon / Chip Circuitry Backgrounds */
+.wafer-bg {
+  transition: background 0.45s ease;
+  overflow: hidden;
+}
+
+.wafer-chip-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.24;
+  pointer-events: none;
+}
+
+body[data-vlsi-bg="logic-play"] .wafer-bg {
+  background-image:
+    radial-gradient(circle at 14% 16%, rgba(74, 222, 128, 0.14), transparent 44%),
+    radial-gradient(circle at 84% 72%, rgba(56, 189, 248, 0.12), transparent 46%),
+    linear-gradient(to right, rgba(74, 222, 128, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(74, 222, 128, 0.04) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+}
+
+body[data-vlsi-bg="verilog-play"] .wafer-bg {
+  background-image:
+    radial-gradient(circle at 18% 14%, rgba(34, 211, 238, 0.15), transparent 45%),
+    radial-gradient(circle at 80% 35%, rgba(56, 189, 248, 0.1), transparent 42%),
+    linear-gradient(to right, rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+}
+
+body[data-vlsi-bg="lint"] .wafer-bg {
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(245, 158, 11, 0.14), transparent 42%),
+    radial-gradient(circle at 82% 70%, rgba(248, 113, 113, 0.09), transparent 45%),
+    linear-gradient(to right, rgba(245, 158, 11, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 158, 11, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 42px 42px, 42px 42px;
+}
+
+body[data-vlsi-bg="cdc"] .wafer-bg {
+  background-image:
+    radial-gradient(circle at 22% 25%, rgba(56, 189, 248, 0.16), transparent 42%),
+    radial-gradient(circle at 78% 25%, rgba(74, 222, 128, 0.14), transparent 42%),
+    radial-gradient(circle at 50% 60%, rgba(167, 139, 250, 0.12), transparent 44%);
+}
+
+body[data-vlsi-bg="synthesis"] .wafer-bg {
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(74, 222, 128, 0.14), transparent 44%),
+    radial-gradient(circle at 86% 24%, rgba(34, 211, 238, 0.13), transparent 44%),
+    linear-gradient(to right, rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 36px 36px, 36px 36px;
+}
+
+body[data-vlsi-bg="timing"] .wafer-bg {
+  background-image:
+    radial-gradient(circle at 50% 15%, rgba(245, 158, 11, 0.15), transparent 45%),
+    radial-gradient(circle at 15% 75%, rgba(56, 189, 248, 0.12), transparent 45%),
+    linear-gradient(to right, rgba(245, 158, 11, 0.03) 1px, transparent 1px);
+  background-size: auto, auto, 64px 64px;
+}
+
+body[data-vlsi-bg="power"] .wafer-bg {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(167, 139, 250, 0.16), transparent 45%),
+    radial-gradient(circle at 85% 70%, rgba(74, 222, 128, 0.12), transparent 46%),
+    linear-gradient(to right, rgba(167, 139, 250, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(167, 139, 250, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 52px 52px, 52px 52px;
+}
+
+body[data-vlsi-bg="basic-ips"] .wafer-bg,
+body[data-vlsi-bg="block-diagram"] .wafer-bg {
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.15), transparent 45%),
+    radial-gradient(circle at 82% 28%, rgba(167, 139, 250, 0.12), transparent 44%),
+    linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  background-size: auto, auto, 40px 40px, 40px 40px;
+}
+
+body[data-vlsi-bg="verification"] .wafer-bg {
+  background-image:
+    radial-gradient(circle at 20% 18%, rgba(74, 222, 128, 0.14), transparent 42%),
+    radial-gradient(circle at 82% 22%, rgba(167, 139, 250, 0.14), transparent 44%);
+}
+
+body[data-vlsi-bg="portfolio"] .wafer-bg,
+body[data-vlsi-bg="interview"] .wafer-bg {
+  background-image:
+    radial-gradient(circle at 15% 18%, rgba(245, 158, 11, 0.13), transparent 44%),
+    radial-gradient(circle at 84% 18%, rgba(56, 189, 248, 0.13), transparent 44%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 56px 56px, 56px 56px;
+}
+
+/* Shared Tool Controls for Block Diagram, UVM & Portfolio */
+.select-input,
+.text-input {
+  width: 100%;
+  background: var(--code-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.85rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.lab-controls .select-input {
+  width: auto;
+}
+
+.select-input:focus,
+.text-input:focus {
+  border-color: var(--accent);
+}
+
+.bd-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bd-inspector label,
+.pf-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.pf-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 0.55rem;
+}
+
+@media (max-width: 680px) {
+  .pf-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .site-header, .site-footer, .wafer-bg, .lab-controls, .tier-filters, #pf-form, .editor-pane {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #0f172a;
+  }
+  .card {
+    background: #fff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    break-inside: avoid;
+  }
+}
