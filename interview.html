@@ -56,7 +56,7 @@
         <div class="toolbar">
           <input id="iq-search" class="search-input" type="search" placeholder="Search questions (e.g., FIFO, AHB, HREADY, ICG, target_library, perl, gvim, metastability)..." aria-label="Search interview questions" />
           <div class="filter-group" role="tablist" aria-label="Filter interview questions by category">
-            <button type="button" class="filter-btn active" data-tier-filter="all">All Categories (62)</button>
+            <button type="button" class="filter-btn active" data-tier-filter="all">All Categories (101)</button>
             <button type="button" class="filter-btn" data-tier-filter="personal">Personal &amp; HR</button>
             <button type="button" class="filter-btn" data-tier-filter="fundamentals">Digital Fundamentals</button>
             <button type="button" class="filter-btn" data-tier-filter="rtl">Verilog &amp; SV</button>
@@ -178,6 +178,106 @@
                   <tr><td>1</td><td>1</td><td>~Q</td><td>Toggle</td></tr>
                 </tbody>
               </table>
+            </article>
+
+            <article class="card" data-tier="fundamentals" id="iq-xor-inv">
+              <span class="tier-badge tier-1">Digital &bull; Gate Tricks</span>
+              <h3>XOR Gate as Controlled Inverter / Buffer</h3>
+              <p>
+                Tying one input of a 2-input <code>XOR</code> gate to a control bit <code>ctrl</code> turns it into a programmable inverter/buffer: <code>Y = A ^ ctrl</code>. When <code>ctrl = 0</code>, <code>Y = A</code> (buffer); when <code>ctrl = 1</code>, <code>Y = ~A</code> (inverter). Used in scramblers, CRC, parity, and Gray/adder-subtractor units.
+              </p>
+            </article>
+
+            <article class="card" data-tier="fundamentals" id="iq-mux-design">
+              <span class="tier-badge tier-1">Combinational &bull; MUX Synthesis</span>
+              <h3>Design 4:1 MUX and AND Gate Using 2:1 MUXes</h3>
+              <p>
+                A <strong>4:1 MUX</strong> uses a tree of three <code>2:1 MUX</code>es (select <code>S0</code> at stage 1, <code>S1</code> at stage 2). A 2-input <strong>AND gate</strong> (<code>Y = A &amp; B</code>) is implemented with a single <code>2:1 MUX</code> by tying <code>sel = B</code>, <code>in0 = 0</code>, <code>in1 = A</code>:
+              </p>
+              <svg viewBox="0 0 420 125" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="4:1 MUX using three 2:1 MUXes and AND gate using one 2:1 MUX">
+                <text x="110" y="14" fill="#38bdf8" font-size="8.5" text-anchor="middle" font-weight="700">4:1 MUX from 2:1 MUXes</text>
+                <polygon points="48,22 86,28 86,54 48,60" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="67" y="44" fill="#e2e8f0" font-size="7.5" text-anchor="middle">2:1</text>
+                <line x1="20" y1="30" x2="48" y2="30" stroke="#94a3b8"/>
+                <line x1="20" y1="52" x2="48" y2="52" stroke="#94a3b8"/>
+                <text x="14" y="33" fill="#e2e8f0" font-size="7">I0</text>
+                <text x="14" y="55" fill="#e2e8f0" font-size="7">I1</text>
+                <polygon points="48,70 86,76 86,102 48,108" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="67" y="92" fill="#e2e8f0" font-size="7.5" text-anchor="middle">2:1</text>
+                <line x1="20" y1="78" x2="48" y2="78" stroke="#94a3b8"/>
+                <line x1="20" y1="100" x2="48" y2="100" stroke="#94a3b8"/>
+                <text x="14" y="81" fill="#e2e8f0" font-size="7">I2</text>
+                <text x="14" y="103" fill="#e2e8f0" font-size="7">I3</text>
+                <text x="67" y="119" fill="#f59e0b" font-size="7.2" text-anchor="middle">S0</text>
+                <polygon points="130,44 170,51 170,79 130,86" fill="#111b2e" stroke="#4ade80"/>
+                <text x="150" y="68" fill="#86efac" font-size="7.5" text-anchor="middle">2:1</text>
+                <polyline points="86,41 108,41 108,56 130,56" fill="none" stroke="#38bdf8"/>
+                <polyline points="86,89 108,89 108,74 130,74" fill="none" stroke="#38bdf8"/>
+                <text x="150" y="100" fill="#f59e0b" font-size="7.2" text-anchor="middle">S1</text>
+                <line x1="170" y1="65" x2="205" y2="65" stroke="#4ade80" stroke-width="1.6"/>
+                <text x="212" y="68" fill="#4ade80" font-size="8" font-weight="700">Y</text>
+                <line x1="238" y1="12" x2="238" y2="115" stroke="#334155" stroke-dasharray="3 3"/>
+                <text x="330" y="14" fill="#a78bfa" font-size="8.5" text-anchor="middle" font-weight="700">AND Gate via 2:1 MUX</text>
+                <polygon points="300,34 352,44 352,82 300,92" fill="#111b2e" stroke="#a78bfa" stroke-width="1.6"/>
+                <text x="326" y="66" fill="#e2e8f0" font-size="8" text-anchor="middle">2:1</text>
+                <line x1="262" y1="48" x2="300" y2="48" stroke="#f87171"/>
+                <text x="256" y="51" fill="#fca5a5" font-size="8" text-anchor="end">0</text>
+                <line x1="262" y1="78" x2="300" y2="78" stroke="#38bdf8"/>
+                <text x="256" y="81" fill="#38bdf8" font-size="8" text-anchor="end">A</text>
+                <line x1="326" y1="106" x2="326" y2="87" stroke="#f59e0b"/>
+                <text x="326" y="117" fill="#fde68a" font-size="7.8" text-anchor="middle">sel = B</text>
+                <line x1="352" y1="63" x2="390" y2="63" stroke="#4ade80" stroke-width="1.6"/>
+                <text x="392" y="66" fill="#4ade80" font-size="8" font-weight="700">A&amp;B</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="fundamentals" id="iq-dec-enc">
+              <span class="tier-badge tier-1">RTL &bull; Decoder &amp; Encoder</span>
+              <h3>Verilog Code for 2:4 Decoder &amp; 4:2 Priority Encoder</h3>
+              <div class="formula-box">module dec_2to4 (input [1:0] a, input en, output reg [3:0] y);
+  always @(*) y = en ? (4'b0001 &lt;&lt; a) : 4'b0000;
+endmodule
+
+module pri_enc_4to2 (input [3:0] in, output reg [1:0] out, output valid);
+  assign valid = |in;
+  always @(*) begin
+    casex (in) // Highest bit has priority
+      4'b1xxx: out = 2'd3; 4'b01xx: out = 2'd2;
+      4'b001x: out = 2'd1; default: out = 2'd0;
+    endcase
+  end
+endmodule</div>
+            </article>
+
+            <article class="card" data-tier="fundamentals" id="iq-edge-det">
+              <span class="tier-badge tier-1">Sequential &bull; Edge Detection</span>
+              <h3>Positive-Edge Detector Circuit, Waveform &amp; Verilog</h3>
+              <p>
+                Delay the input signal by one clock cycle via a D-FF (<code>d_q</code>) and AND the live signal with <code>~d_q</code>: <code>pos_pulse = sig &amp; ~d_q</code>. It produces a clean single-cycle pulse on every <code>0 &rarr; 1</code> transition (use <code>~sig &amp; d_q</code> for negedge, <code>sig ^ d_q</code> for both edges):
+              </p>
+              <svg viewBox="0 0 420 120" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Positive edge detector schematic and single cycle output waveform">
+                <line x1="12" y1="30" x2="66" y2="30" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="16" y="23" fill="#38bdf8" font-size="7.5" font-weight="700">sig</text>
+                <polyline points="38,30 38,72 138,72" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
+                <rect x="66" y="18" width="46" height="34" rx="5" fill="#111b2e" stroke="#a78bfa"/>
+                <text x="89" y="38" fill="#e2e8f0" font-size="8" text-anchor="middle">DFF</text>
+                <line x1="112" y1="35" x2="128" y2="35" stroke="#f59e0b"/>
+                <circle cx="132" cy="35" r="4" fill="#111b2e" stroke="#f59e0b" stroke-width="1.5"/>
+                <line x1="136" y1="35" x2="152" y2="35" stroke="#f59e0b"/>
+                <path d="M 152 28 L 172 28 A 18 18 0 0 1 172 78 L 152 78 Z" fill="#111b2e" stroke="#4ade80" stroke-width="1.6"/>
+                <text x="167" y="56" fill="#4ade80" font-size="7.5" text-anchor="middle">AND</text>
+                <line x1="190" y1="53" x2="215" y2="53" stroke="#4ade80" stroke-width="1.8"/>
+                <text x="195" y="45" fill="#4ade80" font-size="7.5" font-weight="700">pulse</text>
+                <line x1="226" y1="10" x2="226" y2="112" stroke="#334155" stroke-dasharray="3 3"/>
+                <text x="236" y="25" fill="#38bdf8" font-size="7.5">CLK</text>
+                <path d="M 262 28 L 262 15 L 282 15 L 282 28 L 302 28 L 302 15 L 322 15 L 322 28 L 342 28 L 342 15 L 362 15 L 362 28 L 395 28" fill="none" stroke="#38bdf8"/>
+                <text x="236" y="54" fill="#e2e8f0" font-size="7.5">sig</text>
+                <path d="M 262 56 L 288 56 L 288 42 L 395 42" fill="none" stroke="#e2e8f0" stroke-width="1.4"/>
+                <text x="236" y="80" fill="#fde68a" font-size="7.5">d_q</text>
+                <path d="M 262 82 L 302 82 L 302 68 L 395 68" fill="none" stroke="#f59e0b" stroke-width="1.4"/>
+                <text x="236" y="106" fill="#4ade80" font-size="7.5">out</text>
+                <path d="M 262 108 L 288 108 L 288 93 L 302 93 L 302 108 L 395 108" fill="none" stroke="#4ade80" stroke-width="1.7"/>
+              </svg>
             </article>
           </div>
         </div>
@@ -342,6 +442,135 @@
     eq = (a == b);  // 1 when a == b
   end
 endmodule</div>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-div3-50">
+              <span class="tier-badge tier-2">RTL &bull; Clock Dividers</span>
+              <h3>Clock Divide-by-3 (50% Duty) &amp; Divide-by-5 Design</h3>
+              <p>
+                An odd divider needs <strong>both clock edges</strong> for 50% duty cycle: run a <code>mod-3</code> counter (<code>0&rarr;1&rarr;2</code>) on <code>posedge clk</code> generating <code>p_cnt == 0</code> (high 1 cycle out of 3), delay it by half a clock via a <code>negedge clk</code> D-FF (<code>n_q</code>), and <code>OR</code> them (<code>clk_out = (cnt==0) | n_q</code>) to stretch width to 1.5 cycles (50% duty). Divide-by-5 follows the same D-FF excitation/K-map mod-5 counter + <code>negedge</code> half-cycle stretch + OR procedure:
+              </p>
+              <svg viewBox="0 0 420 112" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Divide by 3 50 percent duty cycle timing waveform">
+                <text x="10" y="24" fill="#38bdf8" font-size="8" font-weight="700">CLK</text>
+                <path d="M 65 26 L 65 12 L 85 12 L 85 26 L 105 26 L 105 12 L 125 12 L 125 26 L 145 26 L 145 12 L 165 12 L 165 26 L 185 26 L 185 12 L 205 12 L 205 26 L 225 26 L 225 12 L 245 12 L 245 26 L 265 26 L 265 12 L 285 12 L 285 26 L 305 26" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="10" y="50" fill="#fde68a" font-size="8">pos_q</text>
+                <path d="M 55 52 L 65 52 L 65 37 L 105 37 L 105 52 L 185 52 L 185 37 L 225 37 L 225 52 L 305 52" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+                <text x="10" y="76" fill="#c4b5fd" font-size="8">neg_q</text>
+                <path d="M 55 78 L 85 78 L 85 63 L 125 63 L 125 78 L 205 78 L 205 63 L 245 63 L 245 78 L 305 78" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
+                <text x="10" y="102" fill="#4ade80" font-size="8" font-weight="700">div3</text>
+                <path d="M 55 104 L 65 104 L 65 89 L 125 89 L 125 104 L 185 104 L 185 89 L 245 89 L 245 104 L 305 104" fill="none" stroke="#4ade80" stroke-width="1.9"/>
+                <text x="355" y="96" fill="#86efac" font-size="7.5" text-anchor="middle">1.5T High / 1.5T Low</text>
+                <text x="355" y="107" fill="#86efac" font-size="7.5" text-anchor="middle">= 50% Duty Cycle</text>
+              </svg>
+              <div class="formula-box">always @(posedge clk or negedge rst_n)
+  if (!rst_n) cnt &lt;= 0; else cnt &lt;= (cnt == 2) ? 0 : cnt + 1;
+always @(negedge clk or negedge rst_n)
+  if (!rst_n) neg_q &lt;= 0; else neg_q &lt;= (cnt == 2'd0); // Shift by 0.5T
+assign clk_div3 = (cnt == 2'd0) | neg_q;</div>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-div4-ripple">
+              <span class="tier-badge tier-2">Counters &bull; Clock Divider Hazards</span>
+              <h3>Divide-by-4: Why Ripple Clocking Fails vs Synchronous 2-Bit &amp; 3-Bit Counters</h3>
+              <p>
+                Feeding <code>FF0.Q</code> into <code>FF1.CLK</code> builds a ripple divide-by-4, but each stage accumulates <code>T_c2q</code> delay&mdash;creating severe clock skew, glitchy decoded outputs, and messy STA <code>create_generated_clock</code> chains across ASIC/FPGA clock trees. Fix it using a <strong>synchronous counter</strong> sharing one master clock (and ideally using a clock-enable pulse instead of a generated clock):
+              </p>
+              <div class="formula-box">// 2-bit Sync Div-by-4 (q[1]) &amp; 3-bit Synchronous Counter (0..7)
+always @(posedge clk or negedge rst_n)
+  if (!rst_n) cnt3 &lt;= 3'd0; else cnt3 &lt;= cnt3 + 3'd1;
+assign clk_div4 = cnt3[1]; // Clean glitch-free synchronous div-by-4</div>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-tristate-sipo-scram">
+              <span class="tier-badge tier-2">RTL &bull; Coding Patterns</span>
+              <h3>Verilog: Tristate Buffer, SIPO &amp; 64-Bit LFSR Scrambler</h3>
+              <div class="formula-box">// 1) Tristate Buffer (pad I/O only, avoid internal RTL tristates)
+assign pad_io = oe ? data_out : 1'bz;
+
+// 2) 8-bit SIPO (Serial-In Parallel-Out)
+always @(posedge clk or negedge rst_n)
+  if (!rst_n) q_par &lt;= 8'b0; else if (en) q_par &lt;= {q_par[6:0], s_in};
+
+// 3) 64-bit Additive/Multiplicative Scrambler example (x^64 + x^4 + x^3 + x + 1)
+wire fb = lfsr[63] ^ lfsr[3] ^ lfsr[2] ^ lfsr[0];
+always @(posedge clk or negedge rst_n)
+  if (!rst_n) lfsr &lt;= SEED_64; else if (en) lfsr &lt;= {lfsr[62:0], fb};
+assign scram_out = data_in ^ lfsr[63];</div>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-scram-crc-fec">
+              <span class="tier-badge tier-2">Architecture &bull; Handshake &amp; Arbiter</span>
+              <h3>Scrambler &rarr; Mutual-Exclusion (CRC / FEC) &rarr; Next Block Isolation</h3>
+              <p>
+                <strong>1) Input gating:</strong> Qualify <code>data</code> with per-engine enable/valid signals (<code>crc_valid = scram_valid &amp; ~mode_sel</code>, <code>fec_valid = scram_valid &amp; mode_sel</code>) or 2:1 demux so the inactive engine sees idle/valid=0 instead of invalid toggle garbage. <strong>2) Output contention fix:</strong> Never wire-OR <code>CRC</code> and <code>FEC</code> outputs together; insert a <strong>2:1 output MUX / Arbiter</strong> driven by a registered <code>mode_sel</code> pipeline-aligned to match engine latency:
+              </p>
+              <svg viewBox="0 0 420 100" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Scrambler feeding gated CRC or FEC engines and 2:1 output mux to next block">
+                <rect x="8" y="32" width="76" height="36" rx="5" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="46" y="54" fill="#e2e8f0" font-size="8" text-anchor="middle">Scrambler</text>
+                <rect x="135" y="10" width="96" height="30" rx="5" fill="#111b2e" stroke="#4ade80"/>
+                <text x="183" y="29" fill="#86efac" font-size="7.8" text-anchor="middle">CRC (en=~sel)</text>
+                <rect x="135" y="60" width="96" height="30" rx="5" fill="#111b2e" stroke="#a78bfa"/>
+                <text x="183" y="79" fill="#c4b5fd" font-size="7.8" text-anchor="middle">FEC (en=sel)</text>
+                <polyline points="84,44 108,44 108,25 135,25" fill="none" stroke="#4ade80"/>
+                <polyline points="84,56 108,56 108,75 135,75" fill="none" stroke="#a78bfa"/>
+                <polygon points="264,26 300,34 300,66 264,74" fill="#111b2e" stroke="#f59e0b" stroke-width="1.6"/>
+                <text x="282" y="53" fill="#fde68a" font-size="7.8" text-anchor="middle">MUX</text>
+                <polyline points="231,25 248,25 248,40 264,40" fill="none" stroke="#4ade80"/>
+                <polyline points="231,75 248,75 248,60 264,60" fill="none" stroke="#a78bfa"/>
+                <line x1="282" y1="70" x2="282" y2="92" stroke="#f59e0b"/>
+                <text x="282" y="98" fill="#fde68a" font-size="7" text-anchor="middle">mode_sel_d</text>
+                <rect x="326" y="32" width="84" height="36" rx="5" fill="#111b2e" stroke="#e2e8f0"/>
+                <text x="368" y="54" fill="#e2e8f0" font-size="8" text-anchor="middle">Next Block</text>
+                <line x1="300" y1="50" x2="326" y2="50" stroke="#f59e0b" stroke-width="1.6"/>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-sram-sp-dp">
+              <span class="tier-badge tier-2">Memory &bull; SRAM Architecture</span>
+              <h3>Single-Port vs Dual-Port SRAM &amp; Emulating Dual-Port from Single-Port</h3>
+              <p>
+                <strong>Single-Port SRAM</strong> has 1 address/data/control port (1 read OR 1 write per clock). <strong>True Dual-Port SRAM</strong> has 2 independent ports (<code>A</code> and <code>B</code>) allowing simultaneous Read+Write or 2 Reads. <strong>Emulating Dual-Port from Single-Port:</strong> either <em>double-pump the SRAM clock</em> (<code>2&times; clk</code> TDM: Phase 1 serves Port A, Phase 2 serves Port B&mdash;doubles power and halves max clock) or use <em>multi-bank interleaving + arbiter</em> (works unless both ports hit the same bank simultaneously, which causes a 1-cycle stall hazard).
+              </p>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-eq-task-func">
+              <span class="tier-badge tier-1">Verilog &bull; Operators, Timescale &amp; Tasks</span>
+              <h3><code>==</code> vs <code>===</code>, <code>`timescale</code>, and <code>task</code> vs <code>function</code></h3>
+              <p>
+                <strong>Logical (<code>==, !=</code>) vs Case Equality (<code>===, !==</code>):</strong> <code>==</code> yields <code>X</code> if any operand bit is <code>X/Z</code> (synthesizable comparator). <code>===</code> matches <code>0, 1, X, Z</code> identically returning strict <code>0/1</code> (simulation-only!).<br/>
+                <strong><code>`timescale 1ns/1ps</code>:</strong> Sets time unit (<code>1ns</code> for <code>#5</code>) and rounding precision (<code>1ps</code>).<br/>
+                <strong>Function vs Task:</strong> Functions execute in <code>0</code> simulation time, allow zero timing controls (<code>#, @</code>), return 1 value, and synthesize cleanly to combo logic. Tasks may contain delays/events and drive multiple <code>output/inout</code> args (synthesizable <em>only</em> if automatic &amp; zero timing delays).
+              </p>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-qualcomm-wire-lint">
+              <span class="tier-badge tier-2">Qualcomm Lint &bull; Procedural vs Continuous</span>
+              <h3>Coding Trap: <code>wire [2:0] a,b,c; a = b + c;</code> &amp; Width Mismatch</h3>
+              <p>
+                <strong>1) Compile Error:</strong> A bare procedural assignment <code>a = b + c;</code> outside an <code>always/initial</code> block is illegal&mdash;and assigning to a <code>wire</code> requires the <code>assign</code> keyword: <code>assign a = b + c;</code>.<br/>
+                <strong>2) Lint Width Warning:</strong> With <code>wire [2:0] a,b,c</code>, <code>b + c</code> produces a 4-bit carry sum assigned into a 3-bit LHS&mdash;triggering Lint <strong>LHS != RHS truncation warning</strong> (SpyGlass <code>W164a</code>). Widening to <code>wire [3:0] a; assign a = b + c;</code> clears the width mismatch!
+              </p>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-hw-latch-blocking-fsm">
+              <span class="tier-badge tier-2">RTL Synthesis &bull; Snippets &amp; FSM</span>
+              <h3>Hardware Mapped by Snippets, Blocking Chains &amp; 32-Bit Pattern FSM</h3>
+              <div class="formula-box">// A) always @(*) if (sel) y = a;  --> Infers D-LATCH (missing else! Glitch-prone)
+// B) always @(posedge clk) if(!rst) Y&lt;=0; else if(sel) Y&lt;=a; --> D-FF with MUX Clock Enable (Clean!)
+// C) always @(*) begin a=b; c=a; d=c; end --> Wires: d == b (Blocking evaluates sequentially)
+// D) always @(posedge clk) begin a&lt;=b; c&lt;=a; d&lt;=c; end --> 3-Stage Shift Register!</div>
+              <p style="margin-top:0.4rem;">
+                <strong>Dynamic 32-Bit Pattern FSM (Two 32b Regs: pattern + length):</strong> Not sufficient alone&mdash;you also need a <strong>5-to-6 bit state/match-index flip-flop counter</strong> (to track matched prefix length <code>0..32</code>) plus a dynamic KMP/shift comparator!
+              </p>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-adder32-memexp">
+              <span class="tier-badge tier-2">Architecture &bull; Timing &amp; SRAM Expansion</span>
+              <h3>32-Bit Adder Setup Fix (<code>C &lt;= a+b</code>) &amp; Making <code>32&times;64</code> Memory from <code>32&times;32</code></h3>
+              <p>
+                <strong>Fixing <code>C &lt;= a + b</code> Timing:</strong> Split 32-bit ripple carry by inferring a parallel-prefix adder (Kogge-Stone / Brent-Kung), <strong>pipelining into 2&times;16-bit stages</strong> (carry register between lower and upper 16 bits), or applying 2-cycle MCP if throughput permits.<br/>
+                <strong>Building <code>32&times;64</code> (32 deep &times; 64 wide) from <code>32&times;32</code> SRAMs:</strong> Wire <strong>width cascading</strong>&mdash;connect two <code>32&times;32</code> macros in parallel sharing the same <code>addr[4:0]</code>, <code>clk</code>, and <code>we</code>, driving <code>data[31:0]</code> to Bank 0 and <code>data[63:32]</code> to Bank 1! (For <code>64&times;32</code> depth expansion, decode <code>addr[5]</code> to select <code>cs</code> + 2:1 output MUX.)
+              </p>
             </article>
           </div>
         </div>
@@ -672,6 +901,113 @@ Compare Points: Output-cone endpoints: PO, DFF.D, DLAT.D, BBOX.in (PI is Key, NO
 3) Verify Blackboxes &amp; .lib files (missing SRAM/PLL libs unmap surrounding cones).
 4) Enable datapath / sequential merge / clock-gating flatten options &amp; check constant-0 pruned regs.</div>
             </article>
+
+            <article class="card" data-tier="signoff" id="iq-rec-rem-skew">
+              <span class="tier-badge tier-2">STA &bull; Recovery, Removal &amp; Skew</span>
+              <h3>Recovery &amp; Removal Time, Negative Setup/Hold &amp; Skew Math</h3>
+              <p>
+                <strong>Recovery</strong> is the asynchronous preset/clear de-assertion analog of <em>setup</em> (min time before active clock edge); <strong>Removal</strong> is the analog of <em>hold</em> (min time reset stays asserted after the clock edge).<br/>
+                <strong>Can Setup or Hold occur after/before the edge (be negative)?</strong> Yes! In standard cell characterization, internal data-path buffer delay inside a flip-flop can exceed its clock-path buffer delay, yielding a slightly negative <code>T_hold</code> (data can change slightly <em>before</em> the external CLK pin edge) or negative <code>T_setup</code> (<code>T_su + T_h &gt; 0</code> always holds so the aperture width stays positive).<br/>
+                <strong>Pin Skew Example (<code>Tsu = 0.5 ns, Th = 0.5 ns, Capture Skew = +1.0 ns</code>):</strong> Delayed capture clock reduces effective setup at the block pin (<code>Tsu_eff = 0.5 - 1.0 = -0.5 ns</code>) and increases hold requirement (<code>Th_eff = 0.5 + 1.0 = 1.5 ns</code>).
+              </p>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-hold-fatal">
+              <span class="tier-badge tier-2">STA &bull; Hold Math &amp; Input Delay</span>
+              <h3>Numerical Hold Violation (<code>Tcomb=0</code>, <code>Th=2ns</code>), Why Hold Kills Silicon &amp; <code>set_input_delay</code></h3>
+              <p>
+                <strong>Setup Q:</strong> <code>Tsu=2, Th=1, Tcomb=7, Tcq=1 ns</code> &rarr; <code>T_min = 1 + 7 + 2 = 10 ns</code> (<code>100 MHz</code>).<br/>
+                <strong>Hold Q:</strong> If <code>Tcomb = 0 ns, Tcq = 1 ns</code> and <code>Th = 2 ns</code>, data arrives in <code>1 ns &lt; 2 ns</code> &rarr; <strong>1 ns Hold Violation!</strong> (If <code>Tcomb=0, Tcq=0, Th=1</code>, violation = <code>1 ns</code>). Fix by inserting <code>&ge; 1 ns</code> delay buffer(s) on the data path, downsizing gate / using HVT, or reducing capture latency. <strong>Why Hold is critical:</strong> hold checks are <strong>frequency-independent</strong> (launch and capture share the <em>same</em> active clock edge), so slowing the clock post-silicon <em>cannot fix hold</em>&mdash;new data overwrites the previous state!
+              </p>
+              <div class="formula-box">set_input_delay -max 3.2 -clock CLK [get_ports din]  # External Tcq + board trace arrival</div>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-post-silicon-setup">
+              <span class="tier-badge tier-2">Silicon Debug &bull; Post-Silicon ECO</span>
+              <h3>Fixing a Setup Violation Post-Silicon (Without Reducing Clock Frequency)</h3>
+              <ol style="margin:0.35rem 0 0 1.2rem;color:var(--muted);line-height:1.55;">
+                <li><strong>Increase Supply Voltage (<code>VDD</code> bump):</strong> Higher overdrive lowers gate/RC delay at the expense of higher power.</li>
+                <li><strong>Cool the Die Temperature:</strong> Better carrier mobility (normal CMOS regime above inversion temp) speeds transitions.</li>
+                <li><strong>Forward Body Bias (FBB):</strong> Dynamically lowers transistor <code>Vth</code> on FD-SOI / triple-well silicon.</li>
+                <li><strong>Program On-Die Clock Deskew / PLL Phase Tap:</strong> Shift capture clock phase slightly later (useful skew) if spare margin exists downstream.</li>
+              </ol>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-duty-cycle">
+              <span class="tier-badge tier-2">STA &bull; Clock Integrity</span>
+              <h3>Why Do High-Speed Clocks Demand 45&ndash;55% Duty Cycle (Not 20&ndash;80% or 40&ndash;60%)?</h3>
+              <p>
+                <strong>Half-Cycle Paths &amp; DDR/SerDes CDR:</strong> Any <code>posedge &rarr; negedge</code> or <code>negedge &rarr; posedge</code> transfer only gets the active phase duration (e.g., 20% instead of 50% of <code>T_clk</code>), starving setup timing. Severe duty-cycle distortion (DCD) also violates minimum clock pulse width DRCs inside flip-flops/SRAMs and adds deterministic jitter in SerDes CDR eye diagrams. Keeping within <strong>45&ndash;55%</strong> guarantees at least <code>0.45 &times; T_clk</code> per half-cycle.
+              </p>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-reset-sync">
+              <span class="tier-badge tier-2">Reset &bull; CDC Safe De-assertion</span>
+              <h3>Reset Synchronizer &amp; Why Async Assert / Sync De-assert Is Preferred</h3>
+              <p>
+                <strong>Why Async Reset + Reset Synchronizer:</strong> Works even before the clock/PLL stabilizes at power-on (no clock needed to force safe <code>0</code>), while a 2-FF <strong>Reset Synchronizer</strong> feeds constant <code>1'b1</code> to <code>FF1.D</code> with <code>rst_async_n</code> wired to async clear&mdash;guaranteeing <strong>synchronous de-assertion</strong> clean of Recovery/Removal metastability:
+              </p>
+              <svg viewBox="0 0 420 105" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Asynchronous assert synchronous de-assert 2-FF reset synchronizer schematic">
+                <text x="20" y="34" fill="#4ade80" font-size="8.5" font-weight="700">1'b1</text>
+                <line x1="48" y1="30" x2="88" y2="30" stroke="#4ade80" stroke-width="1.6"/>
+                <rect x="88" y="16" width="76" height="44" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="126" y="36" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">FF1</text>
+                <text x="126" y="50" fill="#fca5a5" font-size="7" text-anchor="middle">async clr</text>
+                <line x1="164" y1="30" x2="218" y2="30" stroke="#38bdf8" stroke-width="1.6"/>
+                <rect x="218" y="16" width="76" height="44" rx="6" fill="#111b2e" stroke="#4ade80" stroke-width="1.6"/>
+                <text x="256" y="36" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">FF2</text>
+                <text x="256" y="50" fill="#fca5a5" font-size="7" text-anchor="middle">async clr</text>
+                <line x1="294" y1="30" x2="345" y2="30" stroke="#4ade80" stroke-width="1.8"/>
+                <text x="352" y="34" fill="#4ade80" font-size="8.5" font-weight="700">sync_rst_n</text>
+                <line x1="126" y1="60" x2="126" y2="86" stroke="#f87171"/>
+                <line x1="256" y1="60" x2="256" y2="86" stroke="#f87171"/>
+                <line x1="30" y1="86" x2="256" y2="86" stroke="#f87171" stroke-width="1.6"/>
+                <text x="24" y="89" fill="#fca5a5" font-size="8" text-anchor="end">rst_n</text>
+                <text x="210" y="100" fill="#94a3b8" font-size="7.5" text-anchor="middle">Both clocked by dst_clk (Sync Reset avoids async reset tree routing, needs running clk)</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-sdc-clkmux-excl">
+              <span class="tier-badge tier-2">SDC &bull; Clock Muxes &amp; Blackboxes</span>
+              <h3>Clock Muxes (10M/100M, Func/Test), Logical vs Physical Exclusive &amp; BBox Clocks</h3>
+              <p>
+                <strong>1) Clock Mux (e.g. <code>10 MHz</code> vs <code>100 MHz</code> or <code>func_clk</code> vs <code>test_clk</code>):</strong> Define both input clocks, attach two generated clocks (or set <code>-add -master_clock</code>) at the mux output, then cut cross-clock false paths using <code>set_clock_groups -logically_exclusive</code>.<br/>
+                <strong>2) Logically vs Physically Exclusive:</strong> <em>Logically exclusive</em> means both clocks can toggle at pins/wires before a mux (so SI/crosstalk checks still analyze aggressor coupling between wires), whereas <em>physically exclusive</em> means the two clocks can NEVER coexist physically on silicon (e.g., two <code>create_clock -add</code> clocks on the exact same root port, disabling SI crosstalk between them).<br/>
+                <strong>3) Module/Blackbox Derived Clock:</strong> Put <code>create_generated_clock</code> on the BBox clock output pin referencing its input pin (<code>-divide_by N</code> or <code>-edges</code>).
+              </p>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-mcp-crpr">
+              <span class="tier-badge tier-2">STA &bull; Multicycle Paths &amp; CRPR</span>
+              <h3>Multicycle Path (MCP) Setup/Hold Shifts &amp; Reconvergence Pessimism Removal</h3>
+              <div class="formula-box">set_multicycle_path 5 -setup -from [get_clocks clk] -to [get_clocks clk]
+set_multicycle_path 4 -hold  -from [get_clocks clk] -to [get_clocks clk]</div>
+              <p style="margin-top:0.4rem;">
+                Without the matching <code>-hold (N-1)</code> command, shifting setup to cycle <code>N</code> (e.g. <code>3</code> or <code>5</code>) shifts the default hold check to <code>N - 1</code> edges later&mdash;creating an impossible hold requirement! Adding <code>-hold (N-1)</code> moves hold back to launch edge <code>0</code> (or if setup shifts by 3 without shifting hold, hold check moves to edge 2).<br/>
+                <strong>CRPR (Clock Reconvergence Pessimism Removal):</strong> Strips double-counted OCV/derate pessimism along shared launch-and-capture clock tree buffers before divergence.
+              </p>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-pvt-tempinv-div2">
+              <span class="tier-badge tier-2">Technology &bull; PVT, LVT/HVT &amp; Div-by-2 Buffers</span>
+              <h3>Temp Inversion (&lt;28nm), LVT/HVT, WLM &amp; Div-by-2 Buffer Placement</h3>
+              <p>
+                <strong>PVT &amp; Temperature Inversion:</strong> Worst Setup corner = <code>SS / Slow-Vdd / High Temp</code> (&gt;28nm) or <strong>Cold Temp (&minus;40&deg;C)</strong> below <code>28nm/FinFET</code>, because higher temperature lowers <code>Vth</code> faster than mobility drops (higher drive current = faster!).<br/>
+                <strong>LVT vs HVT:</strong> Use <code>HVT</code> everywhere non-critical to minimize static leakage; reserve leaky <code>LVT/ULVT</code> strictly for critical setup paths. <strong>WLM (Wire Load Model):</strong> Pre-layout statistical RC estimator based on fanout/block area.<br/>
+                <strong>Divide-by-2 Loop (<code>D = ~Q</code>):</strong> Adding a buffer on the <em>data path</em> (<code>Q &rarr; D</code>) increases <code>T_comb</code> &rarr; degrades <strong>Setup (<code>F_max</code>)</strong>; adding a buffer on the <em>clock path</em> relative to upstream logic alters <strong>Hold / Skew</strong>!
+              </p>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-upf-dft-lec-lint">
+              <span class="tier-badge tier-2">Signoff &bull; UPF, DFT Clocks, Lint &amp; LEC</span>
+              <h3>UPF Synth Issues, Generated Clocks in DFT, Combo Loops &amp; 12b vs 14b LEC</h3>
+              <ul style="margin:0.35rem 0 0 1.2rem;color:var(--muted);line-height:1.55;">
+                <li><strong>UPF &amp; Synthesis:</strong> Missing isolation/clamp cells on powered-down boundaries (X-propagation), missing retention flops, level shifters, or feeding Always-On buffers with switchable power rails.</li>
+                <li><strong>DFT Coverage Drop on Generated Clocks:</strong> Divider/gated clocks aren't directly controllable by ATE shift/capture&mdash;insert a <strong>DFT Test-Clock MUX / OCC (On-Chip Clock Controller)</strong> controlled by <code>test_mode / scan_en</code>.</li>
+                <li><strong>Lint Node-Independence &amp; Combo Loop (<code>clk = !clk</code>):</strong> Lint is <em>technology-independent</em> (inputs: RTL, filelist, waivers/constraints). <code>assign clk = !clk;</code> flags a fatal <strong>combinational oscillation loop</strong>&mdash;break combinational feedback using an explicit edge-triggered D-FF!</li>
+                <li><strong>LEC Golden 12b Counter vs Revised 14b Counter:</strong> If upper 2 MSBs are unused/floating, map lower 12 bits cleanly and prune/blackbox or add formal <code>add compare point -nonequivalent</code> exclusion / tie-off assumptions for the unused extra flip-flops.</li>
+              </ul>
+            </article>
           </div>
         </div>
 
@@ -911,6 +1247,122 @@ When rd_en pulses, consumer captures word #0 immediately and rptr steps directly
                 <text x="360" y="142" fill="#86efac" font-size="8.8" text-anchor="middle" font-weight="700">D2</text>
               </svg>
             </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-mtbf-capacity">
+              <span class="tier-badge tier-3">CDC &bull; Synchronizer Sizing</span>
+              <h3>How to Decide Number of Synchronizer Flops (MTBF &amp; Flop Capacity)</h3>
+              <p>
+                Calculated via the <strong>Mean Time Between Failures (MTBF)</strong> equation: <code>MTBF = exp(t_res / &tau;) / (T_w &times; f_clk &times; f_data)</code>. For standard frequencies (&le; 1 GHz), 2 stages provide hundreds of years of MTBF; ultra-high-frequency links or high toggle rates require 3+ stages.<br/>
+                <strong>Other than MTBF?</strong> The <strong>metastability resolution capacity of the flip-flop library cell</strong> (its regeneration time constant <code>&tau;</code> and aperture window <code>T_w</code>, plus VT/process skew) determines whether 2 stages resolve fast enough at a given technology node and voltage.
+              </p>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-toggle-pulse-sync">
+              <span class="tier-badge tier-3">CDC &bull; Toggle &amp; Pulse Sync</span>
+              <h3>Toggle &amp; Pulse Synchronizer (Fast-to-Slow, e.g. 300 MHz &rarr; 100 MHz)</h3>
+              <p>
+                A short fast-domain pulse would be missed by a slower destination clock. Convert the TX pulse into a level <strong>Toggle</strong> (<code>t_q &lt;= t_q ^ pulse_in</code>; stays high/low until the next pulse!), pass through a <strong>2-FF synchronizer</strong> in the RX domain, and recover a single RX-cycle pulse using an <strong>XOR edge detector</strong> (<code>pulse_out = s2 ^ s3</code>).<br/>
+                <em>Bonus Interview Q:</em> "How long does the toggle MUX output stay high?" &rarr; <strong>Until the next input pulse arrives!</strong> (Only send back-to-back TX pulses at most once every <code>2 &times; T_rx_clk</code>).
+              </p>
+              <svg viewBox="0 0 420 120" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Toggle pulse synchronizer logic diagram with T-FF, 2-FF sync, and XOR edge detector">
+                <text x="12" y="34" fill="#38bdf8" font-size="7.5" font-weight="700">p_in</text>
+                <polygon points="44,24 66,32 66,48 44,56" fill="#111b2e" stroke="#f59e0b"/>
+                <text x="55" y="43" fill="#fde68a" font-size="7" text-anchor="middle">MUX</text>
+                <line x1="28" y1="30" x2="44" y2="30" stroke="#94a3b8"/>
+                <rect x="80" y="22" width="48" height="36" rx="5" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="104" y="43" fill="#e2e8f0" font-size="7.5" text-anchor="middle">FF(clkA)</text>
+                <polyline points="128,40 138,40 138,68 34,68 34,48 44,48" fill="none" stroke="#f59e0b" stroke-width="1.3"/>
+                <line x1="66" y1="40" x2="80" y2="40" stroke="#f59e0b"/>
+                <line x1="128" y1="40" x2="176" y2="40" stroke="#38bdf8" stroke-width="1.5"/>
+                <rect x="176" y="22" width="46" height="36" rx="5" fill="#111b2e" stroke="#4ade80"/>
+                <text x="199" y="43" fill="#e2e8f0" font-size="7.5" text-anchor="middle">S1(B)</text>
+                <line x1="222" y1="40" x2="244" y2="40" stroke="#4ade80"/>
+                <rect x="244" y="22" width="46" height="36" rx="5" fill="#111b2e" stroke="#4ade80"/>
+                <text x="267" y="43" fill="#e2e8f0" font-size="7.5" text-anchor="middle">S2(B)</text>
+                <line x1="290" y1="40" x2="314" y2="40" stroke="#4ade80"/>
+                <rect x="314" y="22" width="46" height="36" rx="5" fill="#111b2e" stroke="#a78bfa"/>
+                <text x="337" y="43" fill="#e2e8f0" font-size="7.5" text-anchor="middle">S3(B)</text>
+                <polyline points="300,40 300,76 376,76" fill="none" stroke="#4ade80" stroke-width="1.4"/>
+                <polyline points="360,40 368,40 368,66 376,66" fill="none" stroke="#a78bfa" stroke-width="1.4"/>
+                <rect x="376" y="56" width="26" height="28" rx="6" fill="#111b2e" stroke="#4ade80"/>
+                <text x="389" y="73" fill="#4ade80" font-size="7.5" text-anchor="middle">XOR</text>
+                <text x="389" y="98" fill="#4ade80" font-size="7.5" text-anchor="middle" font-weight="700">p_out</text>
+                <text x="210" y="114" fill="#94a3b8" font-size="7.5" text-anchor="middle">MUX holds FF(clkA) constant until next p_in; S2^S3 emits 1-cycle RX pulse</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-mux-recirc">
+              <span class="tier-badge tier-3">CDC &bull; Multi-Bit Bus Crossing</span>
+              <h3>10-Bit / 8-Bit Bus Crossing: Mux Recirculation &amp; Handshake Synchronizer</h3>
+              <p>
+                Without an Async FIFO (area constraint) or Gray coding (non-sequential bus), use a <strong>Mux Recirculation (Closed-Loop Req/Ack) Synchronizer</strong>: TX holds the 10-bit <code>data_bus</code> stable while asserting <code>req</code>; only the 1-bit <code>req</code> goes through a 2-FF sync to generate RX MUX enable <code>ld_en</code>; RX captures <code>data_bus</code> safely (all bits settled &gt; 2 RX clocks earlier) and returns <code>ack</code> back through a 2-FF sync so TX knows RX accepted the word (or open-loop if TX stays stable &ge; 10 cycles / 3&times; slower RX):
+              </p>
+              <svg viewBox="0 0 420 112" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Mux recirculation multi-bit CDC synchronizer diagram">
+                <rect x="12" y="16" width="84" height="32" rx="5" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="54" y="36" fill="#e2e8f0" font-size="8" text-anchor="middle">TX Reg[9:0]</text>
+                <line x1="96" y1="32" x2="292" y2="32" stroke="#38bdf8" stroke-width="1.8"/>
+                <text x="194" y="25" fill="#38bdf8" font-size="7.5" text-anchor="middle">10-bit bus held steady</text>
+                <polygon points="292,20 326,28 326,56 292,64" fill="#111b2e" stroke="#f59e0b" stroke-width="1.6"/>
+                <text x="309" y="45" fill="#fde68a" font-size="7.5" text-anchor="middle">MUX</text>
+                <line x1="326" y1="42" x2="348" y2="42" stroke="#4ade80"/>
+                <rect x="348" y="24" width="60" height="36" rx="5" fill="#111b2e" stroke="#4ade80"/>
+                <text x="378" y="45" fill="#86efac" font-size="8" text-anchor="middle">RX Reg</text>
+                <polyline points="378,60 378,76 276,76 276,52 292,52" fill="none" stroke="#94a3b8"/>
+                <rect x="136" y="68" width="90" height="24" rx="5" fill="#111b2e" stroke="#a78bfa"/>
+                <text x="181" y="83" fill="#c4b5fd" font-size="7.5" text-anchor="middle">2FF Sync(req)</text>
+                <line x1="96" y1="80" x2="136" y2="80" stroke="#a78bfa"/>
+                <polyline points="226,80 309,80 309,60" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
+                <text x="210" y="106" fill="#94a3b8" font-size="7.5" text-anchor="middle">Never feed un-registered combo logic across domains (glitches bypass 2-FF!)</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-two-plls">
+              <span class="tier-badge tier-3">CDC &bull; Plesiochronous Clocks</span>
+              <h3>Two Independent PLLs With the Same Frequency (100 MHz vs 100 MHz)</h3>
+              <p>
+                Clocks from two separate PLLs / crystals are <strong>plesiochronous (asynchronous)</strong>&mdash;they have arbitrary phase skew, independent jitter, and crystal PPM frequency drift (<code>&plusmn;50&ndash;100 ppm</code>). Treating them as synchronous guarantees eventual setup/hold failures and slip. Fix with a full <strong>Asynchronous FIFO</strong> (or elasticity slip buffer for SerDes) plus <code>set_clock_groups -asynchronous</code>.
+              </p>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-fifo-depth">
+              <span class="tier-badge tier-3">Async FIFO &bull; Sizing</span>
+              <h3>FIFO Depth Calculation Formula &amp; Back-to-Back Burst Rule</h3>
+              <p>
+                Size depth for the <strong>worst-case write burst</strong> (<code>B</code> words, idle gap + back-to-back case doubles <code>B</code>): during write burst duration <code>T_wr_burst = B / (f_wr &times; duty_wr)</code>, read drains <code>N_rd = floor(T_wr_burst &times; f_rd &times; duty_rd)</code> items. Required depth: <code>Depth &ge; B - N_rd</code> (+2 margin for Gray sync latency). Example: <code>f_wr=100 MHz</code>, <code>B=100</code>, <code>f_rd=50 MHz</code> &rarr; <code>Depth &ge; 100 - 50 = 50 &rarr; 64</code>.
+              </p>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-sync-cell-placement">
+              <span class="tier-badge tier-3">CDC &bull; Physical Design &amp; Special Cells</span>
+              <h3>Why Special Sync Cells, Close Placement &amp; No Upstream Combo Logic?</h3>
+              <ul style="margin:0.35rem 0 0 1.2rem;color:var(--muted);line-height:1.55;">
+                <li><strong>Special Hardened Sync Cells (<code>SYNC_FF</code>):</strong> Foundry synchronizer macros optimize cross-coupled inverter drive ratio for minimal regeneration time constant <code>&tau;</code>, compact layout inside 1 row, and minimal clk-to-Q skew.</li>
+                <li><strong>Why Place FF1 &amp; FF2 Together + P&amp;R Constraint:</strong> Every picosecond of routing delay between <code>FF1.Q &rarr; FF2.D</code> steals directly from metastability resolution time <code>t_res</code>! Enforce proximity using <code>set_max_delay -from FF1/Q -to FF2/D 0.2</code> + <code>ASYNC_REG = TRUE</code> / placement bound / <code>dont_touch</code>.</li>
+                <li><strong>No Combinational Logic Before Synchronizer:</strong> Combinational reconvergence causes dynamic <code>0&rarr;1&rarr;0</code> glitches on CDC boundaries that a 2-FF synchronizer can capture mid-glitch! Always register signals cleanly in the source clock domain first.</li>
+              </ul>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-cdc-1to100-iso">
+              <span class="tier-badge tier-3">CDC &bull; Slow-to-Fast, 4-Bit &amp; Isochronous</span>
+              <h3>4-Bit <code>1 MHz &rarr; 100 MHz</code> Crossing, Convergence &amp; Isochronous Clocks</h3>
+              <p>
+                <strong>4-Bit Bus (<code>1 MHz &rarr; 100 MHz</code>):</strong> Never put 4 independent 2-FF synchronizers directly on binary data&mdash;bit skew breaks coherency! Either synchronize a single <code>valid</code> pulse (via 2-FF + edge-detect in 100 MHz) to sample the stable 1 MHz bus via <strong>MUX recirculation</strong>, or convert sequential counters to Gray code.<br/>
+                <strong>CDC Convergence Bug:</strong> Two separately synchronized 1-bit signals recombine downstream in combo logic&mdash;differing by 1 RX cycle on skew.<br/>
+                <strong>Isochronous Clocks:</strong> Clocks derived from the same PLL with rational frequency ratios (e.g. 100 MHz &amp; 50 MHz with known phase) don't need full async sync&mdash;standard STA + MCP/phase-align works; 90&deg; phase shifts only change effective setup window (<code>0.25&times;T</code>) when checking FIFO full/empty throughput.
+              </p>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-fifo-depth-4-6">
+              <span class="tier-badge tier-3">Async FIFO &bull; Depth 4 vs Depth 6 Full Logic</span>
+              <h3>Generic Async FIFO <code>FULL</code> Formula for <code>Depth = 4</code> vs <code>Depth = 6</code></h3>
+              <div class="formula-box">// Depth = 4 (Power of 2, N=2 address bits + 1 extra MSB wrap bit -> 3-bit pointers):
+assign full = (wptr_gray == {~rptr_gray_sync[2:1], rptr_gray_sync[0]});
+
+// Depth = 6 (Even non-power-of-2! Uses 4-bit offset Gray code in range [1..6] &amp; [9..14]
+// around center 8 of 16-state Gray ring, OR integer modular counter comparison in sync FIFO):
+// Offset-Gray (K = 16 - 6 = 10 -> start binary pointers at 5, wrap 10 -> 5):
+// Wrap skips 5 states symmetrically keeping MSB + Gray-1bit adjacency intact!</div>
+            </article>
           </div>
         </div>
 
@@ -987,6 +1439,146 @@ When rd_en pulses, consumer captures word #0 immediately and rptr steps directly
                 <path d="M 65 66 L 65 52" fill="none" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 2"/>
                 <text x="285" y="104" fill="#fde68a" font-size="7.5">Input HREADY stalls Slave B addr capture until 1</text>
               </svg>
+            </article>
+
+            <article class="card" data-tier="amba_ip" id="iq-apb-timing">
+              <span class="tier-badge tier-1">AMBA &bull; APB Timing</span>
+              <h3>APB Protocol: Why <code>PSEL</code> &amp; <code>PENABLE</code> Differ by 1 Clock &amp; Read/Write Timing</h3>
+              <p>
+                APB runs a 2-phase non-pipelined transfer: in <strong>SETUP</strong> (Cycle 1), <code>PSEL=1, PENABLE=0</code> latches <code>PADDR/PWRITE/PWDATA</code> onto the bus and gives the decoder/slave 1 full cycle to prepare; in <strong>ACCESS</strong> (Cycle 2+), <code>PENABLE=1</code> strobes the read/write completion (extended if <code>PREADY=0</code>):
+              </p>
+              <svg viewBox="0 0 420 112" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="APB SETUP and ACCESS phase timing waveform showing 1 clock delay between PSEL and PENABLE">
+                <text x="10" y="22" fill="#38bdf8" font-size="8" font-weight="700">PCLK</text>
+                <path d="M 64 25 L 64 11 L 96 11 L 96 25 L 128 25 L 128 11 L 160 11 L 160 25 L 192 25 L 192 11 L 224 11 L 224 25 L 256 25 L 256 11 L 288 11 L 288 25" fill="none" stroke="#38bdf8"/>
+                <text x="10" y="48" fill="#4ade80" font-size="8">PSEL</text>
+                <path d="M 64 51 L 128 51 L 128 36 L 256 36 L 256 51 L 288 51" fill="none" stroke="#4ade80" stroke-width="1.6"/>
+                <text x="10" y="72" fill="#f59e0b" font-size="8">PENABLE</text>
+                <path d="M 64 75 L 192 75 L 192 60 L 256 60 L 256 75 L 288 75" fill="none" stroke="#f59e0b" stroke-width="1.6"/>
+                <text x="10" y="96" fill="#c4b5fd" font-size="8">PREADY</text>
+                <path d="M 64 99 L 192 99 L 192 84 L 256 84 L 256 99 L 288 99" fill="none" stroke="#a78bfa" stroke-width="1.6"/>
+                <text x="160" y="108" fill="#86efac" font-size="7.2" text-anchor="middle">SETUP</text>
+                <text x="224" y="108" fill="#fde68a" font-size="7.2" text-anchor="middle">ACCESS (Xfer)</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="amba_ip" id="iq-i2c-pmbus-startstop">
+              <span class="tier-badge tier-2">Serial IPs &bull; I2C / SMBus / PMBus</span>
+              <h3>I2C / PMBus / SMBus: CPUSS APB Integration, Start/Stop Detection &amp; Edge FSM</h3>
+              <p>
+                <strong>Why APB inside CPUSS &amp; System Clock?</strong> PMBus/SMBus runs at slow 100&ndash;400 kHz while CPUSS executes fast APB transactions (supporting host commands like <code>STATUS_WORD</code> / <code>VOUT_IN</code>). Never clock slave logic directly from noisy open-drain <code>SCL</code>&mdash;oversample <code>SCL</code> &amp; <code>SDA</code> via a 2-FF sync on the fast system clock and use a <strong>Start/Stop edge detector</strong>: <strong>START</strong> = <code>SCL &amp; ~SDA &amp; sda_d</code> (SDA falling while SCL=1); <strong>STOP</strong> = <code>SCL &amp; SDA &amp; ~sda_d</code> (SDA rising while SCL=1). Reset <code>start_flag</code> asynchronously via <code>rst_n</code> or synchronously on <code>stop_det</code>:
+              </p>
+              <svg viewBox="0 0 420 105" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="I2C Start and Stop condition timing waveform on SCL and SDA">
+                <text x="12" y="28" fill="#38bdf8" font-size="8.5" font-weight="700">SCL</text>
+                <path d="M 55 16 L 130 16 L 130 34 L 180 34 L 180 16 L 230 16 L 230 34 L 280 34 L 280 16 L 385 16" fill="none" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="12" y="64" fill="#4ade80" font-size="8.5" font-weight="700">SDA</text>
+                <path d="M 55 52 L 95 52 L 95 72 L 145 72 L 165 52 L 245 52 L 260 72 L 335 72 L 335 52 L 385 52" fill="none" stroke="#4ade80" stroke-width="1.7"/>
+                <rect x="85" y="10" width="22" height="70" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-dasharray="2 2"/>
+                <text x="96" y="96" fill="#fde68a" font-size="7.5" text-anchor="middle" font-weight="700">START (S)</text>
+                <rect x="324" y="10" width="22" height="70" fill="rgba(248,113,113,0.18)" stroke="#f87171" stroke-dasharray="2 2"/>
+                <text x="335" y="96" fill="#fca5a5" font-size="7.5" text-anchor="middle" font-weight="700">STOP (P)</text>
+                <text x="210" y="96" fill="#94a3b8" font-size="7.2" text-anchor="middle">Sample data bits on SCL=1</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="amba_ip" id="iq-spi-i2s">
+              <span class="tier-badge tier-2">Serial IPs &bull; SPI Frame &amp; I2S</span>
+              <h3>Custom SPI Frame (1b R/W + 7b Addr + 8b Data) &amp; I2S Audio Bus</h3>
+              <p>
+                <strong>Custom 16-Cycle SPI Slave:</strong> Maintain a bit counter (<code>0..15</code>, reset by <code>cs_n == 1</code>). Cycle <code>0</code> latches <code>rw_flag</code>, cycles <code>1..7</code> shift into <code>addr[6:0]</code>, cycle <code>7</code> triggers internal SRAM/reg read on <code>rw_flag==1</code> so cycles <code>8..15</code> drive <code>MISO</code> (or capture <code>MOSI</code> into <code>wdata[7:0]</code> for write commit on cycle <code>15</code>).<br/>
+                <strong>I2S (Inter-IC Sound):</strong> Uses <code>SCK</code> (bit clock), <code>WS/LRCLK</code> (0 = Left, 1 = Right channel), and <code>SD</code> (MSB-first 2's complement audio delayed by 1 SCK after WS edge), used in codecs, SoC DSP audio pipelines, and DACs.
+              </p>
+            </article>
+
+            <article class="card" data-tier="amba_ip" id="iq-fir-cic">
+              <span class="tier-badge tier-3">DSP &bull; FIR &amp; CIC Filters</span>
+              <h3>3-Tap FIR Micro-Architecture (Parallel vs 1-Multiplier Folded) &amp; CIC Filter</h3>
+              <p>
+                For <code>y[n] = h0&middot;x[n] + h1&middot;x[n-1] + h2&middot;x[n-2]</code>: full parallel uses 3 multipliers + 2 adders in 1 clock. If area limits you to <strong>1 Multiplier</strong>, run a <code>3&times;</code> faster clock using a MUX feeding <code>(x[n], h0)</code>, <code>(x[n-1], h1)</code>, <code>(x[n-2], h2)</code> into 1 MAC accumulator! <strong>CIC (Cascaded Integrator-Comb)</strong> filters perform high-rate decimation/interpolation using only adders/subtractors and registers (zero multipliers):
+              </p>
+              <svg viewBox="0 0 420 96" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Time-multiplexed 1-multiplier 3-tap FIR MAC architecture">
+                <rect x="14" y="18" width="90" height="54" rx="5" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="59" y="38" fill="#38bdf8" font-size="8" text-anchor="middle" font-weight="700">Tap Delay Line</text>
+                <text x="59" y="53" fill="#e2e8f0" font-size="7.2" text-anchor="middle">x[n], x[n-1], x[n-2]</text>
+                <rect x="14" y="75" width="90" height="16" rx="3" fill="#111b2e" stroke="#a78bfa"/>
+                <text x="59" y="86" fill="#c4b5fd" font-size="7" text-anchor="middle">Coeff h0, h1, h2</text>
+                <polygon points="134,26 164,34 164,62 134,70" fill="#111b2e" stroke="#f59e0b"/>
+                <text x="149" y="51" fill="#fde68a" font-size="7.5" text-anchor="middle">3:1</text>
+                <line x1="104" y1="45" x2="134" y2="45" stroke="#38bdf8"/>
+                <line x1="104" y1="83" x2="180" y2="62" stroke="#a78bfa"/>
+                <circle cx="204" cy="48" r="18" fill="#111b2e" stroke="#4ade80" stroke-width="1.6"/>
+                <text x="204" y="52" fill="#4ade80" font-size="11" text-anchor="middle" font-weight="700">&times;</text>
+                <line x1="164" y1="48" x2="186" y2="48" stroke="#f59e0b"/>
+                <circle cx="268" cy="48" r="16" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="268" y="52" fill="#38bdf8" font-size="11" text-anchor="middle" font-weight="700">+</text>
+                <line x1="222" y1="48" x2="252" y2="48" stroke="#4ade80"/>
+                <rect x="314" y="32" width="54" height="32" rx="5" fill="#111b2e" stroke="#e2e8f0"/>
+                <text x="341" y="51" fill="#e2e8f0" font-size="8" text-anchor="middle">Acc Reg</text>
+                <line x1="284" y1="48" x2="314" y2="48" stroke="#38bdf8"/>
+                <polyline points="341,64 341,84 268,84 268,64" fill="none" stroke="#94a3b8"/>
+                <line x1="368" y1="48" x2="395" y2="48" stroke="#4ade80" stroke-width="1.6"/>
+                <text x="398" y="51" fill="#4ade80" font-size="8" font-weight="700">y[n]</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="amba_ip" id="iq-aes-ip-integ">
+              <span class="tier-badge tier-2">SoC IPs &bull; Crypto, FFT &amp; Integration</span>
+              <h3>AES Inverse MixColumns, Watchdog, FFT, IP Integration &amp; Power-Up Sequence</h3>
+              <ul style="margin:0.35rem 0 0 1.2rem;color:var(--muted);line-height:1.55;">
+                <li><strong>AES S-Box / GF(2<sup>8</sup>) Inverse:</strong> Computed via Extended Euclidean / Composite Field arithmetic in <code>GF(((2^2)^2)^2)</code> instead of a huge ROM to save area and eliminate multi-port LUT bottlenecks.</li>
+                <li><strong>FFT Advantages:</strong> Cuts DFT complexity from <code>O(N<sup>2</sup>)</code> to <code>O(N log<sub>2</sub> N)</code> using radix-2 butterfly symmetry.</li>
+                <li><strong>IP Integration Checklist:</strong> Interface widths/endianness, CDC boundary rules, reset polarity, DFT/scan hooks, UPF power domain isolation/level-shifters, and register map overlap checks.</li>
+                <li><strong>Power-Up Sequence:</strong> Assert resets &amp; clamp isolation cells &rarr; ramp IO/Core supplies in order &rarr; wait for PLL lock &rarr; release reset synchronizers &rarr; start clock gating / PMU boot.</li>
+              </ul>
+            </article>
+
+            <article class="card" data-tier="amba_ip" id="iq-axi-masterclass">
+              <span class="tier-badge tier-3">AMBA &bull; AXI4 Deep Dive</span>
+              <h3>AXI 5 Channels, <code>VALID/READY</code> SVA, Out-of-Order, Narrow/Unaligned &amp; <code>4 KB</code> Limit</h3>
+              <p>
+                <strong>5 Independent Channels:</strong> Write Addr (<code>AW</code>), Write Data (<code>W</code> + <code>WSTRB</code> + <code>WLAST</code>), Write Resp (<code>B</code> + <code>BRESP</code>), Read Addr (<code>AR</code>), Read Data/Resp (<code>R</code> + <code>RLAST</code>).<br/>
+                <strong>Rules:</strong> 1) Once <code>VALID</code> asserts, hold steady until <code>READY == 1</code> (never wait for <code>READY</code> before asserting <code>VALID</code> to prevent deadlock! SVA: <code>AxVALID &amp;&amp; !AxREADY |-&gt; ##1 $stable(AxVALID)</code>). 2) <code>WDATA</code> can arrive before <code>AWADDR</code> (<code>WLAST</code> marks burst end independently of <code>AWLEN</code>). 3) <strong>OOO &amp; Interleaving:</strong> Tag bursts with unique <code>AWID/ARID</code>; identical IDs stay in-order, distinct IDs finish out-of-order.<br/>
+                <strong>Narrow / Unaligned &amp; 4KB Boundary:</strong> Narrow transfers shift active byte lanes per beat via <code>AxSIZE + WSTRB</code>; unaligned start addresses mask initial inactive low lanes via <code>WSTRB</code>; <code>4 KB</code> limit matches smallest virtual memory page so a burst never crosses two slave memory maps:
+              </p>
+              <svg viewBox="0 0 420 96" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="AXI 5 channels architecture and 64-bit narrow 32-bit byte lane strobe">
+                <rect x="10" y="14" width="110" height="68" rx="6" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="65" y="45" fill="#e2e8f0" font-size="8.8" text-anchor="middle" font-weight="700">AXI MASTER</text>
+                <text x="65" y="59" fill="#38bdf8" font-size="7" text-anchor="middle">ARID/AWID OOO</text>
+                <line x1="120" y1="22" x2="295" y2="22" stroke="#38bdf8" stroke-width="1.4"/>
+                <text x="208" y="18" fill="#38bdf8" font-size="7" text-anchor="middle">AW (Addr, AWLEN, AWSIZE)</text>
+                <line x1="120" y1="36" x2="295" y2="36" stroke="#4ade80" stroke-width="1.4"/>
+                <text x="208" y="32" fill="#86efac" font-size="7" text-anchor="middle">W (WDATA, WSTRB, WLAST)</text>
+                <line x1="295" y1="50" x2="120" y2="50" stroke="#f59e0b" stroke-width="1.4"/>
+                <text x="208" y="46" fill="#fde68a" font-size="7" text-anchor="middle">B (BID, BRESP)</text>
+                <line x1="120" y1="64" x2="295" y2="64" stroke="#a78bfa" stroke-width="1.4"/>
+                <text x="208" y="60" fill="#c4b5fd" font-size="7" text-anchor="middle">AR (ARADDR, ARLEN, ARID)</text>
+                <line x1="295" y1="78" x2="120" y2="78" stroke="#f472b6" stroke-width="1.4"/>
+                <text x="208" y="74" fill="#f9a8d4" font-size="7" text-anchor="middle">R (RDATA, RLAST, RRESP)</text>
+                <rect x="295" y="14" width="114" height="68" rx="6" fill="#111b2e" stroke="#4ade80"/>
+                <text x="352" y="45" fill="#e2e8f0" font-size="8.8" text-anchor="middle" font-weight="700">AXI SLAVE</text>
+                <text x="352" y="59" fill="#86efac" font-size="7" text-anchor="middle">Reg Slice Ready</text>
+                <text x="210" y="92" fill="#94a3b8" font-size="7.2" text-anchor="middle">Each channel breaks timing paths independently using VALID/READY Register Slices</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="amba_ip" id="iq-axi-pipe-qchan-verif">
+              <span class="tier-badge tier-3">AMBA &bull; AXI Verification &amp; Bridges</span>
+              <h3>AXI Pipelining, Q-Channel Clock Gating &amp; 64&rarr;128 Bridge Verification</h3>
+              <p>
+                <strong>Pipelining Timing Paths:</strong> Insert full <strong>VALID/READY Store-and-Forward Register Slices</strong> (skid buffers) independently on any of the 5 channels without breaking protocol!<br/>
+                <strong>Clock Gating (ARM Q-Channel):</strong> Controller requests entry (<code>QREQn=0</code>); AXI node drains all pending transactions and acknowledges (<code>QACCEPTn=0</code>) before gating clock (<code>QDENY=0</code>).<br/>
+                <strong>Verifying <code>AXI 64b &rarr; 128b</code> Converter &amp; Coverage:</strong> Drive randomized 64-bit Master VIP into 128-bit Slave VIP with randomized <code>READY/VALID</code> stalls, scoreboard byte-lane prediction, and covergroups on <code>AxBURST, AxLEN, AxSIZE, WSTRB</code>, and 4KB boundaries.
+              </p>
+            </article>
+
+            <article class="card" data-tier="amba_ip" id="iq-ahb-deep-ocp">
+              <span class="tier-badge tier-3">AMBA &bull; AHB Multi-Master, SPLIT &amp; 1KB Wrap</span>
+              <h3>AHB: Multi-Master, Dummy Master, SPLIT vs RETRY, 2-Cycle Error &amp; 1KB Wrap</h3>
+              <ul style="margin:0.35rem 0 0 1.2rem;color:var(--muted);line-height:1.55;">
+                <li><strong>16 Masters (0..15):</strong> Master <code>0</code> is the <strong>Dummy Master</strong> (drives <code>HTRANS=IDLE</code> when all masters receive <code>SPLIT</code> or during locked split). <em>Default Master</em> gets the idle bus when nobody requests.</li>
+                <li><strong>SPLIT vs RETRY:</strong> Both insert 2-cycle non-OKAY responses (<code>HREADY=0, HRESP=SPLIT/RETRY</code> in cycle 1 &rarr; <code>HREADY=1</code> in cycle 2). <code>SPLIT</code> tells the arbiter to mask that master and grant <em>any</em> other master until slave asserts <code>HSPLITx[master]</code>; <code>RETRY</code> only grants higher-priority masters and retries immediately.</li>
+                <li><strong>1KB Boundary &amp; Early Termination:</strong> Never cross a <code>1 KB</code> boundary (<code>0x3FC &rarr; 0x400</code> restarts as <code>NSEQ</code>). A burst can terminate early via arbiter de-grant (<code>HGRANT=0</code>) or non-OKAY slave response. Wait states stall address/control except <code>IDLE &rarr; NSEQ</code> and <code>BUSY &rarr; SEQ/NSEQ/IDLE</code>.</li>
+                <li><strong>Wrap Boundary Formula:</strong> Wrap boundary = <code>Beats &times; Bytes_per_Beat</code> (e.g., <code>0x38, WRAP4, HSIZE=4B</code> &rarr; boundary = <code>16 B</code> &rarr; <code>0x38 &rarr; 0x3C &rarr; 0x30 &rarr; 0x34</code>). <strong>OCP</strong> adds <code>mcmdaccept</code> to cleanly backpressure command issue vs data phase.</li>
+              </ul>
             </article>
           </div>
         </div>
@@ -1100,6 +1692,15 @@ grep -E '^([^,]*,){5}[^,]*$' input.csv</div>
                 <text x="210" y="94" fill="#38bdf8" font-size="8" text-anchor="middle">Offset = ((t2 - t1) - (t4 - t3)) / 2  |  Ethernet: MAC + PCS/PMA + SGMII/RGMII PHY</text>
               </svg>
               <p style="font-size:0.83rem;color:var(--muted);"><strong>Hardware Timestamping</strong> captures exact arrival/departure time of the Start-of-Frame Delimiter (SFD) right at the <code>MAC / MII / RGMII</code> boundary in hardware—eliminating OS interrupt &amp; DMA queuing jitter (often tested with Xilinx Tri-Mode Ethernet MAC / 1G-2.5G PCS-PMA IPs).</p>
+            </article>
+
+            <article class="card" data-tier="fpga_xilinx" id="iq-fpga-bram-lut">
+              <span class="tier-badge tier-1">FPGA &bull; Memories &amp; LUT Mapping</span>
+              <h3>Block RAM (BRAM) vs Distributed LUT-RAM vs FIFO &amp; LUT Count for 2:1 MUX</h3>
+              <p>
+                <strong>2:1 MUX LUT Count:</strong> Requires just <strong>1 single <code>LUT3</code></strong> (3 inputs: <code>sel, in0, in1</code>; modern 6-input <code>LUT6</code> fits two 2:1 MUXes sharing 2 inputs).<br/>
+                <strong>BRAM vs Distributed RAM vs FIFO:</strong> <em>Distributed RAM</em> uses CLB SLICEM LUTs (async read, tiny capacity &le;1 Kb, consumes logic area); <em>Block RAM (BRAM)</em> gives dedicated <code>18 Kb / 36 Kb</code> dual-port synchronous SRAM blocks without burning LUTs; <em>Hard/Soft FIFO</em> wraps BRAM/Dist-RAM with built-in empty/full flags and optional async CDC Gray counters.
+              </p>
             </article>
           </div>
         </div>
