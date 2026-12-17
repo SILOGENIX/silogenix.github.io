@@ -1106,6 +1106,7 @@ quizOptions.forEach((btn) => {
   if (!navInner) return;
 
   const INDEX = [
+    { title: "Action: Toggle Silicon Dark / CAD Light Theme", desc: "Switch between obsidian dark mode and crisp CAD blueprint drafting light theme", tag: "Action", action: "toggle-theme" },
     { title: "Simulate Logic Cells", desc: "Drag gates, NAND/NOR, XOR/XNOR, D/JK/T flops, truth tables & Verilog export", tag: "Section 1", url: "logic-play.html" },
     { title: "Verilog Play (RTL & Testbench)", desc: "Interactive Half/Full Adder, MUX, Decoders, Counters, waveforms & live code editing", tag: "Section 2", url: "verilog-play.html" },
     { title: "Lint Checker & SpyGlass Guide", desc: "Auto-detect latches, blocking-in-sequential, combo loops, fatal rules & SpyGlass reports", tag: "Section 3", url: "lint.html" },
@@ -1141,6 +1142,23 @@ quizOptions.forEach((btn) => {
     { title: "FPGA BRAM vs Distributed RAM vs LUT3 MUX & IEEE 1588 PTP", desc: "FDCE vs FDRE, Vivado Block Design, ILA debug, and MAC GMII hardware timestamping", tag: "FPGA/PTP", url: "interview.html#iq-fpga-bram-lut" }
   ];
 
+  // Auto-index live page Interview Q&A headings if present
+  document.querySelectorAll("article.card[data-tier][id]").forEach((card) => {
+    const h3 = card.querySelector("h3");
+    if (!h3) return;
+    const id = card.id;
+    if (INDEX.some((item) => item.url && item.url.endsWith("#" + id))) return;
+    INDEX.push({
+      title: h3.textContent.trim(),
+      desc: "Jump straight to this Q&A card on the current Interview Prep page",
+      tag: (card.dataset.tier || "Q&A").toUpperCase(),
+      url: "#" + id
+    });
+  });
+
+  const actionsWrap = document.createElement("div");
+  actionsWrap.className = "veltrix-nav-actions";
+
   const btn = document.createElement("button");
   btn.type = "button";
   btn.id = "veltrix-nav-search-btn";
@@ -1148,7 +1166,36 @@ quizOptions.forEach((btn) => {
   btn.setAttribute("aria-label", "Search all Veltrix topics");
   btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Search</span><span class="veltrix-search-kbd">/</span>`;
 
-  navInner.appendChild(btn);
+  const themeBtn = document.createElement("button");
+  themeBtn.type = "button";
+  themeBtn.id = "veltrix-theme-btn";
+  themeBtn.className = "veltrix-theme-btn";
+  themeBtn.title = "Toggle Dark Silicon / CAD Light Theme";
+  themeBtn.setAttribute("aria-label", "Toggle Light or Dark Theme");
+
+  function applyTheme(theme) {
+    if (theme === "light") {
+      document.documentElement.setAttribute("data-theme", "light");
+      themeBtn.innerHTML = "&#9728;";
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      themeBtn.innerHTML = "&#9790;";
+    }
+    try { localStorage.setItem("veltrix_theme", theme); } catch (_) {}
+  }
+
+  let savedTheme = "dark";
+  try { savedTheme = localStorage.getItem("veltrix_theme") || "dark"; } catch (_) {}
+  applyTheme(savedTheme);
+
+  themeBtn.addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    applyTheme(next);
+  });
+
+  actionsWrap.appendChild(btn);
+  actionsWrap.appendChild(themeBtn);
+  navInner.appendChild(actionsWrap);
 
   const modal = document.createElement("div");
   modal.id = "veltrix-search-modal";
@@ -1185,7 +1232,7 @@ quizOptions.forEach((btn) => {
       return;
     }
     resultsEl.innerHTML = currentMatches.map((m, i) => `
-      <a href="${m.url}" class="veltrix-search-item${i === activeIdx ? " active" : ""}">
+      <a href="${m.url || "#"}" data-action="${m.action || ""}" class="veltrix-search-item${i === activeIdx ? " active" : ""}">
         <div>
           <strong>${m.title}</strong>
           <small>${m.desc}</small>
@@ -1193,6 +1240,15 @@ quizOptions.forEach((btn) => {
         <span class="veltrix-search-badge">${m.tag}</span>
       </a>
     `).join("");
+
+    resultsEl.querySelectorAll("[data-action='toggle-theme']").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        const t = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+        applyTheme(t);
+        closeSearch();
+      });
+    });
   }
 
   function openSearch() {
@@ -1227,7 +1283,12 @@ quizOptions.forEach((btn) => {
       items[activeIdx].scrollIntoView({ block: "nearest" });
     } else if (e.key === "Enter" && items[activeIdx]) {
       e.preventDefault();
-      window.location.href = items[activeIdx].getAttribute("href");
+      if (items[activeIdx].dataset.action) {
+        items[activeIdx].click();
+      } else {
+        closeSearch();
+        window.location.href = items[activeIdx].getAttribute("href");
+      }
     } else if (e.key === "Escape") {
       closeSearch();
     }
@@ -1244,5 +1305,30 @@ quizOptions.forEach((btn) => {
     } else if (e.key === "Escape" && modal.classList.contains("open")) {
       closeSearch();
     }
+  });
+})();
+
+// --- Option 2 & 3: Glassmorphism Cursor Trace-Glow + Hero Tapeout Flow Preview ---
+(function initGlassAndTapeout() {
+  document.addEventListener("mousemove", (e) => {
+    const card = e.target && e.target.closest ? e.target.closest(".card") : null;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  }, { passive: true });
+
+  const track = document.getElementById("tapeout-track");
+  const caption = document.getElementById("tapeout-caption");
+  if (!track || !caption) return;
+  const nodes = track.querySelectorAll(".tapeout-node");
+  nodes.forEach((node) => {
+    const activate = () => {
+      nodes.forEach((n) => n.classList.remove("active"));
+      node.classList.add("active");
+      caption.innerHTML = `<strong>${node.textContent.trim()}:</strong> ${node.dataset.stage || ""}`;
+    };
+    node.addEventListener("mouseenter", activate);
+    node.addEventListener("focus", activate);
   });
 })();
