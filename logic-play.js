@@ -1,6 +1,6 @@
 /**
- * Veltrix Logic Play — Interactive visual gate, universal gate, XOR/XNOR,
- * and flip-flop (D-FF, JK-FF, T-FF) schematic editor & live simulator.
+ * Veltrix Simulate Logic Cells — Interactive schematic gate, universal gate,
+ * XOR/XNOR, and flip-flop (D-FF, JK-FF, T-FF) canvas & live wire simulator.
  */
 (function () {
   "use strict";
@@ -20,25 +20,93 @@
   const addButtons = document.querySelectorAll(".lp-add-btn");
 
   const CELL_DEFS = {
-    INPUT:  { title: "INPUT",  cat: "io",        inputs: [],               outputs: ["out"], symbol: "0/1" },
-    CLOCK:  { title: "CLOCK",  cat: "io",        inputs: [],               outputs: ["clk"], symbol: "CLK" },
-    LED:    { title: "PROBE",  cat: "io",        inputs: ["in"],           outputs: [],      symbol: "LED" },
-    AND:    { title: "AND",    cat: "basic",     inputs: ["A", "B"],       outputs: ["Y"],   symbol: "&" },
-    OR:     { title: "OR",     cat: "basic",     inputs: ["A", "B"],       outputs: ["Y"],   symbol: ">=" },
-    NOT:    { title: "NOT",    cat: "basic",     inputs: ["A"],            outputs: ["Y"],   symbol: "!A" },
-    NAND:   { title: "NAND",   cat: "universal", inputs: ["A", "B"],       outputs: ["Y"],   symbol: "~&" },
-    NOR:    { title: "NOR",    cat: "universal", inputs: ["A", "B"],       outputs: ["Y"],   symbol: "~|" },
-    XOR:    { title: "XOR",    cat: "arith",     inputs: ["A", "B"],       outputs: ["Y"],   symbol: "^" },
-    XNOR:   { title: "XNOR",   cat: "arith",     inputs: ["A", "B"],       outputs: ["Y"],   symbol: "~^" },
-    DFF:    { title: "D-FF",   cat: "flop",      inputs: ["D", "CLK", "RST"], outputs: ["Q"], symbol: "DFF" },
-    JKFF:   { title: "JK-FF",  cat: "flop",      inputs: ["J", "CLK", "K"], outputs: ["Q"],  symbol: "JK" },
-    TFF:    { title: "T-FF",   cat: "flop",      inputs: ["T", "CLK"],     outputs: ["Q"],   symbol: "TFF" }
+    INPUT:  { title: "INPUT",  cat: "io",        inputs: [],                 outputs: ["out"], isGate: false },
+    CLOCK:  { title: "CLOCK",  cat: "io",        inputs: [],                 outputs: ["clk"], isGate: false },
+    LED:    { title: "PROBE",  cat: "io",        inputs: ["in"],             outputs: [],      isGate: false },
+    AND:    { title: "AND",    cat: "basic",     inputs: ["A", "B"],         outputs: ["Y"],   isGate: true },
+    OR:     { title: "OR",     cat: "basic",     inputs: ["A", "B"],         outputs: ["Y"],   isGate: true },
+    NOT:    { title: "NOT",    cat: "basic",     inputs: ["A"],              outputs: ["Y"],   isGate: true },
+    NAND:   { title: "NAND",   cat: "universal", inputs: ["A", "B"],         outputs: ["Y"],   isGate: true },
+    NOR:    { title: "NOR",    cat: "universal", inputs: ["A", "B"],         outputs: ["Y"],   isGate: true },
+    XOR:    { title: "XOR",    cat: "arith",     inputs: ["A", "B"],         outputs: ["Y"],   isGate: true },
+    XNOR:   { title: "XNOR",   cat: "arith",     inputs: ["A", "B"],         outputs: ["Y"],   isGate: true },
+    DFF:    { title: "D-FF",   cat: "flop",      inputs: ["D", "CLK", "RST"], outputs: ["Q"],  isGate: false },
+    JKFF:   { title: "JK-FF",  cat: "flop",      inputs: ["J", "CLK", "K"],  outputs: ["Q"],   isGate: false },
+    TFF:    { title: "T-FF",   cat: "flop",      inputs: ["T", "CLK"],       outputs: ["Q"],   isGate: false }
   };
+
+  function getGateSvg(type, stroke, fill, textFill) {
+    switch (type) {
+      case "AND":
+        return `<svg viewBox="0 0 116 68" class="lp-gate-svg" aria-hidden="true">
+          <line x1="4" y1="20" x2="24" y2="20" stroke="${stroke}" stroke-width="2"/>
+          <line x1="4" y1="48" x2="24" y2="48" stroke="${stroke}" stroke-width="2"/>
+          <path d="M 24 10 L 56 10 A 24 24 0 0 1 56 58 L 24 58 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <line x1="80" y1="34" x2="112" y2="34" stroke="${stroke}" stroke-width="2"/>
+          <text x="50" y="38" fill="${textFill}" font-size="10" font-weight="700" text-anchor="middle">AND</text>
+        </svg>`;
+      case "NAND":
+        return `<svg viewBox="0 0 116 68" class="lp-gate-svg" aria-hidden="true">
+          <line x1="4" y1="20" x2="24" y2="20" stroke="${stroke}" stroke-width="2"/>
+          <line x1="4" y1="48" x2="24" y2="48" stroke="${stroke}" stroke-width="2"/>
+          <path d="M 24 10 L 56 10 A 24 24 0 0 1 56 58 L 24 58 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="86" cy="34" r="5.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <line x1="92" y1="34" x2="112" y2="34" stroke="${stroke}" stroke-width="2"/>
+          <text x="50" y="38" fill="${textFill}" font-size="9.5" font-weight="700" text-anchor="middle">NAND</text>
+        </svg>`;
+      case "OR":
+        return `<svg viewBox="0 0 116 68" class="lp-gate-svg" aria-hidden="true">
+          <line x1="4" y1="20" x2="25" y2="20" stroke="${stroke}" stroke-width="2"/>
+          <line x1="4" y1="48" x2="25" y2="48" stroke="${stroke}" stroke-width="2"/>
+          <path d="M 20 10 Q 34 34 20 58 L 48 58 Q 74 58 88 34 Q 74 10 48 10 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <line x1="88" y1="34" x2="112" y2="34" stroke="${stroke}" stroke-width="2"/>
+          <text x="53" y="38" fill="${textFill}" font-size="10" font-weight="700" text-anchor="middle">OR</text>
+        </svg>`;
+      case "NOR":
+        return `<svg viewBox="0 0 116 68" class="lp-gate-svg" aria-hidden="true">
+          <line x1="4" y1="20" x2="25" y2="20" stroke="${stroke}" stroke-width="2"/>
+          <line x1="4" y1="48" x2="25" y2="48" stroke="${stroke}" stroke-width="2"/>
+          <path d="M 20 10 Q 34 34 20 58 L 48 58 Q 74 58 88 34 Q 74 10 48 10 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="94" cy="34" r="5.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <line x1="100" y1="34" x2="112" y2="34" stroke="${stroke}" stroke-width="2"/>
+          <text x="52" y="38" fill="${textFill}" font-size="9.5" font-weight="700" text-anchor="middle">NOR</text>
+        </svg>`;
+      case "XOR":
+        return `<svg viewBox="0 0 116 68" class="lp-gate-svg" aria-hidden="true">
+          <line x1="4" y1="20" x2="21" y2="20" stroke="${stroke}" stroke-width="2"/>
+          <line x1="4" y1="48" x2="21" y2="48" stroke="${stroke}" stroke-width="2"/>
+          <path d="M 16 10 Q 30 34 16 58" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M 25 10 Q 39 34 25 58 L 50 58 Q 75 58 88 34 Q 75 10 50 10 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <line x1="88" y1="34" x2="112" y2="34" stroke="${stroke}" stroke-width="2"/>
+          <text x="56" y="38" fill="${textFill}" font-size="9.5" font-weight="700" text-anchor="middle">XOR</text>
+        </svg>`;
+      case "XNOR":
+        return `<svg viewBox="0 0 116 68" class="lp-gate-svg" aria-hidden="true">
+          <line x1="4" y1="20" x2="21" y2="20" stroke="${stroke}" stroke-width="2"/>
+          <line x1="4" y1="48" x2="21" y2="48" stroke="${stroke}" stroke-width="2"/>
+          <path d="M 16 10 Q 30 34 16 58" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M 25 10 Q 39 34 25 58 L 50 58 Q 75 58 88 34 Q 75 10 50 10 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="94" cy="34" r="5.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <line x1="100" y1="34" x2="112" y2="34" stroke="${stroke}" stroke-width="2"/>
+          <text x="55" y="38" fill="${textFill}" font-size="9" font-weight="700" text-anchor="middle">XNOR</text>
+        </svg>`;
+      case "NOT":
+        return `<svg viewBox="0 0 116 68" class="lp-gate-svg" aria-hidden="true">
+          <line x1="4" y1="34" x2="28" y2="34" stroke="${stroke}" stroke-width="2"/>
+          <path d="M 28 12 L 28 56 L 78 34 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="84" cy="34" r="5.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <line x1="90" y1="34" x2="112" y2="34" stroke="${stroke}" stroke-width="2"/>
+          <text x="46" y="38" fill="${textFill}" font-size="9.5" font-weight="700" text-anchor="middle">NOT</text>
+        </svg>`;
+      default:
+        return "";
+    }
+  }
 
   let nodes = [];
   let wires = [];
   let nextId = 1;
-  let pendingPin = null; // { nodeId, dir: "out"|"in", pin: string }
+  let pendingPin = null;
   let pointerPos = { x: 0, y: 0 };
   let dragState = null;
   let autoClkTimer = null;
@@ -56,12 +124,28 @@
       label: label || def.title,
       x,
       y,
-      val: 0,      // for INPUT / CLOCK
-      q: 0,        // for flip-flops
-      prevClk: 0,  // for edge detection
+      val: 0,
+      q: 0,
+      prevClk: 0,
       inputs,
       outputs
     };
+  }
+
+  function findOpenSpot() {
+    const startX = 140;
+    const startY = 40;
+    for (let row = 0; row < 5; row++) {
+      for (let col = 0; col < 5; col++) {
+        const cx = startX + col * 145;
+        const cy = startY + row * 92;
+        const collides = nodes.some(
+          (n) => Math.abs(n.x - cx) < 125 && Math.abs(n.y - cy) < 80
+        );
+        if (!collides) return { x: cx, y: cy };
+      }
+    }
+    return { x: 160 + (nodes.length % 5) * 32, y: 50 + (nodes.length % 4) * 32 };
   }
 
   function loadPreset(name) {
@@ -71,14 +155,14 @@
     pendingPin = null;
 
     if (name === "half_adder") {
-      const a = makeNode("INPUT", 36, 65, "A");
-      const b = makeNode("INPUT", 36, 195, "B");
+      const a = makeNode("INPUT", 36, 66, "A");
+      const b = makeNode("INPUT", 36, 196, "B");
       a.val = 1;
       b.val = 1;
-      const xor1 = makeNode("XOR", 260, 58, "XOR (Sum)");
-      const and1 = makeNode("AND", 260, 188, "AND (Carry)");
-      const sumLed = makeNode("LED", 485, 65, "SUM");
-      const cryLed = makeNode("LED", 485, 195, "CARRY");
+      const xor1 = makeNode("XOR", 270, 56, "XOR (Sum)");
+      const and1 = makeNode("AND", 270, 186, "AND (Carry)");
+      const sumLed = makeNode("LED", 495, 66, "SUM");
+      const cryLed = makeNode("LED", 495, 196, "CARRY");
       nodes.push(a, b, xor1, and1, sumLed, cryLed);
       wires.push(
         { id: "w1", fromNode: a.id, fromPin: "out", toNode: xor1.id, toPin: "A" },
@@ -94,13 +178,13 @@
       const cin = makeNode("INPUT", 24, 248, "CIN");
       a.val = 1;
       cin.val = 1;
-      const x1 = makeNode("XOR", 180, 46, "XOR1");
-      const x2 = makeNode("XOR", 365, 68, "XOR2 (Sum)");
-      const a1 = makeNode("AND", 180, 165, "AND1");
-      const a2 = makeNode("AND", 365, 195, "AND2");
-      const or1 = makeNode("OR", 540, 180, "OR (Cout)");
-      const sumLed = makeNode("LED", 700, 74, "SUM");
-      const coutLed = makeNode("LED", 700, 186, "COUT");
+      const x1 = makeNode("XOR", 185, 44, "XOR1");
+      const x2 = makeNode("XOR", 375, 66, "XOR2 (Sum)");
+      const a1 = makeNode("AND", 185, 165, "AND1");
+      const a2 = makeNode("AND", 375, 195, "AND2");
+      const or1 = makeNode("OR", 545, 180, "OR (Cout)");
+      const sumLed = makeNode("LED", 705, 72, "SUM");
+      const coutLed = makeNode("LED", 705, 186, "COUT");
       nodes.push(a, b, cin, x1, x2, a1, a2, or1, sumLed, coutLed);
       wires.push(
         { id: "w1", fromNode: a.id, fromPin: "out", toNode: x1.id, toPin: "A" },
@@ -180,7 +264,6 @@
     for (let pass = 0; pass < 24; pass++) {
       let changed = false;
 
-      // Read wire values into input pins
       for (const n of nodes) {
         for (const p of Object.keys(n.inputs)) n.inputs[p] = 0;
       }
@@ -192,7 +275,6 @@
         }
       }
 
-      // Compute gate & source outputs
       for (const n of nodes) {
         let out = 0;
         if (n.type === "INPUT") {
@@ -203,9 +285,7 @@
           if (n.outputs.clk !== out) { n.outputs.clk = out; changed = true; }
         } else if (n.type === "DFF" || n.type === "JKFF" || n.type === "TFF") {
           if (n.outputs.Q !== n.q) { n.outputs.Q = n.q; changed = true; }
-        } else if (n.type === "LED") {
-          // Probe only consumes input
-        } else {
+        } else if (n.type !== "LED") {
           const a = n.inputs.A ? 1 : 0;
           const b = n.inputs.B ? 1 : 0;
           if (n.type === "AND") out = a & b;
@@ -225,8 +305,6 @@
 
   function evaluateCircuit() {
     settleCombinational();
-
-    // Detect rising clock edges on sequential flip-flops
     const nextQMap = new Map();
     for (const n of nodes) {
       if (n.type === "DFF" || n.type === "JKFF" || n.type === "TFF") {
@@ -320,7 +398,7 @@
     if (wireStatusEl) {
       wireStatusEl.textContent = pendingPin
         ? `Connecting from ${pendingPin.pin} — click a ${pendingPin.dir === "out" ? "left input" : "right output"} pin (Esc cancels)`
-        : "Click pins to wire • Drag headers to move";
+        : "Click pins to wire • Drag cells to move";
     }
     if (!readoutEl) return;
 
@@ -341,6 +419,123 @@
     readoutEl.textContent = parts.length ? parts.join("   |   ") : "Canvas empty — add cells from the left palette.";
   }
 
+  function renderGateNode(n, def, el) {
+    el.classList.add("lp-gate-node");
+    const outHigh = n.outputs.Y === 1;
+    const stroke = outHigh
+      ? "#4ade80"
+      : def.cat === "universal"
+        ? "#f59e0b"
+        : def.cat === "arith"
+          ? "#a78bfa"
+          : "#38bdf8";
+    const fill = outHigh ? "rgba(74, 222, 128, 0.12)" : "#111b2e";
+    const textFill = outHigh ? "#dcfce7" : "#e2e8f0";
+
+    let html = `<div class="lp-gate-wrap">`;
+    html += `<button type="button" class="lp-del-node lp-gate-del" title="Remove cell" aria-label="Remove cell">&times;</button>`;
+    html += getGateSvg(n.type, stroke, fill, textFill);
+
+    // Input pins positioned at exact SVG lead coordinates
+    if (def.inputs.length === 1) {
+      const high = n.inputs.A ? "high" : "";
+      const sel = pendingPin && pendingPin.nodeId === n.id && pendingPin.dir === "in" && pendingPin.pin === "A" ? "selected" : "";
+      html += `<button type="button" class="lp-pin lp-gate-pin in-mid ${high} ${sel}" data-node="${n.id}" data-dir="in" data-pin="A" title="Input A"><span></span></button>`;
+    } else {
+      const highA = n.inputs.A ? "high" : "";
+      const selA = pendingPin && pendingPin.nodeId === n.id && pendingPin.dir === "in" && pendingPin.pin === "A" ? "selected" : "";
+      const highB = n.inputs.B ? "high" : "";
+      const selB = pendingPin && pendingPin.nodeId === n.id && pendingPin.dir === "in" && pendingPin.pin === "B" ? "selected" : "";
+      html += `<button type="button" class="lp-pin lp-gate-pin in-top ${highA} ${selA}" data-node="${n.id}" data-dir="in" data-pin="A" title="Input A"><span></span></button>`;
+      html += `<button type="button" class="lp-pin lp-gate-pin in-bot ${highB} ${selB}" data-node="${n.id}" data-dir="in" data-pin="B" title="Input B"><span></span></button>`;
+    }
+
+    const outSel = pendingPin && pendingPin.nodeId === n.id && pendingPin.dir === "out" && pendingPin.pin === "Y" ? "selected" : "";
+    html += `<button type="button" class="lp-pin lp-gate-pin out-mid ${outHigh ? "high" : ""} ${outSel}" data-node="${n.id}" data-dir="out" data-pin="Y" title="Output Y"><span></span></button>`;
+    if (n.label && n.label !== def.title) {
+      html += `<div class="lp-gate-caption">${escapeHtml(n.label)}</div>`;
+    }
+    html += `</div>`;
+    el.innerHTML = html;
+
+    const wrap = el.querySelector(".lp-gate-wrap");
+    wrap.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".lp-pin") || e.target.closest(".lp-del-node")) return;
+      dragState = {
+        node: n,
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: n.x,
+        origY: n.y
+      };
+    });
+  }
+
+  function renderBoxNode(n, def, el) {
+    const isActiveHigh =
+      (n.type === "INPUT" && n.val === 1) ||
+      (n.type === "CLOCK" && n.val === 1) ||
+      (n.type === "LED" && n.inputs.in === 1) ||
+      (def.cat === "flop" && n.q === 1);
+    if (isActiveHigh) el.classList.add("is-high");
+
+    let bodyHtml = `<div class="lp-node-head"><span>${escapeHtml(n.label)}</span><button type="button" class="lp-del-node" title="Remove cell" aria-label="Remove cell">&times;</button></div>`;
+    bodyHtml += `<div class="lp-node-body">`;
+
+    bodyHtml += `<div class="lp-pins-col left">`;
+    for (const p of def.inputs) {
+      const high = n.inputs[p] ? "high" : "";
+      const active = pendingPin && pendingPin.nodeId === n.id && pendingPin.dir === "in" && pendingPin.pin === p ? "selected" : "";
+      const pinText = p === "CLK" ? "&#9655; CLK" : p;
+      bodyHtml += `<button type="button" class="lp-pin ${high} ${active}" data-node="${n.id}" data-dir="in" data-pin="${p}" title="Input ${p}"><span></span><em>${pinText}</em></button>`;
+    }
+    bodyHtml += `</div>`;
+
+    bodyHtml += `<div class="lp-node-center">`;
+    if (n.type === "INPUT") {
+      bodyHtml += `<button type="button" class="lp-switch ${n.val ? "on" : ""}" data-toggle="${n.id}">${n.val ? "1" : "0"}</button>`;
+    } else if (n.type === "CLOCK") {
+      bodyHtml += `<button type="button" class="lp-switch clk ${n.val ? "on" : ""}" data-toggle="${n.id}">${n.val ? "CLK 1" : "CLK 0"}</button>`;
+    } else if (n.type === "LED") {
+      bodyHtml += `<div class="lp-led ${n.inputs.in ? "on" : ""}">${n.inputs.in ? "1" : "0"}</div>`;
+    } else {
+      bodyHtml += `<div class="lp-flop-q">Q=${n.q}</div>`;
+    }
+    bodyHtml += `</div>`;
+
+    bodyHtml += `<div class="lp-pins-col right">`;
+    for (const p of def.outputs) {
+      const high = n.outputs[p] ? "high" : "";
+      const active = pendingPin && pendingPin.nodeId === n.id && pendingPin.dir === "out" && pendingPin.pin === p ? "selected" : "";
+      bodyHtml += `<button type="button" class="lp-pin ${high} ${active}" data-node="${n.id}" data-dir="out" data-pin="${p}" title="Output ${p}"><em>${p}</em><span></span></button>`;
+    }
+    bodyHtml += `</div></div>`;
+
+    el.innerHTML = bodyHtml;
+
+    const head = el.querySelector(".lp-node-head");
+    head.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".lp-del-node")) return;
+      dragState = {
+        node: n,
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: n.x,
+        origY: n.y
+      };
+    });
+
+    const sw = el.querySelector("[data-toggle]");
+    if (sw) {
+      sw.addEventListener("click", (e) => {
+        e.stopPropagation();
+        n.val = n.val ? 0 : 1;
+        evaluateCircuit();
+        renderBoard();
+      });
+    }
+  }
+
   function renderBoard() {
     canvas.querySelectorAll(".lp-node").forEach((el) => el.remove());
 
@@ -352,61 +547,13 @@
       el.style.top = `${n.y}px`;
       el.dataset.nodeId = n.id;
 
-      const isActiveHigh =
-        (n.type === "INPUT" && n.val === 1) ||
-        (n.type === "CLOCK" && n.val === 1) ||
-        (n.type === "LED" && n.inputs.in === 1);
-      if (isActiveHigh) el.classList.add("is-high");
-
-      let bodyHtml = `<div class="lp-node-head"><span>${escapeHtml(n.label)}</span><button type="button" class="lp-del-node" title="Remove cell" aria-label="Remove cell">&times;</button></div>`;
-      bodyHtml += `<div class="lp-node-body">`;
-
-      // Left input pins
-      bodyHtml += `<div class="lp-pins-col left">`;
-      for (const p of def.inputs) {
-        const high = n.inputs[p] ? "high" : "";
-        const active = pendingPin && pendingPin.nodeId === n.id && pendingPin.dir === "in" && pendingPin.pin === p ? "selected" : "";
-        bodyHtml += `<button type="button" class="lp-pin ${high} ${active}" data-node="${n.id}" data-dir="in" data-pin="${p}" title="Input ${p}"><span></span><em>${p}</em></button>`;
-      }
-      bodyHtml += `</div>`;
-
-      // Center interactive control or symbol
-      bodyHtml += `<div class="lp-node-center">`;
-      if (n.type === "INPUT") {
-        bodyHtml += `<button type="button" class="lp-switch ${n.val ? "on" : ""}" data-toggle="${n.id}">${n.val ? "1" : "0"}</button>`;
-      } else if (n.type === "CLOCK") {
-        bodyHtml += `<button type="button" class="lp-switch clk ${n.val ? "on" : ""}" data-toggle="${n.id}">${n.val ? "CLK 1" : "CLK 0"}</button>`;
-      } else if (n.type === "LED") {
-        bodyHtml += `<div class="lp-led ${n.inputs.in ? "on" : ""}">${n.inputs.in ? "1" : "0"}</div>`;
+      if (def.isGate) {
+        renderGateNode(n, def, el);
       } else {
-        bodyHtml += `<span class="lp-symbol">${escapeHtml(def.symbol)}</span>`;
+        renderBoxNode(n, def, el);
       }
-      bodyHtml += `</div>`;
 
-      // Right output pins
-      bodyHtml += `<div class="lp-pins-col right">`;
-      for (const p of def.outputs) {
-        const high = n.outputs[p] ? "high" : "";
-        const active = pendingPin && pendingPin.nodeId === n.id && pendingPin.dir === "out" && pendingPin.pin === p ? "selected" : "";
-        bodyHtml += `<button type="button" class="lp-pin ${high} ${active}" data-node="${n.id}" data-dir="out" data-pin="${p}" title="Output ${p}"><em>${p}</em><span></span></button>`;
-      }
-      bodyHtml += `</div></div>`;
-
-      el.innerHTML = bodyHtml;
       canvas.appendChild(el);
-
-      // Dragging node via header
-      const head = el.querySelector(".lp-node-head");
-      head.addEventListener("mousedown", (e) => {
-        if (e.target.closest(".lp-del-node")) return;
-        dragState = {
-          node: n,
-          startX: e.clientX,
-          startY: e.clientY,
-          origX: n.x,
-          origY: n.y
-        };
-      });
 
       el.querySelector(".lp-del-node").addEventListener("click", (e) => {
         e.stopPropagation();
@@ -416,16 +563,6 @@
         evaluateCircuit();
         renderBoard();
       });
-
-      const sw = el.querySelector("[data-toggle]");
-      if (sw) {
-        sw.addEventListener("click", (e) => {
-          e.stopPropagation();
-          n.val = n.val ? 0 : 1;
-          evaluateCircuit();
-          renderBoard();
-        });
-      }
 
       el.querySelectorAll(".lp-pin").forEach((pinBtn) => {
         pinBtn.addEventListener("click", (e) => {
@@ -453,7 +590,6 @@
           const outPin = pendingPin.dir === "out" ? pendingPin : clicked;
           const inPin = pendingPin.dir === "in" ? pendingPin : clicked;
           if (outPin.nodeId !== inPin.nodeId) {
-            // One driver per input pin
             wires = wires.filter((w) => !(w.toNode === inPin.nodeId && w.toPin === inPin.pin));
             wires.push({
               id: "w" + Date.now() + Math.random().toString(16).slice(2, 6),
@@ -498,8 +634,8 @@
     const cRect = canvas.getBoundingClientRect();
     pointerPos = { x: e.clientX - cRect.left, y: e.clientY - cRect.top };
     if (dragState) {
-      dragState.node.x = Math.max(8, Math.min(cRect.width - 140, dragState.origX + (e.clientX - dragState.startX)));
-      dragState.node.y = Math.max(8, Math.min(cRect.height - 95, dragState.origY + (e.clientY - dragState.startY)));
+      dragState.node.x = Math.max(8, Math.min(cRect.width - 130, dragState.origX + (e.clientX - dragState.startX)));
+      dragState.node.y = Math.max(8, Math.min(cRect.height - 85, dragState.origY + (e.clientY - dragState.startY)));
       const nodeEl = canvas.querySelector(`.lp-node[data-node-id="${dragState.node.id}"]`);
       if (nodeEl) {
         nodeEl.style.left = `${dragState.node.x}px`;
@@ -532,8 +668,8 @@
   addButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       const type = btn.dataset.type;
-      const offset = (nodes.length % 7) * 26;
-      const node = makeNode(type, 120 + offset, 50 + offset);
+      const spot = findOpenSpot();
+      const node = makeNode(type, spot.x, spot.y);
       nodes.push(node);
       evaluateCircuit();
       renderBoard();

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Verilog Play — Veltrix Interactive RTL &amp; Testbench Lab</title>
-  <meta name="description" content="Practice basic Verilog RTL examples with visual block diagrams, parallel testbenches, and live waveforms on Veltrix." />
+  <meta name="description" content="Select or customize Verilog RTL examples and testbenches with visual block diagrams and live waveforms on Veltrix." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -42,129 +42,131 @@
         <div class="pill">Section 02 &bull; Real-Time RTL, Block Diagrams &amp; Waveforms</div>
         <h1>Verilog <span class="accent">Play</span></h1>
         <p class="lead">
-          Pick any of the 6 numbered RTL examples, modify the Verilog or parallel testbench in real time, and inspect the logic block diagram, SVG waveform, and <code>$monitor</code> output on the same page.
+          Select any RTL example or start a customizable template from the left library, edit the Verilog RTL and parallel testbench side-by-side, and inspect the block diagram, waveform, and console live.
         </p>
       </div>
     </section>
 
     <section class="section section-alt">
       <div class="container">
-        <div class="example-tabs" role="tablist" aria-label="Verilog RTL examples">
-          <button type="button" class="example-tab active" data-example="full_adder">
-            <small>Example 1</small>
-            <span>Full Adder</span>
-          </button>
-          <button type="button" class="example-tab" data-example="half_adder">
-            <small>Example 2</small>
-            <span>Half Adder</span>
-          </button>
-          <button type="button" class="example-tab" data-example="logic_gates">
-            <small>Example 3</small>
-            <span>Gate Logics</span>
-          </button>
-          <button type="button" class="example-tab" data-example="dff">
-            <small>Example 4</small>
-            <span>D Flip-Flop</span>
-          </button>
-          <button type="button" class="example-tab" data-example="mux2">
-            <small>Example 5</small>
-            <span>2:1 Mux</span>
-          </button>
-          <button type="button" class="example-tab" data-example="counter4">
-            <small>Example 6</small>
-            <span>4-Bit Counter</span>
-          </button>
-        </div>
-
         <div class="lab-header">
           <div>
-            <h2 id="example-heading">Example 1: Full Adder</h2>
+            <h2 id="example-heading">Full Adder</h2>
             <p id="example-desc">3-input combinational adder generating sum and carry-out.</p>
           </div>
           <div class="lab-controls">
             <label class="select-wrap" for="preset-select">
-              <span>Example:</span>
-              <select id="preset-select" aria-label="Choose Verilog example">
-                <option value="full_adder" selected>Example 1: Full Adder</option>
-                <option value="half_adder">Example 2: Half Adder</option>
-                <option value="logic_gates">Example 3: Gate Logics</option>
-                <option value="dff">Example 4: D Flip-Flop</option>
-                <option value="mux2">Example 5: 2:1 Multiplexer</option>
-                <option value="counter4">Example 6: 4-Bit Up-Counter</option>
+              <span>Topic:</span>
+              <select id="preset-select" aria-label="Choose Verilog topic">
+                <option value="full_adder" selected>Full Adder</option>
+                <option value="half_adder">Half Adder</option>
+                <option value="logic_gates">Gate Logics</option>
+                <option value="dff">D Flip-Flop</option>
+                <option value="mux2">2:1 Multiplexer</option>
+                <option value="counter4">4-Bit Up-Counter</option>
+                <option value="jk_ff">JK Flip-Flop</option>
+                <option value="custom">Custom RTL Sandbox</option>
               </select>
             </label>
             <label class="auto-toggle">
               <input type="checkbox" id="auto-run" checked />
               <span>Auto-Run</span>
             </label>
+            <button type="button" id="save-custom-btn" class="btn btn-ghost btn-sm">Save Custom</button>
             <button type="button" id="reset-btn" class="btn btn-ghost btn-sm">Reset</button>
             <button type="button" id="run-btn" class="btn btn-primary btn-sm">Run Simulation</button>
           </div>
         </div>
 
-        <div class="editor-grid">
-          <div class="editor-pane">
-            <div class="pane-bar">
-              <div class="pane-title">
-                <span class="dot green"></span>
-                <strong>Design RTL</strong>
-                <span class="file-chip" id="rtl-filename">full_adder.v</span>
+        <div class="lp-workspace">
+          <aside class="lp-palette" aria-label="Verilog RTL topics library">
+            <div class="lp-group">
+              <h3>Combinational RTL</h3>
+              <button type="button" class="lp-add-btn vp-select-btn active" data-example="full_adder">Full Adder</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-example="half_adder">Half Adder</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-example="logic_gates">Gate Logics</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-example="mux2">2:1 Multiplexer</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>Sequential &amp; Flops</h3>
+              <button type="button" class="lp-add-btn vp-select-btn" data-example="dff">D Flip-Flop</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-example="counter4">4-Bit Up-Counter</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-example="jk_ff">JK Flip-Flop</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>Customizable</h3>
+              <button type="button" class="lp-add-btn vp-select-btn" data-example="custom">+ Custom RTL Sandbox</button>
+            </div>
+          </aside>
+
+          <div class="vp-main-col">
+            <div class="editor-grid">
+              <div class="editor-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <span class="dot green"></span>
+                    <strong>Design RTL</strong>
+                    <span class="file-chip" id="rtl-filename">full_adder.v</span>
+                  </div>
+                  <span class="pane-hint">Editable Verilog</span>
+                </div>
+                <textarea id="rtl-editor" class="code-editor" spellcheck="false" aria-label="Verilog RTL code editor"></textarea>
               </div>
-              <span class="pane-hint">Editable Verilog</span>
-            </div>
-            <textarea id="rtl-editor" class="code-editor" spellcheck="false" aria-label="Verilog RTL code editor"></textarea>
-          </div>
 
-          <div class="editor-pane">
-            <div class="pane-bar">
-              <div class="pane-title">
-                <span class="dot amber"></span>
-                <strong>Testbench</strong>
-                <span class="file-chip" id="tb-filename">tb_full_adder.v</span>
+              <div class="editor-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <span class="dot amber"></span>
+                    <strong>Testbench</strong>
+                    <span class="file-chip" id="tb-filename">tb_full_adder.v</span>
+                  </div>
+                  <span class="pane-hint">Parallel Stimulus</span>
+                </div>
+                <textarea id="tb-editor" class="code-editor" spellcheck="false" aria-label="Verilog testbench code editor"></textarea>
               </div>
-              <span class="pane-hint">Parallel Stimulus</span>
             </div>
-            <textarea id="tb-editor" class="code-editor" spellcheck="false" aria-label="Verilog testbench code editor"></textarea>
-          </div>
-        </div>
 
-        <div id="sim-status" class="sim-status ok" role="status" aria-live="polite">
-          Ready — edit either pane to re-simulate.
-        </div>
+            <div id="sim-status" class="sim-status ok" role="status" aria-live="polite">
+              Ready — edit either pane to re-simulate.
+            </div>
 
-        <div class="results-grid">
-          <div class="result-pane">
-            <div class="pane-bar">
-              <div class="pane-title">
-                <strong>Logic Block Diagram</strong>
-                <span class="file-chip" id="diagram-label">Hardware View</span>
+            <div class="results-grid">
+              <div class="result-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <strong>Logic Block Diagram</strong>
+                    <span class="file-chip" id="diagram-label">Hardware View</span>
+                  </div>
+                  <span class="pane-hint">Architecture</span>
+                </div>
+                <div id="diagram-container" class="diagram-container"></div>
               </div>
-              <span class="pane-hint">Architecture</span>
-            </div>
-            <div id="diagram-container" class="diagram-container"></div>
-          </div>
 
-          <div class="result-pane">
-            <div class="pane-bar">
-              <div class="pane-title">
-                <strong>Signal Waveform</strong>
-                <span class="file-chip" id="wave-range">0 – 80 ns</span>
+              <div class="result-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <strong>Signal Waveform</strong>
+                    <span class="file-chip" id="wave-range">0 – 80 ns</span>
+                  </div>
+                  <span class="pane-hint" id="wave-hover">Hover waveform to inspect values</span>
+                </div>
+                <div id="waveform-container" class="waveform-container"></div>
               </div>
-              <span class="pane-hint" id="wave-hover">Hover waveform to inspect values</span>
             </div>
-            <div id="waveform-container" class="waveform-container"></div>
-          </div>
-        </div>
 
-        <div class="result-pane">
-          <div class="pane-bar">
-            <div class="pane-title">
-              <strong>Simulation Console</strong>
-              <span class="file-chip">$monitor / $display</span>
+            <div class="result-pane">
+              <div class="pane-bar">
+                <div class="pane-title">
+                  <strong>Simulation Console</strong>
+                  <span class="file-chip">$monitor / $display</span>
+                </div>
+                <span class="pane-hint" id="log-count">0 lines</span>
+              </div>
+              <pre id="sim-console" class="sim-console"></pre>
             </div>
-            <span class="pane-hint" id="log-count">0 lines</span>
           </div>
-          <pre id="sim-console" class="sim-console"></pre>
         </div>
       </div>
     </section>

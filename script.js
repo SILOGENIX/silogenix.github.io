@@ -160,13 +160,32 @@ const DIAGRAMS = {
       <line x1="255" y1="110" x2="255" y2="148" stroke="#a78bfa" stroke-width="1.8"/>
       <text x="245" y="162" fill="#a78bfa" font-size="11" font-weight="700">rst/en</text>
     </svg>`
+  },
+  jk_ff: {
+    label: "Edge-Triggered JK Flip-Flop",
+    svg: `<svg viewBox="0 0 360 175" width="100%" style="max-width:360px;font-family:ui-monospace,Menlo,monospace;">
+      <rect x="118" y="28" width="124" height="118" rx="10" fill="#111b2e" stroke="#a78bfa" stroke-width="2"/>
+      <text x="134" y="56" fill="#94a3b8" font-size="12" font-weight="700">J</text>
+      <text x="134" y="126" fill="#94a3b8" font-size="12" font-weight="700">K</text>
+      <text x="220" y="62" fill="#4ade80" font-size="12" font-weight="700">Q</text>
+      <text x="180" y="92" fill="#e2e8f0" font-size="11.5" text-anchor="middle" font-weight="700">JK-FF</text>
+      <polygon points="118,80 132,88 118,96" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+      <line x1="56" y1="52" x2="118" y2="52" stroke="#38bdf8" stroke-width="2"/>
+      <text x="34" y="56" fill="#38bdf8" font-size="12" font-weight="700">j</text>
+      <line x1="56" y1="88" x2="118" y2="88" stroke="#f59e0b" stroke-width="2"/>
+      <text x="20" y="92" fill="#f59e0b" font-size="12" font-weight="700">clk</text>
+      <line x1="56" y1="122" x2="118" y2="122" stroke="#38bdf8" stroke-width="2"/>
+      <text x="34" y="126" fill="#38bdf8" font-size="12" font-weight="700">k</text>
+      <line x1="242" y1="58" x2="304" y2="58" stroke="#4ade80" stroke-width="2"/>
+      <text x="312" y="62" fill="#4ade80" font-size="12" font-weight="700">q</text>
+    </svg>`
   }
 };
 
 // --- Verilog Play (runs on verilog-play.html) ---
 const PRESETS = {
   full_adder: {
-    title: "Example 1: Full Adder",
+    title: "Full Adder",
     desc: "3-input combinational adder generating sum and carry-out.",
     rtlFile: "full_adder.v",
     tbFile: "tb_full_adder.v",
@@ -211,7 +230,7 @@ endmodule`,
 endmodule`
   },
   half_adder: {
-    title: "Example 2: Half Adder",
+    title: "Half Adder",
     desc: "2-input combinational adder computing sum (XOR) and carry (AND).",
     rtlFile: "half_adder.v",
     tbFile: "tb_half_adder.v",
@@ -248,7 +267,7 @@ endmodule`,
 endmodule`
   },
   logic_gates: {
-    title: "Example 3: Basic Gate Logics",
+    title: "Basic Gate Logics",
     desc: "AND, OR, XOR, NAND, and NOR gates evaluated across all 2-bit inputs.",
     rtlFile: "logic_gates.v",
     tbFile: "tb_logic_gates.v",
@@ -294,7 +313,7 @@ endmodule`,
 endmodule`
   },
   dff: {
-    title: "Example 4: D Flip-Flop (Flop Logic)",
+    title: "D Flip-Flop (Flop Logic)",
     desc: "Positive-edge-triggered D flip-flop with synchronous active-high reset.",
     rtlFile: "dff_sync.v",
     tbFile: "tb_dff_sync.v",
@@ -338,7 +357,7 @@ endmodule`,
 endmodule`
   },
   mux2: {
-    title: "Example 5: 2:1 Multiplexer",
+    title: "2:1 Multiplexer",
     desc: "4-bit 2-to-1 multiplexer selecting between d0 and d1 using sel.",
     rtlFile: "mux2.v",
     tbFile: "tb_mux2.v",
@@ -374,7 +393,7 @@ endmodule`,
 endmodule`
   },
   counter4: {
-    title: "Example 6: 4-Bit Up-Counter",
+    title: "4-Bit Up-Counter",
     desc: "Sequential 4-bit counter with asynchronous reset and clock enable.",
     rtlFile: "counter4.v",
     tbFile: "tb_counter4.v",
@@ -415,6 +434,82 @@ endmodule`,
     #10 $finish;
   end
 endmodule`
+  },
+  jk_ff: {
+    title: "JK Flip-Flop",
+    desc: "Clocked JK flip-flop supporting Hold (00), Reset (01), Set (10), and Toggle (11).",
+    rtlFile: "jk_ff.v",
+    tbFile: "tb_jk_ff.v",
+    rtl: `module jk_ff (
+  input  wire clk,
+  input  wire j,
+  input  wire k,
+  output reg  q
+);
+  always @(posedge clk) begin
+    case ({j, k})
+      2'b00: q <= q;
+      2'b01: q <= 1'b0;
+      2'b10: q <= 1'b1;
+      2'b11: q <= ~q;
+    endcase
+  end
+endmodule`,
+    tb: `module tb_jk_ff;
+  reg clk, j, k;
+  wire q;
+
+  jk_ff dut (
+    .clk(clk),
+    .j(j),
+    .k(k),
+    .q(q)
+  );
+
+  always #5 clk = ~clk;
+
+  initial begin
+    $monitor("t=%0t ns | clk=%b j=%b k=%b -> q=%b", $time, clk, j, k, q);
+    clk = 0; j = 1; k = 0;
+    #12 j = 0; k = 0;
+    #10 j = 0; k = 1;
+    #10 j = 1; k = 1;
+    #30 $finish;
+  end
+endmodule`
+  },
+  custom: {
+    title: "Custom RTL Sandbox",
+    desc: "Write your own Verilog module and testbench—click Save Custom to keep your edits locally.",
+    rtlFile: "custom_rtl.v",
+    tbFile: "tb_custom.v",
+    rtl: `module my_design (
+  input  wire a,
+  input  wire b,
+  output wire y
+);
+  // Customize your Verilog RTL here
+  assign y = a & b;
+endmodule`,
+    tb: `module tb_my_design;
+  reg a, b;
+  wire y;
+
+  my_design dut (
+    .a(a),
+    .b(b),
+    .y(y)
+  );
+
+  initial begin
+    $monitor("t=%0t ns | a=%b b=%b -> y=%b", $time, a, b, y);
+    a = 0; b = 0;
+    #10 a = 0; b = 1;
+    #10 a = 1; b = 0;
+    #10 a = 1; b = 1;
+    #10 $finish;
+  end
+endmodule`
   }
 };
 
@@ -423,13 +518,14 @@ const tbEditor = document.getElementById("tb-editor");
 
 if (rtlEditor && tbEditor && window.VeltrixVerilog) {
   const presetSelect = document.getElementById("preset-select");
-  const exampleTabs = document.querySelectorAll(".example-tab");
+  const selectButtons = document.querySelectorAll(".vp-select-btn");
   const exampleHeading = document.getElementById("example-heading");
   const exampleDesc = document.getElementById("example-desc");
   const rtlFilename = document.getElementById("rtl-filename");
   const tbFilename = document.getElementById("tb-filename");
   const diagramLabel = document.getElementById("diagram-label");
   const diagramContainer = document.getElementById("diagram-container");
+  const saveCustomBtn = document.getElementById("save-custom-btn");
   const runBtn = document.getElementById("run-btn");
   const resetBtn = document.getElementById("reset-btn");
   const autoRunCheckbox = document.getElementById("auto-run");
@@ -439,6 +535,49 @@ if (rtlEditor && tbEditor && window.VeltrixVerilog) {
   const waveContainer = document.getElementById("waveform-container");
   const waveRange = document.getElementById("wave-range");
   const waveHover = document.getElementById("wave-hover");
+  let currentKey = "full_adder";
+
+  try {
+    const saved = localStorage.getItem("veltrix_custom_rtl");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.rtl && parsed.tb) {
+        PRESETS.custom.rtl = parsed.rtl;
+        PRESETS.custom.tb = parsed.tb;
+      }
+    }
+  } catch (_) {}
+
+  function buildCustomBlockSvg(rtlText) {
+    const modMatch = rtlText.match(/module\s+([a-zA-Z_]\w*)/);
+    const modName = modMatch ? modMatch[1] : "custom";
+    const inputs = [];
+    const outputs = [];
+    const lines = rtlText.split(/\r?\n/);
+    for (const ln of lines) {
+      const inM = ln.match(/\binput\b(?:\s+(?:wire|reg|logic))?(?:\s*\[[^\]]+\])?\s+([^;)]+)/);
+      if (inM) inM[1].split(",").forEach((s) => { const n = s.trim(); if (n) inputs.push(n); });
+      const outM = ln.match(/\boutput\b(?:\s+(?:wire|reg|logic))?(?:\s*\[[^\]]+\])?\s+([^;)]+)/);
+      if (outM) outM[1].split(",").forEach((s) => { const n = s.trim(); if (n) outputs.push(n); });
+    }
+    const maxPins = Math.max(inputs.length, outputs.length, 2);
+    const h = Math.max(135, 44 + maxPins * 28);
+    let svg = `<svg viewBox="0 0 360 ${h}" width="100%" style="max-width:360px;font-family:ui-monospace,Menlo,monospace;">`;
+    svg += `<rect x="112" y="18" width="136" height="${h - 36}" rx="10" fill="#111b2e" stroke="#38bdf8" stroke-width="2"/>`;
+    svg += `<text x="180" y="${h / 2 + 4}" fill="#e2e8f0" font-size="11.5" text-anchor="middle" font-weight="700">${modName}</text>`;
+    inputs.slice(0, 6).forEach((p, idx) => {
+      const y = 38 + idx * 26;
+      svg += `<line x1="60" y1="${y}" x2="112" y2="${y}" stroke="#38bdf8" stroke-width="1.8"/>`;
+      svg += `<text x="54" y="${y + 4}" fill="#38bdf8" font-size="11" text-anchor="end">${p}</text>`;
+    });
+    outputs.slice(0, 6).forEach((p, idx) => {
+      const y = 38 + idx * 26;
+      svg += `<line x1="248" y1="${y}" x2="300" y2="${y}" stroke="#4ade80" stroke-width="1.8"/>`;
+      svg += `<text x="306" y="${y + 4}" fill="#4ade80" font-size="11">${p}</text>`;
+    });
+    svg += `</svg>`;
+    return svg;
+  }
 
   const escapeXml = (str) =>
     String(str)
@@ -573,6 +712,10 @@ if (rtlEditor && tbEditor && window.VeltrixVerilog) {
         simStatus.textContent = `Simulation passed — ${result.dutName} verified by ${result.tbName} (${result.timeline.length} timesteps, 0–${result.endTime} ns).`;
       }
       renderWaveform(result);
+      if (currentKey === "custom" && diagramLabel && diagramContainer) {
+        diagramLabel.textContent = `${result.dutName} Port Block`;
+        diagramContainer.innerHTML = buildCustomBlockSvg(rtlEditor.value);
+      }
       if (simConsole) {
         if (result.logs.length) {
           simConsole.textContent = result.logs.map((l) => l.text).join("\n");
@@ -598,6 +741,7 @@ if (rtlEditor && tbEditor && window.VeltrixVerilog) {
 
   function loadPreset(key) {
     const validKey = PRESETS[key] ? key : "full_adder";
+    currentKey = validKey;
     const preset = PRESETS[validKey];
     const diagram = DIAGRAMS[validKey];
     rtlEditor.value = preset.rtl;
@@ -606,13 +750,18 @@ if (rtlEditor && tbEditor && window.VeltrixVerilog) {
     if (exampleDesc) exampleDesc.textContent = preset.desc;
     if (rtlFilename) rtlFilename.textContent = preset.rtlFile;
     if (tbFilename) tbFilename.textContent = preset.tbFile;
-    if (diagram && diagramLabel && diagramContainer) {
-      diagramLabel.textContent = diagram.label;
-      diagramContainer.innerHTML = diagram.svg;
+    if (diagramLabel && diagramContainer) {
+      if (diagram) {
+        diagramLabel.textContent = diagram.label;
+        diagramContainer.innerHTML = diagram.svg;
+      } else {
+        diagramLabel.textContent = "Custom Module View";
+        diagramContainer.innerHTML = buildCustomBlockSvg(preset.rtl);
+      }
     }
     if (presetSelect) presetSelect.value = validKey;
-    exampleTabs.forEach((tab) => {
-      tab.classList.toggle("active", tab.dataset.example === validKey);
+    selectButtons.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.example === validKey);
     });
     runSimulation();
   }
@@ -627,14 +776,27 @@ if (rtlEditor && tbEditor && window.VeltrixVerilog) {
   rtlEditor.addEventListener("input", scheduleAutoRun);
   tbEditor.addEventListener("input", scheduleAutoRun);
   if (runBtn) runBtn.addEventListener("click", runSimulation);
+  if (saveCustomBtn) {
+    saveCustomBtn.addEventListener("click", () => {
+      PRESETS.custom.rtl = rtlEditor.value;
+      PRESETS.custom.tb = tbEditor.value;
+      try {
+        localStorage.setItem("veltrix_custom_rtl", JSON.stringify({ rtl: rtlEditor.value, tb: tbEditor.value }));
+      } catch (_) {}
+      if (simStatus) {
+        simStatus.className = "sim-status ok";
+        simStatus.textContent = "Saved current RTL & Testbench to Custom RTL Sandbox.";
+      }
+    });
+  }
   if (resetBtn) {
     resetBtn.addEventListener("click", () => loadPreset(presetSelect ? presetSelect.value : "full_adder"));
   }
   if (presetSelect) {
     presetSelect.addEventListener("change", () => loadPreset(presetSelect.value));
   }
-  exampleTabs.forEach((tab) => {
-    tab.addEventListener("click", () => loadPreset(tab.dataset.example));
+  selectButtons.forEach((btn) => {
+    btn.addEventListener("click", () => loadPreset(btn.dataset.example));
   });
 
   const params = new URLSearchParams(window.location.search);

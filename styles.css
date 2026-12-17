@@ -615,7 +615,9 @@ main {
 }
 
 .lp-add-btn {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   width: 100%;
   text-align: left;
   background: var(--code-bg);
@@ -628,6 +630,95 @@ main {
   cursor: pointer;
   margin-bottom: 0.32rem;
   transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.lp-mini-icon {
+  width: 24px;
+  height: 16px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.vp-select-btn.active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.vp-main-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lp-gate-node {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  min-width: 116px;
+}
+
+.lp-gate-wrap {
+  position: relative;
+  width: 116px;
+  height: 68px;
+  cursor: grab;
+}
+
+.lp-gate-svg {
+  width: 116px;
+  height: 68px;
+  display: block;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+}
+
+.lp-gate-del {
+  position: absolute;
+  top: -6px;
+  right: 12px;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  background: var(--surface);
+  border-radius: 999px;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lp-gate-node:hover .lp-gate-del {
+  opacity: 1;
+}
+
+.lp-gate-pin {
+  position: absolute;
+  padding: 0;
+  z-index: 3;
+}
+
+.lp-gate-pin.in-top { left: -2px; top: 14px; }
+.lp-gate-pin.in-bot { left: -2px; top: 42px; }
+.lp-gate-pin.in-mid { left: -2px; top: 28px; }
+.lp-gate-pin.out-mid { right: -2px; top: 28px; }
+
+.lp-gate-caption {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: -2px;
+}
+
+.lp-flop-q {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--violet);
+  padding: 0.18rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(167, 139, 250, 0.12);
 }
 
 .lp-add-btn:hover {
