@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Verilog Play — Veltrix Interactive RTL &amp; Testbench Lab</title>
-  <meta name="description" content="Practice basic Verilog RTL examples (Full Adder, Half Adder, Gate Logics, D Flip-Flop, 2:1 Mux, 4-Bit Counter) with live waveforms on Veltrix." />
+  <meta name="description" content="Practice basic Verilog RTL examples with visual block diagrams, parallel testbenches, and live waveforms on Veltrix." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -28,7 +28,7 @@
       <nav class="nav-links" aria-label="Primary">
         <a href="index.html">Home</a>
         <a href="verilog-play.html" class="active">Verilog Play</a>
-        <a href="interview.html">Interview Questions</a>
+        <a href="interview.html">Interview Preparation</a>
         <a href="topics.html">Topics</a>
         <a href="roadmaps.html">Roadmaps</a>
       </nav>
@@ -38,10 +38,10 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <div class="pill">Subpage 01 &bull; Live Browser Simulator</div>
+        <div class="pill">Subpage 01 &bull; Real-Time RTL, Block Diagrams &amp; Waveforms</div>
         <h1>Verilog <span class="accent">Play</span></h1>
         <p class="lead">
-          Choose any of the 6 basic RTL examples below, modify the Verilog RTL or testbench side-by-side, and view the live waveform and console output on the same page.
+          Pick any of the 6 numbered RTL examples, modify the Verilog or parallel testbench in real time, and inspect the logic block diagram, SVG waveform, and <code>$monitor</code> output on the same page.
         </p>
       </div>
     </section>
@@ -135,6 +135,17 @@
           <div class="result-pane">
             <div class="pane-bar">
               <div class="pane-title">
+                <strong>Logic Block Diagram</strong>
+                <span class="file-chip" id="diagram-label">Hardware View</span>
+              </div>
+              <span class="pane-hint">Architecture</span>
+            </div>
+            <div id="diagram-container" class="diagram-container"></div>
+          </div>
+
+          <div class="result-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
                 <strong>Signal Waveform</strong>
                 <span class="file-chip" id="wave-range">0 – 80 ns</span>
               </div>
@@ -142,17 +153,17 @@
             </div>
             <div id="waveform-container" class="waveform-container"></div>
           </div>
+        </div>
 
-          <div class="result-pane">
-            <div class="pane-bar">
-              <div class="pane-title">
-                <strong>Simulation Console</strong>
-                <span class="file-chip">$monitor / $display</span>
-              </div>
-              <span class="pane-hint" id="log-count">0 lines</span>
+        <div class="result-pane">
+          <div class="pane-bar">
+            <div class="pane-title">
+              <strong>Simulation Console</strong>
+              <span class="file-chip">$monitor / $display</span>
             </div>
-            <pre id="sim-console" class="sim-console"></pre>
+            <span class="pane-hint" id="log-count">0 lines</span>
           </div>
+          <pre id="sim-console" class="sim-console"></pre>
         </div>
       </div>
     </section>
@@ -160,10 +171,10 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>&copy; <span id="year"></span> Veltrix (`veltrix-vlsi.github.io`).</p>
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
       <div class="footer-links">
         <a href="index.html">Home</a>
-        <a href="interview.html">Interview Questions</a>
+        <a href="interview.html">Interview Preparation</a>
         <a href="topics.html">Topics</a>
         <a href="roadmaps.html">Roadmaps</a>
       </div>

@@ -21,6 +21,148 @@ if (navToggle && navLinks) {
   });
 }
 
+// --- Visual SVG Block Diagrams for Verilog Play ---
+const DIAGRAMS = {
+  full_adder: {
+    label: "1-Bit Full Adder Gate View",
+    svg: `<svg viewBox="0 0 380 180" width="100%" style="max-width:380px;font-family:ui-monospace,Menlo,monospace;">
+      <text x="14" y="42" fill="#38bdf8" font-size="12" font-weight="700">a</text>
+      <text x="14" y="72" fill="#38bdf8" font-size="12" font-weight="700">b</text>
+      <text x="14" y="132" fill="#38bdf8" font-size="12" font-weight="700">cin</text>
+      <line x1="36" y1="38" x2="105" y2="38" stroke="#38bdf8" stroke-width="1.8"/>
+      <line x1="36" y1="68" x2="105" y2="68" stroke="#38bdf8" stroke-width="1.8"/>
+      <line x1="36" y1="128" x2="210" y2="128" stroke="#38bdf8" stroke-width="1.8"/>
+      <rect x="105" y="24" width="76" height="58" rx="8" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/>
+      <text x="143" y="57" fill="#e2e8f0" font-size="11" text-anchor="middle" font-weight="700">XOR1</text>
+      <rect x="210" y="44" width="84" height="54" rx="8" fill="#111b2e" stroke="#4ade80" stroke-width="1.6"/>
+      <text x="252" y="75" fill="#e2e8f0" font-size="11" text-anchor="middle" font-weight="700">SUM = ^</text>
+      <line x1="181" y1="53" x2="210" y2="53" stroke="#94a3b8" stroke-width="1.6"/>
+      <line x1="195" y1="128" x2="195" y2="82" stroke="#38bdf8" stroke-width="1.6"/>
+      <line x1="195" y1="82" x2="210" y2="82" stroke="#38bdf8" stroke-width="1.6"/>
+      <rect x="105" y="108" width="189" height="46" rx="8" fill="#111b2e" stroke="#f59e0b" stroke-width="1.6"/>
+      <text x="200" y="135" fill="#fde68a" font-size="10.5" text-anchor="middle" font-weight="700">MAJ3 (ab | bc | ac)</text>
+      <line x1="294" y1="71" x2="332" y2="71" stroke="#4ade80" stroke-width="2"/>
+      <line x1="294" y1="131" x2="332" y2="131" stroke="#4ade80" stroke-width="2"/>
+      <text x="338" y="75" fill="#4ade80" font-size="12" font-weight="700">sum</text>
+      <text x="338" y="135" fill="#4ade80" font-size="12" font-weight="700">cout</text>
+    </svg>`
+  },
+  half_adder: {
+    label: "1-Bit Half Adder",
+    svg: `<svg viewBox="0 0 360 165" width="100%" style="max-width:360px;font-family:ui-monospace,Menlo,monospace;">
+      <text x="16" y="48" fill="#38bdf8" font-size="12" font-weight="700">a</text>
+      <text x="16" y="118" fill="#38bdf8" font-size="12" font-weight="700">b</text>
+      <line x1="36" y1="44" x2="120" y2="44" stroke="#38bdf8" stroke-width="1.8"/>
+      <line x1="36" y1="114" x2="120" y2="114" stroke="#38bdf8" stroke-width="1.8"/>
+      <line x1="74" y1="44" x2="74" y2="104" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <line x1="74" y1="104" x2="120" y2="104" stroke="#38bdf8" stroke-width="1.5"/>
+      <line x1="90" y1="114" x2="90" y2="58" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <line x1="90" y1="58" x2="120" y2="58" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="120" y="28" width="110" height="44" rx="8" fill="#111b2e" stroke="#4ade80" stroke-width="1.6"/>
+      <text x="175" y="54" fill="#e2e8f0" font-size="11.5" text-anchor="middle" font-weight="700">XOR (a ^ b)</text>
+      <rect x="120" y="92" width="110" height="44" rx="8" fill="#111b2e" stroke="#f59e0b" stroke-width="1.6"/>
+      <text x="175" y="118" fill="#fde68a" font-size="11.5" text-anchor="middle" font-weight="700">AND (a &amp; b)</text>
+      <line x1="230" y1="50" x2="292" y2="50" stroke="#4ade80" stroke-width="2"/>
+      <line x1="230" y1="114" x2="292" y2="114" stroke="#4ade80" stroke-width="2"/>
+      <text x="298" y="54" fill="#4ade80" font-size="12" font-weight="700">sum</text>
+      <text x="298" y="118" fill="#4ade80" font-size="12" font-weight="700">carry</text>
+    </svg>`
+  },
+  logic_gates: {
+    label: "Basic & Universal Gates",
+    svg: `<svg viewBox="0 0 380 185" width="100%" style="max-width:380px;font-family:ui-monospace,Menlo,monospace;">
+      <text x="12" y="96" fill="#38bdf8" font-size="12" font-weight="700">a, b</text>
+      <line x1="48" y1="92" x2="88" y2="92" stroke="#38bdf8" stroke-width="2"/>
+      <line x1="88" y1="24" x2="88" y2="162" stroke="#38bdf8" stroke-width="1.8"/>
+      <g font-size="10.5" font-weight="700">
+        <line x1="88" y1="24" x2="122" y2="24" stroke="#38bdf8" stroke-width="1.5"/>
+        <rect x="122" y="11" width="120" height="25" rx="6" fill="#111b2e" stroke="#38bdf8"/>
+        <text x="182" y="27" fill="#e2e8f0" text-anchor="middle">AND: a &amp; b</text>
+        <line x1="242" y1="24" x2="288" y2="24" stroke="#4ade80" stroke-width="1.8"/>
+        <text x="295" y="27" fill="#4ade80">y_and</text>
+
+        <line x1="88" y1="58" x2="122" y2="58" stroke="#38bdf8" stroke-width="1.5"/>
+        <rect x="122" y="45" width="120" height="25" rx="6" fill="#111b2e" stroke="#38bdf8"/>
+        <text x="182" y="61" fill="#e2e8f0" text-anchor="middle">OR: a | b</text>
+        <line x1="242" y1="58" x2="288" y2="58" stroke="#4ade80" stroke-width="1.8"/>
+        <text x="295" y="61" fill="#4ade80">y_or</text>
+
+        <line x1="88" y1="92" x2="122" y2="92" stroke="#38bdf8" stroke-width="1.5"/>
+        <rect x="122" y="79" width="120" height="25" rx="6" fill="#111b2e" stroke="#a78bfa"/>
+        <text x="182" y="95" fill="#e2e8f0" text-anchor="middle">XOR: a ^ b</text>
+        <line x1="242" y1="92" x2="288" y2="92" stroke="#4ade80" stroke-width="1.8"/>
+        <text x="295" y="95" fill="#4ade80">y_xor</text>
+
+        <line x1="88" y1="126" x2="122" y2="126" stroke="#38bdf8" stroke-width="1.5"/>
+        <rect x="122" y="113" width="120" height="25" rx="6" fill="#111b2e" stroke="#f59e0b"/>
+        <text x="182" y="129" fill="#fde68a" text-anchor="middle">NAND: ~(a &amp; b)</text>
+        <line x1="242" y1="126" x2="288" y2="126" stroke="#4ade80" stroke-width="1.8"/>
+        <text x="295" y="129" fill="#4ade80">y_nand</text>
+
+        <line x1="88" y1="160" x2="122" y2="160" stroke="#38bdf8" stroke-width="1.5"/>
+        <rect x="122" y="147" width="120" height="25" rx="6" fill="#111b2e" stroke="#f59e0b"/>
+        <text x="182" y="163" fill="#fde68a" text-anchor="middle">NOR: ~(a | b)</text>
+        <line x1="242" y1="160" x2="288" y2="160" stroke="#4ade80" stroke-width="1.8"/>
+        <text x="295" y="163" fill="#4ade80">y_nor</text>
+      </g>
+    </svg>`
+  },
+  dff: {
+    label: "Edge-Triggered D Flip-Flop",
+    svg: `<svg viewBox="0 0 360 175" width="100%" style="max-width:360px;font-family:ui-monospace,Menlo,monospace;">
+      <rect x="118" y="34" width="124" height="106" rx="10" fill="#111b2e" stroke="#38bdf8" stroke-width="2"/>
+      <text x="134" y="62" fill="#94a3b8" font-size="12" font-weight="700">D</text>
+      <text x="220" y="62" fill="#4ade80" font-size="12" font-weight="700">Q</text>
+      <text x="180" y="92" fill="#e2e8f0" font-size="11.5" text-anchor="middle" font-weight="700">D-FF</text>
+      <text x="180" y="109" fill="#94a3b8" font-size="10" text-anchor="middle">posedge clk</text>
+      <polygon points="118,110 132,118 118,126" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+      <line x1="56" y1="58" x2="118" y2="58" stroke="#38bdf8" stroke-width="2"/>
+      <text x="34" y="62" fill="#38bdf8" font-size="12" font-weight="700">d</text>
+      <line x1="56" y1="118" x2="118" y2="118" stroke="#f59e0b" stroke-width="2"/>
+      <text x="20" y="122" fill="#f59e0b" font-size="12" font-weight="700">clk</text>
+      <line x1="180" y1="12" x2="180" y2="34" stroke="#a78bfa" stroke-width="1.8"/>
+      <text x="188" y="22" fill="#a78bfa" font-size="11" font-weight="700">rst</text>
+      <line x1="242" y1="58" x2="304" y2="58" stroke="#4ade80" stroke-width="2"/>
+      <text x="312" y="62" fill="#4ade80" font-size="12" font-weight="700">q</text>
+    </svg>`
+  },
+  mux2: {
+    label: "4-Bit 2:1 Multiplexer",
+    svg: `<svg viewBox="0 0 360 175" width="100%" style="max-width:360px;font-family:ui-monospace,Menlo,monospace;">
+      <polygon points="130,26 230,48 230,124 130,146" fill="#111b2e" stroke="#38bdf8" stroke-width="2"/>
+      <text x="144" y="62" fill="#94a3b8" font-size="11" font-weight="700">0</text>
+      <text x="144" y="116" fill="#94a3b8" font-size="11" font-weight="700">1</text>
+      <text x="184" y="90" fill="#e2e8f0" font-size="11.5" text-anchor="middle" font-weight="700">MUX</text>
+      <line x1="58" y1="58" x2="130" y2="58" stroke="#38bdf8" stroke-width="2"/>
+      <text x="14" y="62" fill="#38bdf8" font-size="11.5" font-weight="700">d0[3:0]</text>
+      <line x1="58" y1="112" x2="130" y2="112" stroke="#38bdf8" stroke-width="2"/>
+      <text x="14" y="116" fill="#38bdf8" font-size="11.5" font-weight="700">d1[3:0]</text>
+      <line x1="180" y1="136" x2="180" y2="162" stroke="#f59e0b" stroke-width="2"/>
+      <text x="188" y="162" fill="#f59e0b" font-size="12" font-weight="700">sel</text>
+      <line x1="230" y1="86" x2="294" y2="86" stroke="#4ade80" stroke-width="2"/>
+      <text x="300" y="90" fill="#4ade80" font-size="11.5" font-weight="700">y[3:0]</text>
+    </svg>`
+  },
+  counter4: {
+    label: "4-Bit Synchronous Counter",
+    svg: `<svg viewBox="0 0 380 175" width="100%" style="max-width:380px;font-family:ui-monospace,Menlo,monospace;">
+      <rect x="78" y="46" width="76" height="48" rx="8" fill="#111b2e" stroke="#a78bfa" stroke-width="1.6"/>
+      <text x="116" y="74" fill="#e2e8f0" font-size="12" text-anchor="middle" font-weight="700">+ 1</text>
+      <rect x="190" y="38" width="96" height="72" rx="8" fill="#111b2e" stroke="#38bdf8" stroke-width="2"/>
+      <text x="238" y="70" fill="#e2e8f0" font-size="11.5" text-anchor="middle" font-weight="700">REG [3:0]</text>
+      <text x="238" y="88" fill="#f59e0b" font-size="10" text-anchor="middle">en / rst</text>
+      <line x1="154" y1="70" x2="190" y2="70" stroke="#38bdf8" stroke-width="2"/>
+      <line x1="286" y1="70" x2="340" y2="70" stroke="#4ade80" stroke-width="2"/>
+      <text x="312" y="60" fill="#4ade80" font-size="11" font-weight="700">count</text>
+      <path d="M 308 70 L 308 136 L 52 136 L 52 70 L 78 70" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 2"/>
+      <line x1="215" y1="110" x2="215" y2="148" stroke="#f59e0b" stroke-width="1.8"/>
+      <text x="200" y="162" fill="#f59e0b" font-size="11" font-weight="700">clk</text>
+      <line x1="255" y1="110" x2="255" y2="148" stroke="#a78bfa" stroke-width="1.8"/>
+      <text x="245" y="162" fill="#a78bfa" font-size="11" font-weight="700">rst/en</text>
+    </svg>`
+  }
+};
+
 // --- Verilog Play (runs on verilog-play.html) ---
 const PRESETS = {
   full_adder: {
@@ -286,6 +428,8 @@ if (rtlEditor && tbEditor && window.VeltrixVerilog) {
   const exampleDesc = document.getElementById("example-desc");
   const rtlFilename = document.getElementById("rtl-filename");
   const tbFilename = document.getElementById("tb-filename");
+  const diagramLabel = document.getElementById("diagram-label");
+  const diagramContainer = document.getElementById("diagram-container");
   const runBtn = document.getElementById("run-btn");
   const resetBtn = document.getElementById("reset-btn");
   const autoRunCheckbox = document.getElementById("auto-run");
@@ -455,12 +599,17 @@ if (rtlEditor && tbEditor && window.VeltrixVerilog) {
   function loadPreset(key) {
     const validKey = PRESETS[key] ? key : "full_adder";
     const preset = PRESETS[validKey];
+    const diagram = DIAGRAMS[validKey];
     rtlEditor.value = preset.rtl;
     tbEditor.value = preset.tb;
     if (exampleHeading) exampleHeading.textContent = preset.title;
     if (exampleDesc) exampleDesc.textContent = preset.desc;
     if (rtlFilename) rtlFilename.textContent = preset.rtlFile;
     if (tbFilename) tbFilename.textContent = preset.tbFile;
+    if (diagram && diagramLabel && diagramContainer) {
+      diagramLabel.textContent = diagram.label;
+      diagramContainer.innerHTML = diagram.svg;
+    }
     if (presetSelect) presetSelect.value = validKey;
     exampleTabs.forEach((tab) => {
       tab.classList.toggle("active", tab.dataset.example === validKey);
@@ -489,8 +638,7 @@ if (rtlEditor && tbEditor && window.VeltrixVerilog) {
   });
 
   const params = new URLSearchParams(window.location.search);
-  const initialEx = params.get("ex") || "full_adder";
-  loadPreset(initialEx);
+  loadPreset(params.get("ex") || "full_adder");
 }
 
 // --- Topics Directory search & filter (runs on topics.html) ---
@@ -521,19 +669,63 @@ if (topicCards.length) {
   if (topicSearch) topicSearch.addEventListener("input", applyTopicFilters);
 }
 
-// --- Interactive Interview Quiz (runs on interview.html) ---
+// --- Interview Questions tier filter & search (runs on interview.html) ---
+const iqSearch = document.getElementById("iq-search");
+const tierFilters = document.querySelectorAll("[data-tier-filter]");
+const iqCards = document.querySelectorAll("[data-tier]");
+
+if (iqCards.length) {
+  let activeTier = "all";
+  const applyTierFilters = () => {
+    const query = (iqSearch ? iqSearch.value : "").trim().toLowerCase();
+    iqCards.forEach((card) => {
+      const tierMatch = activeTier === "all" || card.dataset.tier === activeTier;
+      const textMatch = !query || card.textContent.toLowerCase().includes(query);
+      card.classList.toggle("hidden", !(tierMatch && textMatch));
+    });
+  };
+
+  tierFilters.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeTier = btn.dataset.tierFilter || "all";
+      tierFilters.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      applyTierFilters();
+    });
+  });
+
+  if (iqSearch) iqSearch.addEventListener("input", applyTierFilters);
+}
+
+// --- Interactive Interview Quiz with Score & Accurate Feedback ---
 const quizOptions = document.querySelectorAll(".quiz-opt");
+const quizScoreEl = document.getElementById("quiz-score");
+const totalQuizCards = document.querySelectorAll(".quiz-card").length;
+
+function updateQuizScore() {
+  if (!quizScoreEl) return;
+  const correctCount = document.querySelectorAll('.quiz-card[data-score="1"]').length;
+  quizScoreEl.textContent = `Score: ${correctCount} / ${totalQuizCards}`;
+}
+
 quizOptions.forEach((btn) => {
   btn.addEventListener("click", () => {
     const card = btn.closest(".quiz-card");
     if (!card) return;
     const isCorrect = btn.dataset.correct === "true";
+    card.dataset.score = isCorrect ? "1" : "0";
     card.querySelectorAll(".quiz-opt").forEach((o) => {
       o.classList.remove("correct", "wrong");
       if (o.dataset.correct === "true") o.classList.add("correct");
     });
     if (!isCorrect) btn.classList.add("wrong");
+
     const explain = card.querySelector(".quiz-explain");
-    if (explain) explain.classList.remove("hidden");
+    if (explain) {
+      const reason = explain.dataset.reason || "";
+      explain.textContent = isCorrect ? `Correct! ${reason}` : `Not quite — ${reason}`;
+      explain.classList.remove("hidden");
+    }
+    updateQuizScore();
   });
 });
