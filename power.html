@@ -109,6 +109,15 @@
               </div>
             </div>
 
+            <div class="toolbar" style="padding:0 0.9rem 0.75rem;margin:0;gap:0.45rem;">
+              <button type="button" class="filter-btn" data-quick-vdd="0.72">Vdd 0.72V</button>
+              <button type="button" class="filter-btn active" data-quick-vdd="0.90">Vdd 0.90V</button>
+              <button type="button" class="filter-btn" data-quick-vdd="1.10">Vdd 1.10V</button>
+              <button type="button" class="filter-btn" data-quick-alpha="0.05">&alpha; 0.05 Idle</button>
+              <button type="button" class="filter-btn active" data-quick-alpha="0.18">&alpha; 0.18 Typ</button>
+              <button type="button" class="filter-btn" data-quick-alpha="0.50">&alpha; 0.50 Peak</button>
+            </div>
+
             <div class="pane-bar" style="border-top:1px solid var(--border);">
               <div class="pane-title"><strong>Computed Power Components</strong></div>
               <span class="pane-hint">Switching + Internal + Leakage</span>
@@ -277,6 +286,66 @@ P_total = P_switch + P_internal + P_leak</div>
               </tbody>
             </table>
           </article>
+        </div>
+      </div>
+    </section>
+    <section class="section section-alt" id="pwr-upf-gen">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2>4. Interactive UPF Power Domain Visualizer &amp; Syntax Generator</h2>
+            <p>Configure a switched subsystem power domain and inspect the live IEEE 1801 UPF script alongside its hardware partitioning cells.</p>
+          </div>
+          <div class="lab-controls">
+            <label class="select-wrap" for="upf-domain">
+              <span>Domain:</span>
+              <select id="upf-domain" aria-label="Choose power domain name">
+                <option value="PD_DSP" selected>PD_DSP (u_dsp)</option>
+                <option value="PD_GPU">PD_GPU (u_gpu)</option>
+                <option value="PD_NPU">PD_NPU (u_npu)</option>
+              </select>
+            </label>
+            <label class="select-wrap" for="upf-vdd">
+              <span>Domain Vdd:</span>
+              <select id="upf-vdd" aria-label="Choose domain voltage">
+                <option value="0.90" selected>0.90V (Nominal)</option>
+                <option value="0.72">0.72V (Low-V Island)</option>
+                <option value="1.10">1.10V (Turbo Island)</option>
+              </select>
+            </label>
+            <label class="auto-toggle"><input type="checkbox" id="upf-sw" checked /><span>Power Switch</span></label>
+            <label class="auto-toggle"><input type="checkbox" id="upf-iso" checked /><span>Isolation (ISO)</span></label>
+            <label class="auto-toggle"><input type="checkbox" id="upf-ret" checked /><span>Retention (RET)</span></label>
+            <label class="auto-toggle"><input type="checkbox" id="upf-ls" checked /><span>Level Shifter</span></label>
+          </div>
+        </div>
+
+        <div class="editor-grid">
+          <div class="result-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot green"></span>
+                <strong>Power Domain Hardware Partitioning</strong>
+              </div>
+              <span class="file-chip" id="upf-cells-chip">SW + ISO + RET + LS</span>
+            </div>
+            <div id="upf-diagram" class="diagram-container" style="min-height:290px;"></div>
+          </div>
+
+          <div class="editor-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot amber"></span>
+                <strong>Generated IEEE 1801 UPF</strong>
+                <span class="file-chip">design.upf</span>
+              </div>
+              <div class="lp-rtl-actions">
+                <button type="button" id="upf-copy" class="btn btn-ghost btn-sm">Copy UPF</button>
+                <button type="button" id="upf-dl" class="btn btn-primary btn-sm">Download .upf</button>
+              </div>
+            </div>
+            <textarea id="upf-code" class="code-editor" style="min-height:290px;" readonly spellcheck="false" aria-label="Generated UPF file contents"></textarea>
+          </div>
         </div>
       </div>
     </section>

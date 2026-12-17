@@ -44,18 +44,20 @@
   output wire       full,
   output wire       empty
 );
+  // Dual-pointer 4-byte storage + fill counter to track full & empty cleanly
   reg [7:0] mem0, mem1, mem2, mem3;
   reg [1:0] wptr, rptr;
   reg [2:0] count;
 
-  assign empty = (count == 3'd0);
-  assign full  = (count == 3'd4);
+  assign empty = (count == 3'd0); // High when 0 valid bytes remain
+  assign full  = (count == 3'd4); // High when all 4 slots are occupied
 
   always @(posedge clk or posedge rst) begin
     if (rst) begin
       wptr <= 2'd0; rptr <= 2'd0; count <= 3'd0; dout <= 8'h00;
       mem0 <= 8'h00; mem1 <= 8'h00; mem2 <= 8'h00; mem3 <= 8'h00;
     end else begin
+      // Write path: push incoming byte only if FIFO is not full
       if (wr_en && !full) begin
         case (wptr)
           2'd0: mem0 <= din;
@@ -65,6 +67,7 @@
         endcase
         wptr <= wptr + 2'd1;
       end
+      // Read path: pop oldest byte and advance read pointer
       if (rd_en && !empty) begin
         case (rptr)
           2'd0: dout <= mem0;
@@ -74,6 +77,7 @@
         endcase
         rptr <= rptr + 2'd1;
       end
+      // Occupancy counter updates only on push-without-pop or pop-without-push
       if ((wr_en && !full) && !(rd_en && !empty))
         count <= count + 3'd1;
       else if (!(wr_en && !full) && (rd_en && !empty))
@@ -136,11 +140,13 @@ endmodule`
       cs_n <= 1'b1; mosi <= 1'b0; busy <= 1'b0;
       shreg <= 4'b0000; bit_cnt <= 3'd0;
     end else if (!busy && start) begin
+      // Assert active-low chip select and load MSB-first onto mosi
       busy <= 1'b1; cs_n <= 1'b0;
       shreg <= {data_in[2:0], 1'b0};
       mosi <= data_in[3];
       bit_cnt <= 3'd3;
     end else if (busy) begin
+      // Release cs_n after final bit or shift remaining bits left
       if (bit_cnt == 3'd0) begin
         busy <= 1'b0; cs_n <= 1'b1; mosi <= 1'b0;
       end else begin
@@ -256,6 +262,7 @@ endmodule`
     if (!presetn) begin
       reg0 <= 8'h00; reg1 <= 8'h00; prdata <= 8'h00;
     end else if (psel && penable) begin
+      // APB ACCESS phase (psel=1 & penable=1): commit write or drive read data
       if (pwrite) begin
         if (paddr == 1'b0) reg0 <= pwdata;
         else               reg1 <= pwdata;
@@ -407,23 +414,23 @@ endmodule`
       arready <= 1'b0; rvalid <= 1'b0; rdata <= 8'h00;
       reg0 <= 8'h00; reg1 <= 8'h00;
     end else begin
-      // Write Address & Data handshake -> BRESP
+      // 1) Write channel completes only when both AWVALID & WVALID arrive (BRESP)
       if (awvalid && wvalid && !bvalid) begin
         awready <= 1'b1; wready <= 1'b1; bvalid <= 1'b1;
         if (awaddr == 2'd0) reg0 <= wdata;
         else                reg1 <= wdata;
       end else begin
         awready <= 1'b0; wready <= 1'b0;
-        if (bvalid && bready) bvalid <= 1'b0;
+        if (bvalid && bready) bvalid <= 1'b0; // Master acknowledged BVALID
       end
 
-      // Read Address handshake -> RDATA
+      // 2) Read channel accepts ARADDR and drives RVALID until RREADY
       if (arvalid && !rvalid) begin
         arready <= 1'b1; rvalid <= 1'b1;
         rdata <= (araddr == 2'd0) ? reg0 : reg1;
       end else begin
         arready <= 1'b0;
-        if (rvalid && rready) rvalid <= 1'b0;
+        if (rvalid && rready) rvalid <= 1'b0; // Master consumed RDATA
       end
     end
   end

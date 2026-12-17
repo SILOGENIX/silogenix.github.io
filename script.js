@@ -504,11 +504,12 @@ endmodule`
   input  wire en,
   output reg [3:0] count
 );
+  // Synchronous increment with asynchronous active-high reset
   always @(posedge clk or posedge rst) begin
     if (rst)
-      count <= 4'b0000;
+      count <= 4'b0000;        // Clear counter immediately when rst=1
     else if (en)
-      count <= count + 4'd1;
+      count <= count + 4'd1;   // Count up on clock edge when enabled
   end
 endmodule`,
     tb: `module tb_counter4;
@@ -547,12 +548,13 @@ endmodule`
   input  wire k,
   output reg  q
 );
+  // Positive-edge JK truth table: Hold / Reset / Set / Toggle
   always @(posedge clk) begin
     case ({j, k})
-      2'b00: q <= q;
-      2'b01: q <= 1'b0;
-      2'b10: q <= 1'b1;
-      2'b11: q <= ~q;
+      2'b00: q <= q;    // Hold previous state
+      2'b01: q <= 1'b0; // Synchronous reset
+      2'b10: q <= 1'b1; // Synchronous set
+      2'b11: q <= ~q;   // Toggle output
     endcase
   end
 endmodule`,
@@ -963,12 +965,20 @@ if (iqCards.length) {
 // --- Interactive Interview Quiz with Score & Accurate Feedback ---
 const quizOptions = document.querySelectorAll(".quiz-opt");
 const quizScoreEl = document.getElementById("quiz-score");
+const quizCertEl = document.getElementById("quiz-cert-badge");
 const totalQuizCards = document.querySelectorAll(".quiz-card").length;
 
 function updateQuizScore() {
   if (!quizScoreEl) return;
   const correctCount = document.querySelectorAll('.quiz-card[data-score="1"]').length;
   quizScoreEl.textContent = `Score: ${correctCount} / ${totalQuizCards}`;
+  if (quizCertEl) {
+    const mastered = totalQuizCards > 0 && correctCount >= Math.ceil(totalQuizCards * 0.8);
+    quizCertEl.className = `sev-badge ${mastered ? "pass" : "warn"}`;
+    quizCertEl.textContent = mastered
+      ? `CERTIFIED MASTER ✓ (${correctCount}/${totalQuizCards})`
+      : `Mastery Need ${Math.ceil(totalQuizCards * 0.8)}/${totalQuizCards}`;
+  }
 }
 
 quizOptions.forEach((btn) => {

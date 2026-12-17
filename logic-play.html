@@ -142,21 +142,35 @@
           Live outputs will appear here.
         </div>
 
-        <div id="lp-rtl-panel" class="editor-pane lp-rtl-panel" aria-label="Generated Verilog RTL from simulated hardware">
-          <div class="pane-bar">
-            <div class="pane-title">
-              <span class="dot green"></span>
-              <strong>Generated Verilog RTL</strong>
-              <span class="file-chip">veltrix_circuit.v</span>
-              <span class="pane-hint" id="lp-rtl-meta">Auto-updates from wired cells</span>
+        <div class="results-grid" style="margin-top:0.85rem;">
+          <div id="lp-wave-panel" class="result-pane" aria-label="Interactive logic signal waveform viewer">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot amber"></span>
+                <strong>Live Logic Waveform</strong>
+                <span class="file-chip" id="lp-wave-steps">0 steps</span>
+              </div>
+              <button type="button" id="lp-clear-wave" class="btn btn-ghost btn-sm">Clear Trace</button>
             </div>
-            <div class="lp-rtl-actions">
-              <button type="button" id="lp-refresh-rtl" class="btn btn-primary btn-sm">Generate RTL</button>
-              <button type="button" id="lp-copy-rtl" class="btn btn-ghost btn-sm">Copy RTL</button>
-              <button type="button" id="lp-download-rtl" class="btn btn-ghost btn-sm">Download .v</button>
-            </div>
+            <div id="lp-wave-svg" class="waveform-container" style="min-height:220px;"></div>
           </div>
-          <textarea id="lp-rtl-output" class="code-editor lp-rtl-editor" readonly spellcheck="false" aria-label="Generated Verilog RTL code"></textarea>
+
+          <div id="lp-rtl-panel" class="editor-pane" aria-label="Generated Verilog RTL from simulated hardware">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot green"></span>
+                <strong>Generated Verilog RTL</strong>
+                <span class="file-chip">veltrix_circuit.v</span>
+                <span class="pane-hint" id="lp-rtl-meta">Auto-updates from wired cells</span>
+              </div>
+              <div class="lp-rtl-actions">
+                <button type="button" id="lp-refresh-rtl" class="btn btn-primary btn-sm">Generate RTL</button>
+                <button type="button" id="lp-copy-rtl" class="btn btn-ghost btn-sm">Copy RTL</button>
+                <button type="button" id="lp-download-rtl" class="btn btn-ghost btn-sm">Download .v</button>
+              </div>
+            </div>
+            <textarea id="lp-rtl-output" class="code-editor lp-rtl-editor" readonly spellcheck="false" aria-label="Generated Verilog RTL code"></textarea>
+          </div>
         </div>
       </div>
     </section>

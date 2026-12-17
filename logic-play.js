@@ -27,6 +27,9 @@
   const rtlOutputEl = document.getElementById("lp-rtl-output");
   const rtlMetaEl = document.getElementById("lp-rtl-meta");
   const ttReferenceEl = document.getElementById("lp-tt-reference");
+  const waveSvgEl = document.getElementById("lp-wave-svg");
+  const waveStepsEl = document.getElementById("lp-wave-steps");
+  const clearWaveBtn = document.getElementById("lp-clear-wave");
   const statsEl = document.getElementById("lp-stats");
   const wireStatusEl = document.getElementById("lp-wire-status");
   const readoutEl = document.getElementById("lp-readout");
@@ -207,6 +210,7 @@
   let pointerPos = { x: 0, y: 0 };
   let dragState = null;
   let autoClkTimer = null;
+  let waveHistory = [];
 
   function makeNode(type, x, y, label) {
     const def = CELL_DEFS[type];
@@ -250,6 +254,7 @@
     wires = [];
     nextId = 1;
     pendingPin = null;
+    waveHistory = [];
 
     if (name === "half_adder") {
       const a = makeNode("INPUT", 36, 66, "A");
@@ -430,6 +435,81 @@
       }
       settleCombinational();
     }
+    recordWaveSnapshot();
+  }
+
+  function recordWaveSnapshot() {
+    if (!waveSvgEl) return;
+    const signals = [];
+    nodes.forEach((n) => {
+      if (n.type === "INPUT" || n.type === "CLOCK") {
+        signals.push({ id: n.id, label: n.label, kind: "in", val: n.val ? 1 : 0 });
+      } else if (CELL_DEFS[n.type].cat === "flop") {
+        signals.push({ id: n.id, label: `${n.label}.Q`, kind: "flop", val: n.q ? 1 : 0 });
+      } else if (n.type === "LED") {
+        signals.push({ id: n.id, label: n.label, kind: "out", val: n.inputs.in ? 1 : 0 });
+      }
+    });
+    if (!signals.length) {
+      waveHistory = [];
+      renderLogicWaveform([]);
+      return;
+    }
+    const snap = {};
+    signals.forEach((s) => (snap[s.id] = s.val));
+    waveHistory.push(snap);
+    if (waveHistory.length > 16) waveHistory.shift();
+    renderLogicWaveform(signals);
+  }
+
+  function renderLogicWaveform(signals) {
+    if (!waveSvgEl) return;
+    if (waveStepsEl) waveStepsEl.textContent = `${waveHistory.length} step${waveHistory.length === 1 ? "" : "s"}`;
+    if (!signals.length || !waveHistory.length) {
+      waveSvgEl.innerHTML = `<p style="color:#94a3b8;font-size:0.84rem;padding:0.75rem;">Add Input switches, Clocks, Flops, or Output probes and toggle/pulse to plot live logic waveforms.</p>`;
+      return;
+    }
+    const shown = signals.slice(0, 7);
+    const labelW = 86;
+    const stepW = 28;
+    const steps = waveHistory.length;
+    const chartW = Math.max(220, steps * stepW);
+    const rowH = 30;
+    const topPad = 20;
+    const w = labelW + chartW + 16;
+    const h = topPad + shown.length * rowH + 10;
+
+    let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" style="min-width:340px;display:block;font-family:ui-monospace,Menlo,monospace;">`;
+    for (let s = 0; s <= steps; s++) {
+      const x = labelW + s * stepW;
+      svg += `<line x1="${x}" y1="${topPad - 4}" x2="${x}" y2="${h - 6}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 3"/>`;
+      if (s < steps) svg += `<text x="${x + stepW / 2}" y="13" fill="#94a3b8" font-size="9" text-anchor="middle">T${s}</text>`;
+    }
+
+    shown.forEach((sig, rIdx) => {
+      const yTop = topPad + rIdx * rowH;
+      const yHi = yTop + 5;
+      const yLo = yTop + rowH - 7;
+      svg += `<text x="8" y="${(yHi + yLo) / 2 + 3.5}" fill="#e2e8f0" font-size="10" font-weight="600">${escapeHtml(sig.label.slice(0, 10))}</text>`;
+      let d = "";
+      for (let i = 0; i < steps; i++) {
+        const val = waveHistory[i][sig.id] ? 1 : 0;
+        const y = val ? yHi : yLo;
+        const x1 = labelW + i * stepW;
+        const x2 = x1 + stepW;
+        if (i === 0) d += `M ${x1} ${y}`;
+        else {
+          const prevY = (waveHistory[i - 1][sig.id] ? 1 : 0) ? yHi : yLo;
+          if (prevY !== y) d += ` L ${x1} ${y}`;
+        }
+        d += ` L ${x2} ${y}`;
+      }
+      const stroke = sig.kind === "out" ? "#4ade80" : sig.kind === "flop" ? "#a78bfa" : "#38bdf8";
+      svg += `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>`;
+    });
+
+    svg += `</svg>`;
+    waveSvgEl.innerHTML = svg;
   }
 
   function getPinCenter(nodeId, dir, pinName) {
@@ -1145,6 +1225,13 @@
     }
     syncTtToggleUi(false);
     ttToggleCheckbox.addEventListener("change", () => syncTtToggleUi(true));
+  }
+
+  if (clearWaveBtn) {
+    clearWaveBtn.addEventListener("click", () => {
+      waveHistory = [];
+      recordWaveSnapshot();
+    });
   }
 
   renderTruthTableReference();

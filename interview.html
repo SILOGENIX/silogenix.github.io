@@ -178,10 +178,13 @@
       <div class="container">
         <div class="lab-header">
           <div>
-            <h2>Interactive Practice Quiz &amp; Key Formulas</h2>
-            <p>Click an option to test your fundamentals and get instant feedback.</p>
+            <h2>Certification Mastery Quiz Hub &amp; Key Formulas</h2>
+            <p>Answer all 6 multi-domain questions (Gates, Flops, STA, Lint, CDC &amp; Power) — score 5/6 or higher to earn the <strong>Mastery Badge</strong>.</p>
           </div>
-          <span id="quiz-score" class="quiz-score">Score: 0 / 3</span>
+          <div class="lab-controls">
+            <span id="quiz-score" class="quiz-score">Score: 0 / 6</span>
+            <span id="quiz-cert-badge" class="sev-badge warn">In Progress (0/6)</span>
+          </div>
         </div>
 
         <div class="grid-2">
@@ -214,6 +217,36 @@
                 <button type="button" class="quiz-opt" data-correct="false">C. Maximum frequency check</button>
               </div>
               <p class="quiz-explain hidden" data-reason="Hold checks compare data launched and captured on the same clock edge, so slowing the clock does not fix hold violations."></p>
+            </div>
+
+            <div class="quiz-card" data-answered="false">
+              <h3>Q4. In Verilog Lint, why should sequential <code>always @(posedge clk)</code> blocks avoid blocking <code>=</code>?</h3>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false">A. It lowers clock frequency directly</button>
+                <button type="button" class="quiz-opt" data-correct="true">B. It causes simulation race conditions across chained flops</button>
+                <button type="button" class="quiz-opt" data-correct="false">C. It prevents any reset inference</button>
+              </div>
+              <p class="quiz-explain hidden" data-reason="Blocking '=' updates immediately in statement order, letting a second flop capture the brand-new value on the same clock edge."></p>
+            </div>
+
+            <div class="quiz-card" data-answered="false">
+              <h3>Q5. Why must an Asynchronous FIFO encode its pointers in Gray code before 2-FF synchronization?</h3>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="true">A. Only 1 pointer bit changes per step, preventing multi-bit skew corruption</button>
+                <button type="button" class="quiz-opt" data-correct="false">B. Gray code doubles SRAM write bandwidth</button>
+                <button type="button" class="quiz-opt" data-correct="false">C. Gray code removes the need for a destination clock</button>
+              </div>
+              <p class="quiz-explain hidden" data-reason="Gray encoding avoids multi-bit simultaneous transitions like 0111 -> 1000 where CDC skew could sample torn intermediate values."></p>
+            </div>
+
+            <div class="quiz-card" data-answered="false">
+              <h3>Q6. Which parameter gives quadratic (<code>V&sup2;</code>) reduction in CMOS dynamic switching power?</h3>
+              <div class="quiz-options">
+                <button type="button" class="quiz-opt" data-correct="false">A. Activity factor (&alpha;)</button>
+                <button type="button" class="quiz-opt" data-correct="false">B. Clock frequency (f)</button>
+                <button type="button" class="quiz-opt" data-correct="true">C. Supply voltage (Vdd)</button>
+              </div>
+              <p class="quiz-explain hidden" data-reason="Since P_switch = alpha * C_load * Vdd^2 * f, scaling Vdd yields squared dynamic power savings."></p>
             </div>
           </div>
 

@@ -17,6 +17,7 @@
   const clkEl = document.getElementById("syn-clk");
   const badgeEl = document.getElementById("syn-cells-badge");
   const slackHintEl = document.getElementById("syn-slack-hint");
+  const pinBarEl = document.getElementById("syn-pin-bar");
   const statusEl = document.getElementById("syn-status");
   const runBtn = document.getElementById("syn-run");
   const presetBtns = document.querySelectorAll("[data-syn]");
@@ -29,6 +30,8 @@
   const dlTclBtn = document.getElementById("syn-dl-tcl");
   const dlRptBtn = document.getElementById("syn-dl-rpt");
   let lastSyn = null;
+  const simInputs = {};
+  const simRegs = {};
 
   const SYN_PRESETS = {
     full_adder: {
@@ -71,8 +74,8 @@ endmodule`
   output reg  [3:0] count
 );
   always @(posedge clk or posedge rst) begin
-    if (rst) count <= 4'b0000;
-    else if (en) count <= count + 4'd1;
+    if (rst) count <= 4'b0000;          // Async reset initializes DFF bank
+    else if (en) count <= count + 4'd1; // En selects (+1) adder vs hold Q
   end
 endmodule`
     },
@@ -85,6 +88,7 @@ endmodule`
   input  wire [7:0] d,
   output reg  [7:0] q
 );
+  // Synthesizes into latch-based ICG cell gating clk with 'en'
   always @(posedge clk) begin
     if (en) q <= d;
   end
@@ -274,18 +278,29 @@ endmodule`
             dataInputs: items.length ? items : ["d0", "d1"]
           });
         } else {
-          const combAssignRe = /([a-zA-Z_]\w*)\s*(?:<=|=)\s*([^;]+);/g;
-          let cm;
-          const seenTargets = new Set();
-          while ((cm = combAssignRe.exec(body)) !== null) {
-            if (!seenTargets.has(cm[1]) && !/^(if|else)$/.test(cm[1])) {
-              seenTargets.add(cm[1]);
-              units.push({
-                kind: "comb_expr",
-                target: cm[1],
-                bw: widths[cm[1]] > 1 ? `[${widths[cm[1]] - 1}:0]` : "",
-                ast: parseExprAst(cm[2].trim())
-              });
+          const ifElseM = body.match(/\bif\s*\(([^)]+)\)\s*(?:\bbegin\b)?\s*([a-zA-Z_]\w*)\s*(?:<=|=)\s*([^;]+);\s*(?:\bend\b)?\s*\belse\b\s*(?:\bbegin\b)?\s*\2\s*(?:<=|=)\s*([^;]+);/);
+          if (ifElseM) {
+            const target = ifElseM[2];
+            units.push({
+              kind: "comb_expr",
+              target,
+              bw: widths[target] > 1 ? `[${widths[target] - 1}:0]` : "",
+              ast: { op: "MUX2", inputs: [parseExprAst(ifElseM[3].trim()), parseExprAst(ifElseM[4].trim()), parseExprAst(ifElseM[1].trim())] }
+            });
+          } else {
+            const combAssignRe = /([a-zA-Z_]\w*)\s*(?:<=|=)\s*([^;]+);/g;
+            let cm;
+            const seenTargets = new Set();
+            while ((cm = combAssignRe.exec(body)) !== null) {
+              if (!seenTargets.has(cm[1]) && !/^(if|else)$/.test(cm[1])) {
+                seenTargets.add(cm[1]);
+                units.push({
+                  kind: "comb_expr",
+                  target: cm[1],
+                  bw: widths[cm[1]] > 1 ? `[${widths[cm[1]] - 1}:0]` : "",
+                  ast: parseExprAst(cm[2].trim())
+                });
+              }
             }
           }
         }
@@ -457,8 +472,109 @@ endmodule`
     };
   }
 
+  function parseVerilogConst(lbl) {
+    const m = String(lbl).match(/^(\d+)'([bBdDhHoO])([0-9a-fA-FxXzZ_]+)$/);
+    if (!m) {
+      if (/^\d+$/.test(lbl)) return parseInt(lbl, 10);
+      return null;
+    }
+    const base = m[2].toLowerCase() === "b" ? 2 : m[2].toLowerCase() === "h" ? 16 : m[2].toLowerCase() === "o" ? 8 : 10;
+    const digits = m[3].replace(/_/g, "").replace(/[xXzZ]/g, "0");
+    return parseInt(digits || "0", base);
+  }
+
+  function evalAstVal(node, env) {
+    if (!node) return 0;
+    if (node.op === "SIG") {
+      const c = parseVerilogConst(node.label);
+      if (c !== null) return c;
+      const base = node.label.replace(/\[[^\]]+\]$/, "");
+      return env[base] !== undefined ? env[base] : 0;
+    }
+    const ch = (node.inputs || []).map((x) => evalAstVal(x, env));
+    switch (node.op) {
+      case "AND2":  return (ch[0] & ch[1]) ? 1 : 0;
+      case "NAND2": return (ch[0] & ch[1]) ? 0 : 1;
+      case "OR2":   return (ch[0] | ch[1]) ? 1 : 0;
+      case "NOR2":  return (ch[0] | ch[1]) ? 0 : 1;
+      case "XOR2":  return ((ch[0] ? 1 : 0) ^ (ch[1] ? 1 : 0));
+      case "XNOR2": return ((ch[0] ? 1 : 0) ^ (ch[1] ? 1 : 0)) ^ 1;
+      case "INV":   return ch[0] ? 0 : 1;
+      case "MUX2":  return ch[2] ? ch[0] : ch[1];
+      case "ADD":   return ch[0] + ch[1];
+      case "SUB":   return Math.max(0, ch[0] - ch[1]);
+      default:      return ch[0] || 0;
+    }
+  }
+
+  function buildSimEnv(res) {
+    const env = {};
+    res.inputs.forEach((p) => {
+      if (simInputs[p.name] === undefined) {
+        if (/^rst/i.test(p.name)) simInputs[p.name] = 0;
+        else if (/^en/i.test(p.name)) simInputs[p.name] = 1;
+        else if (/^clk/i.test(p.name)) simInputs[p.name] = 0;
+        else simInputs[p.name] = p.width > 1 ? 1 : (p.name === "a" || p.name === "d0" || p.name === "d2" ? 1 : 0);
+      }
+      env[p.name] = simInputs[p.name];
+    });
+    res.units.forEach((u) => {
+      if (u.kind === "seq_reg") {
+        if (simRegs[u.target] === undefined) simRegs[u.target] = 0;
+        env[u.target] = simRegs[u.target];
+      }
+    });
+    return env;
+  }
+
+  function renderPinBar(res, env) {
+    if (!pinBarEl) return;
+    const hasSeq = res.units.some((u) => u.kind === "seq_reg");
+    let html = `<span class="pane-hint" style="margin-right:0.2rem;">Test Inputs:</span>`;
+    res.inputs.forEach((p) => {
+      if (/^clk/i.test(p.name)) return;
+      const val = env[p.name] || 0;
+      const maxVal = p.width > 1 ? Math.min(15, (1 << Math.min(4, p.width)) - 1) : 1;
+      const active = val > 0 ? "active" : "";
+      html += `<button type="button" class="filter-btn ${active}" data-syn-pin="${esc(p.name)}" data-pin-max="${maxVal}" title="Click to toggle ${esc(p.name)}">${esc(p.name)}=${val}</button>`;
+    });
+    if (hasSeq) {
+      html += `<button type="button" id="syn-pulse-clk" class="btn btn-primary btn-sm">Pulse clk &uarr;</button>`;
+    }
+    pinBarEl.innerHTML = html;
+
+    pinBarEl.querySelectorAll("[data-syn-pin]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const name = btn.dataset.synPin;
+        const mx = parseInt(btn.dataset.pinMax, 10) || 1;
+        simInputs[name] = ((simInputs[name] || 0) + 1) % (mx + 1);
+        runSynthesis();
+      });
+    });
+    const pulseBtn = document.getElementById("syn-pulse-clk");
+    if (pulseBtn) {
+      pulseBtn.addEventListener("click", () => {
+        const curEnv = buildSimEnv(res);
+        res.units.forEach((u) => {
+          if (u.kind !== "seq_reg") return;
+          const rstActive = u.rstSig ? !!(curEnv[u.rstSig] || 0) : false;
+          const enActive = u.enSig ? !!(curEnv[u.enSig] || 0) : true;
+          if (rstActive) {
+            simRegs[u.target] = 0;
+          } else if (enActive) {
+            const mask = (1 << Math.min(16, u.width)) - 1;
+            simRegs[u.target] = evalAstVal(u.nextAst, curEnv) & mask;
+          }
+        });
+        runSynthesis();
+      });
+    }
+  }
+
   function renderHardwareDiagram(res) {
     const { modName, units, goal } = res;
+    const env = buildSimEnv(res);
+    renderPinBar(res, env);
     if (!units.length) {
       diagramEl.innerHTML = `<p style="color:#94a3b8;font-size:0.85rem;">Add combinational <code>assign</code> equations, <code>case</code>/<code>if</code> blocks, or clocked <code>always @(posedge clk)</code> registers to synthesize live hardware.</p>`;
       return;
@@ -475,30 +591,27 @@ endmodule`
         const leafCount = assignYPositions(u.ast);
         const laneH = Math.max(90, leafCount * 28 + 20);
         const laneTop = curY;
-        const midY = laneTop + laneH / 2;
-
-        // Collect hierarchical layout for AST
         const tree = buildTreeLayout(u.ast);
         const levels = tree.maxLvl;
         const usableW = 360;
         const colStep = levels > 1 ? Math.min(115, usableW / levels) : 140;
         const baseGateX = 115;
 
-        // Position every tree node recursively
         let leafY = laneTop + 26;
         const leafStep = Math.max(24, (laneH - 36) / Math.max(1, leafCount));
         const placedPins = [];
 
         function layoutNode(node) {
+          const nodeVal = evalAstVal(node, env);
+          const wireColor = nodeVal ? "#4ade80" : "#64748b";
           if (!node || node.op === "SIG") {
             const py = leafY;
             leafY += leafStep;
-            placedPins.push({ label: node ? node.label : "0", x: 16, y: py });
-            return { x: 86, y: py, color: "#38bdf8" };
+            placedPins.push({ label: node ? node.label : "0", val: nodeVal, x: 16, y: py });
+            return { x: 86, y: py, color: wireColor, val: nodeVal };
           }
           const chPts = (node.inputs || []).map(layoutNode);
           const avgY = chPts.reduce((a, p) => a + p.y, 0) / chPts.length;
-          // Compute level from AST depth
           const depthOf = (n) => (!n || n.op === "SIG" ? 0 : 1 + Math.max(0, ...(n.inputs || []).map(depthOf)));
           const lvl = depthOf(node);
           const gx = baseGateX + (lvl - 1) * colStep;
@@ -508,27 +621,27 @@ endmodule`
             const inOffY = chPts.length === 1 ? 0 : (idx === 0 ? -8 : 8);
             const yTarget = avgY + inOffY;
             const elbowX = gx - 14 - idx * 5;
-            bodySvg += `<path d="M ${pt.x} ${pt.y} L ${elbowX} ${pt.y} L ${elbowX} ${yTarget} L ${cell.inX} ${yTarget}" fill="none" stroke="${pt.color}" stroke-width="1.6"/>`;
+            bodySvg += `<path d="M ${pt.x} ${pt.y} L ${elbowX} ${pt.y} L ${elbowX} ${yTarget} L ${cell.inX} ${yTarget}" fill="none" stroke="${pt.color}" stroke-width="${pt.val ? 2 : 1.5}"/>`;
           });
           bodySvg += cell.svg;
-          return { x: cell.outX, y: avgY, color: cell.color };
+          return { x: cell.outX, y: avgY, color: wireColor, val: nodeVal };
         }
 
-        // Group lane background card
         bodySvg += `<rect x="8" y="${laneTop}" width="${width - 16}" height="${laneH}" rx="10" fill="rgba(15,23,42,0.55)" stroke="rgba(148,163,184,0.16)"/>`;
         const outAnchor = layoutNode(u.ast);
+        env[u.target] = outAnchor.val;
 
-        // Draw primary input pins for this lane
         placedPins.forEach((p) => {
-          bodySvg += `<rect x="14" y="${p.y - 10}" width="72" height="20" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>`;
-          bodySvg += `<text x="50" y="${p.y + 3.5}" fill="#38bdf8" font-size="9.5" font-weight="700" text-anchor="middle">${esc(p.label)}</text>`;
+          const pc = p.val ? "#4ade80" : "#38bdf8";
+          bodySvg += `<rect x="14" y="${p.y - 10}" width="72" height="20" rx="5" fill="#0f172a" stroke="${pc}" stroke-width="1.2"/>`;
+          bodySvg += `<text x="50" y="${p.y + 3.5}" fill="${pc}" font-size="9" font-weight="700" text-anchor="middle">${esc(p.label)}=${p.val}</text>`;
         });
 
-        // Final output wire + pin
-        const outPinX = width - 98;
-        bodySvg += `<line x1="${outAnchor.x}" y1="${outAnchor.y}" x2="${outPinX}" y2="${outAnchor.y}" stroke="#4ade80" stroke-width="2"/>`;
-        bodySvg += `<rect x="${outPinX}" y="${outAnchor.y - 11}" width="84" height="22" rx="6" fill="rgba(74,222,128,0.12)" stroke="#4ade80" stroke-width="1.5"/>`;
-        bodySvg += `<text x="${outPinX + 42}" y="${outAnchor.y + 3.5}" fill="#86efac" font-size="9.5" font-weight="700" text-anchor="middle">${esc(u.target + u.bw)}</text>`;
+        const outPinX = width - 104;
+        const oc = outAnchor.val ? "#4ade80" : "#94a3b8";
+        bodySvg += `<line x1="${outAnchor.x}" y1="${outAnchor.y}" x2="${outPinX}" y2="${outAnchor.y}" stroke="${oc}" stroke-width="2.2"/>`;
+        bodySvg += `<rect x="${outPinX}" y="${outAnchor.y - 11}" width="90" height="22" rx="6" fill="${outAnchor.val ? "rgba(74,222,128,0.14)" : "rgba(15,23,42,0.8)"}" stroke="${oc}" stroke-width="1.5"/>`;
+        bodySvg += `<text x="${outPinX + 45}" y="${outAnchor.y + 3.5}" fill="${outAnchor.val ? "#86efac" : "#cbd5e1"}" font-size="9" font-weight="700" text-anchor="middle">${esc(u.target)}=${outAnchor.val}</text>`;
 
         curY += laneH + rowGap;
       } else if (u.kind === "mux_case") {
@@ -536,6 +649,7 @@ endmodule`
         const laneH = Math.max(120, rows * 26 + 32);
         const laneTop = curY;
         const midY = laneTop + laneH / 2;
+        const selVal = (env[u.sel] || 0) % rows;
 
         bodySvg += `<rect x="8" y="${laneTop}" width="${width - 16}" height="${laneH}" rx="10" fill="rgba(15,23,42,0.55)" stroke="rgba(148,163,184,0.16)"/>`;
         const muxTop = laneTop + 18;
@@ -546,24 +660,28 @@ endmodule`
         bodySvg += `<polygon points="${muxX},${muxTop} ${muxX + muxW},${muxTop + 14} ${muxX + muxW},${muxBot - 14} ${muxX},${muxBot}" fill="#111b2e" stroke="#f59e0b" stroke-width="2"/>`;
         bodySvg += `<text x="${muxX + muxW / 2}" y="${midY - 2}" fill="#fde68a" font-size="10.5" font-weight="700" text-anchor="middle">MUX${rows}_${driveTag}</text>`;
 
+        let outVal = 0;
         u.dataInputs.forEach((d, idx) => {
           const py = muxTop + 14 + idx * ((muxBot - muxTop - 28) / Math.max(1, rows - 1));
-          bodySvg += `<rect x="20" y="${py - 9}" width="76" height="18" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>`;
-          bodySvg += `<text x="58" y="${py + 3}" fill="#38bdf8" font-size="9" font-weight="700" text-anchor="middle">${esc(d)}</text>`;
-          bodySvg += `<line x1="96" y1="${py}" x2="${muxX}" y2="${py}" stroke="#38bdf8" stroke-width="1.6"/>`;
-          bodySvg += `<text x="${muxX + 12}" y="${py + 3}" fill="#94a3b8" font-size="8">${idx}</text>`;
+          const dv = evalAstVal(parseExprAst(d), env);
+          const isChosen = idx === selVal;
+          if (isChosen) outVal = dv;
+          const lc = isChosen ? "#4ade80" : "#38bdf8";
+          bodySvg += `<rect x="20" y="${py - 9}" width="80" height="18" rx="4" fill="#0f172a" stroke="${lc}" stroke-width="${isChosen ? 1.6 : 1.1}"/>`;
+          bodySvg += `<text x="60" y="${py + 3}" fill="${lc}" font-size="8.8" font-weight="700" text-anchor="middle">${esc(d)}=${dv}</text>`;
+          bodySvg += `<line x1="100" y1="${py}" x2="${muxX}" y2="${py}" stroke="${lc}" stroke-width="${isChosen ? 2.2 : 1.3}"/>`;
+          bodySvg += `<text x="${muxX + 12}" y="${py + 3}" fill="${isChosen ? "#4ade80" : "#94a3b8"}" font-size="8">${idx}</text>`;
         });
 
-        // Select wire from bottom
-        bodySvg += `<rect x="${muxX + 12}" y="${laneTop + laneH - 18}" width="68" height="14" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2"/>`;
-        bodySvg += `<text x="${muxX + 46}" y="${laneTop + laneH - 8}" fill="#fde68a" font-size="8.5" font-weight="700" text-anchor="middle">${esc(u.sel + u.selBw)}</text>`;
+        bodySvg += `<rect x="${muxX + 6}" y="${laneTop + laneH - 18}" width="80" height="14" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2"/>`;
+        bodySvg += `<text x="${muxX + 46}" y="${laneTop + laneH - 8}" fill="#fde68a" font-size="8.2" font-weight="700" text-anchor="middle">${esc(u.sel)}=${selVal}</text>`;
         bodySvg += `<line x1="${muxX + 46}" y1="${laneTop + laneH - 18}" x2="${muxX + 46}" y2="${muxBot - 6}" stroke="#f59e0b" stroke-width="1.6"/>`;
 
-        // Output
-        const outPinX = width - 98;
-        bodySvg += `<line x1="${muxX + muxW}" y1="${midY}" x2="${outPinX}" y2="${midY}" stroke="#4ade80" stroke-width="2"/>`;
-        bodySvg += `<rect x="${outPinX}" y="${midY - 11}" width="84" height="22" rx="6" fill="rgba(74,222,128,0.12)" stroke="#4ade80" stroke-width="1.5"/>`;
-        bodySvg += `<text x="${outPinX + 42}" y="${midY + 3.5}" fill="#86efac" font-size="9.5" font-weight="700" text-anchor="middle">${esc(u.target + u.bw)}</text>`;
+        const outPinX = width - 104;
+        const oc = outVal ? "#4ade80" : "#94a3b8";
+        bodySvg += `<line x1="${muxX + muxW}" y1="${midY}" x2="${outPinX}" y2="${midY}" stroke="${oc}" stroke-width="2.2"/>`;
+        bodySvg += `<rect x="${outPinX}" y="${midY - 11}" width="90" height="22" rx="6" fill="rgba(74,222,128,0.12)" stroke="${oc}" stroke-width="1.5"/>`;
+        bodySvg += `<text x="${outPinX + 45}" y="${midY + 3.5}" fill="${outVal ? "#86efac" : "#cbd5e1"}" font-size="9" font-weight="700" text-anchor="middle">${esc(u.target)}=${outVal}</text>`;
 
         curY += laneH + rowGap;
       } else if (u.kind === "seq_reg") {
@@ -573,36 +691,40 @@ endmodule`
         const dffY = laneTop + 34;
         const dffW = 92;
         const dffH = 74;
+        const qVal = env[u.target] || 0;
+        const dVal = evalAstVal(u.nextAst, env);
 
         bodySvg += `<rect x="8" y="${laneTop}" width="${width - 16}" height="${laneH}" rx="10" fill="rgba(15,23,42,0.55)" stroke="rgba(148,163,184,0.16)"/>`;
-        bodySvg += `<text x="20" y="${laneTop + 18}" fill="#94a3b8" font-size="8.5" font-weight="700">SEQUENTIAL REGISTER DATAPATH (${esc(u.target + u.bw)})</text>`;
+        bodySvg += `<text x="20" y="${laneTop + 18}" fill="#94a3b8" font-size="8.5" font-weight="700">SEQUENTIAL REGISTER DATAPATH (${esc(u.target + u.bw)}) &bull; Q=${qVal}</text>`;
 
-        // Next-state datapath feeding DFF.D
         const dPinY = dffY + 22;
         if (u.hasAdd) {
-          // Draw +1 Adder + Enable Mux feeding D
           bodySvg += `<rect x="135" y="${dPinY - 16}" width="64" height="32" rx="6" fill="#111b2e" stroke="#a78bfa" stroke-width="1.7"/>`;
           bodySvg += `<text x="167" y="${dPinY + 4}" fill="#e2e8f0" font-size="9.5" font-weight="700" text-anchor="middle">+ ADD</text>`;
           bodySvg += `<line x1="199" y1="${dPinY}" x2="245" y2="${dPinY}" stroke="#a78bfa" stroke-width="1.7"/>`;
-          // MUX2 enabled by enSig
           bodySvg += `<polygon points="245,${dPinY - 18} 295,${dPinY - 10} 295,${dPinY + 12} 245,${dPinY + 20}" fill="#111b2e" stroke="#f59e0b" stroke-width="1.7"/>`;
           bodySvg += `<text x="270" y="${dPinY + 3}" fill="#fde68a" font-size="8.5" font-weight="700" text-anchor="middle">MUX2</text>`;
-          bodySvg += `<line x1="295" y1="${dPinY}" x2="${dffX}" y2="${dPinY}" stroke="#f59e0b" stroke-width="1.8"/>`;
+          bodySvg += `<line x1="295" y1="${dPinY}" x2="${dffX}" y2="${dPinY}" stroke="${env[u.enSig] ? "#4ade80" : "#f59e0b"}" stroke-width="1.8"/>`;
           if (u.enSig) {
             bodySvg += `<line x1="270" y1="${dPinY + 16}" x2="270" y2="${dPinY + 34}" stroke="#f59e0b" stroke-width="1.4"/>`;
-            bodySvg += `<text x="270" y="${dPinY + 44}" fill="#fde68a" font-size="8.5" text-anchor="middle">sel: ${esc(u.enSig)}</text>`;
+            bodySvg += `<text x="270" y="${dPinY + 44}" fill="#fde68a" font-size="8.5" text-anchor="middle">${esc(u.enSig)}=${env[u.enSig] || 0}</text>`;
           }
-          // Feedback Q wire back into Adder & Mux
           bodySvg += `<path d="M ${dffX + dffW + 24} ${dPinY} L ${dffX + dffW + 24} ${laneTop + 26} L 106 ${laneTop + 26} L 106 ${dPinY} L 135 ${dPinY}" fill="none" stroke="#4ade80" stroke-width="1.4" stroke-dasharray="4 3"/>`;
           bodySvg += `<path d="M 106 ${dPinY + 10} L 245 ${dPinY + 10}" fill="none" stroke="#4ade80" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+        } else if (u.nextAst && u.nextAst.op !== "SIG") {
+          const gate = drawStdCellSvg(u.nextAst.op, 185, dPinY, driveTag);
+          bodySvg += `<rect x="20" y="${dPinY - 11}" width="88" height="22" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>`;
+          bodySvg += `<text x="64" y="${dPinY + 3}" fill="#38bdf8" font-size="8.5" font-weight="700" text-anchor="middle">${esc(u.rhs)}</text>`;
+          bodySvg += `<line x1="108" y1="${dPinY}" x2="${gate.inX}" y2="${dPinY}" stroke="#38bdf8" stroke-width="1.7"/>`;
+          bodySvg += gate.svg;
+          bodySvg += `<line x1="${gate.outX}" y1="${dPinY}" x2="${dffX}" y2="${dPinY}" stroke="${dVal ? "#4ade80" : "#64748b"}" stroke-width="1.8"/>`;
         } else {
           const rhsLabel = u.rhs + (u.width > 1 && !/\[/.test(u.rhs) ? u.bw : "");
-          bodySvg += `<rect x="20" y="${dPinY - 11}" width="84" height="22" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>`;
-          bodySvg += `<text x="62" y="${dPinY + 3}" fill="#38bdf8" font-size="9.5" font-weight="700" text-anchor="middle">${esc(rhsLabel)}</text>`;
-          bodySvg += `<line x1="104" y1="${dPinY}" x2="${dffX}" y2="${dPinY}" stroke="#38bdf8" stroke-width="1.8"/>`;
+          bodySvg += `<rect x="20" y="${dPinY - 11}" width="88" height="22" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>`;
+          bodySvg += `<text x="64" y="${dPinY + 3}" fill="#38bdf8" font-size="9" font-weight="700" text-anchor="middle">${esc(rhsLabel)}=${dVal}</text>`;
+          bodySvg += `<line x1="108" y1="${dPinY}" x2="${dffX}" y2="${dPinY}" stroke="${dVal ? "#4ade80" : "#64748b"}" stroke-width="1.8"/>`;
         }
 
-        // Clock path (with ICG if gated clock applies)
         const clkPinY = dffY + 54;
         bodySvg += `<rect x="20" y="${clkPinY - 10}" width="64" height="20" rx="5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2"/>`;
         bodySvg += `<text x="52" y="${clkPinY + 3}" fill="#fde68a" font-size="9" font-weight="700" text-anchor="middle">${esc(u.clkSig)}</text>`;
@@ -611,19 +733,17 @@ endmodule`
           bodySvg += `<line x1="84" y1="${clkPinY}" x2="150" y2="${clkPinY}" stroke="#f59e0b" stroke-width="1.6"/>`;
           bodySvg += `<rect x="150" y="${clkPinY - 16}" width="102" height="32" rx="6" fill="#111b2e" stroke="#f59e0b" stroke-width="1.8"/>`;
           bodySvg += `<text x="201" y="${clkPinY - 1}" fill="#fde68a" font-size="8.8" font-weight="700" text-anchor="middle">ICG_${driveTag}</text>`;
-          bodySvg += `<text x="201" y="${clkPinY + 11}" fill="#94a3b8" font-size="7.5" text-anchor="middle">en=${esc(u.enSig)} -> gclk</text>`;
-          bodySvg += `<line x1="252" y1="${clkPinY}" x2="${dffX}" y2="${clkPinY}" stroke="#f59e0b" stroke-width="1.8"/>`;
+          bodySvg += `<text x="201" y="${clkPinY + 11}" fill="#94a3b8" font-size="7.5" text-anchor="middle">${esc(u.enSig)}=${env[u.enSig] || 0} -> gclk</text>`;
+          bodySvg += `<line x1="252" y1="${clkPinY}" x2="${dffX}" y2="${clkPinY}" stroke="${env[u.enSig] ? "#4ade80" : "#64748b"}" stroke-width="1.8"/>`;
         } else {
           bodySvg += `<line x1="84" y1="${clkPinY}" x2="${dffX}" y2="${clkPinY}" stroke="#f59e0b" stroke-width="1.6"/>`;
         }
 
-        // Optional Reset pin
         if (u.rstSig) {
           bodySvg += `<line x1="${dffX + dffW / 2}" y1="${dffY + dffH}" x2="${dffX + dffW / 2}" y2="${dffY + dffH + 16}" stroke="#a78bfa" stroke-width="1.6"/>`;
-          bodySvg += `<text x="${dffX + dffW / 2}" y="${dffY + dffH + 27}" fill="#c4b5fd" font-size="8.5" font-weight="700" text-anchor="middle">rst: ${esc(u.rstSig)}</text>`;
+          bodySvg += `<text x="${dffX + dffW / 2}" y="${dffY + dffH + 27}" fill="#c4b5fd" font-size="8.5" font-weight="700" text-anchor="middle">${esc(u.rstSig)}=${env[u.rstSig] || 0}</text>`;
         }
 
-        // DFF Bank Block
         bodySvg += `<rect x="${dffX}" y="${dffY}" width="${dffW}" height="${dffH}" rx="8" fill="#111b2e" stroke="#4ade80" stroke-width="2"/>`;
         bodySvg += `<polygon points="${dffX},${clkPinY - 7} ${dffX + 10},${clkPinY} ${dffX},${clkPinY + 7}" fill="none" stroke="#f59e0b" stroke-width="1.6"/>`;
         bodySvg += `<text x="${dffX + 12}" y="${dPinY + 3}" fill="#38bdf8" font-size="9" font-weight="700">D</text>`;
@@ -631,11 +751,11 @@ endmodule`
         bodySvg += `<text x="${dffX + dffW / 2}" y="${dffY + 42}" fill="#e2e8f0" font-size="9.2" font-weight="700" text-anchor="middle">DFF x${u.width}</text>`;
         bodySvg += `<text x="${dffX + dffW / 2}" y="${dffY + 58}" fill="#86efac" font-size="7.5" text-anchor="middle">DFFQ_${driveTag}</text>`;
 
-        // Output pin
-        const outPinX = width - 98;
-        bodySvg += `<line x1="${dffX + dffW}" y1="${dPinY}" x2="${outPinX}" y2="${dPinY}" stroke="#4ade80" stroke-width="2"/>`;
-        bodySvg += `<rect x="${outPinX}" y="${dPinY - 11}" width="84" height="22" rx="6" fill="rgba(74,222,128,0.12)" stroke="#4ade80" stroke-width="1.5"/>`;
-        bodySvg += `<text x="${outPinX + 42}" y="${dPinY + 3.5}" fill="#86efac" font-size="9.5" font-weight="700" text-anchor="middle">${esc(u.target + u.bw)}</text>`;
+        const outPinX = width - 104;
+        const oc = qVal ? "#4ade80" : "#94a3b8";
+        bodySvg += `<line x1="${dffX + dffW}" y1="${dPinY}" x2="${outPinX}" y2="${dPinY}" stroke="${oc}" stroke-width="2"/>`;
+        bodySvg += `<rect x="${outPinX}" y="${dPinY - 11}" width="90" height="22" rx="6" fill="rgba(74,222,128,0.12)" stroke="${oc}" stroke-width="1.5"/>`;
+        bodySvg += `<text x="${outPinX + 45}" y="${dPinY + 3.5}" fill="${qVal ? "#86efac" : "#cbd5e1"}" font-size="9" font-weight="700" text-anchor="middle">${esc(u.target)}=${qVal}</text>`;
 
         curY += laneH + rowGap;
       }
@@ -647,9 +767,40 @@ endmodule`
     diagramEl.innerHTML = `<svg viewBox="0 0 ${width} ${totalH}" width="100%" style="max-width:${width}px;font-family:ui-monospace,Menlo,monospace;">${header}${bodySvg}</svg>`;
   }
 
+  function checkPreSynthTraps(src) {
+    const traps = [];
+    const lines = src.split(/\r?\n/);
+    if (!/\bmodule\b/.test(src) || !/\bendmodule\b/.test(src)) {
+      traps.push({ sev: "err", msg: "Missing 'module' or 'endmodule' wrapper." });
+    }
+    let mode = null;
+    let hasIf = false;
+    let hasElse = false;
+    lines.forEach((raw, idx) => {
+      const ln = raw.replace(/\/\/.*$/, "").trim();
+      if (!ln) return;
+      if (/#\s*\d+|\binitial\b/.test(ln)) traps.push({ sev: "err", msg: `Line ${idx + 1}: Unsynthesizable #delay or 'initial' block.` });
+      if (/always(?:_ff)?\s*@\s*\([^)]*(?:posedge|negedge)/.test(ln)) mode = "seq";
+      else if (/always\s*@\s*\(\s*\*\s*\)|always_comb/.test(ln)) { mode = "comb"; hasIf = false; hasElse = false; }
+      if (mode === "seq" && /^\s*[a-zA-Z_]\w*\s*=\s*[^=]/.test(ln)) {
+        traps.push({ sev: "err", msg: `Line ${idx + 1}: Blocking '=' inside clocked always block (use '<=').` });
+      }
+      if (mode === "comb") {
+        if (/\bif\s*\(/.test(ln)) hasIf = true;
+        if (/\belse\b/.test(ln)) hasElse = true;
+      }
+      if (mode === "comb" && /\bend\b/.test(ln)) {
+        if (hasIf && !hasElse) traps.push({ sev: "warn", msg: `Possible inferred latch near line ${idx + 1} (missing 'else').` });
+        mode = null;
+      }
+    });
+    return traps;
+  }
+
   function runSynthesis() {
     const goal = goalEl ? goalEl.value : "balanced";
     const targetClk = Math.max(1, parseFloat(clkEl ? clkEl.value : "5") || 5);
+    const traps = checkPreSynthTraps(editor.value);
     const res = synthesizeRtl(editor.value, goal, targetClk);
     lastSyn = { res, goal, targetClk };
 
@@ -664,6 +815,10 @@ endmodule`
     if (badgeEl) badgeEl.textContent = `${res.totalCells} cells`;
     if (slackHintEl) slackHintEl.textContent = `Est. Slack: ${res.slackNs >= 0 ? "+" : ""}${res.slackNs} ns`;
 
+    const trapHtml = traps.length
+      ? traps.map((t) => `<div class="lint-item ${t.sev === "err" ? "err" : ""}" style="margin-top:0.4rem;"><div class="lint-head"><span class="sev-badge ${t.sev === "err" ? "err" : "warn"}">PRE-SYNTH TRAP</span><strong>DRC Check</strong></div><p class="lint-fix">${esc(t.msg)}</p></div>`).join("")
+      : `<div class="lint-item pass" style="margin-top:0.4rem;"><div class="lint-head"><span class="sev-badge pass">DRC CLEAN</span><strong>0 Syntax / Latch Traps</strong></div></div>`;
+
     reportEl.innerHTML = `
       <table class="mini-table" style="margin-top:0;">
         <thead><tr><th>Standard Cell</th><th>Count</th><th>Class</th></tr></thead>
@@ -675,11 +830,12 @@ endmodule`
           <strong>Path Depth: ${res.combDepth} levels (~${res.gateDelayNs} ns)</strong>
         </div>
         <p class="lint-fix">Target Clock: ${targetClk} ns &bull; Optimization: ${goal}</p>
-      </div>`;
+      </div>
+      ${trapHtml}`;
 
     if (statusEl) {
-      statusEl.className = slackOk ? "sim-status ok" : "sim-status err";
-      statusEl.textContent = `Synthesized ${res.totalCells} estimated cell(s) for ${res.modName} — critical path ~${res.gateDelayNs} ns (slack ${res.slackNs >= 0 ? "+" : ""}${res.slackNs} ns).`;
+      statusEl.className = (slackOk && !traps.some((t) => t.sev === "err")) ? "sim-status ok" : "sim-status err";
+      statusEl.textContent = `Synthesized ${res.totalCells} estimated cell(s) for ${res.modName} — critical path ~${res.gateDelayNs} ns (slack ${res.slackNs >= 0 ? "+" : ""}${res.slackNs} ns)${traps.length ? ` • ${traps.length} pre-synth trap(s)` : ""}.`;
     }
 
     renderTclScript(res.modName, goal, targetClk);
@@ -750,6 +906,8 @@ write_sdf outputs/${modName}.sdf`;
 
   function loadPreset(key) {
     currentKey = SYN_PRESETS[key] ? key : "full_adder";
+    Object.keys(simInputs).forEach((k) => delete simInputs[k]);
+    Object.keys(simRegs).forEach((k) => delete simRegs[k]);
     const p = SYN_PRESETS[currentKey];
     editor.value = p.code;
     if (headingEl) headingEl.textContent = p.title;

@@ -1,6 +1,6 @@
 /**
- * Veltrix Power — Interactive CMOS Dynamic/Internal/Leakage Power Calculator
- * and stacked power budget visualizer.
+ * Veltrix Power — Interactive CMOS Dynamic/Internal/Leakage Power Calculator,
+ * quick Vdd/activity toggles, and IEEE 1801 UPF Power Domain Generator.
  */
 (function () {
   "use strict";
@@ -25,6 +25,9 @@
     icg:   document.getElementById("pwr-icg")
   };
 
+  const quickVddBtns = document.querySelectorAll("[data-quick-vdd]");
+  const quickAlphaBtns = document.querySelectorAll("[data-quick-alpha]");
+
   const PWR_PRESETS = {
     nominal: { vdd: 0.90, freq: 500,  alpha: 0.18, cap: 120, ileak: 8.5,  icg: 25 },
     turbo:   { vdd: 1.10, freq: 1000, alpha: 0.25, cap: 120, ileak: 16.0, icg: 15 },
@@ -37,7 +40,15 @@
     return Number.isFinite(v) ? v : d;
   };
 
+  function syncQuickButtons() {
+    const curV = nVal(inputs.vdd, 0.90);
+    const curA = nVal(inputs.alpha, 0.18);
+    quickVddBtns.forEach((b) => b.classList.toggle("active", Math.abs(parseFloat(b.dataset.quickVdd) - curV) < 0.01));
+    quickAlphaBtns.forEach((b) => b.classList.toggle("active", Math.abs(parseFloat(b.dataset.quickAlpha) - curA) < 0.01));
+  }
+
   function calculatePower() {
+    syncQuickButtons();
     const vdd = Math.max(0.1, nVal(inputs.vdd, 0.90));
     const freqMHz = Math.max(1, nVal(inputs.freq, 500));
     const alpha = Math.max(0.005, Math.min(1, nVal(inputs.alpha, 0.18)));
@@ -45,13 +56,11 @@
     const ileakMa = Math.max(0, nVal(inputs.ileak, 8.5));
     const icgPct = Math.max(0, Math.min(85, nVal(inputs.icg, 25)));
 
-    // P_switch (mW) = alpha * C(pF)*1e-12 * V^2 * f(MHz)*1e6 * 1e3
-    //              = alpha * C_pF * V^2 * f_MHz * 1e-3
     const pSwitchRaw = alpha * capPf * vdd * vdd * freqMHz * 0.001;
     const pSwitch = pSwitchRaw * (1 - icgPct / 100);
     const pInternal = pSwitch * 0.15;
     const pDynTotal = pSwitch + pInternal;
-    const pLeak = vdd * ileakMa; // V * mA = mW
+    const pLeak = vdd * ileakMa;
     const pTotal = pDynTotal + pLeak;
 
     const pct = (x) => (pTotal > 0 ? ((x / pTotal) * 100).toFixed(1) : "0.0");
@@ -116,11 +125,169 @@
     calculatePower();
   }
 
+  quickVddBtns.forEach((b) => {
+    b.addEventListener("click", () => {
+      if (inputs.vdd) inputs.vdd.value = b.dataset.quickVdd;
+      calculatePower();
+    });
+  });
+  quickAlphaBtns.forEach((b) => {
+    b.addEventListener("click", () => {
+      if (inputs.alpha) inputs.alpha.value = b.dataset.quickAlpha;
+      calculatePower();
+    });
+  });
+
   Object.values(inputs).forEach((el) => {
     if (el) el.addEventListener("input", calculatePower);
   });
   if (presetEl) presetEl.addEventListener("change", () => loadPreset(presetEl.value));
   if (resetBtn) resetBtn.addEventListener("click", () => loadPreset(presetEl ? presetEl.value : "nominal"));
 
+  // --- Interactive UPF Power Domain Visualizer & Syntax Generator ---
+  const upfDomEl = document.getElementById("upf-domain");
+  const upfVddEl = document.getElementById("upf-vdd");
+  const upfSwEl  = document.getElementById("upf-sw");
+  const upfIsoEl = document.getElementById("upf-iso");
+  const upfRetEl = document.getElementById("upf-ret");
+  const upfLsEl  = document.getElementById("upf-ls");
+  const upfChip  = document.getElementById("upf-cells-chip");
+  const upfDiag  = document.getElementById("upf-diagram");
+  const upfCode  = document.getElementById("upf-code");
+  const upfCopy  = document.getElementById("upf-copy");
+  const upfDl    = document.getElementById("upf-dl");
+
+  function renderUpfSuite() {
+    if (!upfCode || !upfDiag) return;
+    const dom = upfDomEl ? upfDomEl.value : "PD_DSP";
+    const inst = dom === "PD_GPU" ? "u_gpu" : dom === "PD_NPU" ? "u_npu" : "u_dsp";
+    const vddVal = upfVddEl ? upfVddEl.value : "0.90";
+    const useSw = !upfSwEl || upfSwEl.checked;
+    const useIso = !upfIsoEl || upfIsoEl.checked;
+    const useRet = !upfRetEl || upfRetEl.checked;
+    const useLs = !upfLsEl || upfLsEl.checked;
+    const needLs = useLs && vddVal !== "0.90";
+
+    const tags = [];
+    if (useSw) tags.push("SW");
+    if (useIso) tags.push("ISO");
+    if (useRet) tags.push("RET");
+    if (needLs || useLs) tags.push("LS");
+    if (upfChip) upfChip.textContent = tags.length ? tags.join(" + ") : "Basic Domain";
+
+    const swNet = useSw ? "VDD_SW_INT" : "VDD_SUB";
+    let upf = `# IEEE 1801 UPF Power Intent — Top AON + ${dom} (${vddVal}V)\n`;
+    upf += `upf_version 2.1\nset_design_top soc_top\n\n`;
+    upf += `# 1. Always-On & Switched Power Domains\n`;
+    upf += `create_power_domain PD_TOP -include_scope\n`;
+    upf += `create_power_domain ${dom} -elements {${inst}}\n\n`;
+    upf += `# 2. Supply Nets & Ports (AON=0.90V, ${dom}=${vddVal}V)\n`;
+    upf += `create_supply_net VDD_AON -domain PD_TOP\n`;
+    upf += `create_supply_net VDD_SUB -domain ${dom}\n`;
+    if (useSw) upf += `create_supply_net ${swNet} -domain ${dom}\n`;
+    upf += `create_supply_net VSS     -domain PD_TOP\n`;
+    upf += `set_domain_supply_net ${dom} -primary_power_net ${swNet} -primary_ground_net VSS\n\n`;
+
+    if (useSw) {
+      upf += `# 3. MTCMOS Power Switch (Sleep Header)\n`;
+      upf += `create_power_switch sw_${inst} -domain ${dom} \\\n`;
+      upf += `  -input_supply_port  {in VDD_SUB} \\\n`;
+      upf += `  -output_supply_port {out ${swNet}} \\\n`;
+      upf += `  -control_port       {sleep pmu_${inst}_sleep} \\\n`;
+      upf += `  -ack_port           {ack pmu_${inst}_ack}\n\n`;
+    }
+    if (useIso) {
+      upf += `# 4. Output Isolation Strategy (Prevents X-propagation when off)\n`;
+      upf += `set_isolation iso_${inst} -domain ${dom} -applies_to outputs \\\n`;
+      upf += `  -clamp_value 0 -isolation_supply_set PD_TOP.default\n`;
+      upf += `set_isolation_control iso_${inst} -domain ${dom} \\\n`;
+      upf += `  -isolation_signal pmu_${inst}_iso_en -isolation_sense high\n\n`;
+    }
+    if (useRet) {
+      upf += `# 5. State Retention Flip-Flops\n`;
+      upf += `set_retention ret_${inst} -domain ${dom} -retention_supply_set PD_TOP.default\n`;
+      upf += `set_retention_control ret_${inst} -domain ${dom} \\\n`;
+      upf += `  -save_signal {pmu_${inst}_save high} -restore_signal {pmu_${inst}_restore high}\n\n`;
+    }
+    if (useLs) {
+      upf += `# 6. Level Shifter Strategy (${vddVal}V <-> 0.90V)\n`;
+      upf += `set_level_shifter ls_${inst} -domain ${dom} -applies_to both -rule both\n\n`;
+    }
+    upf += `# 7. Power State Table\n`;
+    upf += `add_power_state PD_TOP.default -state ON  {-supply_expr {power == \`{FULL_ON, 0.90}}}\n`;
+    upf += `add_power_state ${dom}.default -state RUN {-supply_expr {power == \`{FULL_ON, ${vddVal}}}}\n`;
+    if (useSw) upf += `add_power_state ${dom}.default -state OFF {-supply_expr {power == \`{OFF}}}\n`;
+
+    upfCode.value = upf;
+
+    const swStroke = useSw ? "#f59e0b" : "#475569";
+    const isoStroke = useIso ? "#4ade80" : "#475569";
+    const lsStroke = useLs ? "#a78bfa" : "#475569";
+    const retStroke = useRet ? "#38bdf8" : "#475569";
+
+    upfDiag.innerHTML = `<svg viewBox="0 0 460 235" width="100%" style="max-width:460px;font-family:ui-monospace,Menlo,monospace;">
+      <rect x="12" y="16" width="150" height="202" rx="10" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-dasharray="4 3"/>
+      <text x="87" y="34" fill="#38bdf8" font-size="9.5" text-anchor="middle" font-weight="700">PD_TOP (AON 0.90V)</text>
+      <rect x="26" y="48" width="122" height="44" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/>
+      <text x="87" y="68" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">PMU CONTROLLER</text>
+      <text x="87" y="83" fill="#94a3b8" font-size="7.8" text-anchor="middle">sleep / iso / ret</text>
+      <rect x="26" y="128" width="122" height="58" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/>
+      <text x="87" y="154" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">AON LOGIC</text>
+      <text x="87" y="170" fill="#86efac" font-size="7.8" text-anchor="middle">Receives clean bus</text>
+
+      <!-- Switched Domain Box -->
+      <rect x="224" y="16" width="224" height="202" rx="10" fill="rgba(167,139,250,0.06)" stroke="#a78bfa" stroke-width="1.6"/>
+      <text x="336" y="34" fill="#c4b5fd" font-size="9.5" text-anchor="middle" font-weight="700">${dom} (${vddVal}V • ${inst})</text>
+
+      <!-- MTCMOS Power Switch -->
+      <rect x="244" y="46" width="184" height="32" rx="6" fill="#111b2e" stroke="${swStroke}" stroke-width="1.6"/>
+      <text x="336" y="66" fill="${swStroke}" font-size="8.8" text-anchor="middle" font-weight="700">${useSw ? "MTCMOS POWER SWITCH (ON/OFF)" : "NO POWER SWITCH (ALWAYS ON)"}</text>
+      <line x1="148" y1="62" x2="244" y2="62" stroke="${swStroke}" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+      <!-- Retention FF -->
+      <rect x="260" y="96" width="152" height="50" rx="7" fill="#111b2e" stroke="${retStroke}" stroke-width="1.7"/>
+      <text x="336" y="118" fill="${retStroke}" font-size="9" text-anchor="middle" font-weight="700">${useRet ? "RETENTION FLOPS (RET)" : "STANDARD FLOPS (VOLATILE)"}</text>
+      <text x="336" y="134" fill="#94a3b8" font-size="7.6" text-anchor="middle">${useRet ? "Saves state when VDD=0" : "State lost on power-down"}</text>
+
+      <!-- Boundary Cells: ISO + LS -->
+      <line x1="260" y1="166" x2="148" y2="166" stroke="${isoStroke}" stroke-width="1.8"/>
+      <rect x="206" y="148" width="56" height="36" rx="5" fill="#111b2e" stroke="${isoStroke}" stroke-width="1.7"/>
+      <text x="234" y="169" fill="${isoStroke}" font-size="8.5" text-anchor="middle" font-weight="700">${useIso ? "ISO=0" : "NO ISO"}</text>
+
+      <rect x="282" y="162" width="130" height="38" rx="6" fill="#111b2e" stroke="${lsStroke}" stroke-width="1.6"/>
+      <text x="347" y="185" fill="${lsStroke}" font-size="8.4" text-anchor="middle" font-weight="700">${useLs ? `LEVEL SHIFTER (${vddVal}V)` : "NO LEVEL SHIFTER"}</text>
+    </svg>`;
+  }
+
+  [upfDomEl, upfVddEl, upfSwEl, upfIsoEl, upfRetEl, upfLsEl].forEach((el) => {
+    if (el) el.addEventListener("change", renderUpfSuite);
+  });
+  if (upfCopy && upfCode) {
+    upfCopy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(upfCode.value);
+        upfCopy.textContent = "Copied!";
+        setTimeout(() => (upfCopy.textContent = "Copy UPF"), 1400);
+      } catch (_) {
+        upfCode.select();
+        document.execCommand("copy");
+      }
+    });
+  }
+  if (upfDl && upfCode) {
+    upfDl.addEventListener("click", () => {
+      const blob = new Blob([upfCode.value], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "design.upf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    });
+  }
+
   loadPreset("nominal");
+  renderUpfSuite();
 })();
