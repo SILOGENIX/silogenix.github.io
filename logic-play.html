@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulate Logic Cells — Veltrix Visual Gate &amp; Flop Simulator</title>
+  <meta name="description" content="Connect logic gates, universal gates, XOR/XNOR, and D/JK/T flip-flops visually with wires and simulate circuits live on Veltrix." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="logic-play.html" class="active">Simulate Logic Cells</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="interview.html">Interview Preparation</a>
+        <a href="topics.html">Topics</a>
+        <a href="roadmaps.html">Roadmaps</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Section 01 &bull; Visual Gates, Flops &amp; Wire Simulation</div>
+        <h1>Simulate <span class="accent">Logic Cells</span></h1>
+        <p class="lead">
+          Add logic gates, universal gates (NAND/NOR), XOR/XNOR, and flip-flops onto the board, drag cells to arrange them, connect pins with wires, and toggle inputs or pulse the clock to simulate in real time.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2>Interactive Schematic Board</h2>
+            <p id="lp-hint">Click any output pin (right) then an input pin (left) to draw a wire. Click a wire to disconnect it.</p>
+          </div>
+          <div class="lab-controls">
+            <label class="select-wrap" for="lp-preset">
+              <span>Circuit:</span>
+              <select id="lp-preset" aria-label="Choose starter logic circuit">
+                <option value="half_adder" selected>Half Adder (XOR + AND)</option>
+                <option value="full_adder">Full Adder (Gates)</option>
+                <option value="universal_nand">Universal NAND Demo</option>
+                <option value="jk_toggle">JK Flip-Flop Toggle</option>
+                <option value="dff_demo">D Flip-Flop Register</option>
+                <option value="blank">Blank Canvas</option>
+              </select>
+            </label>
+            <button type="button" id="lp-step-clk" class="btn btn-primary btn-sm">Pulse Clock</button>
+            <label class="auto-toggle">
+              <input type="checkbox" id="lp-auto-clk" />
+              <span>Auto Clock (1 Hz)</span>
+            </label>
+            <button type="button" id="lp-reset" class="btn btn-ghost btn-sm">Reset</button>
+            <button type="button" id="lp-clear" class="btn btn-ghost btn-sm">Clear Board</button>
+          </div>
+        </div>
+
+        <div class="lp-workspace">
+          <aside class="lp-palette" aria-label="Logic cell palette">
+            <div class="lp-group">
+              <h3>I/O &amp; Clock</h3>
+              <button type="button" class="lp-add-btn" data-type="INPUT">+ Input Switch (0/1)</button>
+              <button type="button" class="lp-add-btn" data-type="CLOCK">+ Clock Source</button>
+              <button type="button" class="lp-add-btn" data-type="LED">+ Output Probe (LED)</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>Basic Gates</h3>
+              <button type="button" class="lp-add-btn" data-type="AND">+ AND Gate</button>
+              <button type="button" class="lp-add-btn" data-type="OR">+ OR Gate</button>
+              <button type="button" class="lp-add-btn" data-type="NOT">+ NOT (Inverter)</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>Universal Gates</h3>
+              <button type="button" class="lp-add-btn" data-type="NAND">+ NAND Gate</button>
+              <button type="button" class="lp-add-btn" data-type="NOR">+ NOR Gate</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>Arithmetic Gates</h3>
+              <button type="button" class="lp-add-btn" data-type="XOR">+ XOR Gate</button>
+              <button type="button" class="lp-add-btn" data-type="XNOR">+ XNOR Gate</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>Flip-Flops</h3>
+              <button type="button" class="lp-add-btn" data-type="DFF">+ D Flip-Flop</button>
+              <button type="button" class="lp-add-btn" data-type="JKFF">+ JK Flip-Flop</button>
+              <button type="button" class="lp-add-btn" data-type="TFF">+ T Flip-Flop</button>
+            </div>
+          </aside>
+
+          <div class="lp-board-wrap">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot green"></span>
+                <strong>Circuit Canvas</strong>
+                <span class="file-chip" id="lp-stats">0 cells &bull; 0 wires</span>
+              </div>
+              <span class="pane-hint" id="lp-wire-status">Ready to wire</span>
+            </div>
+            <div id="lp-canvas" class="lp-canvas" tabindex="0" aria-label="Interactive digital logic circuit canvas">
+              <svg id="lp-wires" class="lp-wires" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div id="lp-readout" class="sim-status ok" role="status" aria-live="polite">
+          Live outputs will appear here.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="interview.html">Interview Preparation</a>
+        <a href="topics.html">Topics</a>
+        <a href="roadmaps.html">Roadmaps</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="logic-play.js"></script>
+</body>
+</html>

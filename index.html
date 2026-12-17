@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Veltrix — Open VLSI, Verilog Play &amp; Interview Preparation</title>
-  <meta name="description" content="Veltrix: Open-access VLSI engineering hub featuring Verilog Play, Interview Preparation, Topics, and Roadmaps." />
+  <title>Veltrix — Simulate Logic Cells, Verilog Play &amp; Interview Prep</title>
+  <meta name="description" content="Veltrix: Open-access VLSI engineering hub featuring Simulate Logic Cells, Verilog Play, Interview Preparation, Topics, and Roadmaps." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -27,6 +27,7 @@
 
       <nav class="nav-links" aria-label="Primary">
         <a href="index.html" class="active">Home</a>
+        <a href="logic-play.html">Simulate Logic Cells</a>
         <a href="verilog-play.html">Verilog Play</a>
         <a href="interview.html">Interview Preparation</a>
         <a href="topics.html">Topics</a>
@@ -40,26 +41,27 @@
       <div class="container hero-grid">
         <div>
           <div class="pill">Open-Access VLSI &bull; veltrix-vlsi.github.io</div>
-          <h1>Learn <span class="accent">VLSI &amp; Verilog</span> with real-time browser simulation.</h1>
+          <h1>Learn <span class="accent">VLSI &amp; Logic</span> with live browser simulation.</h1>
           <p class="lead">
-            <strong>Veltrix</strong> is a clean, free semiconductor learning platform organized into dedicated sections—practice live RTL in <strong>Verilog Play</strong> or review core concepts in <strong>Interview Preparation</strong>.
+            <strong>Veltrix</strong> is a free semiconductor engineering platform—wire gates and flip-flops visually in <strong>Simulate Logic Cells</strong>, edit RTL in <strong>Verilog Play</strong>, or practice in <strong>Interview Preparation</strong>.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="verilog-play.html">01. Verilog Play</a>
-            <a class="btn btn-ghost" href="interview.html">02. Interview Preparation</a>
+            <a class="btn btn-primary" href="logic-play.html">01. Simulate Logic Cells</a>
+            <a class="btn btn-ghost" href="verilog-play.html">02. Verilog Play</a>
+            <a class="btn btn-ghost" href="interview.html">03. Interview Prep</a>
           </div>
           <dl class="hero-stats">
             <div>
+              <dt>Visual Wiring</dt>
+              <dd>Gates, Universal &amp; Flops</dd>
+            </div>
+            <div>
               <dt>6 RTL Examples</dt>
-              <dd>Real-time code editing</dd>
+              <dd>Waveforms &amp; Block Views</dd>
             </div>
             <div>
-              <dt>Testbench &amp; Waves</dt>
-              <dd>Instant SVG waveforms</dd>
-            </div>
-            <div>
-              <dt>Interview Prep</dt>
-              <dd>Gates, Clocks &amp; Flops</dd>
+              <dt>Interview Ready</dt>
+              <dd>Tiered Q&amp;As + Quiz</dd>
             </div>
           </dl>
         </div>
@@ -87,30 +89,41 @@
       <div class="container">
         <div class="section-head">
           <h2>Explore Veltrix Sections</h2>
-          <p>Select a subsection to launch the interactive Verilog playground or study VLSI fundamentals.</p>
+          <p>Start by wiring gates visually in Simulate Logic Cells, or launch Verilog Play and Interview Preparation.</p>
         </div>
 
-        <div class="grid-2">
+        <div class="grid-3" style="margin-bottom: 1.15rem;">
+          <a class="card card-link" href="logic-play.html">
+            <span class="tag green">01 &bull; Visual Schematic</span>
+            <h3>Simulate Logic Cells</h3>
+            <p>
+              Place basic gates (AND, OR, NOT), universal gates (NAND, NOR), XOR/XNOR, and flip-flops (D-FF, JK-FF, T-FF), connect wires directly between pins, and toggle inputs or pulse the clock live.
+            </p>
+            <span class="card-cta">Open Simulate Logic Cells &rarr;</span>
+          </a>
+
           <a class="card card-link" href="verilog-play.html">
-            <span class="tag green">01 &bull; Interactive Lab</span>
+            <span class="tag">02 &bull; Interactive RTL</span>
             <h3>Verilog Play</h3>
             <p>
-              Practice 6 numbered basic RTL examples (Full Adder, Half Adder, Gate Logics, D Flip-Flop, 2:1 Mux, 4-Bit Counter) with visual logic block diagrams, real-time Verilog modification, parallel testbench editing, and live waveforms.
+              Practice 6 numbered basic RTL examples (Full Adder, Half Adder, Gate Logics, D Flip-Flop, 2:1 Mux, 4-Bit Counter) with visual logic block diagrams, parallel testbenches, and live waveforms.
             </p>
             <span class="card-cta">Open Verilog Play &rarr;</span>
           </a>
 
           <a class="card card-link" href="interview.html">
-            <span class="tag amber">02 &bull; Tiered Q&amp;A + Quiz</span>
+            <span class="tag amber">03 &bull; Tiered Q&amp;A + Quiz</span>
             <h3>Interview Preparation</h3>
             <p>
-              Difficulty-tiered VLSI interview questions (Fundamentals, RTL &amp; Timing, Advanced CDC) covering logic gates, universal gates, XOR/XNOR, clocks, and D/JK flip-flops—plus a scored quiz and formulas.
+              Difficulty-tiered VLSI interview questions (Fundamentals, RTL &amp; Timing, Advanced CDC) covering gates, universal gates, XOR/XNOR, clocks, and D/JK flip-flops—plus a scored quiz.
             </p>
             <span class="card-cta">Open Interview Preparation &rarr;</span>
           </a>
+        </div>
 
+        <div class="grid-2">
           <a class="card card-link" href="topics.html">
-            <span class="tag">03 &bull; Reference</span>
+            <span class="tag">04 &bull; Reference</span>
             <h3>VLSI Topics</h3>
             <p>
               Searchable directory spanning Digital Logic, Verilog/SV, Verification, STA, CDC, Physical Design, DFT, Protocols, and CMOS.
@@ -119,7 +132,7 @@
           </a>
 
           <a class="card card-link" href="roadmaps.html">
-            <span class="tag violet">04 &bull; Guided Path</span>
+            <span class="tag violet">05 &bull; Guided Path</span>
             <h3>Learning Roadmaps</h3>
             <p>
               Structured 5-stage VLSI progression from basic gates and RTL design to verification, timing closure, and silicon sign-off.
@@ -133,8 +146,9 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>&copy; <span id="year"></span> Veltrix (`veltrix-vlsi.github.io`).</p>
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
       <div class="footer-links">
+        <a href="logic-play.html">Simulate Logic Cells</a>
         <a href="verilog-play.html">Verilog Play</a>
         <a href="interview.html">Interview Preparation</a>
         <a href="topics.html">Topics</a>
