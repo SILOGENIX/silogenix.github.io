@@ -511,6 +511,31 @@ main {
   accent-color: var(--accent);
 }
 
+.tt-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.tt-switch-pill.is-on {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--accent);
+}
+
+.tt-switch-pill input {
+  accent-color: var(--accent);
+}
+
 .editor-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -782,26 +807,51 @@ main {
   transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
 }
 
-.lp-tt-popover {
+.lp-tt-card {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + 8px);
-  transform: translateX(-50%) translateY(4px);
+  z-index: 25;
+  min-width: 122px;
+  max-width: 165px;
+  background: rgba(8, 15, 28, 0.96);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 9px;
+  padding: 0.35rem 0.45rem 0.4rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
   opacity: 0;
   pointer-events: none;
-  z-index: 20;
-  background: rgba(8, 15, 28, 0.96);
-  border: 1px solid rgba(56, 189, 248, 0.38);
-  border-radius: 8px;
-  padding: 0.35rem 0.45rem;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  transform: translateY(4px);
   transition: opacity 0.16s ease, transform 0.16s ease;
-  min-width: 110px;
 }
 
-.lp-node:hover .lp-tt-popover {
+.lp-tt-card.visible {
   opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.lp-tt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  cursor: grab;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  padding-bottom: 0.2rem;
+  margin-bottom: 0.22rem;
+}
+
+.lp-tt-close {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.lp-tt-close:hover {
+  color: var(--red);
 }
 
 .lp-tt-title {
@@ -810,8 +860,6 @@ main {
   color: var(--accent);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  text-align: center;
-  margin-bottom: 0.22rem;
 }
 
 .lp-tt-table {
@@ -1156,6 +1204,29 @@ main {
   color: var(--muted);
 }
 
+.code-wrap {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+
+.code-gutter {
+  flex: 0 0 42px;
+  padding: 0.95rem 0.45rem 0.95rem 0.25rem;
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: rgba(148, 163, 184, 0.52);
+  background: rgba(255, 255, 255, 0.02);
+  border-right: 1px solid rgba(148, 163, 184, 0.12);
+  user-select: none;
+  overflow: hidden;
+  white-space: pre;
+}
+
 .code-editor {
   width: 100%;
   min-height: 300px;
@@ -1169,6 +1240,8 @@ main {
   font-size: 0.84rem;
   line-height: 1.55;
   tab-size: 2;
+  white-space: pre;
+  overflow: auto;
 }
 
 .code-editor:focus {

@@ -21,6 +21,52 @@ if (navToggle && navLinks) {
   });
 }
 
+// --- Automatic Line Numbers for all RTL & Testbench Code Editors ---
+(function initCodeLineNumbers() {
+  const editors = document.querySelectorAll("textarea.code-editor");
+  const protoDesc = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+
+  editors.forEach((ta) => {
+    if (!ta.parentElement || ta.parentElement.classList.contains("code-wrap")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "code-wrap";
+    const gutter = document.createElement("div");
+    gutter.className = "code-gutter";
+    gutter.setAttribute("aria-hidden", "true");
+
+    ta.parentElement.insertBefore(wrap, ta);
+    wrap.appendChild(gutter);
+    wrap.appendChild(ta);
+
+    const updateGutter = () => {
+      const text = protoDesc ? protoDesc.get.call(ta) : ta.value;
+      const lineCount = Math.max(1, text.split("\n").length);
+      let nums = "";
+      for (let i = 1; i <= lineCount; i++) {
+        nums += (i === 1 ? "" : "\n") + i;
+      }
+      gutter.textContent = nums;
+      gutter.style.height = ta.style.height || "";
+    };
+
+    if (protoDesc) {
+      Object.defineProperty(ta, "value", {
+        get() { return protoDesc.get.call(this); },
+        set(v) {
+          protoDesc.set.call(this, v);
+          updateGutter();
+        }
+      });
+    }
+
+    ta.addEventListener("input", updateGutter);
+    ta.addEventListener("scroll", () => {
+      gutter.scrollTop = ta.scrollTop;
+    });
+    updateGutter();
+  });
+})();
+
 // --- Visual SVG Block Diagrams for Verilog Play ---
 const DIAGRAMS = {
   full_adder: {

@@ -53,8 +53,8 @@
       <div class="container">
         <div class="lab-header">
           <div>
-            <h2 id="lint-heading">All-Rules Lint Lab (ALU Control)</h2>
-            <p id="lint-desc">Default hardware module packed with all 7 lint rules—fix or modify lines to watch the log update live.</p>
+            <h2 id="lint-heading">Clean Synthesizable RTL</h2>
+            <p id="lint-desc">Starts error-free—edit any line (e.g., delete a ';' or ',') to trigger live lint errors.</p>
           </div>
           <div class="lab-controls">
             <label class="auto-toggle">
@@ -69,8 +69,8 @@
         <div class="lp-workspace">
           <aside class="lp-palette" aria-label="Lint categories">
             <div class="lp-group">
-              <h3>Combined Lab</h3>
-              <button type="button" class="lp-add-btn vp-select-btn active" data-lint="all_lint">All-Rules Lint Lab</button>
+              <h3>Clean Default</h3>
+              <button type="button" class="lp-add-btn vp-select-btn active" data-lint="clean_rtl">Clean Synthesizable RTL</button>
             </div>
 
             <div class="lp-group">
@@ -81,11 +81,7 @@
               <button type="button" class="lp-add-btn vp-select-btn" data-lint="width_mismatch">Width &amp; Case Default</button>
               <button type="button" class="lp-add-btn vp-select-btn" data-lint="sens_list">Incomplete Sensitivity</button>
               <button type="button" class="lp-add-btn vp-select-btn" data-lint="multi_driver">Multi-Driven Signal</button>
-            </div>
-
-            <div class="lp-group">
-              <h3>Clean Reference</h3>
-              <button type="button" class="lp-add-btn vp-select-btn" data-lint="clean_rtl">Clean Synthesizable RTL</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-lint="all_lint">All-Rules Lint Lab</button>
             </div>
           </aside>
 

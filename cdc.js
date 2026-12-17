@@ -207,7 +207,11 @@ end`
     }
 
     if (rtlEl) {
-      rtlEl.textContent = fits ? sc.rtlFixed : sc.rtlBroken;
+      const code = fits ? sc.rtlFixed : sc.rtlBroken;
+      rtlEl.textContent = code
+        .split("\n")
+        .map((ln, idx) => `${String(idx + 1).padStart(2, " ")} | ${ln}`)
+        .join("\n");
     }
 
     problemBoxEl.innerHTML = `<div class="lint-item err">

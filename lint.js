@@ -165,29 +165,94 @@ endmodule`
     },
     clean_rtl: {
       title: "Clean Synthesizable RTL",
-      desc: "Well-structured RTL following standard ASIC lint conventions with zero errors or warnings.",
-      file: "clean_reg.v",
-      code: `module clean_reg (
+      desc: "Starts error-free—try removing a ';', deleting a port ',', or omitting 'else' to watch lint catch it.",
+      file: "clean_alu_reg.v",
+      code: `module clean_alu_reg (
   input  wire       clk,
   input  wire       rst_n,
-  input  wire [3:0] d,
+  input  wire       en,
+  input  wire [1:0] op,
+  input  wire [3:0] a,
+  input  wire [3:0] b,
+  output reg  [3:0] y,
   output reg  [3:0] q
 );
+  always @(*) begin
+    if (!en) begin
+      y = 4'h0;
+    end else begin
+      case (op)
+        2'b00: y = a + b;
+        2'b01: y = a & b;
+        2'b10: y = a ^ b;
+        default: y = a;
+      endcase
+    end
+  end
+
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n)
-      q <= 4'b0000;
+      q <= 4'h0;
     else
-      q <= d;
+      q <= y;
   end
 endmodule`
     }
   };
 
-  let currentKey = "all_lint";
+  let currentKey = "clean_rtl";
 
   function analyzeRtl(source) {
     const findings = [];
     const lines = source.split(/\r?\n/);
+
+    let inPortHeader = false;
+    for (let i = 0; i < lines.length; i++) {
+      const lineNo = i + 1;
+      const clean = lines[i].replace(/\/\/.*$/, "").trim();
+      if (!clean) continue;
+
+      if (/^module\s+[a-zA-Z_]\w*\s*\(/.test(clean) && !/\)\s*;/.test(clean)) {
+        inPortHeader = true;
+        continue;
+      }
+      if (inPortHeader) {
+        if (/^\)\s*;/.test(clean)) {
+          inPortHeader = false;
+          continue;
+        }
+        let nextClean = "";
+        for (let j = i + 1; j < lines.length; j++) {
+          const nc = lines[j].replace(/\/\/.*$/, "").trim();
+          if (nc) { nextClean = nc; break; }
+        }
+        if (nextClean && !/^\)/.test(nextClean) && !clean.endsWith(",")) {
+          findings.push({
+            sev: "ERR",
+            rule: "LINT-SYN-02",
+            line: lineNo,
+            title: "Missing ',' between module port declarations",
+            fix: "Add a trailing comma ',' before the next port."
+          });
+        }
+        if (/\)\s*;/.test(clean)) inPortHeader = false;
+        continue;
+      }
+
+      const needsSemi =
+        /^(?:assign|wire|reg|logic|input|output|inout)\b/.test(clean) ||
+        (/^[a-zA-Z_]\w*(?:\[[^\]]+\])?\s*(?:<=|=)\s*[^=]+/.test(clean) &&
+          !/^(?:if|else|for|case|always|module)\b/.test(clean));
+      if (needsSemi && !/[;,{(:]$/.test(clean) && !/\bbegin\b$/.test(clean)) {
+        findings.push({
+          sev: "ERR",
+          rule: "LINT-SYN-01",
+          line: lineNo,
+          title: "Missing ';' at end of Verilog statement or declaration",
+          fix: "Terminate the statement with a semicolon ';'."
+        });
+      }
+    }
 
     const widths = {};
     lines.forEach((raw) => {
@@ -227,6 +292,7 @@ endmodule`
       } else if (/always(?:_ff)?\s*@\s*\([^)]*(?:posedge|negedge)/.test(line)) {
         mode = "seq";
         depth = 0;
+        combStartLine = lineNo;
       } else if (explicitSens && !/\*/.test(explicitSens[1])) {
         mode = "comb";
         depth = 0;
@@ -415,7 +481,7 @@ endmodule`
   }
 
   function loadPreset(key) {
-    currentKey = LINT_PRESETS[key] ? key : "all_lint";
+    currentKey = LINT_PRESETS[key] ? key : "clean_rtl";
     const p = LINT_PRESETS[currentKey];
     editor.value = p.code;
     if (headingEl) headingEl.textContent = p.title;
@@ -452,5 +518,5 @@ endmodule`
     el.addEventListener("click", () => loadPreset(el.dataset.lintLoad));
   });
 
-  loadPreset("all_lint");
+  loadPreset("clean_rtl");
 })();

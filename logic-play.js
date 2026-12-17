@@ -12,6 +12,9 @@
   const presetSelect = document.getElementById("lp-preset");
   const stepClkBtn = document.getElementById("lp-step-clk");
   const autoClkCheckbox = document.getElementById("lp-auto-clk");
+  const ttToggleCheckbox = document.getElementById("lp-tt-toggle");
+  const ttLabelEl = document.getElementById("lp-tt-label");
+  const ttPillEl = ttToggleCheckbox ? ttToggleCheckbox.closest(".tt-switch-pill") : null;
   const resetBtn = document.getElementById("lp-reset");
   const clearBtn = document.getElementById("lp-clear");
   const exportSvgBtn = document.getElementById("lp-export-svg");
@@ -118,31 +121,75 @@
     TFF:  { cols: ["T", "Q+"],      rows: [[0,"Q"],[1,"~Q"]] }
   };
 
-  function buildTruthTablePopover(n) {
-    const tt = TRUTH_TABLES[n.type];
-    if (!tt) return "";
-    let html = `<div class="lp-tt-popover"><div class="lp-tt-title">${n.type} Truth Table</div><table class="lp-tt-table"><thead><tr>`;
+  let ttPinnedNodeId = null;
+  let ttPos = { x: 16, y: 16 };
+  let ttCustomMoved = false;
+  let ttDragState = null;
+
+  const ttCard = document.createElement("div");
+  ttCard.className = "lp-tt-card";
+  ttCard.setAttribute("aria-live", "polite");
+  canvas.appendChild(ttCard);
+
+  function renderTruthTableCard(node) {
+    if ((ttToggleCheckbox && !ttToggleCheckbox.checked) || !node || !TRUTH_TABLES[node.type]) {
+      ttCard.classList.remove("visible");
+      return;
+    }
+    const tt = TRUTH_TABLES[node.type];
+    let html = `<div class="lp-tt-head" title="Drag truth table anywhere"><span class="lp-tt-title">${node.type} Truth</span><button type="button" class="lp-tt-close" aria-label="Close truth table">&times;</button></div>`;
+    html += `<table class="lp-tt-table"><thead><tr>`;
     tt.cols.forEach((c) => (html += `<th>${c}</th>`));
     html += `</tr></thead><tbody>`;
     tt.rows.forEach((row) => {
       let isActive = false;
-      if (n.type === "NOT") isActive = row[0] === (n.inputs.A ? 1 : 0);
-      else if (["AND","OR","NAND","NOR","XOR","XNOR"].includes(n.type)) {
-        isActive = row[0] === (n.inputs.A ? 1 : 0) && row[1] === (n.inputs.B ? 1 : 0);
-      } else if (n.type === "JKFF") {
-        isActive = row[0] === (n.inputs.J ? 1 : 0) && row[1] === (n.inputs.K ? 1 : 0);
-      } else if (n.type === "DFF") {
-        const r = n.inputs.RST ? 1 : 0;
-        isActive = r === 1 ? row[1] === 1 : row[1] === 0 && row[0] === (n.inputs.D ? 1 : 0);
-      } else if (n.type === "TFF") {
-        isActive = row[0] === (n.inputs.T ? 1 : 0);
+      if (node.type === "NOT") isActive = row[0] === (node.inputs.A ? 1 : 0);
+      else if (["AND","OR","NAND","NOR","XOR","XNOR"].includes(node.type)) {
+        isActive = row[0] === (node.inputs.A ? 1 : 0) && row[1] === (node.inputs.B ? 1 : 0);
+      } else if (node.type === "JKFF") {
+        isActive = row[0] === (node.inputs.J ? 1 : 0) && row[1] === (node.inputs.K ? 1 : 0);
+      } else if (node.type === "DFF") {
+        const r = node.inputs.RST ? 1 : 0;
+        isActive = r === 1 ? row[1] === 1 : row[1] === 0 && row[0] === (node.inputs.D ? 1 : 0);
+      } else if (node.type === "TFF") {
+        isActive = row[0] === (node.inputs.T ? 1 : 0);
       }
       html += `<tr class="${isActive ? "active-row" : ""}">`;
       row.forEach((v) => (html += `<td>${v}</td>`));
       html += `</tr>`;
     });
-    html += `</tbody></table></div>`;
-    return html;
+    html += `</tbody></table>`;
+    ttCard.innerHTML = html;
+
+    if (!ttCustomMoved) {
+      const cW = canvas.clientWidth || 720;
+      const x = Math.max(8, Math.min(cW - 150, node.x + 6));
+      const y = node.y > 125 ? node.y - 108 : node.y + 76;
+      ttPos = { x, y };
+    }
+    ttCard.style.left = `${ttPos.x}px`;
+    ttCard.style.top = `${ttPos.y}px`;
+    ttCard.classList.add("visible");
+
+    const head = ttCard.querySelector(".lp-tt-head");
+    const closeBtn = ttCard.querySelector(".lp-tt-close");
+    if (head) {
+      head.addEventListener("mousedown", (e) => {
+        if (e.target.closest(".lp-tt-close")) return;
+        e.stopPropagation();
+        ttPinnedNodeId = node.id;
+        ttCustomMoved = true;
+        ttDragState = { startX: e.clientX, startY: e.clientY, origX: ttPos.x, origY: ttPos.y };
+      });
+    }
+    if (closeBtn) {
+      closeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        ttPinnedNodeId = null;
+        ttCustomMoved = false;
+        ttCard.classList.remove("visible");
+      });
+    }
   }
 
   let nodes = [];
@@ -474,8 +521,7 @@
     const fill = outHigh ? "rgba(74, 222, 128, 0.12)" : "#111b2e";
     const textFill = outHigh ? "#dcfce7" : "#e2e8f0";
 
-    let html = buildTruthTablePopover(n);
-    html += `<div class="lp-gate-wrap">`;
+    let html = `<div class="lp-gate-wrap">`;
     html += `<button type="button" class="lp-del-node lp-gate-del" title="Remove cell" aria-label="Remove cell">&times;</button>`;
     html += getGateSvg(n.type, stroke, fill, textFill);
 
@@ -522,8 +568,7 @@
       (def.cat === "flop" && n.q === 1);
     if (isActiveHigh) el.classList.add("is-high");
 
-    let bodyHtml = buildTruthTablePopover(n);
-    bodyHtml += `<div class="lp-node-head"><span>${escapeHtml(n.label)}</span><button type="button" class="lp-del-node" title="Remove cell" aria-label="Remove cell">&times;</button></div>`;
+    let bodyHtml = `<div class="lp-node-head"><span>${escapeHtml(n.label)}</span><button type="button" class="lp-del-node" title="Remove cell" aria-label="Remove cell">&times;</button></div>`;
     bodyHtml += `<div class="lp-node-body">`;
 
     bodyHtml += `<div class="lp-pins-col left">`;
@@ -599,6 +644,22 @@
 
       canvas.appendChild(el);
 
+      if (TRUTH_TABLES[n.type]) {
+        el.addEventListener("mouseenter", () => {
+          if (ttToggleCheckbox && !ttToggleCheckbox.checked) return;
+          if (!ttPinnedNodeId) renderTruthTableCard(n);
+        });
+        el.addEventListener("mouseleave", () => {
+          if (!ttPinnedNodeId) ttCard.classList.remove("visible");
+        });
+        el.addEventListener("click", (e) => {
+          if (e.target.closest(".lp-pin") || e.target.closest(".lp-del-node")) return;
+          if (ttToggleCheckbox && !ttToggleCheckbox.checked) return;
+          ttPinnedNodeId = n.id;
+          renderTruthTableCard(n);
+        });
+      }
+
       el.querySelector(".lp-del-node").addEventListener("click", (e) => {
         e.stopPropagation();
         nodes = nodes.filter((x) => x.id !== n.id);
@@ -652,6 +713,14 @@
 
     renderWires();
     updateReadout();
+    if (ttPinnedNodeId) {
+      const pinned = nodes.find((x) => x.id === ttPinnedNodeId);
+      if (pinned) renderTruthTableCard(pinned);
+      else {
+        ttPinnedNodeId = null;
+        ttCard.classList.remove("visible");
+      }
+    }
   }
 
   function escapeHtml(str) {
@@ -677,7 +746,12 @@
   window.addEventListener("mousemove", (e) => {
     const cRect = canvas.getBoundingClientRect();
     pointerPos = { x: e.clientX - cRect.left, y: e.clientY - cRect.top };
-    if (dragState) {
+    if (ttDragState) {
+      ttPos.x = Math.max(8, Math.min(cRect.width - 140, ttDragState.origX + (e.clientX - ttDragState.startX)));
+      ttPos.y = Math.max(8, Math.min(cRect.height - 110, ttDragState.origY + (e.clientY - ttDragState.startY)));
+      ttCard.style.left = `${ttPos.x}px`;
+      ttCard.style.top = `${ttPos.y}px`;
+    } else if (dragState) {
       dragState.node.x = Math.max(8, Math.min(cRect.width - 130, dragState.origX + (e.clientX - dragState.startX)));
       dragState.node.y = Math.max(8, Math.min(cRect.height - 85, dragState.origY + (e.clientY - dragState.startY)));
       const nodeEl = canvas.querySelector(`.lp-node[data-node-id="${dragState.node.id}"]`);
@@ -693,6 +767,7 @@
 
   window.addEventListener("mouseup", () => {
     dragState = null;
+    ttDragState = null;
   });
 
   canvas.addEventListener("click", () => {
@@ -854,6 +929,30 @@
         autoClkTimer = setInterval(pulseClocks, 1000);
       }
     });
+  }
+  function syncTtToggleUi(savePref) {
+    if (!ttToggleCheckbox) return;
+    const enabled = ttToggleCheckbox.checked;
+    if (ttLabelEl) ttLabelEl.textContent = enabled ? "Truth Table: ON" : "Truth Table: OFF";
+    if (ttPillEl) ttPillEl.classList.toggle("is-on", enabled);
+    if (savePref) {
+      try { localStorage.setItem("veltrix_tt_enabled", enabled ? "1" : "0"); } catch (_) {}
+    }
+    if (!enabled) {
+      ttPinnedNodeId = null;
+      ttCustomMoved = false;
+      ttCard.classList.remove("visible");
+    }
+  }
+
+  if (ttToggleCheckbox) {
+    try {
+      ttToggleCheckbox.checked = localStorage.getItem("veltrix_tt_enabled") === "1";
+    } catch (_) {
+      ttToggleCheckbox.checked = false;
+    }
+    syncTtToggleUi(false);
+    ttToggleCheckbox.addEventListener("change", () => syncTtToggleUi(true));
   }
 
   loadPreset("half_adder");
