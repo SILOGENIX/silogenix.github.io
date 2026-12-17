@@ -43,10 +43,10 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <div class="pill">Section 03 &bull; Structured by Difficulty Tier</div>
+        <div class="pill">Interview Preparation &bull; Personal + Technical Categories</div>
         <h1>VLSI <span class="accent">Interview Preparation</span></h1>
         <p class="lead">
-          Filter questions by difficulty tier—starting from foundational gates, clocks, and D/JK flip-flops up through RTL timing and Clock Domain Crossing.
+          Organized cleanly into Personal &amp; Behavioral questions plus six Technical sections—Digital Fundamentals, Verilog/SV, Lint/Synthesis/STA/Power, CDC &amp; Async FIFO, IP &amp; AMBA, and EDA Scripting—alongside visual diagrams and a scored mastery quiz.
         </p>
       </div>
     </section>
@@ -54,122 +54,1054 @@
     <section class="section section-alt">
       <div class="container">
         <div class="toolbar">
-          <input id="iq-search" class="search-input" type="search" placeholder="Search questions (e.g., JK, universal, XOR, clock, setup)..." aria-label="Search interview questions" />
-          <div class="filter-group" role="tablist" aria-label="Filter interview questions by difficulty tier">
-            <button type="button" class="filter-btn active" data-tier-filter="all">All Tiers</button>
-            <button type="button" class="filter-btn" data-tier-filter="tier1">Tier 1: Fundamentals</button>
-            <button type="button" class="filter-btn" data-tier-filter="tier2">Tier 2: RTL &amp; Timing</button>
-            <button type="button" class="filter-btn" data-tier-filter="tier3">Tier 3: Advanced CDC</button>
+          <input id="iq-search" class="search-input" type="search" placeholder="Search questions (e.g., FIFO, AHB, HREADY, ICG, target_library, perl, gvim, metastability)..." aria-label="Search interview questions" />
+          <div class="filter-group" role="tablist" aria-label="Filter interview questions by category">
+            <button type="button" class="filter-btn active" data-tier-filter="all">All Categories (62)</button>
+            <button type="button" class="filter-btn" data-tier-filter="personal">Personal &amp; HR</button>
+            <button type="button" class="filter-btn" data-tier-filter="fundamentals">Digital Fundamentals</button>
+            <button type="button" class="filter-btn" data-tier-filter="rtl">Verilog &amp; SV</button>
+            <button type="button" class="filter-btn" data-tier-filter="signoff">Synthesis, STA &amp; LEC</button>
+            <button type="button" class="filter-btn" data-tier-filter="cdc_fifo">CDC &amp; Async FIFO</button>
+            <button type="button" class="filter-btn" data-tier-filter="amba_ip">IP &amp; AMBA</button>
+            <button type="button" class="filter-btn" data-tier-filter="scripting">Perl &amp; gvim</button>
+            <button type="button" class="filter-btn" data-tier-filter="fpga_xilinx">FPGA, Vivado &amp; PTP</button>
           </div>
         </div>
 
-        <div class="grid-2" id="iq-grid">
-          <article class="card" data-tier="tier1" id="gates">
-            <span class="tier-badge tier-1">Tier 1 &bull; Logic Gates</span>
-            <h3>Q1. What is a logic gate?</h3>
-            <p>
-              A logic gate is a fundamental digital circuit built from transistors (typically CMOS) that executes a Boolean function. It maps one or more binary inputs (<code>0</code> or <code>1</code>) to a single binary output according to a truth table.
-            </p>
-          </article>
+        <div class="iq-category-block" data-iq-section="personal">
+          <div class="section-head" style="margin-bottom:1rem;">
+            <h2>1. Personal &amp; Behavioral Questions</h2>
+            <p>How to present your background, recent RTL/SoC IP projects, strengths, and growth areas clearly to hiring panels.</p>
+          </div>
+          <div class="grid-2">
+            <article class="card" data-tier="personal" id="iq-intro">
+              <span class="tier-badge tier-1">Personal &bull; Intro, Education &amp; Experience</span>
+              <h3>Q1. Tell me about yourself—education, work experience &amp; recent IP projects.</h3>
+              <p>
+                <strong>Recommended Structure:</strong> (1) <strong>Education</strong> (B.E./B.Tech or M.Tech in ECE / VLSI Design), (2) <strong>Work Experience</strong> (Front-End RTL Design, Verification, Lint/CDC, Synthesis, STA &amp; Low-Power ECOs), and (3) <strong>2–3 Recent Projects</strong>:
+              </p>
+              <div class="formula-box">1) Dual-Clock Async FIFO: Gray-coded [N:0] pointers + 2-FF syncs + Full/Empty generation (CDC-clean).
+2) AMBA Bus Slaves (APB / AHB-Lite / AXI4-Lite): Pipelined/handshake state machines + self-checking TBs.
+3) Low-Power SPI/UART Controllers: FSM + ICG clock gating + SpyGlass Lint, DC Synthesis &amp; STA closure.</div>
+            </article>
 
-          <article class="card" data-tier="tier1">
-            <span class="tier-badge tier-1">Tier 1 &bull; Logic Gates</span>
-            <h3>Q2. What are the types of logic gates?</h3>
-            <p>
-              Digital gates are grouped into <strong>Basic gates</strong> (AND, OR, NOT), <strong>Universal gates</strong> (NAND, NOR), and <strong>Derived / Arithmetic gates</strong> (XOR, XNOR), alongside buffers and tri-state buffers for signal driving and shared buses.
-            </p>
-          </article>
+            <article class="card" data-tier="personal" id="iq-strengths">
+              <span class="tier-badge tier-1">Personal &bull; Fit &amp; Traits</span>
+              <h3>Q2. Why should we hire you into the team? What are your pluses and minuses?</h3>
+              <p>
+                <strong>Why Hire / Plus Points:</strong> Strong ownership across the entire front-end chain (<code>RTL &rarr; Lint &rarr; CDC &rarr; Synthesis &rarr; STA &rarr; Power</code>), methodical report/waveform-driven debugging instead of guesswork, and scripting automation skills (Perl/Tcl) for log and constraint checks.
+              </p>
+              <p style="margin-top:0.5rem;">
+                <strong>Minus (Constructive Growth Area):</strong> Tendency to spend extra time chasing root causes independently when a quick design review would clarify spec intent faster—actively improved by time-boxing debug and syncing early with architects.
+              </p>
+            </article>
 
-          <article class="card" data-tier="tier1">
-            <span class="tier-badge tier-1">Tier 1 &bull; Logic Gates</span>
-            <h3>Q3. What are universal gates and why are they used?</h3>
-            <p>
-              <strong>NAND</strong> and <strong>NOR</strong> are universal gates because any Boolean expression—and any combinational or sequential circuit (including adders and flip-flops)—can be built using only NAND or only NOR gates. In CMOS, they are also smaller and faster than AND/OR.
-            </p>
-          </article>
+            <article class="card" data-tier="personal" id="iq-client-proj">
+              <span class="tier-badge tier-1">Personal &bull; Client Project &amp; Toughest Challenge</span>
+              <h3>Explain Your Client Project, Toughest Bug Resolved &amp; Good Questions for the Interviewer</h3>
+              <p>
+                <strong>Client / Toughest Project Pitch:</strong> Present the system block diagram, protocol interfaces (e.g., Ethernet PTP timestamping / SatCom receiver / AXI CPU subsystem), your exact ownership (RTL modules + CDC/Lint + Timing/ILA debug), a hard bug solved (such as metastability or clock-skew hold violation), and metrics achieved.
+              </p>
+              <p style="margin-top:0.5rem;">
+                <strong>Smart Closing Questions to Ask:</strong> <em>"What verification &amp; signoff metrics matter most on this chip?"</em> or <em>"Which subsystems/IP protocols would I own in the first 90 days?"</em>
+              </p>
+            </article>
+          </div>
+        </div>
 
-          <article class="card" data-tier="tier1">
-            <span class="tier-badge tier-1">Tier 1 &bull; Logic Gates</span>
-            <h3>Q4. What do you mean by XOR and XNOR?</h3>
-            <p>
-              <strong>XOR (Exclusive-OR)</strong> outputs <code>1</code> when inputs differ (<code>A ^ B</code>), powering binary adders and parity checks. <strong>XNOR (Exclusive-NOR)</strong> outputs <code>1</code> when inputs match (<code>~(A ^ B)</code>), acting as a 1-bit equality comparator.
-            </p>
-          </article>
+        <div class="iq-category-block" data-iq-section="fundamentals" style="margin-top:2rem;">
+          <div class="section-head" style="margin-bottom:1rem;">
+            <h2>2. Technical — Digital Fundamentals (Gates, Clocks &amp; Flip-Flops)</h2>
+            <p>Core Boolean elements, universal gates, arithmetic gates, clocking basics, and D/JK flip-flops.</p>
+          </div>
+          <div class="grid-2">
+            <article class="card" data-tier="fundamentals" id="gates">
+              <span class="tier-badge tier-1">Fundamentals &bull; Logic Gates</span>
+              <h3>Q3. What is a logic gate?</h3>
+              <p>
+                A logic gate is a fundamental digital circuit built from CMOS transistors that executes a Boolean function, mapping binary inputs (<code>0</code>/<code>1</code>) to a binary output according to a truth table.
+              </p>
+            </article>
 
-          <article class="card" data-tier="tier1" id="flops">
-            <span class="tier-badge tier-1">Tier 1 &bull; Clocks &amp; Flops</span>
-            <h3>Q5. What is a clock?</h3>
-            <p>
-              A clock is a periodic square-wave signal oscillating between <code>0</code> and <code>1</code> that coordinates state updates across sequential elements. Its key metrics are <strong>Period (T)</strong>, <strong>Frequency (1/T)</strong>, <strong>Duty Cycle</strong>, and <strong>Rising/Falling Edges</strong>.
-            </p>
-          </article>
+            <article class="card" data-tier="fundamentals">
+              <span class="tier-badge tier-1">Fundamentals &bull; Logic Gates</span>
+              <h3>Q4. What are the types of logic gates?</h3>
+              <p>
+                <strong>Basic gates</strong> (AND, OR, NOT), <strong>Universal gates</strong> (NAND, NOR), and <strong>Derived / Arithmetic gates</strong> (XOR, XNOR), alongside buffers and tri-state buffers for signal driving.
+              </p>
+            </article>
 
-          <article class="card" data-tier="tier1">
-            <span class="tier-badge tier-1">Tier 1 &bull; Clocks &amp; Flops</span>
-            <h3>Q6. What is a flip-flop (flop) vs. a latch?</h3>
-            <p>
-              A <strong>flip-flop</strong> is <em>edge-triggered</em> (captures input only on a clock edge like <code>posedge clk</code>), whereas a <strong>latch</strong> is <em>level-sensitive</em> (transparent while enable is high). Synchronous ASICs prefer flip-flops to prevent glitches and simplify timing closure.
-            </p>
-          </article>
+            <article class="card" data-tier="fundamentals">
+              <span class="tier-badge tier-1">Fundamentals &bull; Universal Gates</span>
+              <h3>Q5. What are universal gates and why are they used?</h3>
+              <p>
+                <strong>NAND</strong> and <strong>NOR</strong> are universal because any Boolean logic or memory element can be built solely from NANDs or solely from NORs. In CMOS, inverting NAND/NOR topologies use fewer transistors and switch faster than AND/OR.
+              </p>
+            </article>
 
-          <article class="card" data-tier="tier1">
-            <span class="tier-badge tier-1">Tier 1 &bull; JK Flip-Flop</span>
-            <h3>Q7. How do we use a JK flip-flop?</h3>
-            <p>
-              A <strong>JK flip-flop</strong> eliminates the SR flip-flop's invalid <code>S=1, R=1</code> state by turning <code>J=1, K=1</code> into a <strong>Toggle</strong> mode (useful for divide-by-2 frequency dividers and counters):
-            </p>
-            <table class="mini-table" aria-label="JK flip-flop truth table">
-              <thead>
-                <tr><th>J</th><th>K</th><th>Q(next)</th><th>Operation</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>0</td><td>0</td><td>Q</td><td>Hold</td></tr>
-                <tr><td>0</td><td>1</td><td>0</td><td>Reset</td></tr>
-                <tr><td>1</td><td>0</td><td>1</td><td>Set</td></tr>
-                <tr><td>1</td><td>1</td><td>~Q</td><td>Toggle</td></tr>
-              </tbody>
-            </table>
-          </article>
+            <article class="card" data-tier="fundamentals">
+              <span class="tier-badge tier-1">Fundamentals &bull; Arithmetic Gates</span>
+              <h3>Q6. What do you mean by XOR and XNOR?</h3>
+              <p>
+                <strong>XOR</strong> outputs <code>1</code> when inputs differ (<code>A ^ B</code>) for half/full adders and parity trees. <strong>XNOR</strong> outputs <code>1</code> when inputs match (<code>~(A ^ B)</code>) for 1-bit equivalence comparators.
+              </p>
+            </article>
 
-          <article class="card" data-tier="tier2">
-            <span class="tier-badge tier-2">Tier 2 &bull; Verilog RTL</span>
-            <h3>Q8. Blocking (<code>=</code>) vs. Non-Blocking (<code>&lt;=</code>)?</h3>
-            <p>
-              Use <strong>non-blocking (<code>&lt;=</code>)</strong> inside sequential <code>always @(posedge clk)</code> blocks so all flops sample inputs before updating together. Use <strong>blocking (<code>=</code>)</strong> inside combinational <code>always @(*)</code> blocks for immediate evaluation order.
-            </p>
-          </article>
+            <article class="card" data-tier="fundamentals" id="flops">
+              <span class="tier-badge tier-1">Fundamentals &bull; Clocks</span>
+              <h3>Q7. What is a clock?</h3>
+              <p>
+                A periodic square wave coordinating sequential state updates across flip-flops, defined by <strong>Period (T)</strong>, <strong>Frequency (1/T)</strong>, <strong>Duty Cycle</strong>, and rising/falling edges.
+              </p>
+            </article>
 
-          <article class="card" data-tier="tier2">
-            <span class="tier-badge tier-2">Tier 2 &bull; Verilog RTL</span>
-            <h3>Q9. What causes an inferred latch and how do you avoid it?</h3>
-            <p>
-              In a combinational <code>always @(*)</code> block, missing an <code>else</code> branch or a <code>default</code> case leaves a signal unassigned on some paths, forcing synthesis to infer a latch. Avoid this by assigning default values at the top of the block or covering all branches.
-            </p>
-          </article>
+            <article class="card" data-tier="fundamentals">
+              <span class="tier-badge tier-1">Fundamentals &bull; Storage</span>
+              <h3>Q8. What is a flip-flop vs. a latch?</h3>
+              <p>
+                A <strong>flip-flop</strong> is <em>edge-triggered</em> (samples only on a clock edge), whereas a <strong>latch</strong> is <em>level-sensitive</em> (transparent while enable is active). ASICs prefer flip-flops to prevent glitch propagation and simplify STA.
+              </p>
+            </article>
 
-          <article class="card" data-tier="tier2">
-            <span class="tier-badge tier-2">Tier 2 &bull; STA Timing</span>
-            <h3>Q10. Setup vs. Hold time—why is Hold frequency-independent?</h3>
-            <p>
-              <strong>Setup time</strong> checks that data launched on one edge arrives before the <em>next</em> clock edge (depends on <code>T_clk</code>). <strong>Hold time</strong> checks that new data launched on the <em>same</em> edge doesn't corrupt the current capture, so slowing the clock does not fix hold violations.
-            </p>
-          </article>
+            <article class="card" data-tier="fundamentals">
+              <span class="tier-badge tier-1">Fundamentals &bull; JK Flip-Flop</span>
+              <h3>Q9. How do we use a JK flip-flop?</h3>
+              <p>
+                Eliminates SR invalid <code>11</code> by making <code>J=1, K=1</code> toggle (<code>Q &rarr; ~Q</code>), ideal for divide-by-2 frequency dividers and counters:
+              </p>
+              <table class="mini-table" aria-label="JK flip-flop truth table">
+                <thead><tr><th>J</th><th>K</th><th>Q(next)</th><th>Operation</th></tr></thead>
+                <tbody>
+                  <tr><td>0</td><td>0</td><td>Q</td><td>Hold</td></tr>
+                  <tr><td>0</td><td>1</td><td>0</td><td>Reset</td></tr>
+                  <tr><td>1</td><td>0</td><td>1</td><td>Set</td></tr>
+                  <tr><td>1</td><td>1</td><td>~Q</td><td>Toggle</td></tr>
+                </tbody>
+              </table>
+            </article>
+          </div>
+        </div>
 
-          <article class="card" data-tier="tier3">
-            <span class="tier-badge tier-3">Tier 3 &bull; CDC</span>
-            <h3>Q11. What is metastability and how does a 2-FF synchronizer help?</h3>
-            <p>
-              When an asynchronous signal violates a flop's setup/hold window, the output can hover in an indeterminate voltage state (metastability). Passing a single-bit control signal through <strong>two back-to-back flip-flops</strong> in the destination clock domain gives the first flop one full clock period to settle, raising MTBF exponentially.
-            </p>
-          </article>
+        <div class="iq-category-block" data-iq-section="rtl" style="margin-top:2rem;">
+          <div class="section-head" style="margin-bottom:1rem;">
+            <h2>3. Technical — Verilog &amp; SystemVerilog RTL Coding</h2>
+            <p>Language semantics, blocking vs. non-blocking execution, FSM encodings, latches, and SystemVerilog improvements.</p>
+          </div>
+          <div class="grid-2">
+            <article class="card" data-tier="rtl" id="iq-sv-vs-v">
+              <span class="tier-badge tier-2">Verilog vs. SV &bull; Data Types</span>
+              <h3>Q10. Key Differences: SystemVerilog vs. Verilog-2001</h3>
+              <table class="mini-table" style="text-align:left;">
+                <thead><tr><th>Feature</th><th>Verilog-2001</th><th>SystemVerilog (IEEE 1800)</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Data Types</strong></td><td>Split <code>wire</code> vs. <code>reg</code></td><td>Unified <code>logic</code>, <code>bit</code>, <code>enum</code>, <code>struct</code></td></tr>
+                  <tr><td><strong>Always Blocks</strong></td><td><code>always @(*)</code> / <code>always @(posedge)</code></td><td>Explicit <code>always_comb</code>, <code>always_ff</code>, <code>always_latch</code></td></tr>
+                  <tr><td><strong>Interfaces</strong></td><td>Long port-list wiring</td><td><code>interface</code> + <code>modport</code> + clocking blocks</td></tr>
+                  <tr><td><strong>Case Safety</strong></td><td>Pragmas (<code>full_case</code>)</td><td>Built-in <code>unique case</code> / <code>priority case</code> checks</td></tr>
+                  <tr><td><strong>Verification</strong></td><td>Basic tasks</td><td>OOP classes, constraints, SVA assertions, UVM</td></tr>
+                </tbody>
+              </table>
+            </article>
 
-          <article class="card" data-tier="tier3">
-            <span class="tier-badge tier-3">Tier 3 &bull; CDC</span>
-            <h3>Q12. Why do Async FIFOs use Gray-coded pointers?</h3>
-            <p>
-              Multi-bit binary counters can change several bits simultaneously (e.g., <code>0111 &rarr; 1000</code>), causing skew-induced false values when sampled across clock domains. <strong>Gray code</strong> changes only 1 bit per increment, ensuring a synchronized pointer is never off by more than one address step.
-            </p>
-          </article>
+            <article class="card" data-tier="rtl" id="iq-always-comb">
+              <span class="tier-badge tier-2">SystemVerilog &bull; Sensitivity</span>
+              <h3>Q11. Difference Between <code>always @(*)</code> and <code>always_comb</code></h3>
+              <table class="mini-table" style="text-align:left;">
+                <thead><tr><th>Property</th><th><code>always @(*)</code></th><th><code>always_comb</code></th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Called Functions</strong></td><td>May miss variables hidden inside called functions</td><td>Traces into called functions automatically</td></tr>
+                  <tr><td><strong>Time-0 Run</strong></td><td>Waits for an input event</td><td>Auto-runs once at <code>t = 0</code> after initializations</td></tr>
+                  <tr><td><strong>Multi-Driver</strong></td><td>Allowed at compile time</td><td>Compiler forbids another block driving LHS</td></tr>
+                  <tr><td><strong>Latch Intent</strong></td><td>Silently infers latches</td><td>Warns/errors if latch is accidentally inferred</td></tr>
+                </tbody>
+              </table>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-blocking-nba">
+              <span class="tier-badge tier-2">Verilog &bull; Scheduling</span>
+              <h3>Q12. Difference Between Blocking (<code>=</code>) and Non-Blocking (<code>&lt;=</code>) Assignments</h3>
+              <p>
+                Use <strong>blocking (<code>=</code>)</strong> in combinational <code>always @(*)</code> blocks and <strong>non-blocking (<code>&lt;=</code>)</strong> in sequential <code>always @(posedge clk)</code> blocks so flops sample inputs before updating together without pipeline races:
+              </p>
+              <svg viewBox="0 0 420 105" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Blocking race vs Non-Blocking 2-stage pipeline">
+                <text x="14" y="22" fill="#fca5a5" font-size="8.8" font-weight="700">BUGGY (=): q1=d; q2=q1;</text>
+                <rect x="20" y="32" width="160" height="24" rx="5" fill="rgba(248,113,113,0.12)" stroke="#f87171"/>
+                <text x="100" y="48" fill="#fca5a5" font-size="8.5" text-anchor="middle">d &rarr; 1 Flop only (q1 = q2!)</text>
+                <text x="218" y="22" fill="#86efac" font-size="8.8" font-weight="700">CLEAN (&lt;=): q1&lt;=d; q2&lt;=q1;</text>
+                <rect x="218" y="32" width="76" height="24" rx="5" fill="#111b2e" stroke="#4ade80"/>
+                <text x="256" y="48" fill="#e2e8f0" font-size="8.5" text-anchor="middle">FF1 (q1)</text>
+                <line x1="294" y1="44" x2="322" y2="44" stroke="#4ade80" stroke-width="1.8"/>
+                <rect x="322" y="32" width="76" height="24" rx="5" fill="#111b2e" stroke="#4ade80"/>
+                <text x="360" y="48" fill="#e2e8f0" font-size="8.5" text-anchor="middle">FF2 (q2)</text>
+                <text x="210" y="88" fill="#94a3b8" font-size="8.2" text-anchor="middle">Non-blocking evaluates RHS before updating LHS at posedge clk.</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="rtl">
+              <span class="tier-badge tier-2">Verilog &bull; Latches</span>
+              <h3>Q13. What causes an inferred latch and how do you avoid it?</h3>
+              <p>
+                In combinational <code>always @(*)</code>, omitting an <code>else</code> branch or <code>default:</code> case leaves the signal holding its old state on uncovered inputs. Fix by assigning default values at the top of the block or covering all branches.
+              </p>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-encodings">
+              <span class="tier-badge tier-2">FSM &bull; State Encodings</span>
+              <h3>Q14. What are the different FSM encodings present &amp; pros/cons of each?</h3>
+              <table class="mini-table" style="text-align:left;">
+                <thead><tr><th>Encoding</th><th>Flops (N states)</th><th>Pros</th><th>Cons</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Binary</strong></td><td><code>ceil(log2 N)</code></td><td>Minimum flip-flops &amp; compact area</td><td>Multi-bit changes cause glitches; heavier decode</td></tr>
+                  <tr><td><strong>Gray</strong></td><td><code>ceil(log2 N)</code></td><td>1 bit changes per step; glitch-free &amp; lower power</td><td>Harder to jump non-sequentially; complex decode</td></tr>
+                  <tr><td><strong>One-Hot</strong></td><td><code>N</code></td><td>Fastest speed (1-bit active check); minimal comb logic</td><td>Large flop area for big FSMs (&gt;16 states)</td></tr>
+                  <tr><td><strong>One-Cold</strong></td><td><code>N</code></td><td>Single active-low <code>0</code> (e.g., <code>1110, 1101</code>); natural for active-low chip selects &amp; NAND arrays</td><td>Requires <code>N</code> flops; reset value must be all <code>1</code>s except 1 bit</td></tr>
+                </tbody>
+              </table>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-rtl-to-fpga">
+              <span class="tier-badge tier-2">RTL to Hardware &bull; 3 Classic Snippets</span>
+              <h3>How Synthesis Maps 3 Classic <code>always</code> RTL Examples to Hardware Components</h3>
+              <div class="formula-box">// Ex 1: always @(*) if (en) x &lt;= a;  (Missing else!)
+--&gt; Infers a Level-Sensitive LATCH (LDCE)! Holds previous x when en==0.
+
+// Ex 2: always @(posedge clk) if (en) x &lt;= a;
+--&gt; Synthesizes to Edge-Triggered Flip-Flop with Clock Enable (FDRE / DFF+MUX2).
+
+// Ex 3: always @(*) if (en) x &lt;= a; else x &lt;= b;
+--&gt; Synthesizes to Combinational 2:1 MUX (LUT3 in FPGA / MUX2_X1 in ASIC)!</div>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-fsm-types">
+              <span class="tier-badge tier-2">FSM Types &bull; Mealy vs. Moore</span>
+              <h3>What are the FSM types present (Mealy vs. Moore), pros/cons &amp; when to use each?</h3>
+              <p>
+                <strong>Moore FSM:</strong> Outputs depend <em>only on current state</em> (glitch-free, 1-cycle extra latency, needs more states). <strong>Mealy FSM:</strong> Outputs depend on <em>current state + inputs</em> (faster zero-cycle response, fewer states, but input glitches can propagate unless registered).
+              </p>
+              <table class="mini-table" style="text-align:left;">
+                <thead><tr><th>Metric</th><th>Moore FSM</th><th>Mealy FSM</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Output Dependency</strong></td><td>Current state only</td><td>Current state + current input</td></tr>
+                  <tr><td><strong>Latency / Area</strong></td><td>1 cycle slower; slightly more states</td><td>Immediate response; fewer states</td></tr>
+                  <tr><td><strong>When Preferred</strong></td><td>Registered protocol outputs (AHB/AXI control)</td><td>Fast sequence detectors &amp; single-cycle pulse acks</td></tr>
+                </tbody>
+              </table>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-1011-fsm">
+              <span class="tier-badge tier-2">FSM Design &bull; Sequence Detector</span>
+              <h3>Draw the FSM for a <code>1011</code> Sequence Detector (Overlapping)</h3>
+              <p>Detects bit stream <code>1-0-1-1</code> on serial input <code>in</code>; overlapping transition from <code>S4 (1011)</code> jumps back to <code>S1</code> (trailing <code>1</code> starts the next match):</p>
+              <svg viewBox="0 0 430 120" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Overlapping 1011 sequence detector FSM state diagram">
+                <circle cx="40" cy="54" r="20" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="40" y="51" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">S0</text>
+                <text x="40" y="63" fill="#94a3b8" font-size="7" text-anchor="middle">idle</text>
+
+                <circle cx="132" cy="54" r="20" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="132" y="51" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">S1</text>
+                <text x="132" y="63" fill="#94a3b8" font-size="7" text-anchor="middle">got 1</text>
+
+                <circle cx="224" cy="54" r="20" fill="#111b2e" stroke="#f59e0b" stroke-width="1.6"/>
+                <text x="224" y="51" fill="#fde68a" font-size="8.5" text-anchor="middle" font-weight="700">S2</text>
+                <text x="224" y="63" fill="#94a3b8" font-size="7" text-anchor="middle">got 10</text>
+
+                <circle cx="316" cy="54" r="20" fill="#111b2e" stroke="#a78bfa" stroke-width="1.6"/>
+                <text x="316" y="51" fill="#c4b5fd" font-size="8.5" text-anchor="middle" font-weight="700">S3</text>
+                <text x="316" y="63" fill="#94a3b8" font-size="7" text-anchor="middle">101</text>
+
+                <circle cx="400" cy="54" r="20" fill="#111b2e" stroke="#4ade80" stroke-width="2"/>
+                <text x="400" y="51" fill="#86efac" font-size="8.5" text-anchor="middle" font-weight="700">S4</text>
+                <text x="400" y="63" fill="#4ade80" font-size="7" text-anchor="middle">out=1</text>
+
+                <line x1="60" y1="54" x2="112" y2="54" stroke="#4ade80" stroke-width="1.5"/>
+                <text x="86" y="48" fill="#86efac" font-size="7.5" text-anchor="middle">1</text>
+                <line x1="152" y1="54" x2="204" y2="54" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="178" y="48" fill="#38bdf8" font-size="7.5" text-anchor="middle">0</text>
+                <line x1="244" y1="54" x2="296" y2="54" stroke="#f59e0b" stroke-width="1.5"/>
+                <text x="270" y="48" fill="#fde68a" font-size="7.5" text-anchor="middle">1</text>
+                <line x1="336" y1="54" x2="380" y2="54" stroke="#4ade80" stroke-width="1.7"/>
+                <text x="358" y="48" fill="#86efac" font-size="7.5" text-anchor="middle">1</text>
+
+                <path d="M 400 74 Q 266 112 132 74" fill="none" stroke="#a78bfa" stroke-width="1.3" stroke-dasharray="3 2"/>
+                <text x="266" y="108" fill="#c4b5fd" font-size="7.5" text-anchor="middle">1 &rarr; S1 (overlap) | 0 &rarr; S2 (10)</text>
+                <path d="M 316 34 Q 270 12 224 34" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <text x="270" y="16" fill="#94a3b8" font-size="7.5" text-anchor="middle">0 &rarr; S2</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="rtl" id="iq-comp2b">
+              <span class="tier-badge tier-2">Verilog RTL &bull; Comparator</span>
+              <h3>Write RTL for a 2-Bit Comparator (2-Bit Inputs &rarr; <code>lt</code>, <code>gt</code>, <code>eq</code>)</h3>
+              <div class="formula-box">module comp_2bit (
+  input  wire [1:0] a, b,
+  output reg        lt, gt, eq
+);
+  always @(*) begin
+    lt = (a &lt;  b);  // 1 when a &lt; b
+    gt = (a &gt;  b);  // 1 when a &gt; b
+    eq = (a == b);  // 1 when a == b
+  end
+endmodule</div>
+            </article>
+          </div>
+        </div>
+
+        <div class="iq-category-block" data-iq-section="signoff" style="margin-top:2rem;">
+          <div class="section-head" style="margin-bottom:1rem;">
+            <h2>4. Technical — Lint, Synthesis, STA Timing &amp; Clock Gating</h2>
+            <p>RTL lint debugging, target vs. link libraries, Setup/Hold checks, ICG schematics, and Design Compiler timing reports.</p>
+          </div>
+          <div class="grid-2">
+            <article class="card" data-tier="signoff" id="iq-lint-ips">
+              <span class="tier-badge tier-2">Lint &bull; IP Signoff</span>
+              <h3>Q15. What different lint violations have you faced in your IPs?</h3>
+              <div class="formula-box">1) InferLatch: Missing 'else' or 'default' in FSM next-state/comb blocks.
+2) Blocking-in-Seq (W415 / LINT-002): Blocking '=' inside always @(posedge clk).
+3) Width Mismatch (W116): Comparing 3-bit counter to 4-bit literal or truncated bus slice.
+4) Undriven / Unused Nets (W240 / W528): Leftover signals or tied-off ports after refactor.
+5) Multi-Driven Signal (W415): Output driven in two separate always/assign blocks.</div>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-libs">
+              <span class="tier-badge tier-2">Synthesis &bull; Libraries</span>
+              <h3>Q16. Difference Between <code>target_library</code> and <code>link_library</code>?</h3>
+              <p>
+                <strong><code>target_library</code></strong> contains the technology standard cells (<code>stdcell.db</code>) that Design Compiler / Genus actively <strong>maps generic GTECH logic into</strong> during synthesis.
+              </p>
+              <p style="margin-top:0.5rem;">
+                <strong><code>link_library</code></strong> resolves all pre-instantiated references and blackboxes in the design—always set to <code>* $target_library sram.db io.db pll.db</code> (<code>*</code> searches in-memory submodules first). Synthesis does <em>not</em> pick optimization cells from <code>link_library</code> unless also in <code>target_library</code>.
+              </p>
+            </article>
+
+            <article class="card" data-tier="signoff">
+              <span class="tier-badge tier-2">STA &bull; Setup vs. Hold</span>
+              <h3>Q17. Setup vs. Hold time—why is Hold independent of clock frequency?</h3>
+              <p>
+                <strong>Setup</strong> verifies data launched at <code>t=0</code> reaches FF2 before the <em>next</em> clock edge (<code>T_clk</code>). <strong>Hold</strong> checks that new data launched on the <em>same</em> edge does not overwrite the bit being captured now—independent of clock period <code>T_clk</code>.
+              </p>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-icg">
+              <span class="tier-badge tier-2">Low Power &bull; ICG Cell</span>
+              <h3>Q18. Draw and show how an Integrated Clock Gating (ICG) cell looks like</h3>
+              <p>
+                A latch-based ICG uses an <strong>active-low D-latch</strong> (transparent when <code>CLK == 0</code>) followed by an <strong>AND2 gate</strong>, keeping <code>EN_L</code> steady throughout the high clock phase so <code>GCLK</code> never glitches:
+              </p>
+              <svg viewBox="0 0 420 130" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Latch-based Integrated Clock Gating cell schematic">
+                <text x="16" y="34" fill="#38bdf8" font-size="9.5" font-weight="700">EN</text>
+                <line x1="38" y1="30" x2="108" y2="30" stroke="#38bdf8" stroke-width="1.7"/>
+                <text x="16" y="96" fill="#f59e0b" font-size="9.5" font-weight="700">CLK</text>
+                <line x1="42" y1="92" x2="262" y2="92" stroke="#f59e0b" stroke-width="1.8"/>
+                <rect x="108" y="16" width="84" height="48" rx="7" fill="#111b2e" stroke="#a78bfa" stroke-width="1.8"/>
+                <text x="150" y="38" fill="#e2e8f0" font-size="8.8" text-anchor="middle" font-weight="700">D-LATCH</text>
+                <text x="150" y="52" fill="#c4b5fd" font-size="7.5" text-anchor="middle">(Active-Low CLK)</text>
+                <circle cx="150" cy="68" r="4" fill="#111b2e" stroke="#f59e0b" stroke-width="1.6"/>
+                <line x1="150" y1="92" x2="150" y2="72" stroke="#f59e0b" stroke-width="1.6"/>
+                <line x1="192" y1="38" x2="230" y2="38" stroke="#a78bfa" stroke-width="1.7"/>
+                <line x1="230" y1="38" x2="230" y2="62" stroke="#a78bfa" stroke-width="1.7"/>
+                <line x1="230" y1="62" x2="262" y2="62" stroke="#a78bfa" stroke-width="1.7"/>
+                <path d="M 262 50 L 296 50 A 26 26 0 0 1 296 102 L 262 102 Z" fill="#111b2e" stroke="#4ade80" stroke-width="1.9"/>
+                <text x="290" y="80" fill="#dcfce7" font-size="9.5" text-anchor="middle" font-weight="700">AND</text>
+                <line x1="322" y1="76" x2="365" y2="76" stroke="#4ade80" stroke-width="2"/>
+                <text x="372" y="80" fill="#4ade80" font-size="10" font-weight="700">GCLK</text>
+                <text x="210" y="122" fill="#86efac" font-size="8" text-anchor="middle">TE (Scan Enable) ORs into D-Latch during DFT shift mode</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-icg-rpt">
+              <span class="tier-badge tier-2">STA &bull; Clock Gating Reports</span>
+              <h3>Q19. Clock Gating Timing Reports (<code>EN</code> Setup &amp; Hold Checks)</h3>
+              <p>
+                Yes—STA performs dedicated <strong>Clock-Gating Setup</strong> (checked against rising clock edge so <code>EN</code> arrives before pulse starts) and <strong>Clock-Gating Hold</strong> (checked at the active latch close edge so <code>EN</code> holds clean without chopping clock pulses):
+              </p>
+              <div class="formula-box">Startpoint: u_ctrl/en_reg/Q (posedge clk)
+Endpoint:   u_icg/clk_gate_q_reg/latch (clock gating check on CLK)
+Path Group: **clock_gating_default**  | Path Type: max (Setup)
+  clock clk (rise edge)           5.00
+  clock gating setup time        -0.14   &lt;-- Lib ICG EN setup margin
+  data required time              4.86
+  data arrival time              -4.12
+  slack (MET)                    +0.74 ns</div>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-dc-rpt">
+              <span class="tier-badge tier-2">Design Compiler &bull; report_timing</span>
+              <h3>Q20. How Does a Synopsys Design Compiler <code>report_timing</code> Report Look?</h3>
+              <p>Every DC timing report breaks a path into four clear sections: <strong>Header</strong>, <strong>Data Arrival Path</strong>, <strong>Data Required Path</strong>, and <strong>Slack</strong>:</p>
+              <div class="formula-box">Startpoint: u_cnt/q_reg[0] (rising edge-triggered flip-flop clocked by clk)
+Endpoint:   u_alu/y_reg[3] (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk | Path Type: max
+--------------------------------------------------------------
+Point                          Incr       Path
+clock clk (rise edge)          0.00       0.00
+clock network delay (ideal)    0.40       0.40
+u_cnt/q_reg[0]/Q (DFFQ_X1)     0.22       0.62 r
+U14/Y (XOR2_X2)                0.15       0.77 f
+u_alu/y_reg[3]/D (DFFQ_X1)     0.02       0.79 f
+data arrival time                         0.79
+--------------------------------------------------------------
+clock clk (rise edge)          5.00       5.00
+clock network delay (ideal)    0.40       5.40
+clock uncertainty             -0.15       5.25
+u_alu/y_reg[3]/D (setup)      -0.12       5.13
+data required time                        5.13
+--------------------------------------------------------------
+slack (MET)                              +4.34</div>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-asic-flow">
+              <span class="tier-badge tier-2">ASIC Flow &bull; End-to-End</span>
+              <h3>Explain the Complete ASIC Flow (RTL to GDSII Signoff)</h3>
+              <svg viewBox="0 0 430 115" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="ASIC RTL to GDSII flow diagram">
+                <rect x="6" y="16" width="62" height="34" rx="5" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="37" y="36" fill="#38bdf8" font-size="8" text-anchor="middle" font-weight="700">Spec/RTL</text>
+                <line x1="68" y1="33" x2="82" y2="33" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect x="82" y="16" width="68" height="34" rx="5" fill="#111b2e" stroke="#f59e0b"/>
+                <text x="116" y="36" fill="#fde68a" font-size="8" text-anchor="middle" font-weight="700">DV/Lint/CDC</text>
+                <line x1="150" y1="33" x2="164" y2="33" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect x="164" y="16" width="76" height="34" rx="5" fill="#111b2e" stroke="#a78bfa"/>
+                <text x="202" y="36" fill="#c4b5fd" font-size="8" text-anchor="middle" font-weight="700">Synth + DFT</text>
+                <line x1="240" y1="33" x2="254" y2="33" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect x="254" y="16" width="78" height="34" rx="5" fill="#111b2e" stroke="#4ade80"/>
+                <text x="293" y="36" fill="#86efac" font-size="8" text-anchor="middle" font-weight="700">P&amp;R (CTS/Rt)</text>
+                <line x1="332" y1="33" x2="346" y2="33" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect x="346" y="16" width="78" height="34" rx="5" fill="#111b2e" stroke="#4ade80" stroke-width="1.8"/>
+                <text x="385" y="36" fill="#86efac" font-size="8" text-anchor="middle" font-weight="700">STA/LEC/GDS</text>
+                <text x="215" y="76" fill="#94a3b8" font-size="8" text-anchor="middle">Front-End (RTL, UVM, Lint, CDC, Synth, Pre-STA) &rarr; Physical (Floorplan, Place, CTS, Route) &rarr; Signoff (STA, GLS, DRC/LVS, IR)</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-false-path">
+              <span class="tier-badge tier-2">STA &bull; False Path</span>
+              <h3>What is a False Path? Give a Real Design Example</h3>
+              <p>
+                A timing path that physically exists in the netlist but can <strong>never be sensitized</strong> functionally, or does not require single-cycle timing (e.g., asynchronous CDC paths or static configuration bits set at boot). Exempt it from STA using:
+              </p>
+              <div class="formula-box">set_false_path -from [get_clocks clk_a] -to [get_clocks clk_b]
+set_false_path -from [get_ports cfg_mode_static]</div>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-multicycle">
+              <span class="tier-badge tier-2">STA &bull; Multicycle Path</span>
+              <h3>What is a Multicycle Path? Give Example &amp; Setup/Hold Rule</h3>
+              <p>
+                A functional datapath intentionally given <strong>N clock cycles</strong> (e.g., 2 cycles for a slow 32-bit multiplier whose output enable fires every 2nd cycle) before capture:
+              </p>
+              <svg viewBox="0 0 420 90" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="2-cycle multicycle timing diagram">
+                <text x="10" y="24" fill="#38bdf8" font-size="8.8" font-weight="700">CLK</text>
+                <path d="M 60 28 L 60 12 L 110 12 L 110 28 L 160 28 L 160 12 L 210 12 L 210 28 L 260 28 L 260 12 L 310 12 L 310 28 L 370 28" fill="none" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="60" y="46" fill="#fde68a" font-size="7.5" text-anchor="middle">Launch (0)</text>
+                <text x="160" y="46" fill="#f87171" font-size="7.5" text-anchor="middle">Hold-1 (T)</text>
+                <text x="260" y="46" fill="#4ade80" font-size="7.5" text-anchor="middle">Capture (2T)</text>
+                <rect x="60" y="56" width="200" height="20" rx="4" fill="rgba(167,139,250,0.16)" stroke="#a78bfa"/>
+                <text x="160" y="70" fill="#c4b5fd" font-size="8.2" text-anchor="middle" font-weight="700">DATA settles across 2*Tclk before capture!</text>
+              </svg>
+              <div class="formula-box">set_multicycle_path 2 -setup -from [get_pins mult_reg*/Q] -to [get_pins acc_reg*/D]
+set_multicycle_path 1 -hold  -from [get_pins mult_reg*/Q] -to [get_pins acc_reg*/D]</div>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-lint-inputs-waive">
+              <span class="tier-badge tier-2">Lint &bull; Inputs &amp; Bad Waivers</span>
+              <h3>Inputs for Lint Tool &amp; Which Waived Lint Violations Cause Synthesis Failure?</h3>
+              <p>
+                <strong>Inputs for Lint (SpyGlass):</strong> RTL files (<code>*.v/*.sv</code>), ordered <code>flist.f</code>, <code>project.prj</code>, <code>design.sgdc</code> (clocks/resets/constants), <code>stdcell.lib</code>, and <code>waivers.awl</code>.
+              </p>
+              <p style="margin-top:0.5rem;">
+                <strong>Waived Lint Bugs That Break Synthesis / Silicon:</strong> Waiving a <strong>combinational loop</strong> (hangs STA), <strong>unsynthesizable constructs (<code>#delay</code>/<code>initial</code>)</strong> (errors out in synthesis), <strong>multi-driven nets</strong> (shorted drivers / X-contention), or <strong>missing <code>module</code>/syntax breaks</strong> stops or corrupts netlist generation even though Lint marked them "waived".
+              </p>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-synth-inputs">
+              <span class="tier-badge tier-2">Synthesis &bull; Inputs</span>
+              <h3>What Are All the Inputs Required for Synthesis Tools (DC / Genus)?</h3>
+              <div class="formula-box">1) RTL Sources: *.v / *.sv / *.vhd + flist.f
+2) Timing Constraints: design.sdc (create_clock, input/output_delay, false/multicycle)
+3) Standard Cell Libraries: stdcell.lib (Genus) or .db target_library / link_library (DC)
+4) Power Intent (optional): design.upf / .cpf for Multi-Vt &amp; Power Gating
+5) Physical Data (physical synth): tech.lef, macro.lef, RC capTable / TLUPlus</div>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-tie-cells">
+              <span class="tier-badge tier-2">Synthesis &bull; Tie Cells &amp; AHB</span>
+              <h3>Why Are Tie Cells Used &amp; How Do You Tie Signal <code>AHB WDATA[0]</code>?</h3>
+              <p>
+                Connecting a gate input directly to power rails (<code>VDD</code>/<code>VSS</code>) exposes ultra-thin gate oxide to ESD / voltage surges and antenna damage. Instead, tools insert ESD-protected foundry <strong>Tie-High (<code>TIEH</code>)</strong> or <strong>Tie-Low (<code>TIEL</code>)</strong> cells (using diode-connected / grounded transistors).
+              </p>
+              <svg viewBox="0 0 400 76" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Tie-Low cell tying AHB WDATA[0]">
+                <rect x="20" y="16" width="90" height="42" rx="6" fill="#111b2e" stroke="#f59e0b"/>
+                <text x="65" y="34" fill="#fde68a" font-size="9" text-anchor="middle" font-weight="700">TIEL_X1</text>
+                <text x="65" y="49" fill="#94a3b8" font-size="7.5" text-anchor="middle">safe logic 0</text>
+                <line x1="110" y1="37" x2="215" y2="37" stroke="#4ade80" stroke-width="1.8"/>
+                <text x="162" y="29" fill="#86efac" font-size="8" text-anchor="middle">HWDATA[0]=0</text>
+                <rect x="215" y="16" width="165" height="42" rx="6" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="297" y="41" fill="#38bdf8" font-size="9" text-anchor="middle" font-weight="700">AHB Slave / Bus Pin</text>
+              </svg>
+              <div class="formula-box">// In RTL: assign hwdata_pin[0] = 1'b0;  // Synthesis/P&amp;R maps 1'b0 to TIEL cell (set_dont_touch on tie cells if manual)</div>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-level-shifters">
+              <span class="tier-badge tier-2">Low Power &bull; Level Shifters</span>
+              <h3>What Are the Different Types of Level Shifters Present?</h3>
+              <table class="mini-table" style="text-align:left;">
+                <thead><tr><th>Type</th><th>Direction</th><th>Architecture / Usage</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>L2H (Low-to-High)</strong></td><td><code>0.72V &rarr; 1.10V</code></td><td>Dual-supply CVSL (requires BOTH VDDL &amp; VDDH); prevents PMOS leakage when driving high domain</td></tr>
+                  <tr><td><strong>H2L (High-to-Low)</strong></td><td><code>1.10V &rarr; 0.72V</code></td><td>Single-rail over-voltage-tolerant buffer/inverter running on VDDL only</td></tr>
+                  <tr><td><strong>ELS (Enable + LS)</strong></td><td>Switched &harr; AON</td><td>Combined <strong>Isolation + Level Shifter</strong> cell used at power-gated domain boundaries</td></tr>
+                </tbody>
+              </table>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-gls-sta">
+              <span class="tier-badge tier-2">Signoff &bull; GLS &amp; STA</span>
+              <h3>Why Are GLS &amp; STA Still Required Even After DV &amp; LEC Pass?</h3>
+              <p>
+                <strong>Why GLS (Gate-Level Sim):</strong> LEC only checks untimed Boolean equivalence! GLS validates (1) real back-annotated <strong>SDF cell/net delays &amp; X-propagation</strong> (uninitialized flops/RAMs that RTL hides optimistically), (2) <strong>reset &amp; UPF power-up sequences</strong>, (3) <strong>bad false/multicycle SDC constraints</strong>, and (4) <strong>DFT scan/ATPG timing</strong>.
+              </p>
+              <p style="margin-top:0.5rem;">
+                <strong>Why STA (Static Timing Analysis):</strong> Unlike dynamic vector-based GLS, STA exhaustively verifies <strong>100% of all timing paths</strong> across worst-case (SS) and best-case (FF) PVT corners in minutes without needing test vectors.
+              </p>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-eco-set-rst">
+              <span class="tier-badge tier-2">Silicon ECO &bull; Base-Frozen</span>
+              <h3>ECO: Make a Reset Flop Act as Set Using Only Combo Logic (No Cell Swap)</h3>
+              <p>
+                When base layers are frozen so you cannot replace a Reset-FF with a Preset-FF, apply <strong>Bubble Pushing</strong>: insert an <strong>Inverter (<code>INV</code>) before <code>D</code></strong> AND an <strong>Inverter (<code>INV</code>) after <code>Q</code></strong>!
+              </p>
+              <svg viewBox="0 0 420 106" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Base-frozen ECO converting reset flop to set flop with two inverters">
+                <text x="12" y="42" fill="#38bdf8" font-size="9" font-weight="700">D_in</text>
+                <line x1="40" y1="38" x2="72" y2="38" stroke="#38bdf8" stroke-width="1.6"/>
+                <path d="M 72 24 L 72 52 L 106 38 Z" fill="#111b2e" stroke="#f59e0b" stroke-width="1.6"/>
+                <circle cx="111" cy="38" r="4" fill="#111b2e" stroke="#f59e0b" stroke-width="1.5"/>
+                <line x1="115" y1="38" x2="152" y2="38" stroke="#f59e0b" stroke-width="1.6"/>
+                <rect x="152" y="18" width="96" height="58" rx="7" fill="#111b2e" stroke="#a78bfa" stroke-width="1.8"/>
+                <text x="200" y="42" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">DFF (RST)</text>
+                <text x="200" y="58" fill="#c4b5fd" font-size="7.5" text-anchor="middle">rst &rarr; Q_int=0</text>
+                <line x1="248" y1="38" x2="286" y2="38" stroke="#4ade80" stroke-width="1.6"/>
+                <path d="M 286 24 L 286 52 L 320 38 Z" fill="#111b2e" stroke="#f59e0b" stroke-width="1.6"/>
+                <circle cx="325" cy="38" r="4" fill="#111b2e" stroke="#f59e0b" stroke-width="1.5"/>
+                <line x1="329" y1="38" x2="365" y2="38" stroke="#4ade80" stroke-width="1.8"/>
+                <text x="372" y="42" fill="#4ade80" font-size="9" font-weight="700">Q_out</text>
+                <text x="210" y="96" fill="#86efac" font-size="8" text-anchor="middle">On Reset: Q_int=0 &rarr; Q_out=1 (SET!) | Normal: ~(~D) = D</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-fmax-calc">
+              <span class="tier-badge tier-2">STA &bull; Max Frequency Calculation</span>
+              <h3>Calculate Max Frequency (<code>F_max</code>) for the 2-Flop + 2-Buffer Clock Path</h3>
+              <p>
+                Given: Launch <code>T_c2q = 4 ns</code>, Combo <code>T_comb = 4 ns</code>, Capture <code>T_setup = 2 ns</code> (or <code>1 ns</code>), and capture clock passes through two <code>2 ns</code> buffers (<code>T_skew = +4 ns</code> positive skew):
+              </p>
+              <svg viewBox="0 0 420 120" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Max frequency circuit diagram with 4ns launch, 4ns comb, 2ns setup, and two 2ns clock buffers">
+                <rect x="28" y="14" width="66" height="48" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="61" y="34" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">FF1</text>
+                <text x="61" y="49" fill="#38bdf8" font-size="8" text-anchor="middle">Tc2q=4ns</text>
+                <line x1="94" y1="36" x2="146" y2="36" stroke="#38bdf8" stroke-width="1.6"/>
+                <rect x="146" y="16" width="82" height="40" rx="16" fill="#111b2e" stroke="#a78bfa" stroke-width="1.6"/>
+                <text x="187" y="35" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">COMBO</text>
+                <text x="187" y="48" fill="#c4b5fd" font-size="8" text-anchor="middle">4 ns</text>
+                <line x1="228" y1="36" x2="292" y2="36" stroke="#4ade80" stroke-width="1.7"/>
+                <rect x="292" y="14" width="84" height="48" rx="6" fill="#111b2e" stroke="#4ade80" stroke-width="1.6"/>
+                <text x="334" y="34" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">FF2</text>
+                <text x="334" y="49" fill="#86efac" font-size="8" text-anchor="middle">Tsu=2ns (1ns)</text>
+                <line x1="8" y1="88" x2="334" y2="88" stroke="#f59e0b" stroke-width="1.5"/>
+                <line x1="61" y1="88" x2="61" y2="62" stroke="#f59e0b" stroke-width="1.5"/>
+                <polygon points="145,76 173,88 145,100" fill="#111b2e" stroke="#f59e0b" stroke-width="1.5"/>
+                <text x="159" y="112" fill="#fde68a" font-size="7.5" text-anchor="middle">2ns</text>
+                <polygon points="215,76 243,88 215,100" fill="#111b2e" stroke="#f59e0b" stroke-width="1.5"/>
+                <text x="229" y="112" fill="#fde68a" font-size="7.5" text-anchor="middle">2ns</text>
+                <line x1="334" y1="88" x2="334" y2="62" stroke="#f59e0b" stroke-width="1.5"/>
+              </svg>
+              <div class="formula-box">T_min &ge; Tc2q + Tcomb + Tsetup - Tskew
+If Tsetup = 2ns: T_min = 4 + 4 + 2 - 4 = 6 ns  --&gt; F_max = 1 / 6 ns = 166.7 MHz
+If Tsetup = 1ns: T_min = 4 + 4 + 1 - 4 = 5 ns  --&gt; F_max = 1 / 5 ns = 200.0 MHz</div>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-synth-opt">
+              <span class="tier-badge tier-2">Synthesis &bull; Optimization</span>
+              <h3>Synthesis Optimization Techniques &amp; Setup / Hold Fixes</h3>
+              <p><strong>Synthesis Optimizations:</strong> Boolean flattening/structuring, Common Subexpression Sharing (CSE), Constant Propagation &amp; Dead-Code Removal, Register Retiming (balancing combo across flops), Logic Cloning (reducing high fanout), Pin Swapping (late signal near output), Multi-Vt (LVT/RVT/HVT), and ICG Clock Gating.</p>
+              <div class="formula-box">Setup Fixes: Pipeline path, upsize drivers/LVT swap, reduce fanout, useful positive skew.
+Hold Fixes:  Insert delay buffers/HVT swap on fast data path, reduce capture clock skew.</div>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-sdc-types">
+              <span class="tier-badge tier-2">STA &bull; SDC Constraints</span>
+              <h3>What Types of Timing Constraints (SDC) Do You Know?</h3>
+              <div class="formula-box">1) Clocks: create_clock, create_generated_clock, set_clock_uncertainty, set_clock_latency
+2) I/O:    set_input_delay, set_output_delay, set_driving_cell, set_load
+3) Exceptions: set_false_path, set_multicycle_path, set_max_delay / set_min_delay, set_clock_groups
+4) DRCs:   set_max_transition, set_max_capacitance, set_max_fanout</div>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-delay-types">
+              <span class="tier-badge tier-2">Timing &amp; Verilog &bull; Delays</span>
+              <h3>Different Delay Types: Propagation, Contamination, Inertial, Intra &amp; Inter-Assignment</h3>
+              <table class="mini-table" style="text-align:left;">
+                <thead><tr><th>Delay Name</th><th>Meaning &amp; Example</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Propagation (<code>t_pd</code>)</strong></td><td>Max time from input change until output settles to final value</td></tr>
+                  <tr><td><strong>Contamination (<code>t_cd</code>)</strong></td><td>Minimum time after input changes before output starts changing (used for Hold!)</td></tr>
+                  <tr><td><strong>Inertial Delay</strong></td><td>Gate ignores input pulses narrower than its propagation delay (default Verilog continuous <code>assign #5 y = a;</code>)</td></tr>
+                  <tr><td><strong>Inter-Assignment</strong></td><td><code>#5 y = a;</code> &mdash; waits 5 units before sampling <code>a</code> or updating <code>y</code></td></tr>
+                  <tr><td><strong>Intra-Assignment</strong></td><td><code>y = #5 a;</code> &mdash; samples <code>a</code> at <code>t=0</code>, updates <code>y</code> after 5 units (models transport delay)</td></tr>
+                </tbody>
+              </table>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-lec">
+              <span class="tier-badge tier-2">Formal &bull; LEC Core</span>
+              <h3>Explain Logic Equivalence Checking (LEC), Key Points &amp; Compare Points</h3>
+              <p>
+                <strong>LEC</strong> (Conformal / Formality) formally proves <strong>100% vectorless Boolean equivalence</strong> between Golden (RTL) and Revised (Gate/P&amp;R netlist) across every logic cone after flattening, mapping, and structural comparison.
+              </p>
+              <div class="formula-box">Key Points:     PI, PO, DFF, DLAT, Blackboxes (BBOX), Cut-gates (structural anchors)
+Compare Points: Output-cone endpoints: PO, DFF.D, DLAT.D, BBOX.in (PI is Key, NOT Compare!)</div>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-lec-debug">
+              <span class="tier-badge tier-2">Formal &bull; Debug &amp; Clock Persistence</span>
+              <h3>Clock Persistence &amp; How to Debug 1000 Unmapped Points in LEC</h3>
+              <p>
+                <strong>Clock Persistence:</strong> Preserving clock-gating/clock-pin trees across flattening/merging (e.g., <code>flatten model -gated_clock</code> / latch transparency) so formal tools keep clock-gated flip-flops mapped cleanly rather than dissolving ICG cones.
+              </p>
+              <div class="formula-box">Debugging 1000 Unmapped Points:
+1) Check Naming Rules (bus _%d_ vs [%d], hierarchical separator, generated flop names).
+2) Apply missing Scan/DFT &amp; Mode constraints (set pin constraints scan_en=0, test_mode=0).
+3) Verify Blackboxes &amp; .lib files (missing SRAM/PLL libs unmap surrounding cones).
+4) Enable datapath / sequential merge / clock-gating flatten options &amp; check constant-0 pruned regs.</div>
+            </article>
+          </div>
+        </div>
+
+        <div class="iq-category-block" data-iq-section="cdc_fifo" style="margin-top:2rem;">
+          <div class="section-head" style="margin-bottom:1rem;">
+            <h2>5. Technical — CDC, Metastability &amp; Asynchronous FIFO</h2>
+            <p>Metastability physics, pointer synchronization, Empty/Full generation, Fall-Through (FWFT) FIFOs, and waveform timing.</p>
+          </div>
+          <div class="grid-2">
+            <article class="card" data-tier="cdc_fifo" id="iq-meta">
+              <span class="tier-badge tier-3">CDC &bull; Metastability</span>
+              <h3>Q21. What is metastability and how does a 2-FF synchronizer help?</h3>
+              <p>
+                When an asynchronous signal transitions inside a flip-flop's setup/hold aperture, the cross-coupled inverter node enters an unstable mid-supply voltage and takes an unbounded time to resolve cleanly to <code>0</code> or <code>1</code>. Giving <code>FF1</code> one full destination period via a <strong>2-FF synchronizer</strong> raises Mean Time Between Failures (<code>MTBF</code>) exponentially.
+              </p>
+              <svg viewBox="0 0 420 110" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Metastability hover waveform and MTBF resolution">
+                <text x="12" y="24" fill="#38bdf8" font-size="8.8" font-weight="700">CLK</text>
+                <path d="M 62 28 L 62 12 L 150 12 L 150 28 L 240 28 L 240 12 L 330 12 L 330 28 L 395 28" fill="none" stroke="#38bdf8" stroke-width="1.6"/>
+                <rect x="46" y="34" width="32" height="22" fill="rgba(248,113,113,0.22)" stroke="#f87171" stroke-dasharray="3 2"/>
+                <text x="62" y="48" fill="#fca5a5" font-size="7" text-anchor="middle">Tsu/Th</text>
+                <text x="12" y="50" fill="#fde68a" font-size="8.5" font-weight="700">D_in</text>
+                <path d="M 10 58 L 58 58 L 66 38 L 395 38" fill="none" stroke="#f59e0b" stroke-width="1.7"/>
+                <text x="12" y="88" fill="#fca5a5" font-size="8.5" font-weight="700">FF1.Q</text>
+                <path d="M 10 96 L 64 96 C 84 62, 110 86, 134 74 L 152 74 L 395 74" fill="none" stroke="#f87171" stroke-width="1.9"/>
+                <text x="108" y="106" fill="#fca5a5" font-size="7.8" text-anchor="middle">Metastable hover resolves before FF2 edge!</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo">
+              <span class="tier-badge tier-3">CDC &bull; Gray Code</span>
+              <h3>Q22. Why do Async FIFOs use Gray-coded pointers?</h3>
+              <p>
+                Binary increment <code>0111 &rarr; 1000</code> changes 4 bits at once. <strong>Gray code</strong> (<code>gray = bin ^ (bin &gt;&gt; 1)</code>) changes only 1 bit per increment, ensuring synchronized pointers can never jump to corrupted non-adjacent addresses.
+              </p>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-async-fifo">
+              <span class="tier-badge tier-3">Async FIFO &bull; Architecture</span>
+              <h3>Q23. How Asynchronous FIFO works &amp; components used</h3>
+              <p>
+                Buffers streaming data words between independent <code>wclk</code> and <code>rclk</code> domains using dual-port SRAM and two 2-FF Gray pointer synchronizers:
+              </p>
+              <svg viewBox="0 0 420 155" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Asynchronous FIFO architecture diagram">
+                <rect x="8" y="14" width="134" height="128" rx="8" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-dasharray="3 3"/>
+                <text x="75" y="29" fill="#38bdf8" font-size="9" text-anchor="middle" font-weight="700">WRITE DOMAIN (wclk)</text>
+                <rect x="20" y="38" width="110" height="24" rx="5" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="75" y="54" fill="#e2e8f0" font-size="8.2" text-anchor="middle">wptr_bin + Bin2Gray</text>
+                <rect x="20" y="72" width="110" height="24" rx="5" fill="#111b2e" stroke="#f59e0b"/>
+                <text x="75" y="88" fill="#fde68a" font-size="8.2" text-anchor="middle">FULL Gen &rarr; full</text>
+                <rect x="20" y="106" width="110" height="24" rx="5" fill="#111b2e" stroke="#4ade80"/>
+                <text x="75" y="122" fill="#86efac" font-size="8.2" text-anchor="middle">2-FF Sync (rptr_g)</text>
+                <rect x="156" y="22" width="108" height="44" rx="7" fill="#111b2e" stroke="#a78bfa" stroke-width="1.6"/>
+                <text x="210" y="42" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">DUAL-PORT SRAM</text>
+                <text x="210" y="56" fill="#c4b5fd" font-size="7.8" text-anchor="middle">wdata[W-1:0] / rdata</text>
+                <line x1="130" y1="48" x2="156" y2="48" stroke="#38bdf8" stroke-width="1.6"/>
+                <line x1="264" y1="48" x2="290" y2="48" stroke="#4ade80" stroke-width="1.6"/>
+                <path d="M 130 56 L 150 56 L 150 118 L 290 118" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="3 2"/>
+                <path d="M 290 56 L 272 56 L 272 118 L 130 118" fill="none" stroke="#4ade80" stroke-width="1.4" stroke-dasharray="3 2"/>
+                <rect x="278" y="14" width="134" height="128" rx="8" fill="rgba(74,222,128,0.06)" stroke="#4ade80" stroke-dasharray="3 3"/>
+                <text x="345" y="29" fill="#4ade80" font-size="9" text-anchor="middle" font-weight="700">READ DOMAIN (rclk)</text>
+                <rect x="290" y="38" width="110" height="24" rx="5" fill="#111b2e" stroke="#4ade80"/>
+                <text x="345" y="54" fill="#e2e8f0" font-size="8.2" text-anchor="middle">rptr_bin + Bin2Gray</text>
+                <rect x="290" y="72" width="110" height="24" rx="5" fill="#111b2e" stroke="#f59e0b"/>
+                <text x="345" y="88" fill="#fde68a" font-size="8.2" text-anchor="middle">EMPTY Gen &rarr; empty</text>
+                <rect x="290" y="106" width="110" height="24" rx="5" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="345" y="122" fill="#86efac" font-size="8.2" text-anchor="middle">2-FF Sync (wptr_g)</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-full-empty">
+              <span class="tier-badge tier-3">Async FIFO &bull; Pointers</span>
+              <h3>Q24. How are Empty &amp; Full conditions generated?</h3>
+              <p>Add an extra wrap MSB bit (pointer width <code>[N:0]</code> for depth <code>2^N</code>; bits <code>[N-1:0]</code> index RAM):</p>
+              <svg viewBox="0 0 420 92" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Pointer wrap bit diagram">
+                <rect x="14" y="12" width="46" height="28" rx="5" fill="rgba(245,158,11,0.16)" stroke="#f59e0b"/>
+                <text x="37" y="30" fill="#fde68a" font-size="9" text-anchor="middle" font-weight="700">MSB[N]</text>
+                <rect x="64" y="12" width="128" height="28" rx="5" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="128" y="30" fill="#38bdf8" font-size="9" text-anchor="middle" font-weight="700">RAM Addr [N-1 : 0]</text>
+                <text x="210" y="30" fill="#94a3b8" font-size="8.8">Empty: ALL bits equal (w == r)</text>
+                <rect x="14" y="50" width="90" height="28" rx="5" fill="rgba(248,113,113,0.16)" stroke="#f87171"/>
+                <text x="59" y="68" fill="#fca5a5" font-size="8.5" text-anchor="middle" font-weight="700">~MSB[N : N-1]</text>
+                <rect x="108" y="50" width="84" height="28" rx="5" fill="#111b2e" stroke="#4ade80"/>
+                <text x="150" y="68" fill="#86efac" font-size="8.5" text-anchor="middle" font-weight="700">[N-2 : 0]</text>
+                <text x="210" y="68" fill="#94a3b8" font-size="8.5">Full (Gray): top 2 MSBs inverted</text>
+              </svg>
+              <div class="formula-box">EMPTY: (rgray_next == wq2_rptr)
+FULL:  (wgray_next == {~rq2_wptr[N:N-1], rq2_wptr[N-2:0]})</div>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-bin2gray">
+              <span class="tier-badge tier-3">Async FIFO &bull; Converters</span>
+              <h3>Q25. Why Binary-to-Gray converters are required for passed pointers?</h3>
+              <p>Prevent multi-bit skew corruption across clock domains—only 1 bit toggles per pointer advance:</p>
+              <svg viewBox="0 0 400 84" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Binary to Gray XOR diagram">
+                <text x="18" y="24" fill="#38bdf8" font-size="9.5" font-weight="700">bin[3:0]</text>
+                <line x1="72" y1="20" x2="290" y2="20" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="300" y="24" fill="#4ade80" font-size="9.5" font-weight="700">gray[3] = bin[3]</text>
+                <path d="M 110 20 L 110 54 L 175 54" fill="none" stroke="#a78bfa" stroke-width="1.6"/>
+                <text x="18" y="58" fill="#38bdf8" font-size="9.5" font-weight="700">bin[i]</text>
+                <line x1="72" y1="54" x2="175" y2="54" stroke="#38bdf8" stroke-width="1.6"/>
+                <rect x="175" y="38" width="54" height="32" rx="6" fill="#111b2e" stroke="#a78bfa" stroke-width="1.6"/>
+                <text x="202" y="58" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">XOR</text>
+                <line x1="229" y1="54" x2="290" y2="54" stroke="#4ade80" stroke-width="1.8"/>
+                <text x="300" y="58" fill="#4ade80" font-size="9.5" font-weight="700">gray[i] = b[i]^b[i+1]</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-fwft">
+              <span class="tier-badge tier-3">Fall-Through FIFO &bull; Read Zero</span>
+              <h3>Q26. What is Fall-Through FIFO &amp; how is first data sent before read pointer advances?</h3>
+              <p>
+                In a <strong>First-Word Fall-Through (FWFT) FIFO</strong>, word #0 is presented onto <code>dout</code> <strong>immediately when <code>!empty</code></strong> without waiting for a <code>rd_en</code> pulse:
+              </p>
+              <div class="formula-box">1) Combinational RAM Read: assign dout = mem[rptr_bin[N-1:0]]; drives entry #0 straight out at rptr=0.
+2) Or Pre-fetch Skid Register: an internal control stage auto-fetches from SRAM into dout as soon as !empty.
+When rd_en pulses, consumer captures word #0 immediately and rptr steps directly to word #1!</div>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-pulse-100-10">
+              <span class="tier-badge tier-3">CDC &bull; 100 MHz &rarr; 10 MHz Pulse</span>
+              <h3>Pulse Synchronizer: Crossing from <code>100 MHz (ClkA)</code> to <code>10 MHz (ClkB)</code></h3>
+              <p>
+                A 100 MHz pulse is <code>10 ns</code> wide—too narrow for a 10 MHz destination clock (<code>100 ns</code> period) using a plain 2-FF sync! Use a <strong>Toggle + 2-FF + Edge-Detect Pulse Synchronizer</strong> (provided source pulses arrive at least <code>&ge; 2 &times; T_ClkB</code> apart), OR a <strong>Req/Ack Handshake</strong> if rapid bursts occur:
+              </p>
+              <svg viewBox="0 0 420 105" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="100MHz to 10MHz Toggle Pulse Synchronizer">
+                <rect x="12" y="28" width="76" height="40" rx="6" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="50" y="47" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">TOG FF</text>
+                <text x="50" y="60" fill="#38bdf8" font-size="7.2" text-anchor="middle">100 MHz</text>
+                <line x1="88" y1="48" x2="122" y2="48" stroke="#38bdf8" stroke-width="1.6"/>
+                <rect x="122" y="28" width="106" height="40" rx="6" fill="#111b2e" stroke="#4ade80"/>
+                <text x="175" y="47" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">FF1 &rarr; FF2 &rarr; FF3</text>
+                <text x="175" y="60" fill="#86efac" font-size="7.2" text-anchor="middle">10 MHz domain</text>
+                <line x1="228" y1="48" x2="262" y2="48" stroke="#a78bfa" stroke-width="1.6"/>
+                <rect x="262" y="28" width="60" height="40" rx="6" fill="#111b2e" stroke="#a78bfa"/>
+                <text x="292" y="52" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">XOR</text>
+                <line x1="322" y1="48" x2="352" y2="48" stroke="#4ade80" stroke-width="1.8"/>
+                <text x="382" y="52" fill="#86efac" font-size="8.5" text-anchor="middle" font-weight="700">pulse_b</text>
+                <text x="210" y="92" fill="#fde68a" font-size="7.8" text-anchor="middle">10x clock gap rule: min pulse spacing &ge; 200 ns (or use Req/Ack)</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-b2b-pulse">
+              <span class="tier-badge tier-3">CDC &bull; Back-to-Back 300 &rarr; 100 MHz</span>
+              <h3>How to Send Back-to-Back Pulses (<code>300 &rarr; 100 MHz</code>) Without Waiting for Ack?</h3>
+              <p>
+                A toggle synchronizer misses pulses closer than <code>2 &times; T_dst</code>. For back-to-back <code>300 MHz</code> pulses into <code>100 MHz</code> without ack wait states, use a <strong>Gray Event-Count Synchronizer</strong> (or shallow Async FIFO):
+              </p>
+              <div class="formula-box">1) In 300 MHz: increment binary counter src_cnt on EVERY pulse_in &rarr; convert to Gray src_gray.
+2) Sync src_gray across 2-FF into 100 MHz &rarr; convert back to binary dst_cnt.
+3) Difference delta = dst_cnt - prev_dst_cnt tells 100 MHz domain how many pulses arrived!</div>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-non2n-fifo">
+              <span class="tier-badge tier-3">Async FIFO &bull; Non-Power-of-2 Depth</span>
+              <h3>Why Is FIFO Depth Usually <code>2^N</code> &amp; How to Achieve Depth = <code>33</code>?</h3>
+              <p>
+                Gray code wraps from max count (<code>1000</code>) back to <code>0000</code> with a <strong>1-bit change</strong> ONLY when depth is an even power of 2 (<code>2^N</code>). Wrapping at arbitrary <code>32 &rarr; 0</code> flips multiple Gray bits, risking CDC skew corruption!
+              </p>
+              <div class="formula-box">How to build non-2^N Async Depth (e.g., Depth = 33 -> nearest even/next 2^6 = 64):
+&bull; Use balanced Offset-Gray Pointer: start pointer at offset = (64 - 34)/2 = 15 (even depth 34) or use a Synchronous Non-2^N Wrapper FIFO (e.g., 31-entry sync + 2-entry shallow 2^1 async FIFO) since true Gray wrap strictly requires even depth (2*k)! For Sync FIFO, simply wrap binary ptr at (ptr == 32 ? 0 : ptr + 1).</div>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-rst-hi-sync">
+              <span class="tier-badge tier-3">Reset Sync &bull; Active-High AASD</span>
+              <h3>What Are Global Resets &amp; How to Synchronize Active-High Asynchronous Reset?</h3>
+              <p>
+                <strong>Global Resets</strong> initialize chip-wide power-on state (POR/PMU reset). Use an <strong>Async-Assert / Sync-Deassert (AASD)</strong> Active-High Reset Synchronizer (with `PRE` / `FDPE` preset) so reset activates instantly on `posedge async_rst` and releases cleanly aligned to `posedge clk`:
+              </p>
+              <svg viewBox="0 0 400 84" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Active-high asynchronous reset synchronizer circuit">
+                <text x="14" y="34" fill="#38bdf8" font-size="9" font-weight="700">1'b0</text>
+                <line x1="42" y1="30" x2="90" y2="30" stroke="#38bdf8" stroke-width="1.6"/>
+                <rect x="90" y="14" width="84" height="44" rx="6" fill="#111b2e" stroke="#4ade80"/>
+                <text x="132" y="34" fill="#e2e8f0" font-size="8.8" text-anchor="middle" font-weight="700">FF1 (PRE)</text>
+                <text x="132" y="48" fill="#86efac" font-size="7.2" text-anchor="middle">rst=1 &rarr; Q=1</text>
+                <line x1="174" y1="30" x2="218" y2="30" stroke="#4ade80" stroke-width="1.6"/>
+                <rect x="218" y="14" width="84" height="44" rx="6" fill="#111b2e" stroke="#4ade80"/>
+                <text x="260" y="34" fill="#e2e8f0" font-size="8.8" text-anchor="middle" font-weight="700">FF2 (PRE)</text>
+                <text x="260" y="48" fill="#86efac" font-size="7.2" text-anchor="middle">rst=1 &rarr; Q=1</text>
+                <line x1="302" y1="30" x2="342" y2="30" stroke="#f59e0b" stroke-width="1.8"/>
+                <text x="370" y="34" fill="#fde68a" font-size="8.8" text-anchor="middle" font-weight="700">rst_sync</text>
+                <text x="200" y="75" fill="#c4b5fd" font-size="7.8" text-anchor="middle">always @(posedge clk or posedge arst) if (arst) rs&lt;=2'b11; else rs&lt;={rs[0],1'b0};</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-conv-reconv">
+              <span class="tier-badge tier-3">Topologies &bull; CDC &amp; Timing</span>
+              <h3>Consolidation, Convergence, Divergence &amp; Reconvergence</h3>
+              <p>Key signal-topology terms across CDC and STA timing paths:</p>
+              <svg viewBox="0 0 430 100" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Convergence, divergence, and reconvergence signal topologies">
+                <rect x="8" y="10" width="128" height="78" rx="6" fill="#0f172a" stroke="#38bdf8"/>
+                <text x="72" y="26" fill="#38bdf8" font-size="8.2" text-anchor="middle" font-weight="700">Convergence</text>
+                <line x1="20" y1="42" x2="62" y2="54" stroke="#94a3b8" stroke-width="1.4"/>
+                <line x1="20" y1="68" x2="62" y2="56" stroke="#94a3b8" stroke-width="1.4"/>
+                <circle cx="72" cy="55" r="10" fill="#111b2e" stroke="#38bdf8"/>
+                <line x1="82" y1="55" x2="122" y2="55" stroke="#38bdf8" stroke-width="1.5"/>
+
+                <rect x="150" y="10" width="128" height="78" rx="6" fill="#0f172a" stroke="#f59e0b"/>
+                <text x="214" y="26" fill="#fde68a" font-size="8.2" text-anchor="middle" font-weight="700">Divergence</text>
+                <line x1="162" y1="55" x2="202" y2="55" stroke="#f59e0b" stroke-width="1.5"/>
+                <line x1="202" y1="55" x2="262" y2="40" stroke="#94a3b8" stroke-width="1.4"/>
+                <line x1="202" y1="55" x2="262" y2="70" stroke="#94a3b8" stroke-width="1.4"/>
+
+                <rect x="292" y="10" width="130" height="78" rx="6" fill="#0f172a" stroke="#f87171"/>
+                <text x="357" y="26" fill="#fca5a5" font-size="8.2" text-anchor="middle" font-weight="700">Reconvergence</text>
+                <path d="M 304 55 L 332 40 L 372 40 L 392 55" fill="none" stroke="#f87171" stroke-width="1.4"/>
+                <path d="M 304 55 L 332 70 L 372 70 L 392 55" fill="none" stroke="#f87171" stroke-width="1.4"/>
+                <line x1="392" y1="55" x2="414" y2="55" stroke="#f87171" stroke-width="1.5"/>
+              </svg>
+              <p style="font-size:0.83rem;color:var(--muted);"><strong>Consolidation / Convergence:</strong> Separate buses/paths merge into one node. <strong>Divergence (Deconvergence):</strong> One driver splits into multiple branches. <strong>Reconvergence:</strong> One source splits and later recombines (risking glitch/CDC skew &amp; CRPR pessimism in STA).</p>
+            </article>
+
+            <article class="card" data-tier="cdc_fifo" id="iq-fifo-timing">
+              <span class="tier-badge tier-3">Timing Diagrams &bull; FIFO Read</span>
+              <h3>Q27. Timing Diagrams: Standard FIFO vs. Fall-Through (FWFT) FIFO</h3>
+              <svg viewBox="0 0 430 165" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Standard vs FWFT FIFO timing diagram">
+                <text x="10" y="20" fill="#94a3b8" font-size="9" font-weight="700">CLK</text>
+                <path d="M 85 24 L 85 10 L 115 10 L 115 24 L 145 24 L 145 10 L 175 10 L 175 24 L 205 24 L 205 10 L 235 10 L 235 24 L 265 24 L 265 10 L 295 10 L 295 24 L 325 24 L 325 10 L 355 10 L 355 24 L 395 24" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="10" y="48" fill="#fca5a5" font-size="9" font-weight="700">empty</text>
+                <path d="M 85 36 L 145 36 L 145 50 L 325 50 L 325 36 L 395 36" fill="none" stroke="#f87171" stroke-width="1.6"/>
+                <text x="10" y="74" fill="#fde68a" font-size="9" font-weight="700">rd_en</text>
+                <path d="M 85 76 L 205 76 L 205 62 L 325 62 L 325 76 L 395 76" fill="none" stroke="#f59e0b" stroke-width="1.7"/>
+                <text x="10" y="106" fill="#94a3b8" font-size="8.5" font-weight="700">Std dout</text>
+                <rect x="85" y="92" width="180" height="20" rx="3" fill="#0f172a" stroke="#475569"/>
+                <text x="175" y="106" fill="#64748b" font-size="8.2" text-anchor="middle">idle / old (1-cycle latency)</text>
+                <rect x="265" y="92" width="60" height="20" rx="3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/>
+                <text x="295" y="106" fill="#38bdf8" font-size="8.8" text-anchor="middle" font-weight="700">D0</text>
+                <rect x="325" y="92" width="70" height="20" rx="3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/>
+                <text x="360" y="106" fill="#38bdf8" font-size="8.8" text-anchor="middle" font-weight="700">D1</text>
+                <text x="10" y="142" fill="#86efac" font-size="8.5" font-weight="700">FWFT dout</text>
+                <rect x="85" y="128" width="60" height="20" rx="3" fill="#0f172a" stroke="#475569"/>
+                <text x="115" y="142" fill="#64748b" font-size="8" text-anchor="middle">empty</text>
+                <rect x="145" y="128" width="120" height="20" rx="3" fill="rgba(74,222,128,0.18)" stroke="#4ade80"/>
+                <text x="205" y="142" fill="#86efac" font-size="8.8" text-anchor="middle" font-weight="700">D0 Ready IMMEDIATELY!</text>
+                <rect x="265" y="128" width="60" height="20" rx="3" fill="rgba(74,222,128,0.18)" stroke="#4ade80"/>
+                <text x="295" y="142" fill="#86efac" font-size="8.8" text-anchor="middle" font-weight="700">D1</text>
+                <rect x="325" y="128" width="70" height="20" rx="3" fill="rgba(74,222,128,0.18)" stroke="#4ade80"/>
+                <text x="360" y="142" fill="#86efac" font-size="8.8" text-anchor="middle" font-weight="700">D2</text>
+              </svg>
+            </article>
+          </div>
+        </div>
+
+        <div class="iq-category-block" data-iq-section="amba_ip" style="margin-top:2rem;">
+          <div class="section-head" style="margin-bottom:1rem;">
+            <h2>6. Technical — IP Architecture &amp; AMBA Bus Protocols</h2>
+            <p>Controller + Datapath (FSMD) partitioning, AHB master transfer initiation, and pipelined HREADY slave signaling.</p>
+          </div>
+          <div class="grid-2">
+            <article class="card" data-tier="amba_ip" id="iq-ip-arch">
+              <span class="tier-badge tier-3">IP Architecture &bull; FSMD</span>
+              <h3>Q28. How Do You Architect an IP &amp; Does It Have an FSM?</h3>
+              <p>Split every complex IP into a <strong>CSR Register Bank</strong>, a <strong>Control FSM</strong> (protocol sequencing), and a <strong>Datapath</strong> (FIFOs, shift registers, counters):</p>
+              <svg viewBox="0 0 420 112" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="FSMD IP Architecture diagram">
+                <rect x="14" y="16" width="110" height="78" rx="7" fill="#111b2e" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="69" y="42" fill="#e2e8f0" font-size="8.8" text-anchor="middle" font-weight="700">REGFILE / BUS</text>
+                <text x="69" y="58" fill="#94a3b8" font-size="7.5" text-anchor="middle">CSR Config + Ctrl</text>
+                <line x1="124" y1="38" x2="162" y2="38" stroke="#f59e0b" stroke-width="1.6"/>
+                <rect x="162" y="14" width="116" height="44" rx="7" fill="#111b2e" stroke="#f59e0b" stroke-width="1.7"/>
+                <text x="220" y="34" fill="#fde68a" font-size="9" text-anchor="middle" font-weight="700">CONTROL FSM</text>
+                <text x="220" y="48" fill="#94a3b8" font-size="7.4" text-anchor="middle">IDLE &rarr; ACTIVE &rarr; DONE</text>
+                <line x1="220" y1="58" x2="220" y2="74" stroke="#f59e0b" stroke-width="1.5"/>
+                <rect x="162" y="74" width="242" height="30" rx="6" fill="#111b2e" stroke="#4ade80" stroke-width="1.6"/>
+                <text x="283" y="93" fill="#86efac" font-size="8.5" text-anchor="middle" font-weight="700">DATAPATH (Shift Reg / Counters / FIFO / ALU)</text>
+                <line x1="124" y1="88" x2="162" y2="88" stroke="#38bdf8" stroke-width="1.6"/>
+                <rect x="304" y="14" width="100" height="44" rx="7" fill="#111b2e" stroke="#a78bfa" stroke-width="1.5"/>
+                <text x="354" y="40" fill="#c4b5fd" font-size="8.5" text-anchor="middle" font-weight="700">I/O PHY &amp; IRQ</text>
+                <line x1="278" y1="36" x2="304" y2="36" stroke="#a78bfa" stroke-width="1.5"/>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="amba_ip" id="iq-ahb-master">
+              <span class="tier-badge tier-3">AMBA AHB &bull; Master</span>
+              <h3>Q29. When Does an AHB Master Initiate a Transaction?</h3>
+              <p>
+                Once <code>HRESETn == 1</code> and the prior transfer finishes (<code>HREADY == 1</code>), the Master drives <strong><code>HTRANS = 2'b10 (NONSEQ)</code></strong> with <code>HADDR</code>, <code>HWRITE</code>, and <code>HSIZE</code> during the Address Phase, followed by the Data Phase next cycle:
+              </p>
+              <svg viewBox="0 0 420 96" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="AHB pipelined address and data phase diagram">
+                <text x="10" y="24" fill="#94a3b8" font-size="8.8" font-weight="700">HCLK</text>
+                <path d="M 80 28 L 80 12 L 130 12 L 130 28 L 180 28 L 180 12 L 230 12 L 230 28 L 280 28 L 280 12 L 330 12 L 330 28 L 395 28" fill="none" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="10" y="54" fill="#fde68a" font-size="8.5" font-weight="700">HTRANS/ADDR</text>
+                <rect x="80" y="40" width="100" height="20" rx="4" fill="rgba(245,158,11,0.16)" stroke="#f59e0b"/>
+                <text x="130" y="54" fill="#fde68a" font-size="8.2" text-anchor="middle" font-weight="700">NONSEQ (Addr A0)</text>
+                <rect x="180" y="40" width="100" height="20" rx="4" fill="rgba(56,189,248,0.14)" stroke="#38bdf8"/>
+                <text x="230" y="54" fill="#38bdf8" font-size="8.2" text-anchor="middle">SEQ / IDLE (Addr A1)</text>
+                <text x="10" y="82" fill="#86efac" font-size="8.5" font-weight="700">HWDATA/HRDATA</text>
+                <rect x="180" y="68" width="100" height="20" rx="4" fill="rgba(74,222,128,0.16)" stroke="#4ade80"/>
+                <text x="230" y="82" fill="#86efac" font-size="8.2" text-anchor="middle" font-weight="700">Data Phase (A0)</text>
+                <rect x="280" y="68" width="100" height="20" rx="4" fill="rgba(74,222,128,0.16)" stroke="#4ade80"/>
+                <text x="330" y="82" fill="#86efac" font-size="8.2" text-anchor="middle" font-weight="700">Data Phase (A1)</text>
+              </svg>
+            </article>
+
+            <article class="card" data-tier="amba_ip" id="iq-ahb-hready">
+              <span class="tier-badge tier-3">AMBA AHB &bull; HREADY</span>
+              <h3>Q30. Why Does <code>HREADY</code> Act as an Input to Every AHB Slave?</h3>
+              <p>
+                Because AHB overlaps Slave A's <em>data phase</em> with Slave B's <em>next address phase</em>! Each slave drives <code>HREADYOUT</code> (muxed to global <code>HREADY</code>), and <strong>every slave monitors global <code>HREADY</code> as an input</strong> so Slave B holds off sampling <code>HSEL_B &amp; HTRANS</code> until <code>HREADY == 1</code> confirms Slave A finished any wait states:
+              </p>
+              <svg viewBox="0 0 420 118" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="AHB HREADY feedback diagram">
+                <rect x="18" y="16" width="94" height="36" rx="6" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="65" y="38" fill="#e2e8f0" font-size="8.8" text-anchor="middle" font-weight="700">SLAVE A</text>
+                <rect x="18" y="66" width="94" height="36" rx="6" fill="#111b2e" stroke="#4ade80"/>
+                <text x="65" y="88" fill="#e2e8f0" font-size="8.8" text-anchor="middle" font-weight="700">SLAVE B</text>
+                <line x1="112" y1="34" x2="176" y2="48" stroke="#38bdf8" stroke-width="1.5"/>
+                <line x1="112" y1="84" x2="176" y2="66" stroke="#4ade80" stroke-width="1.5"/>
+                <text x="144" y="27" fill="#38bdf8" font-size="7.2" text-anchor="middle">HREADYOUT_A</text>
+                <text x="144" y="96" fill="#4ade80" font-size="7.2" text-anchor="middle">HREADYOUT_B</text>
+                <polygon points="176,34 226,44 226,72 176,82" fill="#111b2e" stroke="#f59e0b" stroke-width="1.8"/>
+                <text x="201" y="62" fill="#fde68a" font-size="8.5" text-anchor="middle" font-weight="700">MUX</text>
+                <line x1="226" y1="58" x2="395" y2="58" stroke="#f59e0b" stroke-width="2"/>
+                <text x="330" y="50" fill="#fde68a" font-size="8.5" text-anchor="middle" font-weight="700">Global HREADY</text>
+                <path d="M 272 58 L 272 108 L 65 108 L 65 102" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 2"/>
+                <path d="M 65 66 L 65 52" fill="none" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 2"/>
+                <text x="285" y="104" fill="#fde68a" font-size="7.5">Input HREADY stalls Slave B addr capture until 1</text>
+              </svg>
+            </article>
+          </div>
+        </div>
+
+        <div class="iq-category-block" data-iq-section="scripting" style="margin-top:2rem;">
+          <div class="section-head" style="margin-bottom:1rem;">
+            <h2>7. Technical — EDA Scripting (Perl, gvim &amp; Shell Filters)</h2>
+            <p>Practical regex and text-processing tasks for parsing synthesis logs, timing reports, and CSV netlists.</p>
+          </div>
+          <div class="grid-2">
+            <article class="card" data-tier="scripting" id="iq-perl-commas">
+              <span class="tier-badge tier-1">Perl &bull; Text Parsing</span>
+              <h3>Q31. Print Only Lines Having Exactly 5 Commas (Perl Script &amp; One-Liner)</h3>
+              <p>Use Perl's transliteration operator <code>tr/,//</code> which counts comma characters on each line in O(N) time without allocating arrays:</p>
+              <div class="formula-box">#!/usr/bin/perl
+use strict; use warnings;
+while (&lt;&gt;) {
+    my $count = tr/,//;      # Counts ',' in current line $_
+    print $_ if $count == 5; # Print only if exactly 5 commas
+}</div>
+              <div class="formula-box"># Quick Perl CLI one-liner:
+perl -ne 'print if tr/,// == 5' input.csv
+
+# Equivalent awk / grep commands:
+awk -F',' 'NF == 6' input.csv
+grep -E '^([^,]*,){5}[^,]*$' input.csv</div>
+            </article>
+
+            <article class="card" data-tier="scripting" id="iq-gvim-commas">
+              <span class="tier-badge tier-1">gvim / Vim &bull; Editor Commands</span>
+              <h3>Q32. Can You Filter or Print Lines With Exactly 5 Commas Inside <code>gvim</code>?</h3>
+              <p>Yes—use <code>:g</code> (global print/match) or <code>:v</code> (inverse delete) in command mode inside <code>gvim</code>:</p>
+              <div class="formula-box">" Print all lines with exactly 5 commas in gvim:
+:g/^\([^,]*,\)\{5\}[^,]*$/p
+
+" Keep ONLY lines with 5 commas (delete all other lines):
+:v/^\([^,]*,\)\{5\}[^,]*$/d
+
+" Easier 'very magic' (\v) syntax inside gvim:
+:v/\v^([^,]*,){5}[^,]*$/d</div>
+            </article>
+
+            <article class="card" data-tier="scripting" id="iq-perl-report">
+              <span class="tier-badge tier-1">EDA Scripting &bull; Log Parsing</span>
+              <h3>Q33. Why Do VLSI Engineers Use Perl / Python &amp; <code>gvim</code> Daily?</h3>
+              <p>
+                Block-level Synthesis, STA, Lint, and DRC generate multi-megabyte ASCII reports. Quick <code>gvim</code> regexes and Perl one-liners extract violating endpoints, count negative slack buckets, and format waiver CSVs in seconds.
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <div class="iq-category-block" data-iq-section="fpga_xilinx" style="margin-top:2rem;">
+          <div class="section-head" style="margin-bottom:1rem;">
+            <h2>8. Technical — FPGA Architecture, Vivado, Xilinx (<code>FDCE</code>/<code>FDRE</code>) &amp; PTP Ethernet</h2>
+            <p>Xilinx FPGA primitives, Vivado Block Design &amp; ILA debugging, CPU subsystem C validation, RCC clock generation, and IEEE 1588 PTP HW timestamping.</p>
+          </div>
+          <div class="grid-2">
+            <article class="card" data-tier="fpga_xilinx" id="iq-fpga-arch">
+              <span class="tier-badge tier-1">FPGA &bull; Architecture &amp; Vivado</span>
+              <h3>Basic Components of an FPGA, Vivado Block Design &amp; Board Debug (ILA / ChipScope)</h3>
+              <p>
+                <strong>Core FPGA Fabric:</strong> Configurable Logic Blocks (<strong><code>CLB</code></strong> = 6-input <strong><code>LUT6</code></strong> + Flip-Flops + Carry Chains + MUXF7), <strong><code>BRAM / URAM</code></strong> memory, <strong><code>DSP48</code></strong> MAC slices, <strong><code>IOB</code></strong> I/O pads, and <strong><code>MMCM / PLL</code> + <code>BUFG</code></strong> clock management tiles.
+              </p>
+              <p style="margin-top:0.5rem;">
+                <strong>Vivado &amp; Debug Flow:</strong> Use <strong>IP Integrator (Block Design)</strong> to stitch Zynq/MicroBlaze PS, AXI Interconnect, Ethernet MAC, DMA, and custom RTL IPs; synthesize/implement/generate bitstream; probe real hardware waveforms on board using <strong>ILA (Integrated Logic Analyzer) / ChipScope</strong> over JTAG to catch bus hangs or CDC glitches live.
+              </p>
+            </article>
+
+            <article class="card" data-tier="fpga_xilinx" id="iq-fdce-fdre">
+              <span class="tier-badge tier-2">Xilinx Primitives &bull; Flops</span>
+              <h3>Xilinx Flip-Flop Macros: Difference Between <code>FDCE</code> and <code>FDRE</code></h3>
+              <table class="mini-table" style="text-align:left;">
+                <thead><tr><th>Primitive</th><th>Reset Type</th><th>Inputs</th><th>FPGA Design Tip</th></tr></thead>
+                <tbody>
+                  <tr><td><strong><code>FDCE</code></strong></td><td>Asynchronous Clear (<code>CLR</code>)</td><td><code>D, C, CE, CLR</code></td><td>Immediate reset without clock; consumes async routing; blocks DSP/BRAM reg packing</td></tr>
+                  <tr><td><strong><code>FDRE</code></strong></td><td>Synchronous Reset (<code>R</code>)</td><td><code>D, C, CE, R</code></td><td><strong>Preferred in Xilinx FPGAs!</strong> Maps cleanly into DSP48/BRAM registers &amp; uses fewer resources</td></tr>
+                </tbody>
+              </table>
+              <p style="margin-top:0.45rem;font-size:0.84rem;color:var(--muted);"><code>FDSE</code> = Sync Set, <code>FDPE</code> = Async Preset. Always add reset synchronizers (<code>AASD</code>) to every IP domain.</p>
+            </article>
+
+            <article class="card" data-tier="fpga_xilinx" id="iq-cpuss-rcc">
+              <span class="tier-badge tier-2">SoC &amp; FPGA &bull; CPUSS &amp; RCC</span>
+              <h3>CPU Subsystem Validation (SDK C Sequences), RCC Clocks &amp; SatCom / Ethernet IPs</h3>
+              <p>
+                <strong>CPUSS Validation &amp; SDK C Tests:</strong> Build Block Design with CPU + AXI Interconnect + DUT IPs + UART/Timer, export <code>.xsa</code> to SDK/Vitis, write baremetal C register read/write &amp; DMA/interrupt sequences, and verify IP state with UART prints + <strong>ILA</strong> triggers.
+              </p>
+              <p style="margin-top:0.5rem;">
+                <strong>Clock Generation (RCC / MMCM):</strong> Input crystal clocks drive PLL VCO multipliers and fractional programmable dividers (Reset &amp; Clock Controller) to derive clean locked domains (e.g., <code>300 MHz</code>, <code>125 MHz GMII</code>, <code>100 MHz</code> AXI) with <code>locked</code> gating reset release.
+              </p>
+            </article>
+
+            <article class="card" data-tier="fpga_xilinx" id="iq-ptp-eth">
+              <span class="tier-badge tier-3">Ethernet &bull; IEEE 1588 PTP</span>
+              <h3>What Is PTP &amp; Hardware Timestamping? (With Ethernet Stack &amp; Offset Formula)</h3>
+              <p>
+                <strong>PTP (Precision Time Protocol, IEEE 1588)</strong> synchronizes distributed clocks across Ethernet down to <strong>sub-microsecond / nanosecond accuracy</strong> by exchanging <code>SYNC (t1/t2)</code> and <code>DELAY_REQ (t3/t4)</code> packets:
+              </p>
+              <svg viewBox="0 0 420 104" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="PTP hardware timestamping diagram at GMII boundary">
+                <rect x="14" y="14" width="110" height="58" rx="6" fill="#111b2e" stroke="#38bdf8"/>
+                <text x="69" y="34" fill="#e2e8f0" font-size="8.8" text-anchor="middle" font-weight="700">CPU / SW Stack</text>
+                <text x="69" y="50" fill="#fca5a5" font-size="7.4" text-anchor="middle">(OS/IRQ jitter = us)</text>
+                <line x1="124" y1="42" x2="164" y2="42" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect x="164" y="14" width="136" height="58" rx="6" fill="#111b2e" stroke="#4ade80" stroke-width="1.8"/>
+                <text x="232" y="34" fill="#86efac" font-size="8.5" text-anchor="middle" font-weight="700">MAC + HW TSU</text>
+                <text x="232" y="50" fill="#e2e8f0" font-size="7.4" text-anchor="middle">Stamps SFD at MII/GMII</text>
+                <line x1="300" y1="42" x2="334" y2="42" stroke="#f59e0b" stroke-width="1.8"/>
+                <rect x="334" y="14" width="74" height="58" rx="6" fill="#111b2e" stroke="#f59e0b"/>
+                <text x="371" y="45" fill="#fde68a" font-size="8.8" text-anchor="middle" font-weight="700">PHY/PCS</text>
+                <text x="210" y="94" fill="#38bdf8" font-size="8" text-anchor="middle">Offset = ((t2 - t1) - (t4 - t3)) / 2  |  Ethernet: MAC + PCS/PMA + SGMII/RGMII PHY</text>
+              </svg>
+              <p style="font-size:0.83rem;color:var(--muted);"><strong>Hardware Timestamping</strong> captures exact arrival/departure time of the Start-of-Frame Delimiter (SFD) right at the <code>MAC / MII / RGMII</code> boundary in hardware—eliminating OS interrupt &amp; DMA queuing jitter (often tested with Xilinx Tri-Mode Ethernet MAC / 1G-2.5G PCS-PMA IPs).</p>
+            </article>
+          </div>
         </div>
       </div>
     </section>

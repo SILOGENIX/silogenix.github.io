@@ -948,6 +948,10 @@ if (iqCards.length) {
       const textMatch = !query || card.textContent.toLowerCase().includes(query);
       card.classList.toggle("hidden", !(tierMatch && textMatch));
     });
+    document.querySelectorAll(".iq-category-block").forEach((sec) => {
+      const hasVisible = sec.querySelector("[data-tier]:not(.hidden)");
+      sec.classList.toggle("hidden", !hasVisible);
+    });
   };
 
   tierFilters.forEach((btn) => {
