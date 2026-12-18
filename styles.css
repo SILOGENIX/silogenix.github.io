@@ -3544,8 +3544,13 @@ html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) [fi
   fill: #ECFDF5 !important;
 }
 
-html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) [fill="rgba(17,29,46,0.45)" i] {
-  fill: rgba(241, 245, 249, 0.72) !important;
+html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) [fill="rgba(17,29,46,0.45)" i],
+html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) [fill="rgba(17,29,46,0.75)" i] {
+  fill: #F1F5F9 !important;
+}
+
+html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) [fill="rgba(11,31,22,0.72)" i] {
+  fill: #ECFDF5 !important;
 }
 
 html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) text[fill="#f1f5f9" i],
