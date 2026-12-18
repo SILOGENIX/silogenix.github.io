@@ -142,49 +142,46 @@ if (yearEl) {
       label: "Learn",
       keys: ["topics", "roadmaps"],
       items: [
-        ["topics.html", "Topics & Fundamentals", "Digital, CMOS, Power, Verilog & SV directory"],
-        ["roadmaps.html", "Learning Roadmaps (A–F)", "Experience tracks, progress & Daily Challenge"],
-        ["interview.html#quiz", "Knowledge Quiz Hub", "Self-check mastery quiz & formulas"]
+        ["topics.html", "Topics & Fundamentals Core", "Digital, Number Systems, CMOS, Verilog & Glossary"],
+        ["roadmaps.html", "Learning Roadmaps (A–F)", "Experience tracks, Progress, Bookmarks & Daily RTL"],
+        ["interview.html#quiz", "Knowledge Assessment Quiz", "Multi-domain self-check quiz & formulas"]
       ]
     },
     {
-      label: "Design Labs",
-      keys: ["logic-play", "verilog-play", "basic-ips", "block-diagram", "portfolio"],
+      label: "Design Studios",
+      keys: ["logic-play", "verilog-play", "basic-ips", "block-diagram"],
       items: [
-        ["logic-play.html", "Logic Simulator", "Gates, Universal NAND/NOR, D/JK/T flops & Verilog"],
-        ["verilog-play.html", "Verilog Playground", "Interactive RTL editor, testbench & waveforms"],
-        ["basic-ips.html", "IP Designer Labs", "FIFO, SPI, UART, Arbiter, PWM & AMBA RTL"],
-        ["block-diagram.html", "Block Diagram Builder", "SoC architecture canvas, CDC audit & soc_top.v"],
-        ["portfolio.html", "IP Portfolio Builder", "Document projects with Markdown & PDF export"]
+        ["logic-play.html", "Logic Simulator", "Standard gates, Universal NAND/NOR, D/JK/T flops & RTL"],
+        ["verilog-play.html", "Verilog Playground", "Interactive RTL editor, testbenches & waveforms"],
+        ["basic-ips.html", "RTL Microarchitecture Studio", "FIFO, Skid Buffer, Round-Robin Arbiter, FSM & SPI/UART"],
+        ["block-diagram.html", "Block Diagram Builder", "SoC architecture canvas, CDC audit & soc_top.v"]
       ]
     },
     {
       label: "Verification",
-      keys: ["verification", "lint", "cdc", "debug-arena"],
+      keys: ["verification", "lint", "cdc"],
       items: [
-        ["debug-arena.html", "Silicon Debug Arena ★", "10 real RTL/AXI/CDC/Timing failure scenarios"],
-        ["verification.html", "SystemVerilog, SVA & UVM", "SVA playground, UVM templates & coverage"],
-        ["lint.html", "Lint Checker Lab", "Real-time latch, blocking & SpyGlass reports"],
-        ["cdc.html", "CDC & RDC Studio", "Pulse/Toggle/FIFO sims, RDC & reset release"]
+        ["verification.html", "SystemVerilog, SVA & UVM Studio", "SV types/OOP, SVA Playground, UVM templates & coverage"],
+        ["lint.html", "RTL Lint Checker Lab", "Latches, blocking hazards, incomplete case & SpyGlass rules"],
+        ["cdc.html", "CDC & RDC Studio", "Parametric pulse sync, MTBF, RDC & glitch-free clock mux"]
       ]
     },
     {
       label: "ASIC Flow",
       keys: ["asic-flow", "synthesis", "timing", "power"],
       items: [
-        ["asic-flow.html", "16-Stage ASIC Flow", "RTL-to-ECO interactive click-through map"],
-        ["synthesis.html", "Synthesis & PD Studio", "RTL-to-gates, optimization & Floorplan/CTS/EM"],
-        ["timing.html", "STA & Timing Closure", "Slack calculator, MMMC/OCV/CRPR & report analyzer"],
-        ["power.html", "Low Power & UPF Studio", "Dynamic/leakage calculator, ICG, MTCMOS & UPF"]
+        ["asic-flow.html", "16-Stage ASIC Flow, PD & DFT", "RTL-to-ECO explorer, Floorplan, CTS, IR Drop, Scan & MBIST"],
+        ["synthesis.html", "Synthesis Studio", "RTL-to-gates, optimization, Genus/DC reports & Tcl"],
+        ["timing.html", "Advanced STA & Closure", "Setup/Hold math, OCV/AOCV/POCV, CRPR & Report Analyzer"],
+        ["power.html", "Low Power & UPF Studio", "Dynamic/leakage calculator, ICG, MTCMOS & UPF domains"]
       ]
     },
     {
       label: "Protocols",
       keys: ["protocols"],
       items: [
-        ["protocols.html", "AMBA & UCIe Studio ★", "Interactive AXI4 bursts, UCIe flits/CRC & AHB/APB"],
-        ["basic-ips.html", "Protocol RTL Labs", "Editable APB, AHB, AXI, SPI, UART & I2C RTL"],
-        ["interview.html#iq-axi-masterclass", "AMBA Interview Deep Dive", "AXI4, AHB SPLIT/RETRY & APB Q&As"]
+        ["protocols.html", "AMBA & UCIe Protocol Studio", "AXI4/Lite/Stream, AHB/APB Bridges, UCIe Flits/CRC/LTSSM"],
+        ["basic-ips.html", "Testable Protocol RTL Labs", "APB Slave, SPI Master, UART TX & FIFO testbenches"]
       ]
     }
   ];
@@ -280,11 +277,17 @@ if (yearEl) {
       nav.appendChild(wrap);
     });
 
-    const directPrep = document.createElement("a");
-    directPrep.href = "interview.html";
-    directPrep.textContent = "Interview Prep";
-    if (pageKey === "interview") directPrep.className = "active";
-    nav.appendChild(directPrep);
+    [
+      ["debug-arena.html", "Debug Arena", "debug-arena"],
+      ["interview.html", "Interview Prep", "interview"],
+      ["portfolio.html", "Portfolio", "portfolio"]
+    ].forEach(([href, txt, key]) => {
+      const a = document.createElement("a");
+      a.href = href;
+      a.textContent = txt;
+      if (pageKey === key) a.className = "active";
+      nav.appendChild(a);
+    });
 
     document.addEventListener("click", () => {
       document.querySelectorAll(".nav-dropdown.open").forEach((d) => {
@@ -334,7 +337,7 @@ if (yearEl) {
     if (meta.sim) {
       const note = document.createElement("div");
       note.className = "edu-disclaimer";
-      note.innerHTML = "<strong>Educational Simulator Model:</strong> Interactive waveforms, lint patterns, synthesis estimates, and CDC/STA calculations run deterministically in-browser for architectural learning—not executing licensed commercial EDA binaries (e.g., VCS, SpyGlass, Design Compiler, PrimeTime).";
+      note.innerHTML = "<strong>Educational Simulator &amp; Local Storage Notice:</strong> Interactive waveforms, lint patterns, synthesis estimates, and CDC/STA calculations run deterministically in-browser for learning—not invoking licensed commercial EDA binaries. Saved progress, bookmarks, and portfolio items reside locally in browser <code>localStorage</code> (no cloud account sync).";
       heroContainer.appendChild(note);
     }
   }

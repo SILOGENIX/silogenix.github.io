@@ -193,7 +193,7 @@
           <article class="card">
             <span class="tag">SV Data &amp; Interfaces</span>
             <h3>Packed/Unpacked, Structs, Enums &amp; Modports</h3>
-            <p><code>logic [7:0] arr [4]</code> (packed vector &times; unpacked array), typed <code>enum</code> FSM states for cleaner debug waveforms, <code>interface</code> bundles with directional <code>modport</code> views, and synchronous <code>clocking</code> blocks eliminating TB race conditions.</p>
+            <p><code>logic [7:0] arr [4]</code> (packed vector &times; unpacked array), typed <code>enum</code> FSM states, <code>struct packed</code> fields, <code>interface</code> bundles with directional <code>modport</code> views, and synchronous <code>clocking</code> blocks eliminating testbench races.</p>
           </article>
           <article class="card">
             <span class="tag violet">OOP &amp; Synchronization</span>
@@ -203,8 +203,27 @@
           <article class="card">
             <span class="tag green">SVA, Formal &amp; DFT</span>
             <h3><code>|-></code> vs <code>|=></code>, <code>$past/$rose/$fell</code> &amp; Formal</h3>
-            <p>Overlapping implication (<code>|-></code> same cycle) vs non-overlapping (<code>|=></code> next cycle), temporal stability (<code>$stable</code>, <code>disable iff</code>), Formal vectorless reachability/cover proofs, and DFT Scan Chains + ATPG/MBIST integration.</p>
+            <p>Overlapping implication (<code>|-></code> same cycle) vs non-overlapping (<code>|=></code> next cycle), temporal stability (<code>$stable</code>, <code>disable iff</code>, <code>cover property</code>), Formal vectorless reachability proofs, and Scan/ATPG/MBIST DFT coverage.</p>
           </article>
+        </div>
+
+        <div class="card" style="margin-top:1.25rem;" id="sva-playground">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.65rem;">
+            <div>
+              <span class="tag amber">SVA &amp; SV Playground</span>
+              <h3 style="margin-top:0.2rem;">Interactive SystemVerilog &amp; Assertions Switcher</h3>
+            </div>
+            <select id="sv-pg-select" class="select-input" style="width:auto;" aria-label="Choose SV or SVA playground sample">
+              <option value="sva_imp">SVA: Overlapping |-> vs Non-Overlapping |=> &amp; disable iff</option>
+              <option value="sva_edge">SVA: $rose, $fell, $past &amp; cover property Sequences</option>
+              <option value="sv_if_cb">SV: Interface, Modports &amp; Race-Free Clocking Block</option>
+              <option value="sv_oop_rand">SV: Class OOP, Inheritance, Constrained Rand &amp; Mailbox/Semaphore</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <textarea id="sv-pg-code" class="code-editor" style="min-height:220px;" readonly aria-label="SystemVerilog playground code"></textarea>
+            <div id="sv-pg-explain" class="formula-box" style="margin:0;"></div>
+          </div>
         </div>
       </div>
     </section>

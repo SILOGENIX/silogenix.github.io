@@ -56,7 +56,7 @@
         <div class="lab-header">
           <div>
             <h2>Interactive Setup &amp; Hold Slack Calculator</h2>
-            <p>Pick a scenario or tune path delays to watch the hardware schematic, waveform window, and Setup/Hold equations update live.</p>
+            <p>Pick a scenario or tune path delays to watch the hardware schematic, waveform window, and Setup/Hold equations update live. <em>(Assumptions: single-cycle Synchronous path <code>MCP=1</code> using worst-case corner <code>T_c2q</code>/<code>T_comb</code> without CRPR; real library <code>T_c2q</code> varies non-linearly with input slew &amp; output capacitance.)</em></p>
           </div>
           <div class="lab-controls">
             <label class="select-wrap" for="sta-preset">
@@ -387,6 +387,17 @@ T_c2q(min) + T_comb(min) &ge; T_hold + T_skew + T_uncert</div>
 &bull; CRPR: Removes common shared launch/capture tree pessimism cleanly.
 &bull; SI / Crosstalk: Coupled neighboring victim-aggressor Miller capacitance shifts delta delay.</div>
           </div>
+        </div>
+
+        <div class="card" style="margin-top:1.15rem;">
+          <span class="tag green">Advanced STA &bull; SDC Timing Exceptions &amp; I/O Paths</span>
+          <h3>Generated Clocks, False Paths, MCP, Recovery/Removal &amp; MMMC Summary</h3>
+          <div class="formula-box">create_generated_clock -name clk_div2 -source [get_pins u_pll/CLK] -divide_by 2 [get_pins u_div/Q]
+set_input_delay  -max 2.2 -clock clk_sys [get_ports spi_miso]   # Models external launch Tcq + trace
+set_output_delay -max 1.8 -clock clk_sys [get_ports spi_mosi]   # Models external Tsu + board load
+set_false_path -from [get_pins cfg_static_reg/Q]                 # Static config pins only (never abuse on CDC data!)
+set_multicycle_path 3 -setup -from [get_pins mult_in*] -to [get_pins mult_out*]
+set_multicycle_path 2 -hold  -from [get_pins mult_in*] -to [get_pins mult_out*] # Required to restore launch-edge hold!</div>
         </div>
       </div>
     </section>

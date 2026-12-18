@@ -152,40 +152,40 @@
       <div class="container">
         <div class="section-head">
           <h2>1. Low-Power VLSI Design Techniques</h2>
-          <p>Core architectural, RTL, and physical strategies used to slash dynamic switching and static leakage power across modern ASICs and SoCs.</p>
+          <p>Core architectural, RTL, and physical strategies. <em>(Assumptions: typical savings ranges below are workload-dependent across multi-million-gate SoCs; actual reductions depend on register bank width, switching profile &alpha;, voltage headroom, and sleep wake-up frequency.)</em></p>
         </div>
 
         <div class="grid-3" style="margin-bottom:1.25rem;">
           <article class="card">
-            <span class="tag green">Dynamic &bull; 25–45% Savings</span>
+            <span class="tag green">Dynamic &bull; Clock-Tree + Flops</span>
             <h3>Integrated Clock Gating (ICG)</h3>
-            <p>Stops unnecessary toggling on clock trees and idle register banks using a negative-level latch + AND gate so gated clocks stay glitch-free.</p>
+            <p>Stops unnecessary toggling on clock trees and idle register banks using a negative-level latch + AND cell so gated clocks stay glitch-free. Requires sufficient register bank width (typically &ge;4&ndash;8 flops) so ICG internal capacitance/setup timing doesn't outweigh savings.</p>
             <div class="formula-box">// RTL inferred ICG pattern:
 always @(posedge clk)
-  if (en) q &lt;= d;  // Maps to ICG_X1 + DFF</div>
+  if (en) q &lt;= d;  // Maps to ICG + DFF when bank width meets threshold</div>
           </article>
 
           <article class="card">
-            <span class="tag violet">Leakage &bull; 40–70% Savings</span>
+            <span class="tag violet">Leakage &bull; Process Vt Mix</span>
             <h3>Multi-Threshold (Multi-Vt) Optimization</h3>
-            <p>Combines fast, leaky <code>LVT</code> cells strictly on setup-critical paths with <code>RVT</code> balanced cells and ultra-low-leakage <code>HVT</code> cells wherever timing slack allows.</p>
-            <div class="formula-box">Speed:  LVT &gt; RVT &gt; HVT
-Leakage: LVT (~10x) &gt; RVT (~3x) &gt; HVT (1x)</div>
+            <p>Combines fast, leaky <code>LVT</code> cells strictly on setup-critical paths with <code>RVT</code> balanced cells and low-leakage <code>HVT</code> cells wherever timing slack allows (nominal 10x/3x/1x leakage ratios vary strongly with PVT &amp; channel length).</p>
+            <div class="formula-box">Speed:   LVT &gt; RVT &gt; HVT
+Leakage: LVT (~10x) &gt; RVT (~3x) &gt; HVT (1x) [process-dependent]</div>
           </article>
 
           <article class="card">
-            <span class="tag amber">Dynamic + Leak &bull; 30–60%</span>
+            <span class="tag amber">Dynamic + Leak &bull; Vdd&sup2;&middot;f</span>
             <h3>Dynamic Voltage &amp; Frequency Scaling (DVFS)</h3>
-            <p>Lowers both supply voltage <code>Vdd</code> and clock frequency during light workloads—exploiting quadratic <code>Vdd&sup2;</code> savings.</p>
+            <p>Lowers both supply voltage <code>Vdd</code> and clock frequency during light workloads. Scaling from <code>1.10V@1GHz</code> to <code>0.90V@500MHz</code> reduces pure <em>ideal switching power</em> (<code>V&sup2;&middot;f</code>, constant <code>&alpha;&middot;C</code>) by ~67%; total chip savings depend on active leakage ratio.</p>
             <div class="formula-box">OPP_Turbo:   1.10 V @ 1000 MHz
-OPP_Nominal: 0.90 V @  500 MHz (-67% Pdyn)
-OPP_Sleep:   0.72 V @  200 MHz (-91% Pdyn)</div>
+OPP_Nominal: 0.90 V @  500 MHz (~67% lower P_switch)
+OPP_Sleep:   0.72 V @  200 MHz (~91% lower P_switch)</div>
           </article>
 
           <article class="card">
-            <span class="tag">Standby &bull; 90%+ Domain Leak</span>
+            <span class="tag">Standby &bull; Idle Block Cut</span>
             <h3>MTCMOS Power Gating &amp; UPF Domains</h3>
-            <p>Shuts off entire idle blocks via header/footer sleep switches defined in <code>design.upf</code>, guarded by <strong>Isolation (ISO)</strong>, <strong>Level Shifters (LS)</strong>, and <strong>Retention (RET)</strong> flops.</p>
+            <p>Shuts off entire idle blocks via header/footer sleep switches defined in <code>design.upf</code>, guarded by <strong>Isolation (ISO)</strong>, <strong>Level Shifters (LS)</strong>, and <strong>Retention (RET)</strong> flops (trades standby leakage reduction for sleep wake-up latency &amp; switch IR drop).</p>
             <div class="formula-box">create_power_domain PD_DSP
 set_isolation iso_dsp -clamp_value 0
 set_retention ret_dsp -retention_supply AON</div>

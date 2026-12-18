@@ -563,6 +563,205 @@ endmodule`,
     #10 $finish;
   end
 endmodule`
+    },
+    skid_buf: {
+      title: "Ready/Valid Skid Buffer (Timing Isolation)",
+      desc: "Breaks combinational ready backpressure paths without losing throughput by storing 1 stalled beat in an auxiliary register.",
+      arch: "Microarchitecture &bull; Pipeline",
+      summary: "Accepts in_data cleanly even on the cycle m_ready drops; drains buffered word first before resuming pass-through.",
+      ports: "Inputs: clk, rst, s_valid, s_data[7:0], m_ready | Outputs: s_ready, m_valid, m_data[7:0]",
+      rtlFile: "skid_buffer.v",
+      tbFile: "tb_skid_buffer.v",
+      rtl: `module skid_buffer (
+  input  wire       clk,
+  input  wire       rst,
+  input  wire       s_valid,
+  output wire       s_ready,
+  input  wire [7:0] s_data,
+  output reg        m_valid,
+  input  wire       m_ready,
+  output reg  [7:0] m_data
+);
+  reg       skid_full;
+  reg [7:0] skid_data;
+
+  // Accept upstream input whenever skid register is free
+  assign s_ready = !skid_full;
+
+  always @(posedge clk or posedge rst) begin
+    if (rst) begin
+      m_valid   <= 1'b0;
+      m_data    <= 8'h00;
+      skid_full <= 1'b0;
+      skid_data <= 8'h00;
+    end else begin
+      if (skid_full) begin
+        if (m_ready) begin
+          m_data    <= skid_data;
+          m_valid   <= 1'b1;
+          skid_full <= 1'b0;
+        end
+      end else if (m_valid && !m_ready) begin
+        if (s_valid) begin
+          skid_data <= s_data;
+          skid_full <= 1'b1;
+        end
+      end else begin
+        m_valid <= s_valid;
+        if (s_valid) m_data <= s_data;
+      end
+    end
+  end
+endmodule`,
+      tb: `module tb_skid_buffer;
+  reg clk, rst, s_valid, m_ready;
+  reg [7:0] s_data;
+  wire s_ready, m_valid;
+  wire [7:0] m_data;
+
+  skid_buffer dut (.clk(clk), .rst(rst), .s_valid(s_valid), .s_ready(s_ready), .s_data(s_data), .m_valid(m_valid), .m_ready(m_ready), .m_data(m_data));
+  always #5 clk = ~clk;
+
+  initial begin
+    $monitor("t=%0t ns | s_v=%b s_rdy=%b s_d=%h | m_v=%b m_rdy=%b m_d=%h", $time, s_valid, s_ready, s_data, m_valid, m_ready, m_data);
+    clk = 0; rst = 1; s_valid = 0; s_data = 8'h00; m_ready = 1;
+    #12 rst = 0; s_valid = 1; s_data = 8'hA1;
+    #10 s_data = 8'hB2; m_ready = 0;
+    #10 s_valid = 0;
+    #10 m_ready = 1;
+    #12 if (m_valid && m_data == 8'hB2) $display("PASS: Skid buffer drained B2 cleanly without drop");
+    #10 $finish;
+  end
+endmodule`
+    },
+    rr_arbiter: {
+      title: "Fair Rotating Round-Robin Arbiter",
+      desc: "Prevents starvation on shared buses by advancing priority pointer past the most recently granted requester.",
+      arch: "Microarchitecture &bull; Arbitration",
+      summary: "Rotates highest priority among req[3:0] each grant cycle so busy requester 0 cannot lock out requester 1..3.",
+      ports: "Inputs: clk, rst, req[3:0] | Outputs: gnt[3:0]",
+      rtlFile: "rr_arbiter.v",
+      tbFile: "tb_rr_arbiter.v",
+      rtl: `module rr_arbiter (
+  input  wire       clk,
+  input  wire       rst,
+  input  wire [3:0] req,
+  output reg  [3:0] gnt
+);
+  reg [1:0] ptr;
+
+  always @(posedge clk or posedge rst) begin
+    if (rst) begin
+      gnt <= 4'b0000;
+      ptr <= 2'd0;
+    end else begin
+      gnt <= 4'b0000;
+      case (ptr)
+        2'd0: begin
+          if (req[0])      begin gnt <= 4'b0001; ptr <= 2'd1; end
+          else if (req[1]) begin gnt <= 4'b0010; ptr <= 2'd2; end
+          else if (req[2]) begin gnt <= 4'b0100; ptr <= 2'd3; end
+          else if (req[3]) begin gnt <= 4'b1000; ptr <= 2'd0; end
+        end
+        2'd1: begin
+          if (req[1])      begin gnt <= 4'b0010; ptr <= 2'd2; end
+          else if (req[2]) begin gnt <= 4'b0100; ptr <= 2'd3; end
+          else if (req[3]) begin gnt <= 4'b1000; ptr <= 2'd0; end
+          else if (req[0]) begin gnt <= 4'b0001; ptr <= 2'd1; end
+        end
+        2'd2: begin
+          if (req[2])      begin gnt <= 4'b0100; ptr <= 2'd3; end
+          else if (req[3]) begin gnt <= 4'b1000; ptr <= 2'd0; end
+          else if (req[0]) begin gnt <= 4'b0001; ptr <= 2'd1; end
+          else if (req[1]) begin gnt <= 4'b0010; ptr <= 2'd2; end
+        end
+        default: begin
+          if (req[3])      begin gnt <= 4'b1000; ptr <= 2'd0; end
+          else if (req[0]) begin gnt <= 4'b0001; ptr <= 2'd1; end
+          else if (req[1]) begin gnt <= 4'b0010; ptr <= 2'd2; end
+          else if (req[2]) begin gnt <= 4'b0100; ptr <= 2'd3; end
+        end
+      endcase
+    end
+  end
+endmodule`,
+      tb: `module tb_rr_arbiter;
+  reg clk, rst;
+  reg [3:0] req;
+  wire [3:0] gnt;
+
+  rr_arbiter dut (.clk(clk), .rst(rst), .req(req), .gnt(gnt));
+  always #5 clk = ~clk;
+
+  initial begin
+    $monitor("t=%0t ns | req=%b -> gnt=%b", $time, req, gnt);
+    clk = 0; rst = 1; req = 4'b0011;
+    #12 rst = 0;
+    #10 if (gnt == 4'b0001) $display("PASS Cycle 1: Req 0 served");
+    #10 if (gnt == 4'b0010) $display("PASS Cycle 2: Rotated fairly to Req 1");
+    #10 $finish;
+  end
+endmodule`
+    },
+    regfile: {
+      title: "4x8 Dual-Port Register File",
+      desc: "Synchronous write port with independent muxed read port used in CPUs, DMA descriptors & protocol CSRs.",
+      arch: "Microarchitecture &bull; Storage",
+      summary: "Writes wdata into bank[waddr] on posedge clk when wr_en=1, while raddr reads combinatorially.",
+      ports: "Inputs: clk, rst, wr_en, waddr[1:0], wdata[7:0], raddr[1:0] | Output: rdata[7:0]",
+      rtlFile: "regfile_4x8.v",
+      tbFile: "tb_regfile_4x8.v",
+      rtl: `module regfile_4x8 (
+  input  wire       clk,
+  input  wire       rst,
+  input  wire       wr_en,
+  input  wire [1:0] waddr,
+  input  wire [7:0] wdata,
+  input  wire [1:0] raddr,
+  output reg  [7:0] rdata
+);
+  reg [7:0] r0, r1, r2, r3;
+
+  always @(posedge clk or posedge rst) begin
+    if (rst) begin
+      r0 <= 8'h00; r1 <= 8'h00; r2 <= 8'h00; r3 <= 8'h00;
+    end else if (wr_en) begin
+      case (waddr)
+        2'd0: r0 <= wdata;
+        2'd1: r1 <= wdata;
+        2'd2: r2 <= wdata;
+        default: r3 <= wdata;
+      endcase
+    end
+  end
+
+  always @(*) begin
+    case (raddr)
+      2'd0: rdata = r0;
+      2'd1: rdata = r1;
+      2'd2: rdata = r2;
+      default: rdata = r3;
+    endcase
+  end
+endmodule`,
+      tb: `module tb_regfile_4x8;
+  reg clk, rst, wr_en;
+  reg [1:0] waddr, raddr;
+  reg [7:0] wdata;
+  wire [7:0] rdata;
+
+  regfile_4x8 dut (.clk(clk), .rst(rst), .wr_en(wr_en), .waddr(waddr), .wdata(wdata), .raddr(raddr), .rdata(rdata));
+  always #5 clk = ~clk;
+
+  initial begin
+    $monitor("t=%0t ns | we=%b wa=%d wd=%h ra=%d rd=%h", $time, wr_en, waddr, wdata, raddr, rdata);
+    clk = 0; rst = 1; wr_en = 0; waddr = 2'd0; wdata = 8'h00; raddr = 2'd2;
+    #12 rst = 0; wr_en = 1; waddr = 2'd2; wdata = 8'h5A;
+    #10 wr_en = 0; raddr = 2'd2;
+    #2 if (rdata == 8'h5A) $display("PASS: Read 0x5A back from Register 2");
+    #10 $finish;
+  end
+endmodule`
     }
   };
 

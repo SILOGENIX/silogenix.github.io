@@ -294,7 +294,7 @@
           <article class="card">
             <span class="tag amber">Mechanism 2 &bull; 1-Bit Pulse</span>
             <h3>Toggle + Edge-Detect Synchronizer</h3>
-            <p>Converts a fast 1-cycle pulse into a level toggle, syncs via 2-FF, then XORs <code>FF2</code> and <code>FF3</code> to emit a clean destination pulse.</p>
+            <p>Converts a fast 1-cycle pulse into a level toggle, syncs via 2-FF, then XORs <code>FF2</code> and <code>FF3</code> to emit a clean destination pulse. <strong>Limitation:</strong> pulses closer than <code>&sim;2 &times; T_dst</code> can toggle back before sampling&mdash;use a Gray counter or Req/Ack for rapid back-to-back bursts.</p>
             <svg viewBox="0 0 380 110" width="100%" style="margin-top:0.6rem;font-family:ui-monospace,Menlo,monospace;" aria-label="Toggle pulse synchronizer diagram">
               <rect x="10" y="38" width="60" height="38" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.5"/>
               <text x="40" y="61" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">TOG FF</text>

@@ -189,7 +189,7 @@
             <span class="sev-badge warn" style="align-self:flex-start;margin-bottom:0.55rem;">LINT-004 &bull; WARN</span>
             <h3>Missing <code>default</code> Branch in <code>case</code></h3>
             <p>
-              <strong>Why it happens:</strong> If a <code>case</code> statement does not cover every possible bit combination (or omits <code>default:</code>), synthesis may infer a latch or produce X-propagation mismatches in simulation.
+              <strong>Why it happens:</strong> If a <code>case</code> statement omits <code>default:</code> (or a pre-case fallback assignment) and fails to cover every bit pattern, synthesis must hold previous state across uncovered arms—creating an unintended latch or sim-vs-synth mismatch (do <em>not</em> mask this with unsafe <code>full_case</code> pragmas).
             </p>
             <div class="formula-box">// Buggy: 2'b11 uncovered&#10;case (op) 2'b00: y=a; 2'b01: y=b; endcase</div>
             <div class="formula-box">// Fixed: include default&#10;case (op) 2'b00: y=a; default: y=b; endcase</div>
@@ -244,7 +244,7 @@
             <span class="sev-badge fatal" style="align-self:flex-start;margin-bottom:0.55rem;">LINT-FAT-02 &bull; FATAL</span>
             <h3>Unsynthesizable Constructs in RTL (<code>#delay</code> / <code>initial</code> / <code>$stop</code>)</h3>
             <p>
-              <strong>Why it fails signoff:</strong> Delay controls (<code>#10</code>), testbench tasks (<code>$finish</code>, <code>$display</code>), and non-reset <code>initial</code> blocks cannot map to ASIC standard cells and abort synthesis/elaboration signoff.
+              <strong>Why it fails ASIC signoff:</strong> Delay controls (<code>#10</code>) and testbench tasks (<code>$finish</code>, <code>$display</code>) are stripped or rejected by synthesis. Note an important hardware distinction: <strong>ASIC synthesis ignores <code>initial</code> blocks</strong> (power-on flops start unknown <code>X</code> without explicit reset), whereas FPGA bitstreams map initialized registers/BRAMs cleanly.
             </p>
             <div class="formula-box">// Fatal: time delay in design RTL&#10;always @(posedge clk) #5 q &lt;= d;</div>
             <div class="formula-box">// Fixed: pure synthesizable edge&#10;always @(posedge clk) q &lt;= d;</div>

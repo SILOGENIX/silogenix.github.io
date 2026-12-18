@@ -85,6 +85,28 @@
             <p>Waking entire wide datapaths without ICG clock gating or staggered soft-reset release triggers dynamic VDD droop (IR drop) and thin M1/M2 electromigration density failures.</p>
           </article>
         </div>
+
+        <div class="section-head" style="margin-top:2.25rem;">
+          <h2>3. DFT Architecture: Scan Chains, ATPG, MBIST &amp; LBIST</h2>
+          <p>Ensuring fabricated silicon is 100% testable for structural manufacturing defects without compromising mission timing.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <span class="tag">Scan Chains &amp; Compression</span>
+            <h3>SDFF Conversion &amp; Shift/Capture</h3>
+            <p>Replaces functional flip-flops with muxed scan flip-flops controlled by <code>scan_en</code>, stitching them into serial shift chains with EDT decompressors/compactors to cut ATE pin count and test time.</p>
+          </article>
+          <article class="card">
+            <span class="tag amber">ATPG (Stuck-At &amp; At-Speed)</span>
+            <h3>Transition Fault Testing &amp; OCC</h3>
+            <p>Automatic Test Pattern Generation targets static <code>SA0/SA1</code> defects and launch-on-capture (LOC) at-speed path defects using an On-Chip Clock Controller (<code>OCC</code>) to pulse full functional PLL clock speeds.</p>
+          </article>
+          <article class="card">
+            <span class="tag violet">MBIST &amp; LBIST</span>
+            <h3>Memory &amp; Logic Self-Test</h3>
+            <p><strong>MBIST</strong> executes March-C/Checkerboard memory algorithms around internal SRAMs; <strong>LBIST</strong> drives PRPG pseudo-random vectors and MISR signatures for safety-critical automotive/ISO-26262 chips.</p>
+          </article>
+        </div>
       </div>
     </section>
   </main>

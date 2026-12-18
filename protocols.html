@@ -45,8 +45,10 @@
           </div>
           <div class="lab-controls">
             <select id="axi-dir" class="select-input" aria-label="AXI transfer direction">
-              <option value="WRITE">Write Burst (AW + W + B)</option>
-              <option value="READ">Read Burst (AR + R)</option>
+              <option value="WRITE">AXI4 Write Burst (AW + W + B)</option>
+              <option value="READ">AXI4 Read Burst (AR + R)</option>
+              <option value="LITE">AXI4-Lite (Single 32b Control Reg)</option>
+              <option value="AXIS">AXI-Stream (TVALID/TREADY/TLAST)</option>
             </select>
             <select id="axi-len" class="select-input" aria-label="Burst length">
               <option value="1">Beats: 1 (AWLEN=0)</option>
@@ -155,9 +157,9 @@
           </article>
 
           <article class="card">
-            <span class="tag green">AMBA &bull; APB3 / APB4</span>
-            <h3>APB Low-Power Peripheral Bus</h3>
-            <p>Non-pipelined 2-phase bus for CSR registers via <strong>AHB2APB Bridge</strong>: <strong>SETUP</strong> (<code>PSEL=1, PENABLE=0</code>) followed by <strong>ACCESS</strong> (<code>PSEL=1, PENABLE=1</code>) completed when <code>PREADY=1</code>; APB4 adds <code>PSTRB</code> &amp; <code>PPROT</code>; reports slave faults on <code>PSLVERR</code>.</p>
+            <span class="tag green">AMBA &bull; APB3 / APB4 &amp; Bridges</span>
+            <h3>APB Bus, AHB-to-APB &amp; AXI-to-APB Bridges</h3>
+            <p>APB uses 2 non-pipelined phases: <strong>SETUP</strong> (<code>PSEL=1, PENABLE=0</code>) &rarr; <strong>ACCESS</strong> (<code>PENABLE=1</code>, wait via <code>PREADY</code>; fault via <code>PSLVERR</code>). <strong>AHB2APB Bridge</strong> stalls AHB with <code>HREADY=0</code> while executing SETUP+ACCESS on slow PCLK. <strong>AXI2APB Bridge</strong> decodes single-beat AW/AR transactions into sequential APB accesses and returns SLVERR on invalid lengths (&gt;1 beat).</p>
           </article>
 
           <article class="card">

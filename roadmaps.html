@@ -142,19 +142,28 @@
             <h3>Your Veltrix V2 Progress</h3>
             <p id="rm-prog-summary">Loading saved topics, debug scenarios &amp; bookmarks...</p>
             <div id="rm-bookmarks-list" class="formula-box" style="margin-top:0.65rem;"></div>
+            <p style="font-size:0.78rem;color:var(--muted);margin-top:0.55rem;">
+              <strong>Storage Note:</strong> Saved exclusively in this browser's local <code>localStorage</code> (no cloud account login or cross-device sync).
+            </p>
           </div>
 
           <div class="card">
-            <span class="tag amber">Daily RTL Challenge</span>
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.45rem;align-items:center;margin-bottom:0.4rem;">
+              <span class="tag amber">Daily RTL Challenges (5 Problems)</span>
+              <select id="daily-select" class="select-input" style="width:auto;" aria-label="Select RTL challenge">
+                <option value="0">#1 Glitch-Free 2:1 Async Clock Mux</option>
+                <option value="1">#2 Edge Detector &amp; 1-Cycle Pulse Stretch</option>
+                <option value="2">#3 Trailing-Zero / Priority Arbiter One-Hot Mask</option>
+                <option value="3">#4 Gray-to-Binary Combinational Converter</option>
+                <option value="4">#5 50%-Duty Divide-by-3 Clock Circuit</option>
+              </select>
+            </div>
             <h3 id="daily-title">Glitch-Free 2:1 Clock Multiplexer (Async Clocks)</h3>
             <p id="daily-prompt" style="font-size:0.86rem;color:var(--muted);margin-bottom:0.55rem;">
               Switch seamlessly between asynchronous <code>clk_a</code> and <code>clk_b</code> based on <code>sel</code> without emitting runt clock glitches.
             </p>
             <button type="button" id="daily-toggle-sol" class="btn btn-sm btn-primary" style="align-self:flex-start;">Reveal Reference RTL &amp; Explanation</button>
-            <pre id="daily-sol" class="formula-box hidden" style="margin-top:0.65rem;">// Negedge-synchronized feedback enable prevents narrow clock glitches!
-always @(negedge clk_a or negedge rst_n) {en_a2, en_a1} &lt;= !rst_n ? 2'b00 : {en_a1, (~sel &amp; ~en_b2)};
-always @(negedge clk_b or negedge rst_n) {en_b2, en_b1} &lt;= !rst_n ? 2'b00 : {en_b1, ( sel &amp; ~en_a2)};
-assign clk_out = (clk_a &amp; en_a2) | (clk_b &amp; en_b2);</pre>
+            <pre id="daily-sol" class="formula-box hidden" style="margin-top:0.65rem;"></pre>
           </div>
         </div>
       </div>

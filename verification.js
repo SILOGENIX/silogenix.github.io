@@ -229,4 +229,91 @@
   });
 
   generateCode();
+
+  // --- Interactive SystemVerilog & SVA Playground ---
+  const svSel = document.getElementById("sv-pg-select");
+  const svCode = document.getElementById("sv-pg-code");
+  const svExp = document.getElementById("sv-pg-explain");
+  const SV_SAMPLES = {
+    sva_imp: {
+      code: `// Immediate assertion (procedural checks combinational truth in active region)
+always @(*) assert (sel != 2'b11) else $error("Illegal select 2'b11");
+
+// Concurrent Overlapping (|-> evaluates consequent in SAME cycle)
+property p_grant_same_cycle;
+  @(posedge clk) disable iff (!rst_n)
+  (req && high_prio) |-> gnt;
+endproperty
+
+// Non-Overlapping (|=> checks consequent ##1 cycle AFTER antecedent)
+property p_ack_next_cycle;
+  @(posedge clk) disable iff (!rst_n)
+  req |=> ##[0:2] ack;
+endproperty
+assert property (p_ack_next_cycle);`,
+      note: "Expected Result & Interview Notes:\n- Immediate `assert` runs inside procedural blocks (no clock needed, prone to glitches on combinational paths unless deferred/clocked).\n- Concurrent `property @(posedge clk)` samples inputs in the Preponed region cleanly before NBA updates.\n- `disable iff (!rst_n)` aborts evaluation asynchronously whenever reset asserts.\n- Interview Tip: `a |-> b` checks `b` in cycle T; `a |=> b` equals `a |-> ##1 b` (cycle T+1)."
+    },
+    sva_edge: {
+      code: `sequence s_handshake;
+  valid ##1 ready;
+endsequence
+
+// Check rising edge of req triggers clean increment from previous cycle value
+property p_cnt_step;
+  @(posedge clk) disable iff (!rst_n)
+  $rose(en) |=> (cnt == ($past(cnt) + 1'b1));
+endproperty
+
+// Ensure data bus stays rock steady during wait states until $fell(stall)
+property p_data_stable;
+  @(posedge clk) (stall && !$rose(stall)) |-> $stable(data_bus);
+endproperty
+cover property (s_handshake); // Proves stimulus actually exercised backpressure!`,
+      note: "Expected Result & Interview Notes:\n- `$rose(sig)` detects 0/X/Z -> 1 transitions across consecutive sample clocks.\n- `$fell(sig)` detects 1 -> 0; `$past(expr, N)` returns value N cycles earlier.\n- Always pair assertions with `cover property` so formal/simulation proves the antecedent was NOT vacuously true (never triggered)!"
+    },
+    sv_if_cb: {
+      code: `interface axi_lite_if (input logic aclk, aresetn);
+  logic [31:0] awaddr, wdata, rdata;
+  logic        awvalid, awready;
+
+  clocking cb_drv @(posedge aclk);
+    default input #1step output #1ns; // Sample preponed, drive safely after edge
+    output awaddr, wdata, awvalid;
+    input  awready, rdata;
+  endclocking
+
+  modport MASTER (clocking cb_drv, input aclk, aresetn);
+  modport DUT    (input awaddr, wdata, awvalid, output awready, rdata);
+endinterface`,
+      note: "Expected Result & Interview Notes:\n- `modport` enforces directional discipline so DUT bugs cannot accidentally drive Master inputs.\n- `clocking cb_drv` eliminates testbench-vs-DUT cycle race conditions via `input #1step` preponed sampling and skew-safe `cb_drv.awvalid <= 1` synchronous driving."
+    },
+    sv_oop_rand: {
+      code: `typedef struct packed { logic [3:0] id; logic [7:0] len; } hdr_t;
+typedef enum logic [1:0] { IDLE=0, BURST=1, RESP=2 } state_e;
+
+class base_txn;
+  rand bit [31:0] addr;
+  rand bit [3:0]  len;
+  constraint c_4kb { (addr[11:0] + (len + 1) * 4) <= 13'h1000; } // 4KB boundary rule!
+  virtual function void display(); $display("Addr=0x%0h", addr); endfunction
+endclass
+
+// Driver & Monitor share packets safely using mailbox; resource guarded by semaphore
+mailbox #(base_txn) mbx = new();
+semaphore bus_lock = new(1);`,
+      note: "Expected Result & Interview Notes:\n- `packed` structs allow bit-slicing directly in RTL (`hdr_q.id`), while `enum` catches illegal state literals cleanly.\n- Constrained randomization (`rand` + `constraint`) targets protocol boundary cases like AXI 4KB wrapping automatically.\n- `virtual` methods enable polymorphism across UVM derived sequence items."
+    }
+  };
+
+  function updateSvPg() {
+    if (!svSel || !svCode) return;
+    const s = SV_SAMPLES[svSel.value] || SV_SAMPLES.sva_imp;
+    svCode.value = s.code;
+    svCode.dispatchEvent(new Event("input", { bubbles: true }));
+    svExp.textContent = s.note;
+  }
+  if (svSel) {
+    svSel.addEventListener("change", updateSvPg);
+    updateSvPg();
+  }
 })();

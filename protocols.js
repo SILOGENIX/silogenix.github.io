@@ -14,25 +14,34 @@
 
   function renderAxi() {
     if (!axiWave) return;
-    const isWr = axiDir.value === "WRITE";
-    const beats = parseInt(axiLen.value, 10) || 4;
-    const burst = axiBurst.value;
+    const mode = axiDir.value;
+    const isLite = mode === "LITE";
+    const isAxis = mode === "AXIS";
+    const isWr = mode === "WRITE" || isLite;
+    const beats = isLite ? 1 : (parseInt(axiLen.value, 10) || 4);
+    const burst = isLite ? "SINGLE" : axiBurst.value;
     const stalls = parseInt(axiStall.value, 10) || 0;
     const ooo = axiOoo.checked;
 
     const cleanHex = axiAddr.value.replace(/[^0-9a-fA-F]/g, "") || "1000";
     const addrNum = parseInt(cleanHex, 16) >>> 0;
-    const bytesPerBeat = 4; // 32-bit default visualization
+    const bytesPerBeat = 4;
     const span = beats * bytesPerBeat;
     const pageOffset = addrNum & 0xFFF;
-    const crosses4K = burst === "INCR" && (pageOffset + span > 0x1000);
+    const crosses4K = !isAxis && !isLite && burst === "INCR" && (pageOffset + span > 0x1000);
 
-    const totalCycles = isWr ? (2 + beats * (1 + stalls) + 2) : (2 + beats * (1 + stalls) + 1);
-    axiLatChip.textContent = `Latency: ${totalCycles} cycles • AXI4 ${isWr ? "WR" : "RD"}`;
+    const totalCycles = isAxis ? (1 + beats * (1 + stalls) + 1) : (isWr ? (2 + beats * (1 + stalls) + 2) : (2 + beats * (1 + stalls) + 1));
+    axiLatChip.textContent = `Latency: ${totalCycles} cycles • ${isAxis ? "AXI-Stream" : (isLite ? "AXI4-Lite" : `AXI4 ${isWr ? "WR" : "RD"}`)}`;
 
     if (crosses4K) {
       axiStatus.className = "sim-status err";
       axiStatus.textContent = `PROTOCOL VIOLATION (4KB BOUNDARY): Base 0x${addrNum.toString(16).toUpperCase()} + ${span}B crosses 0x1000 page! Split burst into two AxVALID transfers.`;
+    } else if (isAxis) {
+      axiStatus.className = "sim-status ok";
+      axiStatus.textContent = `AXI-Stream Packet: ${beats} beat(s) streamed cleanly without address phase; TLAST asserts on beat D${beats - 1}.`;
+    } else if (isLite) {
+      axiStatus.className = "sim-status ok";
+      axiStatus.textContent = `AXI4-Lite Single Register Transfer: Strict AWLEN=0 (1 beat), non-burst CSR access with ${stalls} wait cycle(s).`;
     } else if (stalls > 0) {
       axiStatus.className = "sim-status ok";
       axiStatus.textContent = `PASS with Backpressure: ${stalls} stall cycle(s) injected per beat; VALID held stable until READY=1.`;
@@ -49,9 +58,9 @@
       clkPath += ` V 12 H ${x0 + c * dx + dx / 2} V 26 H ${x0 + (c + 1) * dx}`;
     }
 
-    const chA = isWr ? "AWVALID/RDY" : "ARVALID/RDY";
-    const chD = isWr ? "WVALID/WLAST" : "RVALID/RLAST";
-    const chR = isWr ? "BVALID (BRESP)" : "RID / OOO";
+    const chA = isAxis ? "AXIS_PKT" : (isWr ? "AWVALID/RDY" : "ARVALID/RDY");
+    const chD = isAxis ? "TVALID/TLAST" : (isWr ? "WVALID/WLAST" : "RVALID/RLAST");
+    const chR = isAxis ? "TREADY" : (isWr ? "BVALID (BRESP)" : "RID / OOO");
 
     const beatBoxes = [];
     let curCol = 2;
