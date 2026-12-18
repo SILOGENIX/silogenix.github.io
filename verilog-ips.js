@@ -2262,39 +2262,43 @@ endmodule`
   },
   param_fifo: {
     cat: "fifos",
-    title: "Parameterized FIFO (Programmable Almost-Full)",
+    title: "Parameterized FIFO (Almost-Full/Empty + Ovfl/Udfl)",
     arch: "Configurable Elastic Queue",
-    desc: "Synchronous FIFO exposing programmable DATA_W & AFULL_TH thresholds for backpressure warnings.",
+    desc: "Synchronous FIFO exposing programmable DATA_W, AFULL_TH, AEMPTY_TH thresholds plus overflow/underflow flags and simultaneous read/write support.",
     rtlFile: "param_fifo.v",
     tbFile: "tb_param_fifo.v",
     params: [
       { name: "DATA_W", def: 8, min: 4, max: 32, desc: "Word width" },
       { name: "AFULL_TH", def: 3, min: 1, max: 4, desc: "Almost-full assertion threshold" }
     ],
-    ports: "Inputs: clk, rst_n, wr_en, rd_en, din[7:0] | Outputs: dout[7:0], count[2:0], full, empty, almost_full",
-    docs: "Tracks exact simultaneous push/pop count while generating early `almost_full` flow control to upstream burst masters.",
-    debugTips: "Leave enough headroom (`DEPTH - AFULL_TH`) to absorb upstream pipeline latency before disabling `ready`.",
+    ports: "Inputs: clk, rst_n, wr_en, rd_en, din[7:0] | Outputs: dout[7:0], count[2:0], full, empty, almost_full, almost_empty, overflow, underflow",
+    docs: "Tracks exact simultaneous push/pop count (`push && pop` leaves `count` invariant), asserts early `almost_full`/`almost_empty` flow-control thresholds, and flags illegal push-when-full (`overflow`) or pop-when-empty (`underflow`) safely without pointer corruption.",
+    debugTips: "Leave enough headroom (`DEPTH - AFULL_TH`) to absorb upstream pipeline latency before disabling `ready`, and never increment pointers when `full` or `empty` blocks the transfer.",
     anim: "fifo",
-    ctrlBlocks: [["Ptr + Fill Counter", "wptr/rptr/count"], ["Almost-Full Cmp", "count >= AFULL_TH"]],
+    ctrlBlocks: [["Ptr + Fill Counter", "wptr/rptr/count (Sim R/W)"], ["Threshold + Guard", "almost_full/empty + ovfl/udfl"]],
     dataBlocks: [["4-Slot Storage", "mem0..mem3"]],
     rtl: `module param_fifo #(parameter DATA_W = 8, parameter AFULL_TH = 3) (
   input  wire              clk, rst_n, wr_en, rd_en,
   input  wire [DATA_W-1:0] din,
   output reg  [DATA_W-1:0] dout,
   output reg  [2:0]        count,
-  output wire              full, empty, almost_full
+  output wire              full, empty, almost_full, almost_empty,
+  output reg               overflow, underflow
 );
   reg [1:0] wptr, rptr;
   reg [DATA_W-1:0] m0, m1, m2, m3;
   wire push = wr_en && !full;
   wire pop  = rd_en && !empty;
-  assign empty       = (count == 3'd0);
-  assign full        = (count == 3'd4);
-  assign almost_full = (count >= AFULL_TH);
+  assign empty        = (count == 3'd0);
+  assign full         = (count == 3'd4);
+  assign almost_full  = (count >= AFULL_TH);
+  assign almost_empty = (count <= 3'd1);
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
-      wptr<=0; rptr<=0; count<=0; dout<=0; m0<=0; m1<=0; m2<=0; m3<=0;
+      wptr<=0; rptr<=0; count<=0; dout<=0; m0<=0; m1<=0; m2<=0; m3<=0; overflow<=0; underflow<=0;
     end else begin
+      overflow  <= wr_en && full && !rd_en;
+      underflow <= rd_en && empty;
       if (push) begin
         if (wptr==2'd0) m0<=din; else if (wptr==2'd1) m1<=din;
         else if (wptr==2'd2) m2<=din; else m3<=din;
@@ -2311,15 +2315,19 @@ endmodule`
 endmodule`,
     tb: `module tb_param_fifo;
   reg clk, rst_n, wr_en, rd_en; reg [7:0] din;
-  wire [7:0] dout; wire [2:0] count; wire full, empty, almost_full;
-  param_fifo dut (.clk(clk), .rst_n(rst_n), .wr_en(wr_en), .rd_en(rd_en), .din(din), .dout(dout), .count(count), .full(full), .empty(empty), .almost_full(almost_full));
+  wire [7:0] dout; wire [2:0] count; wire full, empty, almost_full, almost_empty, overflow, underflow;
+  param_fifo dut (.clk(clk), .rst_n(rst_n), .wr_en(wr_en), .rd_en(rd_en), .din(din), .dout(dout), .count(count), .full(full), .empty(empty), .almost_full(almost_full), .almost_empty(almost_empty), .overflow(overflow), .underflow(underflow));
   always #5 clk = ~clk;
   initial begin
-    $monitor("t=%0t ns | cnt=%d afull=%b full=%b dout=0x%h", $time, count, almost_full, full, dout);
+    $monitor("t=%0t ns | cnt=%d afull=%b aempty=%b ovfl=%b udfl=%b dout=0x%h", $time, count, almost_full, almost_empty, overflow, underflow, dout);
     clk=0; rst_n=0; wr_en=0; rd_en=0; din=0; #12; rst_n=1;
+    rd_en=1; #10; rd_en=0; // Test underflow guard on empty
+    if (!underflow) $display("FAIL: Expected underflow flag on empty pop");
     wr_en=1; din=8'h11; #10; din=8'h22; #10; din=8'h33; #10;
-    if (almost_full && count == 3'd3) $display("PASS: Almost-full asserted accurately at count=3");
-    else $display("FAIL: cnt=%d afull=%b", count, almost_full);
+    // Simultaneous R/W while count==3 preserves count==3 and pops 0x11!
+    rd_en=1; din=8'h44; #10;
+    if (almost_full && count == 3'd3 && dout == 8'h11 && !overflow) $display("PASS: Thresholds, underflow guard & simultaneous R/W verified");
+    else $display("FAIL: cnt=%d afull=%b dout=0x%h", count, almost_full, dout);
     $finish;
   end
 endmodule`

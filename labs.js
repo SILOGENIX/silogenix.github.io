@@ -170,7 +170,19 @@
   if (ratioSel) ratioSel.addEventListener("change", renderCmosLab);
   if (techSel) techSel.addEventListener("change", renderCmosLab);
   if (alphaSlider) alphaSlider.addEventListener("input", renderCmosLab);
-  renderCmosLab();
+  function initLabs() {
+    try {
+      renderCmosLab();
+    } catch (err) {
+      if (cmosStatus) {
+        cmosStatus.className = "sim-status err";
+        cmosStatus.innerHTML = `Labs Initialization Error: ${err.message} <button type="button" id="labs-retry-btn" class="btn btn-sm btn-ghost" style="margin-left:0.5rem;">Retry</button>`;
+        const rb = document.getElementById("labs-retry-btn");
+        if (rb) rb.addEventListener("click", initLabs);
+      }
+    }
+  }
+  initLabs();
 
   // =========================================================================
   // 8.3 CLOCK & RESET ARCHITECTURE LAB (Synchronized Controls + Waveform)

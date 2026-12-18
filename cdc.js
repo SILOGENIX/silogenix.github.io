@@ -831,5 +831,17 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
 
   [pSrcF, pDstF].forEach((el) => el && el.addEventListener("input", renderParamCdc));
   [pPw, pType].forEach((el) => el && el.addEventListener("change", renderParamCdc));
-  renderParamCdc();
+  function initCdcLab() {
+    try {
+      renderParamCdc();
+    } catch (err) {
+      if (pStatus) {
+        pStatus.className = "sim-status err";
+        pStatus.innerHTML = `CDC Lab Initialization Error: ${err.message} <button type="button" id="cdc-retry-btn" class="btn btn-sm btn-ghost" style="margin-left:0.5rem;">Retry</button>`;
+        const rb = document.getElementById("cdc-retry-btn");
+        if (rb) rb.addEventListener("click", initCdcLab);
+      }
+    }
+  }
+  initCdcLab();
 })();

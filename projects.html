@@ -28,17 +28,72 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <div class="pill">Build Projects &bull; 5 Complete End-to-End Subsystems</div>
-        <h1>Guided <span class="accent">Silicon Projects</span></h1>
+        <div class="pill">Build Projects &bull; Connected 11-Stage ASIC Flow &amp; 5 Subsystem Projects</div>
+        <h1>Connected ASIC <span class="accent">Project Workspace</span></h1>
         <p class="lead">
-          Progress from specification and block architecture through working synthesizable Verilog and self-checking verification across <strong>5 full subsystem projects</strong>.
+          Carry one <strong>Parameterized Asynchronous FIFO</strong> seamlessly across 11 connected engineering stages—sharing parameters, RTL, testbenches, live simulations, Lint/CDC checks, and educational Synthesis/STA/Power signoff—or explore the <strong>5 guided subsystem projects</strong>.
         </p>
       </div>
     </section>
 
     <section class="section section-alt">
       <div class="container">
-        <div class="lab-header">
+        <div class="toolbar" style="margin-bottom:1rem;">
+          <div class="filter-group" role="tablist" aria-label="Choose Projects Workspace Mode">
+            <button type="button" class="filter-btn active" data-pj-mode="connected">Connected 11-Stage Flow (Async FIFO)</button>
+            <button type="button" class="filter-btn" data-pj-mode="subsystems">5 Guided Subsystem Projects</button>
+          </div>
+          <span class="file-chip" id="v4-flow-status">Stage 1 of 11 &bull; Extensible V4 Engine</span>
+        </div>
+
+        <!-- V4 PRIORITY 1: CONNECTED 11-STAGE ASIC PROJECT WORKSPACE -->
+        <div id="pj-connected-wrap">
+          <div class="card" style="margin-bottom:0.85rem;">
+            <div class="lab-header" style="margin-bottom:0.6rem;">
+              <div>
+                <span class="tag green">V4 Central Flow &bull; Parameterized Asynchronous FIFO</span>
+                <h2 id="cf-stage-heading" style="margin:0.25rem 0 0;">Stage 1: Project Specification &amp; Dual-Clock Architecture</h2>
+                <p id="cf-stage-sub" style="margin:0.25rem 0 0;font-size:0.86rem;color:var(--muted);">Shared parameters &amp; RTL carry live across all 11 engineering stages (saved locally in browser storage).</p>
+              </div>
+              <div class="lab-controls">
+                <label class="select-wrap" for="cf-dataw"><span>DATA_W:</span>
+                  <select id="cf-dataw"><option value="8" selected>8-bit</option><option value="16">16-bit</option><option value="32">32-bit</option></select>
+                </label>
+                <label class="select-wrap" for="cf-addrw"><span>ADDR_W (Depth):</span>
+                  <select id="cf-addrw"><option value="2" selected>2 (4-deep)</option><option value="3">3 (8-deep)</option><option value="4">4 (16-deep)</option></select>
+                </label>
+                <label class="select-wrap" for="cf-sync"><span>SYNC_FF:</span>
+                  <select id="cf-sync"><option value="2" selected>2-FF Sync</option><option value="3">3-FF MTBF</option></select>
+                </label>
+                <label class="select-wrap" for="cf-fclk-w"><span>WCLK (MHz):</span>
+                  <input type="number" id="cf-fclk-w" value="120" min="10" max="1000" style="width:56px;background:transparent;border:0;color:var(--accent);font-weight:700;outline:none;" />
+                </label>
+                <label class="select-wrap" for="cf-fclk-r"><span>RCLK (MHz):</span>
+                  <input type="number" id="cf-fclk-r" value="80" min="10" max="1000" style="width:56px;background:transparent;border:0;color:var(--green);font-weight:700;outline:none;" />
+                </label>
+                <button type="button" id="cf-reset-all" class="btn btn-sm btn-ghost">Reset FIFO Project</button>
+              </div>
+            </div>
+            <div id="cf-stepper" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:0.42rem;"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0.85rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.55rem;">
+              <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <span class="sev-badge pass" id="cf-exec-badge">ARCHITECTURE MODEL</span>
+                <span id="cf-stage-banner" style="font-size:0.88rem;font-weight:600;"></span>
+              </div>
+              <div style="display:flex;gap:0.4rem;">
+                <button type="button" id="cf-prev-btn" class="btn btn-sm btn-ghost">&larr; Prev Stage</button>
+                <button type="button" id="cf-next-btn" class="btn btn-sm btn-primary">Next Stage &rarr;</button>
+              </div>
+            </div>
+            <div id="cf-stage-body"></div>
+          </div>
+        </div>
+
+        <div id="pj-subsystems-wrap" class="hidden">
+          <div class="lab-header">
           <div>
             <span id="pj-badge" class="tag green">Project 1 &bull; Educational Processor</span>
             <h2 id="pj-title" style="margin:0.25rem 0 0;">1. Educational 5-Stage Pipelined Processor</h2>
@@ -105,6 +160,7 @@
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </section>

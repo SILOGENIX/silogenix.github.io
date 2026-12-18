@@ -230,6 +230,56 @@
             <div id="sv-pg-explain" class="formula-box" style="margin:0;"></div>
           </div>
         </div>
+
+        <div class="card" style="margin-top:1.25rem;" id="sva-lab-section">
+          <div class="lab-header" style="margin-bottom:0.75rem;">
+            <div>
+              <span class="tag green">V4 Lab &bull; SystemVerilog Assertions (SVA) &amp; Formal Concepts</span>
+              <h2 style="margin:0.25rem 0 0;">5. Interactive SVA &amp; Formal Property Verification Lab</h2>
+              <p id="sva-lab-stmt" style="margin-top:0.25rem;">Inspect RTL, SVA properties, PASS vs. Failing Counterexample (CEX) waveforms, failure diagnostics, and corrected implementations.</p>
+            </div>
+            <div class="lab-controls">
+              <select id="sva-lab-topic" class="select-input" aria-label="Choose SVA or Formal topic">
+                <option value="imp">1. Immediate vs Concurrent (|-&gt; vs |=&gt;)</option>
+                <option value="edge">2. $past / $stable / $rose / $fell &amp; disable iff</option>
+                <option value="fifo">3. FIFO Overflow &amp; Underflow Invariants</option>
+                <option value="rv">4. VALID/READY Backpressure Stability</option>
+                <option value="fsm">5. FSM One-Hot Legality &amp; Deadlock</option>
+                <option value="cntr">6. Counter Boundary &amp; Ack Handshake</option>
+                <option value="formal_eq">7. Formal: Combinational LEC vs Sequential SLEC</option>
+                <option value="formal_cex">8. Formal: Assumptions, CEX, Reachability &amp; X-Semantics</option>
+              </select>
+              <button type="button" id="sva-mode-pass" class="btn btn-sm btn-primary">PASS Scenario</button>
+              <button type="button" id="sva-mode-fail" class="btn btn-sm btn-ghost">FAIL / CEX Scenario</button>
+              <button type="button" id="sva-show-fix" class="btn btn-sm btn-ghost">Toggle Corrected RTL</button>
+            </div>
+          </div>
+
+          <div id="sva-lab-status" class="sim-status ok" style="margin-bottom:0.75rem;">Evaluating SVA verification scenario...</div>
+
+          <div class="grid-2" style="margin-bottom:0.85rem;">
+            <div class="editor-pane">
+              <div class="pane-bar"><div class="pane-title"><span class="dot green"></span><strong>Target RTL Under Property Check</strong></div><span class="file-chip" id="sva-lab-exec-badge">Executable Verilog Model</span></div>
+              <pre id="sva-lab-rtl" class="vx-rtl-pre" style="border:0;border-radius:0;min-height:175px;"></pre>
+            </div>
+            <div class="editor-pane">
+              <div class="pane-bar"><div class="pane-title"><span class="dot amber"></span><strong>IEEE-1800 SVA / Formal Property Spec</strong></div><span class="file-chip">Assertion Spec</span></div>
+              <pre id="sva-lab-prop" class="vx-rtl-pre" style="border:0;border-radius:0;min-height:175px;"></pre>
+            </div>
+          </div>
+
+          <div class="results-grid">
+            <div class="result-pane">
+              <div class="pane-bar"><div class="pane-title"><strong>Assertion Trace / Counterexample Waveform (GTKWave)</strong></div><span class="file-chip" id="sva-wave-badge">Live Trace</span></div>
+              <div id="sva-lab-wave" class="waveform-container"></div>
+            </div>
+            <div class="result-pane">
+              <div class="pane-bar"><div class="pane-title"><strong>Assertion Diagnostic &amp; Failure Root Cause</strong></div></div>
+              <div id="sva-lab-explain" style="padding:0.85rem 1rem;font-size:0.86rem;line-height:1.55;"></div>
+              <pre id="sva-lab-fix" class="vx-rtl-pre hidden" style="margin:0.5rem 0.85rem 0.85rem;"></pre>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -253,6 +303,7 @@
     </div>
   </footer>
 
+  <script src="verilog-sim.js"></script>
   <script src="script.js"></script>
   <script src="verification.js"></script>
 </body>
