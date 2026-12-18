@@ -411,30 +411,30 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
       const l1 = placedSync === "reset_sync" ? "RST1" : "FF1";
       const l2 = placedSync === "reset_sync" ? "RST2" : "FF2";
       innerBlocks = `
-        <line x1="94" y1="86" x2="128" y2="86" stroke="${simSrcVal ? stroke : "#64748b"}" stroke-width="2"/>
+        <line x1="94" y1="86" x2="128" y2="86" class="${simSrcVal ? "vx-flow-wire" : "vx-flow-slow"}" stroke="${simSrcVal ? stroke : "#64748b"}" stroke-width="2"/>
         <rect x="128" y="64" width="54" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.8"/>
         <text x="155" y="83" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">${l1}</text>
         <text x="155" y="99" fill="#38bdf8" font-size="9" text-anchor="middle">${simStage1}</text>
-        <line x1="182" y1="86" x2="208" y2="86" stroke="${simStage1 ? stroke : "#64748b"}" stroke-width="2"/>
+        <line x1="182" y1="86" x2="208" y2="86" class="${simStage1 ? "vx-flow-wire" : "vx-flow-slow"}" stroke="${simStage1 ? stroke : "#64748b"}" stroke-width="2"/>
         <rect x="208" y="64" width="54" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.8"/>
         <text x="235" y="83" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">${l2}</text>
         <text x="235" y="99" fill="#4ade80" font-size="9" text-anchor="middle">${simStage2}</text>
-        <line x1="262" y1="86" x2="296" y2="86" stroke="${simStage2 ? stroke : "#64748b"}" stroke-width="2"/>`;
+        <line x1="262" y1="86" x2="296" y2="86" class="${simStage2 ? "vx-flow-wire" : "vx-flow-slow"}" stroke="${simStage2 ? stroke : "#64748b"}" stroke-width="2"/>`;
     } else if (placedSync === "ff3") {
       innerBlocks = `
-        <line x1="94" y1="86" x2="112" y2="86" stroke="${stroke}" stroke-width="2"/>
+        <line x1="94" y1="86" x2="112" y2="86" class="${simSrcVal ? "vx-flow-wire" : "vx-flow-slow"}" stroke="${stroke}" stroke-width="2"/>
         <rect x="112" y="64" width="44" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.7"/>
         <text x="134" y="83" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">FF1</text>
         <text x="134" y="99" fill="#38bdf8" font-size="8.5" text-anchor="middle">${simStage1}</text>
-        <line x1="156" y1="86" x2="174" y2="86" stroke="${stroke}" stroke-width="2"/>
+        <line x1="156" y1="86" x2="174" y2="86" class="${simStage1 ? "vx-flow-wire" : "vx-flow-slow"}" stroke="${stroke}" stroke-width="2"/>
         <rect x="174" y="64" width="44" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.7"/>
         <text x="196" y="83" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">FF2</text>
         <text x="196" y="99" fill="#38bdf8" font-size="8.5" text-anchor="middle">${simStage2}</text>
-        <line x1="218" y1="86" x2="236" y2="86" stroke="${stroke}" stroke-width="2"/>
+        <line x1="218" y1="86" x2="236" y2="86" class="${simStage2 ? "vx-flow-wire" : "vx-flow-slow"}" stroke="${stroke}" stroke-width="2"/>
         <rect x="236" y="64" width="44" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.7"/>
         <text x="258" y="83" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">FF3</text>
         <text x="258" y="99" fill="#4ade80" font-size="8.5" text-anchor="middle">${simDstVal}</text>
-        <line x1="280" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2"/>`;
+        <line x1="280" y1="86" x2="296" y2="86" class="${simDstVal ? "vx-flow-wire" : "vx-flow-slow"}" stroke="${stroke}" stroke-width="2"/>`;
     } else if (placedSync === "src_reg_ff2" || placedSync === "gray_enc") {
       const firstLbl = placedSync === "gray_enc" ? "BIN2GRY" : "SRC REG";
       innerBlocks = `

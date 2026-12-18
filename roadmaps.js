@@ -74,17 +74,17 @@ endmodule`
   assign both_p = 1'b0;
 endmodule`,
       tb: `module tb_edge_det;
-  reg clk, rst_n, sig; wire rise_p, fall_p, both_p;
+  reg clk, rst_n, sig, ok1; wire rise_p, fall_p, both_p;
   edge_det dut (.clk(clk), .rst_n(rst_n), .sig(sig), .rise_p(rise_p), .fall_p(fall_p), .both_p(both_p));
   always #5 clk = ~clk;
   initial begin
-    clk = 0; rst_n = 0; sig = 0; #12 rst_n = 1;
-    sig = 1; #2; // Before posedge clk: sig=1, sig_d=0 -> rise_p=1, both_p=1, fall_p=0
-    if (rise_p == 1'b1 && fall_p == 1'b0 && both_p == 1'b1) begin
-      #10 sig = 0; #2; // sig=0, sig_d=1 -> fall_p=1, both_p=1, rise_p=0
-      if (fall_p == 1'b1 && rise_p == 1'b0 && both_p == 1'b1) $display("PASS: All 3 edge outputs verified!");
-      else $display("FAIL: Falling edge wrong fall_p=%b", fall_p);
-    end else $display("FAIL: Rising edge wrong rise_p=%b both_p=%b", rise_p, both_p);
+    clk = 0; rst_n = 0; sig = 0; ok1 = 0; #12;
+    rst_n = 1; sig = 1; #2; // Before posedge clk: sig=1, sig_d=0 -> rise_p=1, both_p=1, fall_p=0
+    ok1 = (rise_p == 1'b1 && fall_p == 1'b0 && both_p == 1'b1);
+    #8; sig = 0; #2; // After posedge clk (sig_d=1), before next posedge: fall_p=1, both_p=1, rise_p=0
+    if (ok1 && fall_p == 1'b1 && rise_p == 1'b0 && both_p == 1'b1) $display("PASS: All 3 edge outputs verified!");
+    else if (!ok1) $display("FAIL: Rising edge wrong rise_p=%b both_p=%b", rise_p, both_p);
+    else $display("FAIL: Falling edge wrong fall_p=%b", fall_p);
     $finish;
   end
 endmodule`,
@@ -104,15 +104,15 @@ endmodule`
   assign gnt = 4'b0000;
 endmodule`,
       tb: `module tb_lsb_iso;
-  reg [3:0] req; wire [3:0] gnt;
+  reg [3:0] req, g1; reg ok1; wire [3:0] gnt;
   lsb_iso dut (.req(req), .gnt(gnt));
   initial begin
-    req = 4'b1100; #5;
-    if (gnt == 4'b0100) begin
-      req = 4'b1010; #5;
-      if (gnt == 4'b0010) $display("PASS: LSB bit isolator verified on 1100->0100 & 1010->0010!");
-      else $display("FAIL: On req=4'b1010 expected 4'b0010 got 0x%h", gnt);
-    end else $display("FAIL: On req=4'b1100 expected 4'b0100 got 0x%h", gnt);
+    ok1 = 0; g1 = 4'b0000; req = 4'b1100; #5;
+    ok1 = (gnt == 4'b0100); g1 = gnt;
+    req = 4'b1010; #5;
+    if (ok1 && gnt == 4'b0010) $display("PASS: LSB bit isolator verified on 1100->0100 & 1010->0010!");
+    else if (!ok1)             $display("FAIL: On req=4'b1100 expected 4'b0100 got 0x%h", g1);
+    else                       $display("FAIL: On req=4'b1010 expected 4'b0010 got 0x%h", gnt);
     $finish;
   end
 endmodule`,
@@ -131,15 +131,15 @@ endmodule`
   assign bin[0] = 1'b0;
 endmodule`,
       tb: `module tb_gray2bin;
-  reg [3:0] gray; wire [3:0] bin;
+  reg [3:0] gray, b1; reg ok1; wire [3:0] bin;
   gray2bin dut (.gray(gray), .bin(bin));
   initial begin
-    gray = 4'b1100; #5; // Gray for decimal 8 (1100 -> 1000)? Gray(6)=0101, Gray(8)=1100
-    if (bin == 4'd8) begin
-      gray = 4'b0101; #5;
-      if (bin == 4'd6) $display("PASS: Gray->Binary verified for Gray(8)=1100 & Gray(6)=0101!");
-      else $display("FAIL: Gray 0101 expected 6 got %d", bin);
-    end else $display("FAIL: Gray 1100 expected 8 got %d", bin);
+    ok1 = 0; b1 = 4'd0; gray = 4'b1100; #5;
+    ok1 = (bin == 4'd8); b1 = bin;
+    gray = 4'b0101; #5;
+    if (ok1 && bin == 4'd6) $display("PASS: Gray->Binary verified for Gray(8)=1100 & Gray(6)=0101!");
+    else if (!ok1)          $display("FAIL: Gray 1100 expected 8 got %d", b1);
+    else                    $display("FAIL: Gray 0101 expected 6 got %d", bin);
     $finish;
   end
 endmodule`,

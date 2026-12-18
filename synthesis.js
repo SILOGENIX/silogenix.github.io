@@ -639,7 +639,7 @@ endmodule`
 
         const outPinX = width - 104;
         const oc = outAnchor.val ? "#4ade80" : "#94a3b8";
-        bodySvg += `<line x1="${outAnchor.x}" y1="${outAnchor.y}" x2="${outPinX}" y2="${outAnchor.y}" stroke="${oc}" stroke-width="2.2"/>`;
+        bodySvg += `<line x1="${outAnchor.x}" y1="${outAnchor.y}" x2="${outPinX}" y2="${outAnchor.y}" class="${outAnchor.val ? "vx-flow-wire" : "vx-flow-slow"}" stroke="${oc}" stroke-width="2.2"/>`;
         bodySvg += `<rect x="${outPinX}" y="${outAnchor.y - 11}" width="90" height="22" rx="6" fill="${outAnchor.val ? "rgba(74,222,128,0.14)" : "rgba(15,23,42,0.8)"}" stroke="${oc}" stroke-width="1.5"/>`;
         bodySvg += `<text x="${outPinX + 45}" y="${outAnchor.y + 3.5}" fill="${outAnchor.val ? "#86efac" : "#cbd5e1"}" font-size="9" font-weight="700" text-anchor="middle">${esc(u.target)}=${outAnchor.val}</text>`;
 
@@ -669,7 +669,7 @@ endmodule`
           const lc = isChosen ? "#4ade80" : "#38bdf8";
           bodySvg += `<rect x="20" y="${py - 9}" width="80" height="18" rx="4" fill="#0f172a" stroke="${lc}" stroke-width="${isChosen ? 1.6 : 1.1}"/>`;
           bodySvg += `<text x="60" y="${py + 3}" fill="${lc}" font-size="8.8" font-weight="700" text-anchor="middle">${esc(d)}=${dv}</text>`;
-          bodySvg += `<line x1="100" y1="${py}" x2="${muxX}" y2="${py}" stroke="${lc}" stroke-width="${isChosen ? 2.2 : 1.3}"/>`;
+          bodySvg += `<line x1="100" y1="${py}" x2="${muxX}" y2="${py}" class="${isChosen ? "vx-flow-wire" : "vx-flow-slow"}" stroke="${lc}" stroke-width="${isChosen ? 2.2 : 1.3}"/>`;
           bodySvg += `<text x="${muxX + 12}" y="${py + 3}" fill="${isChosen ? "#4ade80" : "#94a3b8"}" font-size="8">${idx}</text>`;
         });
 
@@ -679,7 +679,7 @@ endmodule`
 
         const outPinX = width - 104;
         const oc = outVal ? "#4ade80" : "#94a3b8";
-        bodySvg += `<line x1="${muxX + muxW}" y1="${midY}" x2="${outPinX}" y2="${midY}" stroke="${oc}" stroke-width="2.2"/>`;
+        bodySvg += `<line x1="${muxX + muxW}" y1="${midY}" x2="${outPinX}" y2="${midY}" class="${outVal ? "vx-flow-wire" : "vx-flow-slow"}" stroke="${oc}" stroke-width="2.2"/>`;
         bodySvg += `<rect x="${outPinX}" y="${midY - 11}" width="90" height="22" rx="6" fill="rgba(74,222,128,0.12)" stroke="${oc}" stroke-width="1.5"/>`;
         bodySvg += `<text x="${outPinX + 45}" y="${midY + 3.5}" fill="${outVal ? "#86efac" : "#cbd5e1"}" font-size="9" font-weight="700" text-anchor="middle">${esc(u.target)}=${outVal}</text>`;
 
@@ -701,10 +701,10 @@ endmodule`
         if (u.hasAdd) {
           bodySvg += `<rect x="135" y="${dPinY - 16}" width="64" height="32" rx="6" fill="#111b2e" stroke="#a78bfa" stroke-width="1.7"/>`;
           bodySvg += `<text x="167" y="${dPinY + 4}" fill="#e2e8f0" font-size="9.5" font-weight="700" text-anchor="middle">+ ADD</text>`;
-          bodySvg += `<line x1="199" y1="${dPinY}" x2="245" y2="${dPinY}" stroke="#a78bfa" stroke-width="1.7"/>`;
+          bodySvg += `<line x1="199" y1="${dPinY}" x2="245" y2="${dPinY}" class="vx-flow-slow" stroke="#a78bfa" stroke-width="1.7"/>`;
           bodySvg += `<polygon points="245,${dPinY - 18} 295,${dPinY - 10} 295,${dPinY + 12} 245,${dPinY + 20}" fill="#111b2e" stroke="#f59e0b" stroke-width="1.7"/>`;
           bodySvg += `<text x="270" y="${dPinY + 3}" fill="#fde68a" font-size="8.5" font-weight="700" text-anchor="middle">MUX2</text>`;
-          bodySvg += `<line x1="295" y1="${dPinY}" x2="${dffX}" y2="${dPinY}" stroke="${env[u.enSig] ? "#4ade80" : "#f59e0b"}" stroke-width="1.8"/>`;
+          bodySvg += `<line x1="295" y1="${dPinY}" x2="${dffX}" y2="${dPinY}" class="${env[u.enSig] ? "vx-flow-wire" : "vx-flow-slow"}" stroke="${env[u.enSig] ? "#4ade80" : "#f59e0b"}" stroke-width="1.8"/>`;
           if (u.enSig) {
             bodySvg += `<line x1="270" y1="${dPinY + 16}" x2="270" y2="${dPinY + 34}" stroke="#f59e0b" stroke-width="1.4"/>`;
             bodySvg += `<text x="270" y="${dPinY + 44}" fill="#fde68a" font-size="8.5" text-anchor="middle">${esc(u.enSig)}=${env[u.enSig] || 0}</text>`;
