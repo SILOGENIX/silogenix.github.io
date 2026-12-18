@@ -237,22 +237,10 @@ if (yearEl) {
         menu.appendChild(a);
       });
 
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const wasOpen = wrap.classList.contains("open");
-        document.querySelectorAll(".nav-dropdown.open").forEach((d) => {
-          d.classList.remove("open");
-          const b = d.querySelector(".nav-drop-btn");
-          if (b) b.setAttribute("aria-expanded", "false");
-        });
-        if (!wasOpen) {
-          wrap.classList.add("open");
-          btn.setAttribute("aria-expanded", "true");
-        }
-      });
-
       let closeTimer = null;
-      wrap.addEventListener("mouseenter", () => {
+      let hoverOpenedAt = 0;
+
+      const openThisMenu = (viaHover) => {
         if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
         document.querySelectorAll(".nav-dropdown.open").forEach((d) => {
           if (d !== wrap) {
@@ -263,14 +251,37 @@ if (yearEl) {
         });
         wrap.classList.add("open");
         btn.setAttribute("aria-expanded", "true");
-      });
+        if (viaHover) hoverOpenedAt = Date.now();
+      };
 
-      wrap.addEventListener("mouseleave", () => {
+      const scheduleClose = () => {
+        if (closeTimer) clearTimeout(closeTimer);
         closeTimer = setTimeout(() => {
           wrap.classList.remove("open");
           btn.setAttribute("aria-expanded", "false");
-        }, 180);
+        }, 360);
+      };
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wasOpen = wrap.classList.contains("open");
+        if (wasOpen && (Date.now() - hoverOpenedAt < 650)) {
+          return; // Keep menu open if already revealed on hover
+        }
+        document.querySelectorAll(".nav-dropdown.open").forEach((d) => {
+          d.classList.remove("open");
+          const b = d.querySelector(".nav-drop-btn");
+          if (b) b.setAttribute("aria-expanded", "false");
+        });
+        if (!wasOpen) openThisMenu(false);
       });
+
+      wrap.addEventListener("pointerenter", () => openThisMenu(true));
+      wrap.addEventListener("mouseenter", () => openThisMenu(true));
+      menu.addEventListener("pointerenter", () => openThisMenu(true));
+      menu.addEventListener("mouseenter", () => openThisMenu(true));
+      wrap.addEventListener("pointerleave", scheduleClose);
+      wrap.addEventListener("mouseleave", scheduleClose);
 
       wrap.appendChild(btn);
       wrap.appendChild(menu);

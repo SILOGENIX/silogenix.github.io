@@ -108,6 +108,7 @@ main {
   align-items: center;
   gap: 0.18rem;
   min-width: 0;
+  height: 100%;
 }
 
 .nav-links a {
@@ -2266,6 +2267,7 @@ html[data-theme="light"] .veltrix-search-dialog {
   position: relative;
   display: inline-flex;
   align-items: center;
+  height: 100%;
 }
 
 .nav-drop-btn {
@@ -2299,9 +2301,9 @@ html[data-theme="light"] .veltrix-search-dialog {
 
 .nav-drop-menu {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% - 4px);
   left: 0;
-  min-width: 240px;
+  min-width: 244px;
   padding: 0.45rem;
   border-radius: 12px;
   background: rgba(12, 19, 34, 0.97);
@@ -2317,10 +2319,10 @@ html[data-theme="light"] .veltrix-search-dialog {
 .nav-drop-menu::before {
   content: "";
   position: absolute;
-  top: -12px;
-  left: -10px;
-  right: -10px;
-  height: 14px;
+  top: -18px;
+  left: -24px;
+  right: -24px;
+  height: 22px;
   background: transparent;
 }
 
@@ -2354,8 +2356,12 @@ html[data-theme="light"] .veltrix-search-dialog {
 }
 
 @media (max-width: 680px) {
+  .nav-links {
+    height: auto;
+  }
   .nav-dropdown {
     width: 100%;
+    height: auto;
     flex-direction: column;
     align-items: stretch;
   }
