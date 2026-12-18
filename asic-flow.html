@@ -40,32 +40,12 @@
       <div class="container">
         <div class="section-head">
           <h2>1. Interactive RTL-to-GDSII Stage Map</h2>
-          <p>Hover or move your cursor onto any stage tile along the animated silicon flow conduit to inspect its full engineering specification live.</p>
+          <p>Hover your cursor over any stage tile along the animated silicon flow conduit to extend that panel in-place with full inputs, outputs, checks &amp; silicon impact.</p>
         </div>
 
         <div id="asic-flow-wrap" class="asic-flow-wrap">
           <svg id="asic-flow-pipes" class="asic-flow-pipes" aria-hidden="true"></svg>
           <div id="asic-stage-grid" class="grid-4 asic-flow-grid"></div>
-        </div>
-
-        <div id="asic-stage-inspector" class="card asic-inspector-panel" aria-live="polite">
-          <div class="asic-inspector-head">
-            <div>
-              <span id="asic-badge" class="tag green" style="margin-bottom:0.35rem;">Stage 01 &bull; Front-End</span>
-              <h3 id="asic-title" style="margin:0;">01. RTL Design</h3>
-            </div>
-            <div class="asic-inspector-actions">
-              <button type="button" id="asic-prev-stage" class="btn btn-sm btn-ghost">&larr; Prev Stage</button>
-              <button type="button" id="asic-next-stage" class="btn btn-sm btn-ghost">Next Stage &rarr;</button>
-              <a id="asic-lab-link" href="verilog-play.html" class="btn btn-sm btn-primary hidden">Open Stage Lab &rarr;</a>
-            </div>
-          </div>
-          <p id="asic-desc" style="margin:0.7rem 0 0.85rem;line-height:1.6;"></p>
-          <div class="grid-2" style="gap:0.75rem;">
-            <div class="formula-box" id="asic-io" style="margin:0;"></div>
-            <div class="formula-box" id="asic-resp" style="margin:0;"></div>
-          </div>
-          <p id="asic-pd-impact" style="margin-top:0.85rem;margin-bottom:0;font-size:0.86rem;color:var(--muted);line-height:1.55;"></p>
         </div>
       </div>
     </section>
@@ -73,67 +53,51 @@
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <h2>2. How Early RTL Choices Impact Physical Design</h2>
-          <p>Bridging Front-End RTL architecture with Back-End Floorplanning, CTS, IR Drop &amp; Electromigration.</p>
-        </div>
-        <div class="grid-3">
-          <article class="card">
-            <span class="tag amber">Placement &amp; Congestion</span>
-            <h3>Wide MUXes &amp; High Fanout Nets</h3>
-            <p>Massive 64:1 crossbars or giant un-pipelined priority decoders create dense routing hotspots during Placement &amp; Global Routing. Break wide fan-in cones into balanced 2-stage pipelines.</p>
-          </article>
-          <article class="card">
-            <span class="tag violet">Clock Tree Synthesis (CTS)</span>
-            <h3>Ripple Clocks &amp; Scattered Syncs</h3>
-            <p>Derived divider flops driving sub-block clocks complicate CTS balancing and skew groups. Use synchronous clock-enable pulses (ICGs) and bind CDC FF1/FF2 cells close together via <code>ASYNC_REG</code>.</p>
-          </article>
-          <article class="card">
-            <span class="tag green">IR Drop &amp; Electromigration (EM)</span>
-            <h3>Simultaneous Switching Activity</h3>
-            <p>Waking entire wide datapaths without ICG clock gating or staggered soft-reset release triggers dynamic VDD droop (IR drop) and thin M1/M2 electromigration density failures.</p>
-          </article>
+          <h2>2. Physical Design, DFT &amp; Signoff Explorer</h2>
+          <p>Select or hover any engineering topic on the left to inspect its architectural diagram, RTL-to-PD trade-offs &amp; signoff solutions on the right.</p>
         </div>
 
-        <div class="section-head" style="margin-top:2.25rem;">
-          <h2>3. DFT Architecture: Scan Chains, ATPG, MBIST &amp; LBIST</h2>
-          <p>Ensuring fabricated silicon is 100% testable for structural manufacturing defects without compromising mission timing.</p>
-        </div>
-        <div class="grid-3">
-          <article class="card">
-            <span class="tag">Scan Chains &amp; Compression</span>
-            <h3>SDFF Conversion &amp; Shift/Capture</h3>
-            <p>Replaces functional flip-flops with muxed scan flip-flops controlled by <code>scan_en</code>, stitching them into serial shift chains with EDT decompressors/compactors to cut ATE pin count and test time.</p>
-          </article>
-          <article class="card">
-            <span class="tag amber">ATPG (Stuck-At &amp; At-Speed)</span>
-            <h3>Transition Fault Testing &amp; OCC</h3>
-            <p>Automatic Test Pattern Generation targets static <code>SA0/SA1</code> defects and launch-on-capture (LOC) at-speed path defects using an On-Chip Clock Controller (<code>OCC</code>) to pulse full functional PLL clock speeds.</p>
-          </article>
-          <article class="card">
-            <span class="tag violet">MBIST &amp; LBIST</span>
-            <h3>Memory &amp; Logic Self-Test</h3>
-            <p><strong>MBIST</strong> executes March-C/Checkerboard memory algorithms around internal SRAMs; <strong>LBIST</strong> drives PRPG pseudo-random vectors and MISR signatures for safety-critical automotive/ISO-26262 chips.</p>
-          </article>
-        </div>
+        <div id="pd-topic-workspace" class="lp-workspace">
+          <aside class="lp-palette" aria-label="Physical Design and DFT Topics">
+            <div class="lp-group">
+              <h3>RTL &rarr; Physical Impact</h3>
+              <button type="button" class="lp-add-btn vp-select-btn active" data-pd-topic="congestion">Wide MUXes &amp; High Fanout</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-pd-topic="cts">Ripple Clocks &amp; Syncs</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-pd-topic="irdrop">IR Drop &amp; Electromigration</button>
+            </div>
 
-        <div class="grid-2" style="margin-top:1.25rem;">
-          <div class="card">
-            <span class="tag">PD Closure Trade-Off Matrix</span>
-            <h3>Timing vs. Area vs. Congestion &amp; Power</h3>
-            <div class="formula-box" style="margin:0;">Setup Boost (LVT swap / Upsize)   -> Hurts Leakage Power &amp; Pin Cap
-Hold Fix (DELBUF / HVT swap)      -> Adds Area &amp; Routing Congestion
-Useful Skew Borrowing             -> Gains WNS; reduces downstream Hold margin
-Higher Utilization (&gt;75%)        -> Shrinks Die Area; explodes Metal Detour / IR Drop
-Multi-Bit Flip-Flop (MBFF) Banking-> Cuts Clock Tree Dynamic Power; limits per-FF spread</div>
-          </div>
-          <div class="card">
-            <span class="tag green">PD &amp; DFT Interview Focus</span>
-            <h3>Key Physical Design &amp; Test Questions</h3>
-            <ul style="margin:0.25rem 0 0 1.15rem;font-size:0.85rem;color:var(--muted);line-height:1.58;">
-              <li><strong>Scan Shift vs. Mission Hold:</strong> Why must Scan Chains close Hold strictly across slow-to-fast corners even before PLL locks? <em>(Shift registers run back-to-back with zero combinational logic!)</em></li>
-              <li><strong>Dynamic IR Drop vs. Clock Skew:</strong> Why does localized switching voltage droop slow down CTS buffers and cause sudden late setup failures?</li>
-              <li><strong>Congestion Hotspots:</strong> How do soft/partial placement blockages &amp; halo spacing around SRAM macros stop routing shorts and crosstalk?</li>
-            </ul>
+            <div class="lp-group">
+              <h3>DFT &amp; Testability</h3>
+              <button type="button" class="lp-add-btn vp-select-btn" data-pd-topic="scan">Scan Chains &amp; Compression</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-pd-topic="atpg">ATPG &amp; At-Speed OCC</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-pd-topic="bist">MBIST &amp; LBIST Self-Test</button>
+            </div>
+
+            <div class="lp-group">
+              <h3>Closure &amp; Interview Prep</h3>
+              <button type="button" class="lp-add-btn vp-select-btn" data-pd-topic="tradeoff">PD Closure Trade-Off Matrix</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-pd-topic="interview">PD &amp; DFT Interview Focus</button>
+            </div>
+          </aside>
+
+          <div class="vp-main-col">
+            <article id="pd-topic-panel" class="card pd-topic-panel" aria-live="polite">
+              <div class="pd-topic-head">
+                <div>
+                  <span id="pd-topic-tag" class="tag amber">Placement &amp; Congestion</span>
+                  <h3 id="pd-topic-title" style="margin:0.35rem 0 0;">Wide MUXes &amp; High Fanout Nets</h3>
+                </div>
+                <a id="pd-topic-link" href="synthesis.html" class="btn btn-sm btn-ghost">Open Related Lab &rarr;</a>
+              </div>
+              <p id="pd-topic-desc" style="margin:0.75rem 0;line-height:1.6;"></p>
+              <div class="pd-topic-svg-wrap">
+                <svg id="pd-topic-svg" viewBox="0 0 640 165" width="100%" height="165" aria-label="Physical Design & DFT architecture visual"></svg>
+              </div>
+              <div class="grid-2" style="gap:0.85rem;margin-top:0.85rem;">
+                <div class="formula-box" id="pd-topic-specs" style="margin:0;"></div>
+                <div class="formula-box" id="pd-topic-fix" style="margin:0;"></div>
+              </div>
+            </article>
           </div>
         </div>
       </div>
