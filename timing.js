@@ -36,7 +36,6 @@
   };
 
   const fmt = (n) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}`;
-  const nVal = (el, d) => {
   const nVal = (el, d, min = 0) => {
     const v = el ? parseFloat(el.value) : NaN;
     if (!Number.isFinite(v)) return d;

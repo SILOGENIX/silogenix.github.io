@@ -48,7 +48,7 @@ endmodule`,
     else                  $display("FAIL: clk_out did not track switched clk_b (complete both negedge blocks!)");
     $finish;
   end
-endmodule`,Target:
+endmodule`,
       sol: `module clk_mux2 (input wire clk_a, input wire clk_b, input wire rst_n, input wire sel, output wire clk_out);
   reg en_a1, en_a2, en_b1, en_b2;
   always @(negedge clk_a or negedge rst_n) begin

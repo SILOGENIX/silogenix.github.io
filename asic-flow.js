@@ -38,12 +38,25 @@
     impactEl.innerHTML = `<strong>RTL-to-Physical Engineering Impact:</strong> ${st.impact}`;
   }
 
-  grid.innerHTML = STAGES.map((st) => `
-    <button type="button" class="vp-select-btn" data-stage="${st.id}" style="text-align:left;">
-      <strong>${st.id}. ${st.name}</strong>
-      <small style="display:block;opacity:0.75;">${st.phase}</small>
-    </button>
-  `).join("");
+  const phaseClass = (phase) => {
+    if (/Signoff|Physical Verif|Extraction/i.test(phase)) return "phase-signoff";
+    if (/Synthesis|Timing|Power|Testability/i.test(phase)) return "phase-synth";
+    if (/Physical Design|Post-Route/i.test(phase)) return "phase-pd";
+    return "phase-fe";
+  };
+
+  grid.innerHTML = STAGES.map((st, idx) => {
+    const conn = idx < STAGES.length - 1 ? `<span class="asic-stage-connector" aria-hidden="true">&rarr;</span>` : "";
+    return `
+      <button type="button" class="vp-select-btn asic-stage-card ${phaseClass(st.phase)}" data-stage="${st.id}">
+        <div class="asic-stage-top">
+          <span class="asic-stage-num">STAGE ${st.id}</span>
+          <span class="asic-stage-phase">${st.phase}</span>
+        </div>
+        <span class="asic-stage-name">${st.name}</span>
+        ${conn}
+      </button>`;
+  }).join("");
 
   grid.querySelectorAll("[data-stage]").forEach((btn) => {
     btn.addEventListener("click", () => {
