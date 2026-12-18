@@ -2301,7 +2301,7 @@ html[data-theme="light"] .veltrix-search-dialog {
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  min-width: 230px;
+  min-width: 240px;
   padding: 0.45rem;
   border-radius: 12px;
   background: rgba(12, 19, 34, 0.97);
@@ -2312,6 +2312,16 @@ html[data-theme="light"] .veltrix-search-dialog {
   flex-direction: column;
   gap: 0.15rem;
   z-index: 80;
+}
+
+.nav-drop-menu::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: -10px;
+  right: -10px;
+  height: 14px;
+  background: transparent;
 }
 
 .nav-dropdown:hover .nav-drop-menu,

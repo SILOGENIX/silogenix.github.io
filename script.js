@@ -254,6 +254,27 @@ if (yearEl) {
         }
       });
 
+      let closeTimer = null;
+      wrap.addEventListener("mouseenter", () => {
+        if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+        document.querySelectorAll(".nav-dropdown.open").forEach((d) => {
+          if (d !== wrap) {
+            d.classList.remove("open");
+            const b = d.querySelector(".nav-drop-btn");
+            if (b) b.setAttribute("aria-expanded", "false");
+          }
+        });
+        wrap.classList.add("open");
+        btn.setAttribute("aria-expanded", "true");
+      });
+
+      wrap.addEventListener("mouseleave", () => {
+        closeTimer = setTimeout(() => {
+          wrap.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+        }, 180);
+      });
+
       wrap.appendChild(btn);
       wrap.appendChild(menu);
       nav.appendChild(wrap);
