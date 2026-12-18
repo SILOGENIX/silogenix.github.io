@@ -40,15 +40,15 @@
       <div class="container">
         <div class="toolbar" id="lab-switcher" style="margin-bottom:1rem;">
           <div class="filter-group" role="tablist" aria-label="Select Visual Engineering Lab">
-            <button type="button" class="filter-btn active" data-lab-tab="cmos">8.1 Semiconductor CMOS Lab</button>
-            <button type="button" class="filter-btn" data-lab-tab="clkrst">8.3 Clock &amp; Reset Lab</button>
-            <button type="button" class="filter-btn" data-lab-tab="dft">8.6 DFT Scan &amp; Fault Lab</button>
-            <button type="button" class="filter-btn" data-lab-tab="cpu">8.7 Processor Pipeline Lab</button>
+            <button type="button" class="filter-btn active" data-lab-tab="cmos">Lab 1: Semiconductor CMOS</button>
+            <button type="button" class="filter-btn" data-lab-tab="clkrst">Lab 2: Clock &amp; Reset</button>
+            <button type="button" class="filter-btn" data-lab-tab="dft">Lab 3: DFT Scan &amp; Faults</button>
+            <button type="button" class="filter-btn" data-lab-tab="cpu">Lab 4: Processor Pipeline</button>
           </div>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-            <a href="timing.html" class="btn btn-sm btn-ghost">8.2 Timing Lab &rarr;</a>
-            <a href="cdc.html" class="btn btn-sm btn-ghost">8.4 CDC Lab &rarr;</a>
-            <a href="synthesis.html" class="btn btn-sm btn-ghost">8.5 Synthesis Lab &rarr;</a>
+            <a href="timing.html" class="btn btn-sm btn-ghost">Timing Lab &rarr;</a>
+            <a href="cdc.html" class="btn btn-sm btn-ghost">CDC Lab &rarr;</a>
+            <a href="synthesis.html" class="btn btn-sm btn-ghost">Synthesis Lab &rarr;</a>
           </div>
         </div>
 
@@ -56,7 +56,7 @@
         <div id="lab-panel-cmos" class="card">
           <div class="lab-header">
             <div>
-              <h2>8.1 Semiconductor &amp; CMOS Inverter VTC Laboratory</h2>
+              <h2>1. Semiconductor &amp; CMOS Inverter VTC Laboratory</h2>
               <p>Inspect NMOS pull-down &amp; PMOS pull-up operating regions, real-time Voltage Transfer Characteristic (VTC), and noise margins.</p>
             </div>
             <div class="lab-controls">
@@ -110,7 +110,7 @@
         <div id="lab-panel-clkrst" class="card hidden">
           <div class="lab-header">
             <div>
-              <h2>8.3 Clock &amp; Reset Architecture Lab (Mux, ICG &amp; AASD)</h2>
+              <h2>2. Clock &amp; Reset Architecture Lab (Mux, ICG &amp; AASD)</h2>
               <p>Observe why raw combo clock muxes &amp; async reset release cause glitches/metastability vs glitch-free 2-FF &amp; AASD synchronizers.</p>
             </div>
             <div class="lab-controls">
@@ -154,7 +154,7 @@
         <div id="lab-panel-dft" class="card hidden">
           <div class="lab-header">
             <div>
-              <h2>8.6 DFT Scan-Chain Shift/Capture &amp; Stuck-At Fault Lab</h2>
+              <h2>3. DFT Scan-Chain Shift/Capture &amp; Stuck-At Fault Lab</h2>
               <p>Walk 4 SDFF scan flops through Shift (<code>scan_en=1</code>) &rarr; Capture (<code>scan_en=0</code>) &rarr; Shift-Out while injecting SA0/SA1 faults.</p>
             </div>
             <div class="lab-controls">
@@ -197,7 +197,7 @@
         <div id="lab-panel-cpu" class="card hidden">
           <div class="lab-header">
             <div>
-              <h2>8.7 Processor Architecture Lab (Educational 5-Stage Pipeline)</h2>
+              <h2>4. Processor Architecture Lab (Educational 5-Stage Pipeline)</h2>
               <p><em>Educational RISC-V-Style Model (not a commercial CPU):</em> Inspect IF/ID/EX/MEM/WB stages, ALU forwarding bypass, load-use stall &amp; branch flush.</p>
             </div>
             <div class="lab-controls">
