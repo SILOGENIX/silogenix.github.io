@@ -40,7 +40,7 @@
       <div class="container">
         <div class="section-head">
           <h2>1. Interactive RTL-to-GDSII Stage Map</h2>
-          <p>Click any stage tile along the animated silicon flow conduit to open its full engineering popup specification.</p>
+          <p>Hover or move your cursor onto any stage tile along the animated silicon flow conduit to inspect its full engineering specification live.</p>
         </div>
 
         <div id="asic-flow-wrap" class="asic-flow-wrap">
@@ -48,29 +48,24 @@
           <div id="asic-stage-grid" class="grid-4 asic-flow-grid"></div>
         </div>
 
-        <div id="asic-stage-modal" class="veltrix-search-modal asic-stage-modal" role="dialog" aria-modal="true" aria-labelledby="asic-title">
-          <div class="veltrix-search-dialog asic-modal-card">
-            <div class="asic-modal-head">
-              <div>
-                <span id="asic-badge" class="tag green" style="margin-bottom:0.35rem;">Stage 01 &bull; Front-End</span>
-                <h3 id="asic-title" style="margin:0;">01. RTL Design</h3>
-              </div>
-              <button type="button" id="asic-modal-close" class="btn btn-sm btn-ghost" aria-label="Close stage popup">&times; Close</button>
+        <div id="asic-stage-inspector" class="card asic-inspector-panel" aria-live="polite">
+          <div class="asic-inspector-head">
+            <div>
+              <span id="asic-badge" class="tag green" style="margin-bottom:0.35rem;">Stage 01 &bull; Front-End</span>
+              <h3 id="asic-title" style="margin:0;">01. RTL Design</h3>
             </div>
-            <p id="asic-desc" style="margin:0.75rem 0;line-height:1.6;"></p>
-            <div class="grid-2" style="gap:0.75rem;">
-              <div class="formula-box" id="asic-io" style="margin:0;"></div>
-              <div class="formula-box" id="asic-resp" style="margin:0;"></div>
-            </div>
-            <p id="asic-pd-impact" style="margin-top:0.85rem;font-size:0.86rem;color:var(--muted);line-height:1.55;"></p>
-            <div class="asic-modal-foot">
-              <div style="display:flex;gap:0.5rem;">
-                <button type="button" id="asic-prev-stage" class="btn btn-sm btn-ghost">&larr; Prev Stage</button>
-                <button type="button" id="asic-next-stage" class="btn btn-sm btn-ghost">Next Stage &rarr;</button>
-              </div>
-              <a id="asic-lab-link" href="#" class="btn btn-sm btn-primary hidden">Open Stage Lab &rarr;</a>
+            <div class="asic-inspector-actions">
+              <button type="button" id="asic-prev-stage" class="btn btn-sm btn-ghost">&larr; Prev Stage</button>
+              <button type="button" id="asic-next-stage" class="btn btn-sm btn-ghost">Next Stage &rarr;</button>
+              <a id="asic-lab-link" href="verilog-play.html" class="btn btn-sm btn-primary hidden">Open Stage Lab &rarr;</a>
             </div>
           </div>
+          <p id="asic-desc" style="margin:0.7rem 0 0.85rem;line-height:1.6;"></p>
+          <div class="grid-2" style="gap:0.75rem;">
+            <div class="formula-box" id="asic-io" style="margin:0;"></div>
+            <div class="formula-box" id="asic-resp" style="margin:0;"></div>
+          </div>
+          <p id="asic-pd-impact" style="margin-top:0.85rem;margin-bottom:0;font-size:0.86rem;color:var(--muted);line-height:1.55;"></p>
         </div>
       </div>
     </section>

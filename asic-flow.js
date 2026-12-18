@@ -1,10 +1,9 @@
-/* Veltrix V2.1 — Interactive 16-Stage ASIC Flow Explorer with Animated Flow Pipes & Popup Modal */
+/* Veltrix V2.1 — Interactive 16-Stage ASIC Flow Explorer with Hover Inspector & Animated Flow Pipes */
 (function () {
   const wrap = document.getElementById("asic-flow-wrap");
   const pipesSvg = document.getElementById("asic-flow-pipes");
   const grid = document.getElementById("asic-stage-grid");
-  const modal = document.getElementById("asic-stage-modal");
-  const closeBtn = document.getElementById("asic-modal-close");
+  const inspector = document.getElementById("asic-stage-inspector");
   const prevBtn = document.getElementById("asic-prev-stage");
   const nextBtn = document.getElementById("asic-next-stage");
   const labLinkEl = document.getElementById("asic-lab-link");
@@ -60,7 +59,7 @@
     }
   }
 
-  function populateModal(idx) {
+  function selectStage(idx) {
     activeIdx = Math.max(0, Math.min(STAGES.length - 1, idx));
     const st = STAGES[activeIdx];
     grid.querySelectorAll(".vp-select-btn").forEach((b, i) => b.classList.toggle("active", i === activeIdx));
@@ -83,37 +82,20 @@
     }
     if (prevBtn) prevBtn.disabled = activeIdx === 0;
     if (nextBtn) nextBtn.disabled = activeIdx === STAGES.length - 1;
+    if (inspector) inspector.dataset.activeStage = st.id;
     drawFlowPipes();
   }
 
-  function openStageModal(idx) {
-    populateModal(idx);
-    if (modal) modal.classList.add("open");
-  }
-
-  function closeStageModal() {
-    if (modal) modal.classList.remove("open");
-  }
-
   grid.querySelectorAll("[data-stage]").forEach((btn, idx) => {
-    btn.addEventListener("click", () => openStageModal(idx));
+    btn.addEventListener("mouseenter", () => selectStage(idx));
+    btn.addEventListener("focus", () => selectStage(idx));
+    btn.addEventListener("click", () => selectStage(idx));
   });
 
-  if (closeBtn) closeBtn.addEventListener("click", closeStageModal);
-  if (prevBtn) prevBtn.addEventListener("click", () => populateModal(activeIdx - 1));
-  if (nextBtn) nextBtn.addEventListener("click", () => populateModal(activeIdx + 1));
-  if (modal) {
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeStageModal();
-    });
-  }
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal && modal.classList.contains("open")) {
-      closeStageModal();
-    }
-  });
+  if (prevBtn) prevBtn.addEventListener("click", () => selectStage(activeIdx - 1));
+  if (nextBtn) nextBtn.addEventListener("click", () => selectStage(activeIdx + 1));
 
-  populateModal(0);
+  selectStage(0);
   if (typeof ResizeObserver !== "undefined") {
     new ResizeObserver(drawFlowPipes).observe(wrap);
   }
