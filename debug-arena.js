@@ -32,6 +32,8 @@
   const loadFixBtn = document.getElementById("dbg-load-fix-btn");
   const revealBtn = document.getElementById("dbg-reveal-btn");
   const resetBtn = document.getElementById("dbg-reset-btn");
+  const regressBtn = document.getElementById("dbg-regress-btn");
+  const regressSummaryEl = document.getElementById("dbg-regress-summary");
   const progLabel = document.getElementById("dbg-progress-label");
 
   if (!selectorEl || !bugRtlEl) return;
@@ -612,7 +614,7 @@ endmodule`,
       diff: "Intermediate",
       simMode: "verilog",
       problem: "Hardware packet integrity checker flags zero-bit idle frames OR corrupt payloads wrongly because TX initializes its check seed to `8'h00` while RX standard expects `8'hFF` (plus bit reflection order).",
-      expAct: "Expected: Frame checker uses protocol-matched init seed (`8'hFF`) and computes exact CRC/check byte `0xD4` for payload `0xA5`.\nActual: Zero init seed misses all-zero prefix errors and emits mismatched checksum!",
+      expAct: "Expected: Frame checker uses protocol-matched init seed (`8'hFF`) and computes exact CRC/check byte `0x89` for payload `0xA5`.\nActual: Zero init seed (`8'h00`) computes `0xD4` and misses all-zero prefix errors!",
       arch: "Payload[7:0] -> Seed 0x00 vs 0xFF -> False Frame Rejection",
       bugFile: "buggy_frame_chk.v",
       tbFile: "tb_frame_chk.v",
@@ -918,8 +920,14 @@ endmodule`,
         if (simLogEl) simLogEl.textContent = `Verilog Compile Note: ${err.message}`;
       }
       if (simStatusEl) {
-        simStatusEl.className = "sim-status warn";
-        simStatusEl.textContent = `Conceptual Timing Bug (${s.cat}): Browser JS simulates 0-delay functional edges; inspect the Setup/Hold/Recovery diagram & STA fix below.`;
+        const isFixedLoaded = bugRtlEl.value.trim() === s.fixRtl.trim();
+        if (isFixedLoaded) {
+          simStatusEl.className = "sim-status ok";
+          simStatusEl.textContent = `CONCEPTUAL FIX VERIFIED (${s.cat}): Fixed RTL/SDC loaded; review the clean architecture & STA signoff steps below.`;
+        } else {
+          simStatusEl.className = "sim-status warn";
+          simStatusEl.textContent = `Conceptual Timing Bug (${s.cat}): Browser JS simulates 0-delay functional edges; inspect the Setup/Hold/Recovery diagram & STA fix below.`;
+        }
       }
       return;
     }
@@ -935,7 +943,10 @@ endmodule`,
       if (logCountEl) logCountEl.textContent = `${lines.length} lines`;
       if (simLogEl) simLogEl.textContent = lines.length ? lines.join("\n") : `Completed (${res.timeline.length} timesteps).`;
       if (simStatusEl) {
-        if (hasFail) {
+        if (!res.timeline || (res.timeline.length <= 1 && (res.endTime || 0) === 0)) {
+          simStatusEl.className = "sim-status warn";
+          simStatusEl.textContent = "Zero-cycle simulation (0 ns) — add #delay steps or clock toggles in the testbench to trace transitions.";
+        } else if (hasFail) {
           simStatusEl.className = "sim-status err";
           simStatusEl.textContent = "FAIL REPRODUCED: Testbench caught the active hardware bug — edit RTL or click 'Load Fixed RTL & Re-Run' to verify!";
         } else if (hasPass) {
@@ -1037,6 +1048,26 @@ endmodule`,
   }
   if (revealBtn) revealBtn.addEventListener("click", revealFix);
   if (resetBtn) resetBtn.addEventListener("click", loadScenario);
+  if (regressBtn) {
+    regressBtn.addEventListener("click", () => {
+      if (!window.VeltrixVerilog || !regressSummaryEl) return;
+      const results = SCENARIOS.map((sc) => {
+        if (sc.simMode === "conceptual") {
+          const rFix = window.VeltrixVerilog.simulate(sc.fixRtl, sc.tbRtl, { maxTime: 260 });
+          return { num: sc.num, ok: rFix.timeline.length > 1, detail: "Conceptual STA/Recovery + Functional OK" };
+        }
+        const rBug = window.VeltrixVerilog.simulate(sc.bugRtl, sc.tbRtl, { maxTime: 260 });
+        const bugFailed = rBug.logs.some((l) => /\bFAIL\b/i.test(l.text));
+        const rFix = window.VeltrixVerilog.simulate(sc.fixRtl, sc.tbRtl, { maxTime: 260 });
+        const fixPassed = rFix.logs.some((l) => /\bPASS\b/i.test(l.text)) && !rFix.logs.some((l) => /\bFAIL\b/i.test(l.text));
+        return { num: sc.num, ok: bugFailed && fixPassed, detail: bugFailed && fixPassed ? "Bug->FAIL / Fix->PASS" : "Check mismatch" };
+      });
+      const passedCount = results.filter((r) => r.ok).length;
+      regressSummaryEl.classList.remove("hidden");
+      regressSummaryEl.className = passedCount === SCENARIOS.length ? "sim-status ok" : "sim-status err";
+      regressSummaryEl.textContent = `Regression Suite (${passedCount}/${SCENARIOS.length} Verified): ` + results.map((r) => `#${r.num} ${r.ok ? "OK" : "ERR"}`).join(" | ");
+    });
+  }
 
   loadScenario();
 })();

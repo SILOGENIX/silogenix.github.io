@@ -43,10 +43,10 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <div class="pill">Section 02 &bull; Real-Time RTL, Block Diagrams &amp; Waveforms</div>
-        <h1>Verilog <span class="accent">Play</span></h1>
+        <div class="pill">Central RTL Engineering Workspace &bull; Verilog IDE, IP Library &amp; Microarchitecture</div>
+        <h1>Verilog <span class="accent">Playground</span></h1>
         <p class="lead">
-          Select any RTL example or start a customizable template from the left library, edit the Verilog RTL and parallel testbench side-by-side, and inspect the block diagram, waveform, and console live.
+          Your unified RTL design &amp; microarchitecture studio: browse 30+ parameterized synthesizable IPs (Arbiters, SPI/I2C/UART, Sync/Async FIFOs, APB/AHB/AXI, Skid Buffers, Timers, Crossbars), tweak parameters, step Control/Datapath animations, and inspect live GTKWave traces.
         </p>
       </div>
     </section>
@@ -55,67 +55,69 @@
       <div class="container">
         <div class="lab-header">
           <div>
-            <h2 id="example-heading">Full Adder</h2>
-            <p id="example-desc">3-input combinational adder generating sum and carry-out.</p>
+            <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+              <h2 id="example-heading" style="margin:0;">Synchronous FIFO (4x8)</h2>
+              <span class="file-chip" id="vp-arch-chip">Storage &amp; Buffering</span>
+            </div>
+            <p id="example-desc" style="margin-top:0.25rem;">Single-clock 4-entry 8-bit FIFO handling simultaneous read/write cleanly.</p>
           </div>
           <div class="lab-controls">
             <label class="auto-toggle">
               <input type="checkbox" id="auto-run" checked />
               <span>Auto-Run</span>
             </label>
+            <button type="button" id="vp-dl-rtl" class="btn btn-ghost btn-sm">Download .v</button>
             <button type="button" id="save-custom-btn" class="btn btn-ghost btn-sm">Save Custom</button>
             <button type="button" id="reset-btn" class="btn btn-ghost btn-sm">Reset</button>
             <button type="button" id="run-btn" class="btn btn-primary btn-sm">Run Simulation</button>
           </div>
         </div>
 
+        <div class="toolbar" id="vp-section-tabs" style="margin-bottom:0.85rem;justify-content:space-between;">
+          <div class="filter-group" role="tablist" aria-label="Workspace sections">
+            <button type="button" class="filter-btn active" data-vp-tab="all">All Panels</button>
+            <button type="button" class="filter-btn" data-vp-tab="editor">RTL &amp; TB Editor</button>
+            <button type="button" class="filter-btn" data-vp-tab="arch">Microarchitecture &amp; Animation</button>
+            <button type="button" class="filter-btn" data-vp-tab="sim">Simulation &amp; Waveforms</button>
+            <button type="button" class="filter-btn" data-vp-tab="docs">Docs &amp; Debugging</button>
+          </div>
+          <div id="vp-param-bar" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;"></div>
+        </div>
+
         <div class="lp-workspace">
-          <aside class="lp-palette" aria-label="Verilog RTL topics library">
-            <div class="lp-group">
-              <h3>Combinational RTL</h3>
-              <button type="button" class="lp-add-btn vp-select-btn active" data-example="full_adder">Full Adder</button>
-              <button type="button" class="lp-add-btn vp-select-btn" data-example="half_adder">Half Adder</button>
-              <button type="button" class="lp-add-btn vp-select-btn" data-example="logic_gates">Gate Logics</button>
-              <button type="button" class="lp-add-btn vp-select-btn" data-example="mux2">2:1 Multiplexer</button>
+          <aside class="lp-palette" aria-label="Central RTL IP Library">
+            <div style="margin-bottom:0.65rem;">
+              <input id="vp-ip-search" class="text-input" type="search" placeholder="Search IPs (FIFO, AXI, SPI, Arbiter)..." aria-label="Search RTL IP library" />
             </div>
-
-            <div class="lp-group">
-              <h3>Sequential &amp; Flops</h3>
-              <button type="button" class="lp-add-btn vp-select-btn" data-example="dff">D Flip-Flop</button>
-              <button type="button" class="lp-add-btn vp-select-btn" data-example="counter4">4-Bit Up-Counter</button>
-              <button type="button" class="lp-add-btn vp-select-btn" data-example="jk_ff">JK Flip-Flop</button>
-            </div>
-
-            <div class="lp-group">
-              <h3>Customizable</h3>
-              <button type="button" class="lp-add-btn vp-select-btn" data-example="custom">+ Custom RTL Sandbox</button>
-            </div>
+            <div id="vp-ip-tree"></div>
           </aside>
 
           <div class="vp-main-col">
-            <div class="editor-grid">
-              <div class="editor-pane">
-                <div class="pane-bar">
-                  <div class="pane-title">
-                    <span class="dot green"></span>
-                    <strong>Design RTL</strong>
-                    <span class="file-chip" id="rtl-filename">full_adder.v</span>
+            <div id="vp-sec-editor">
+              <div class="editor-grid">
+                <div class="editor-pane">
+                  <div class="pane-bar">
+                    <div class="pane-title">
+                      <span class="dot green"></span>
+                      <strong>Design RTL (GVim Highlight)</strong>
+                      <span class="file-chip" id="rtl-filename">sync_fifo.v</span>
+                    </div>
+                    <span class="pane-hint">Editable Parameterized Verilog</span>
                   </div>
-                  <span class="pane-hint">Editable Verilog</span>
+                  <textarea id="rtl-editor" data-vp-workspace="1" class="code-editor" spellcheck="false" aria-label="Verilog RTL code editor"></textarea>
                 </div>
-                <textarea id="rtl-editor" class="code-editor" spellcheck="false" aria-label="Verilog RTL code editor"></textarea>
-              </div>
 
-              <div class="editor-pane">
-                <div class="pane-bar">
-                  <div class="pane-title">
-                    <span class="dot amber"></span>
-                    <strong>Testbench</strong>
-                    <span class="file-chip" id="tb-filename">tb_full_adder.v</span>
+                <div class="editor-pane">
+                  <div class="pane-bar">
+                    <div class="pane-title">
+                      <span class="dot amber"></span>
+                      <strong>Testbench</strong>
+                      <span class="file-chip" id="tb-filename">tb_sync_fifo.v</span>
+                    </div>
+                    <span class="pane-hint">Self-Checking Stimulus</span>
                   </div>
-                  <span class="pane-hint">Parallel Stimulus</span>
+                  <textarea id="tb-editor" data-vp-workspace="1" class="code-editor" spellcheck="false" aria-label="Verilog testbench code editor"></textarea>
                 </div>
-                <textarea id="tb-editor" class="code-editor" spellcheck="false" aria-label="Verilog testbench code editor"></textarea>
               </div>
             </div>
 
@@ -123,39 +125,51 @@
               Ready — edit either pane to re-simulate.
             </div>
 
-            <div class="results-grid">
-              <div class="result-pane">
-                <div class="pane-bar">
-                  <div class="pane-title">
-                    <strong>Logic Block Diagram</strong>
-                    <span class="file-chip" id="diagram-label">Hardware View</span>
-                  </div>
-                  <span class="pane-hint">Architecture</span>
+            <div id="vp-sec-arch" class="result-pane" style="margin-bottom:0.85rem;">
+              <div class="pane-bar">
+                <div class="pane-title">
+                  <span class="dot green"></span>
+                  <strong id="diagram-label">Microarchitecture Diagram (Control vs. Datapath)</strong>
                 </div>
-                <div id="diagram-container" class="diagram-container"></div>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
+                  <button type="button" id="vp-anim-play" class="btn btn-sm btn-primary">Play</button>
+                  <button type="button" id="vp-anim-pause" class="btn btn-sm btn-ghost" disabled>Pause</button>
+                  <button type="button" id="vp-anim-step" class="btn btn-sm btn-ghost">Step</button>
+                  <button type="button" id="vp-anim-reset" class="btn btn-sm btn-ghost">Reset</button>
+                </div>
               </div>
+              <div id="vp-anim-status" class="sim-status warn" style="margin:0.55rem 0.75rem;">Step or Play to animate Control &amp; Datapath flow.</div>
+              <div id="diagram-container" class="diagram-container" style="padding:0.55rem 0.75rem;"></div>
+              <div id="vp-arch-explain" style="padding:0.55rem 0.85rem;border-top:1px solid var(--border);font-size:0.84rem;color:var(--muted);line-height:1.55;"></div>
+            </div>
 
-              <div class="result-pane">
+            <div id="vp-sec-sim">
+              <div class="result-pane" style="margin-bottom:0.85rem;">
                 <div class="pane-bar">
                   <div class="pane-title">
-                    <strong>Signal Waveform</strong>
+                    <strong>Signal Waveform (GTKWave)</strong>
                     <span class="file-chip" id="wave-range">0 – 80 ns</span>
                   </div>
-                  <span class="pane-hint" id="wave-hover">Hover waveform to inspect values</span>
+                  <span class="pane-hint" id="wave-hover">Hover or click signal row to inspect values</span>
                 </div>
                 <div id="waveform-container" class="waveform-container"></div>
               </div>
+
+              <div class="result-pane" style="margin-bottom:0.85rem;">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <strong>Simulation Console</strong>
+                    <span class="file-chip">$monitor / $display</span>
+                  </div>
+                  <span class="pane-hint" id="log-count">0 lines</span>
+                </div>
+                <pre id="sim-console" class="sim-console"></pre>
+              </div>
             </div>
 
-            <div class="result-pane">
-              <div class="pane-bar">
-                <div class="pane-title">
-                  <strong>Simulation Console</strong>
-                  <span class="file-chip">$monitor / $display</span>
-                </div>
-                <span class="pane-hint" id="log-count">0 lines</span>
-              </div>
-              <pre id="sim-console" class="sim-console"></pre>
+            <div id="vp-sec-docs" class="card">
+              <h3 style="margin-bottom:0.55rem;">IP Documentation, Ports &amp; Debugging Guide</h3>
+              <div id="vp-docs-box"></div>
             </div>
           </div>
         </div>
@@ -166,21 +180,13 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
-      <div class="footer-links">
-        <a href="index.html">Home</a>
-        <a href="logic-play.html">Simulate Logic Cells</a>
-        <a href="lint.html">Lint</a>
-        <a href="cdc.html">CDC</a>
-        <a href="synthesis.html">Synthesis</a>
-        <a href="timing.html">Timing</a>
-        <a href="power.html">Power</a>
-        <a href="basic-ips.html">Basic IPs</a>
-        <a href="interview.html">Interview Prep</a>
-      </div>
+      <div class="footer-links"></div>
     </div>
   </footer>
 
   <script src="verilog-sim.js"></script>
   <script src="script.js"></script>
+  <script src="verilog-ips.js"></script>
+  <script src="verilog-play.js"></script>
 </body>
 </html>

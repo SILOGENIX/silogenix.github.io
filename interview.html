@@ -141,7 +141,7 @@
               <span class="tier-badge tier-1">Fundamentals &bull; Universal Gates</span>
               <h3>Q5. What are universal gates and why are they used?</h3>
               <p>
-                <strong>NAND</strong> and <strong>NOR</strong> are universal because any Boolean logic or memory element can be built solely from NANDs or solely from NORs. In CMOS, inverting NAND/NOR topologies use fewer transistors and switch faster than AND/OR.
+                <strong>NAND</strong> and <strong>NOR</strong> are universal because any Boolean logic or memory element can be built solely from NANDs or solely from NORs. In CMOS, both are single-stage 4-transistor inverting gates (vs. 6T for non-inverting AND/OR), and <strong>NAND is faster than NOR</strong> for equal transistor area because series NMOS pull-downs have ~2&ndash;3&times; higher carrier mobility than series PMOS pull-ups.
               </p>
             </article>
 
@@ -889,7 +889,7 @@ Hold Fixes:  Insert delay buffers/HVT swap on fast data path, reduce capture clo
               <span class="tier-badge tier-2">Formal &bull; LEC Core</span>
               <h3>Explain Logic Equivalence Checking (LEC), Key Points &amp; Compare Points</h3>
               <p>
-                <strong>LEC</strong> (Conformal / Formality) formally proves <strong>100% vectorless Boolean equivalence</strong> between Golden (RTL) and Revised (Gate/P&amp;R netlist) across every logic cone after flattening, mapping, and structural comparison.
+                <strong>LEC</strong> (Conformal / Formality) formally proves untimed combinational Boolean equivalence between Golden (RTL) and Revised (Gate/P&amp;R netlist) across mapped state cones in three phases: <strong>Setup</strong> (libraries, mode/DFT pin constraints like <code>scan_en=0</code>, naming rules, blackboxes), <strong>Mapping</strong> (pairing Key Points), and <strong>Compare</strong> (proving Compare Points with SAT/BDD/ATPG engines). Sequential retiming, FSM re-encoding, or register merging require synthesis guidance (<code>.svf</code> / setup scripts), and LEC does not check SDF timing or X-propagation.
               </p>
               <div class="formula-box">Key Points:     PI, PO, DFF, DLAT, Blackboxes (BBOX), Cut-gates (structural anchors)
 Compare Points: Output-cone endpoints: PO, DFF.D, DLAT.D, BBOX.in (PI is Key, NOT Compare!)</div>
@@ -1581,7 +1581,7 @@ assign full = (wptr_gray == {~rptr_gray_sync[2:1], rptr_gray_sync[0]});
               <h3>AHB: Multi-Master, Dummy Master, SPLIT vs RETRY, 2-Cycle Error &amp; 1KB Wrap</h3>
               <ul style="margin:0.35rem 0 0 1.2rem;color:var(--muted);line-height:1.55;">
                 <li><strong>16 Masters (0..15):</strong> Master <code>0</code> is the <strong>Dummy Master</strong> (drives <code>HTRANS=IDLE</code> when all masters receive <code>SPLIT</code> or during locked split). <em>Default Master</em> gets the idle bus when nobody requests.</li>
-                <li><strong>SPLIT vs RETRY:</strong> Both insert 2-cycle non-OKAY responses (<code>HREADY=0, HRESP=SPLIT/RETRY</code> in cycle 1 &rarr; <code>HREADY=1</code> in cycle 2). <code>SPLIT</code> tells the arbiter to mask that master and grant <em>any</em> other master until slave asserts <code>HSPLITx[master]</code>; <code>RETRY</code> only grants higher-priority masters and retries immediately.</li>
+                <li><strong>Full AHB vs. AHB-Lite Responses:</strong> <strong>Full AHB (AMBA 2)</strong> uses 2-bit <code>HRESP</code> (<code>00=OKAY, 01=ERROR, 10=RETRY, 11=SPLIT</code>), where <code>ERROR/SPLIT/RETRY</code> all take 2 cycles (<code>HREADY=0</code> in cycle 1 &rarr; <code>HREADY=1</code> in cycle 2 while Master drives <code>HTRANS=IDLE</code>). <code>SPLIT</code> masks the master until slave asserts <code>HSPLITx[master]</code>; <code>RETRY</code> only grants higher-priority masters and retries immediately. <strong>AHB-Lite</strong> removes arbitration, <code>HSPLITx</code>, <code>SPLIT</code>, and <code>RETRY</code>, leaving 1-bit <code>HRESP</code> (<code>0=OKAY, 1=ERROR</code>, with <code>ERROR</code> still taking 2 cycles).</li>
                 <li><strong>1KB Boundary &amp; Early Termination:</strong> Never cross a <code>1 KB</code> boundary (<code>0x3FC &rarr; 0x400</code> restarts as <code>NSEQ</code>). A burst can terminate early via arbiter de-grant (<code>HGRANT=0</code>) or non-OKAY slave response. Wait states stall address/control except <code>IDLE &rarr; NSEQ</code> and <code>BUSY &rarr; SEQ/NSEQ/IDLE</code>.</li>
                 <li><strong>Wrap Boundary Formula:</strong> Wrap boundary = <code>Beats &times; Bytes_per_Beat</code> (e.g., <code>0x38, WRAP4, HSIZE=4B</code> &rarr; boundary = <code>16 B</code> &rarr; <code>0x38 &rarr; 0x3C &rarr; 0x30 &rarr; 0x34</code>). <strong>OCP</strong> adds <code>mcmdaccept</code> to cleanly backpressure command issue vs data phase.</li>
               </ul>

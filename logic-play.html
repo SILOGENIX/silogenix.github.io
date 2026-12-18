@@ -70,11 +70,25 @@
                 <option value="blank">Blank Canvas</option>
               </select>
             </label>
-            <button type="button" id="lp-step-clk" class="btn btn-primary btn-sm">Pulse Clock</button>
-            <label class="auto-toggle">
-              <input type="checkbox" id="lp-auto-clk" />
-              <span>Auto Clock (1 Hz)</span>
+            <label class="select-wrap" for="lp-freq-sel" title="Adjust live oscillator frequency">
+              <span>Clk Freq:</span>
+              <select id="lp-freq-sel" aria-label="Clock frequency">
+                <option value="0.5">0.5 Hz (Slow)</option>
+                <option value="1" selected>1 Hz (Normal)</option>
+                <option value="2">2 Hz</option>
+                <option value="5">5 Hz (Fast)</option>
+                <option value="10">10 Hz (Turbo)</option>
+              </select>
             </label>
+            <label class="select-wrap" for="lp-speed-range" title="Fine-tune clock speed multiplier">
+              <span>Speed: <strong id="lp-freq-readout">1.0 Hz</strong></span>
+              <input type="range" id="lp-speed-range" min="0.5" max="10" step="0.5" value="1" style="width:76px;accent-color:#22C5E5;" />
+            </label>
+            <button type="button" id="lp-clk-start" class="btn btn-primary btn-sm">Start</button>
+            <button type="button" id="lp-clk-pause" class="btn btn-ghost btn-sm" disabled>Pause</button>
+            <button type="button" id="lp-clk-stop" class="btn btn-ghost btn-sm">Stop</button>
+            <button type="button" id="lp-step-clk" class="btn btn-ghost btn-sm">Single Step</button>
+            <span class="file-chip" id="lp-clk-state">STOPPED &bull; 1.0 Hz</span>
             <label class="tt-switch-pill" for="lp-tt-toggle" title="Show or hide truth table overlays on cells">
               <input type="checkbox" id="lp-tt-toggle" />
               <span id="lp-tt-label">Truth Table: OFF</span>

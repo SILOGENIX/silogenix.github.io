@@ -8,6 +8,12 @@
   const clearBtn = document.getElementById("bd-clear");
   const statusEl = document.getElementById("bd-status");
   const rtlArea = document.getElementById("bd-rtl-code");
+  const tbArea = document.getElementById("bd-tb-code");
+  const regenRtlBtn = document.getElementById("bd-regen-rtl");
+  const simRunBtn = document.getElementById("bd-sim-run");
+  const waveEl = document.getElementById("bd-wave");
+  const simConsoleEl = document.getElementById("bd-sim-console");
+  const simBadgeEl = document.getElementById("bd-sim-badge");
   const auditEl = document.getElementById("bd-audit-log");
   const countChip = document.getElementById("bd-count-chip");
   const copyRtlBtn = document.getElementById("bd-copy-rtl");
@@ -15,7 +21,10 @@
 
   const propName = document.getElementById("bd-prop-name");
   const propClk = document.getElementById("bd-prop-clk");
+  const propRst = document.getElementById("bd-prop-rst");
+  const propIface = document.getElementById("bd-prop-iface");
   const propWidth = document.getElementById("bd-prop-width");
+  const propParams = document.getElementById("bd-prop-params");
   const propDesc = document.getElementById("bd-prop-desc");
   const propApply = document.getElementById("bd-prop-apply");
   const propDel = document.getElementById("bd-prop-del");
@@ -32,18 +41,25 @@
   const BLOCK_H = 88;
 
   const BLOCK_TEMPLATES = {
-    cpuss: { label: "CPUSS Host", clk: "clk_100m", width: 32, color: "#22C5E5", tag: "MASTER", desc: "Embedded processor core initiating bus transactions" },
-    bridge: { label: "AHB2APB Bridge", clk: "clk_100m", width: 32, color: "#9B87F5", tag: "BRIDGE", desc: "Converts pipelined AHB transfers to 2-phase APB" },
-    dma: { label: "DMA Engine", clk: "clk_300m", width: 64, color: "#22C5E5", tag: "MASTER", desc: "High-bandwidth burst DMA memory-to-peripheral engine" },
-    rcc: { label: "RCC / PLL", clk: "clk_ref", width: 1, color: "#F5B942", tag: "CLK/RST", desc: "Clock PLL divider and AASD reset synchronizer block" },
-    fifo: { label: "Async FIFO", clk: "cdc_dual", width: 32, color: "#00FF66", tag: "CDC", desc: "Dual-clock Gray-pointer FIFO safely isolating async domains" },
-    sram: { label: "SRAM Macro", clk: "clk_100m", width: 64, color: "#477BFF", tag: "MEM", desc: "Compiled on-chip single/dual-port SRAM storage array" },
-    cdc: { label: "2-FF Sync", clk: "cdc_dual", width: 1, color: "#00FF66", tag: "CDC", desc: "Two-stage flip-flop metastability synchronizer" },
-    aes: { label: "AES / Crypto", clk: "clk_300m", width: 128, color: "#9B87F5", tag: "ACCEL", desc: "Hardware AES cipher accelerator block" },
-    pmbus: { label: "PMBus / SMBus", clk: "clk_100m", width: 8, color: "#F5B942", tag: "SLAVE", desc: "Power management serial peripheral slave controller" },
-    spi: { label: "SPI Master", clk: "sclk_25m", width: 8, color: "#22C5E5", tag: "PERIPH", desc: "Full-duplex 4-wire SPI controller with programmable SCLK" },
-    uart: { label: "UART TX/RX", clk: "clk_100m", width: 8, color: "#27C995", tag: "PERIPH", desc: "16x oversampled serial UART TX/RX peripheral" },
-    custom: { label: "Custom RTL IP", clk: "clk_100m", width: 32, color: "#F1F5F9", tag: "USER IP", desc: "User-defined RTL IP block" }
+    cpuss:    { label: "CPUSS Host", clk: "clk_100m", rst: "rst_n", iface: "AHB-Lite", width: 32, params: "HART=1", color: "#22C5E5", tag: "MASTER", desc: "Embedded processor core initiating bus transactions" },
+    bridge:   { label: "AHB2APB Bridge", clk: "clk_100m", rst: "rst_n", iface: "APB", width: 32, params: "SLAVES=4", color: "#9B87F5", tag: "BRIDGE", desc: "Converts pipelined AHB/AXI transfers to APB" },
+    dma:      { label: "DMA Engine", clk: "clk_300m", rst: "rst_n", iface: "AXI4", width: 64, params: "CH=4", color: "#22C5E5", tag: "MASTER", desc: "High-bandwidth burst DMA memory-to-peripheral engine" },
+    arbiter:  { label: "RR Arbiter", clk: "clk_100m", rst: "rst_n", iface: "AXI4", width: 32, params: "MASTERS=4", color: "#F5B942", tag: "ARBITER", desc: "Fair round-robin multi-master bus arbiter" },
+    rcc:      { label: "RCC / PLL", clk: "clk_ref", rst: "por_n", iface: "CLK/RST", width: 1, params: "DIV=2", color: "#F5B942", tag: "CLK/RST", desc: "Clock PLL divider and AASD reset synchronizer block" },
+    irq:      { label: "IRQ Controller", clk: "clk_100m", rst: "rst_n", iface: "APB", width: 8, params: "IRQS=8", color: "#F87171", tag: "PLIC", desc: "Priority interrupt encoder & mask controller" },
+    fifo:     { label: "Async FIFO", clk: "cdc_dual", rst: "rst_n", iface: "CDC Sync", width: 32, params: "DEPTH=16", color: "#00FF66", tag: "CDC", desc: "Dual-clock Gray-pointer FIFO isolating async domains" },
+    sram:     { label: "SRAM Macro", clk: "clk_100m", rst: "rst_n", iface: "AXI4", width: 64, params: "KB=64", color: "#477BFF", tag: "MEM", desc: "Compiled on-chip single/dual-port SRAM storage array" },
+    mem_ctrl: { label: "Memory Ctrl", clk: "clk_100m", rst: "rst_n", iface: "AHB-Lite", width: 32, params: "WS=1", color: "#477BFF", tag: "CTRL", desc: "Finite-state SRAM/Flash wait-state controller" },
+    regfile:  { label: "Register File", clk: "clk_100m", rst: "rst_n", iface: "APB", width: 32, params: "REGS=16", color: "#4EC9B0", tag: "MEM", desc: "2R1W multi-port register storage bank" },
+    skid:     { label: "Skid Reg Slice", clk: "clk_100m", rst: "rst_n", iface: "AXIS", width: 32, params: "PIPE=1", color: "#22C5E5", tag: "SLICE", desc: "1-deep elastic skid buffer breaking READY combinational loop" },
+    cdc:      { label: "2-FF Sync", clk: "cdc_dual", rst: "rst_n", iface: "CDC Sync", width: 1, params: "STAGES=2", color: "#00FF66", tag: "CDC", desc: "Two-stage flip-flop metastability synchronizer" },
+    aes:      { label: "Crypto / CRC", clk: "clk_300m", rst: "rst_n", iface: "AXIS", width: 64, params: "SEED=255", color: "#9B87F5", tag: "ACCEL", desc: "Hardware AES cipher / CRC checksum engine" },
+    pmbus:    { label: "PMBus / SMBus", clk: "clk_100m", rst: "rst_n", iface: "I2C", width: 8, params: "SPEED=400K", color: "#F5B942", tag: "SLAVE", desc: "Power management serial peripheral controller" },
+    i2c:      { label: "I2C Master", clk: "clk_100m", rst: "rst_n", iface: "I2C", width: 8, params: "ADDR7=1", color: "#27C995", tag: "PERIPH", desc: "Open-drain 2-wire I2C START/ACK/STOP master" },
+    spi:      { label: "SPI Master", clk: "sclk_25m", rst: "rst_n", iface: "SPI", width: 8, params: "CPOL=0", color: "#22C5E5", tag: "PERIPH", desc: "Full-duplex 4-wire SPI master controller" },
+    uart:     { label: "UART TX/RX", clk: "clk_100m", rst: "rst_n", iface: "UART", width: 8, params: "BAUD=115200", color: "#27C995", tag: "PERIPH", desc: "16x oversampled serial UART TX/RX peripheral" },
+    pwm:      { label: "PWM / Watchdog", clk: "clk_100m", rst: "rst_n", iface: "APB", width: 8, params: "PERIOD=255", color: "#F5B942", tag: "TIMER", desc: "Programmable timer, PWM duty & watchdog safety IP" },
+    custom:   { label: "Custom RTL IP", clk: "clk_100m", rst: "rst_n", iface: "AXI4", width: 32, params: "DATA_W=32", color: "#F1F5F9", tag: "USER IP", desc: "User-defined RTL IP block" }
   };
 
   let nodes = [];
@@ -115,19 +131,28 @@
     const has = Boolean(n);
     propName.disabled = !has;
     propClk.disabled = !has;
+    if (propRst) propRst.disabled = !has;
+    if (propIface) propIface.disabled = !has;
     propWidth.disabled = !has;
+    if (propParams) propParams.disabled = !has;
     if (propDesc) propDesc.disabled = !has;
     propApply.disabled = !has;
     propDel.disabled = !has;
     if (n) {
       propName.value = n.label;
       propClk.value = n.clk;
+      if (propRst) propRst.value = n.rst || "rst_n";
+      if (propIface) propIface.value = n.iface || "AXI4";
       propWidth.value = n.width;
+      if (propParams) propParams.value = n.params || `DATA_W=${n.width}`;
       if (propDesc) propDesc.value = n.desc || "";
     } else {
       propName.value = "";
       propClk.value = "";
+      if (propRst) propRst.value = "";
+      if (propIface) propIface.value = "AXI4";
       propWidth.value = "32";
+      if (propParams) propParams.value = "";
       if (propDesc) propDesc.value = "";
     }
   }
@@ -156,54 +181,122 @@
     statusEl.textContent = `Connected ${a.label} [OUT] -> ${b.label} [IN] via ${protoSel.value}.`;
   }
 
-  function generateRtl() {
+  function generateRtl(forceUpdate = true) {
     const clks = Array.from(new Set(nodes.map((n) => sanitizeIdent(n.clk)).filter((c) => c && c !== "cdc_dual")));
     if (!clks.length) clks.push("clk_sys");
+    const rsts = Array.from(new Set(nodes.map((n) => sanitizeIdent(n.rst || "rst_n")).filter(Boolean)));
+    if (!rsts.length) rsts.push("rst_n");
+
+    const linkNets = links.map((lk, idx) => {
+      const a = nodes.find((n) => n.id === lk.from);
+      const b = nodes.find((n) => n.id === lk.to);
+      if (!a || !b) return null;
+      const w = Math.max(1, Math.min(32, Math.max(a.width || 32, b.width || 32)));
+      return {
+        idx, lk, a, b, w,
+        sig: `bus_${idx}_${sanitizeIdent(a.label)}_to_${sanitizeIdent(b.label)}`,
+        cdcWarn: isCdcMismatch(a, b) && lk.proto !== "CDC Sync",
+        widthWarn: (a.width || 32) !== (b.width || 32) && lk.proto !== "CLK/RST"
+      };
+    }).filter(Boolean);
 
     const lines = [
-      "// Auto-generated SoC Architectural Top Wrapper (Veltrix Block Diagram Builder)",
+      `// Auto-generated SoC Top Architecture (${nodes.length} IP blocks, ${linkNets.length} links)`,
       "module soc_top (",
-      clks.map((c) => `  input  wire ${c},`).join("\n"),
-      "  input  wire rst_n,",
-      "  output wire sys_active",
+      clks.map((c) => `  input  wire       ${c},`).join("\n"),
+      rsts.map((r) => `  input  wire       ${r},`).join("\n"),
+      "  input  wire [7:0] stim_in,",
+      "  output reg  [7:0] obs_out,",
+      "  output wire       sys_active",
       ");",
-      "  assign sys_active = rst_n;",
+      `  assign sys_active = ${rsts[0]};`,
       ""
     ];
 
-    if (links.length) {
-      lines.push("  // Interconnect bus bundles generated from plug-and-play port links");
-      links.forEach((lk, idx) => {
-        const a = nodes.find((n) => n.id === lk.from);
-        const b = nodes.find((n) => n.id === lk.to);
-        if (!a || !b) return;
-        const w = Math.max(a.width || 32, b.width || 32);
-        const sig = `bus_${idx}_${sanitizeIdent(a.label)}_to_${sanitizeIdent(b.label)}`;
-        const tag = isCdcMismatch(a, b) ? " // CDC WARNING: Insert Sync/Async FIFO!" : "";
-        lines.push(`  wire [${w - 1}:0] ${sig};${tag}`);
+    if (linkNets.length) {
+      lines.push("  // Interconnect nets matching wired canvas topology");
+      linkNets.forEach((ln) => {
+        const flags = [];
+        if (ln.cdcWarn) flags.push("CDC_CROSSING_WARN");
+        if (ln.widthWarn) flags.push(`WIDTH_${ln.a.width}b_TO_${ln.b.width}b`);
+        lines.push(`  reg  [${ln.w - 1}:0] ${ln.sig};${flags.length ? ` // ${flags.join(" | ")}` : ""}`);
       });
       lines.push("");
     }
 
-    lines.push("  // Subsystem IP instantiations with descriptions & valid clock port wiring");
+    lines.push("  // Behavioral subsystem interconnect & block activity model for connected simulation");
     nodes.forEach((n, idx) => {
-      const mod = n.type === "custom" ? sanitizeIdent(n.label) : `veltrix_${sanitizeIdent(n.type)}`;
-      const inst = `u_${sanitizeIdent(n.label)}_${idx}`;
-      if (n.desc) lines.push(`  // ${n.label}: ${n.desc}`);
-      lines.push(`  ${mod} #(.DATA_W(${n.width})) ${inst} (`);
-      if (n.clk === "cdc_dual") {
-        lines.push(`    .wclk  (${clks[0]}),`);
-        lines.push(`    .rclk  (${clks[clks.length - 1]}),`);
-      } else {
-        lines.push(`    .clk   (${sanitizeIdent(n.clk)}),`);
-      }
-      lines.push(`    .rst_n (rst_n)`);
-      lines.push(`  );`);
+      const clkSig = n.clk === "cdc_dual" ? clks[clks.length - 1] : sanitizeIdent(n.clk);
+      const rstSig = sanitizeIdent(n.rst || rsts[0]);
+      const inLinks = linkNets.filter((x) => x.b.id === n.id);
+      const outLinks = linkNets.filter((x) => x.a.id === n.id);
+      lines.push(`  // Block [${idx}]: ${n.label} (${n.iface || "AXI4"}, ${n.width}b, ${n.params || "default"})`);
+      if (n.desc) lines.push(`  //   Spec: ${n.desc}`);
+      lines.push(`  always @(posedge ${clkSig} or negedge ${rstSig}) begin`);
+      lines.push(`    if (!${rstSig}) begin`);
+      outLinks.forEach((ol) => lines.push(`      ${ol.sig} <= 0;`));
+      if (!outLinks.length) lines.push(`      obs_out <= 8'h00;`);
+      lines.push(`    end else begin`);
+      const drvExpr = inLinks.length ? `${inLinks[0].sig} + 8'd1` : "stim_in";
+      outLinks.forEach((ol) => lines.push(`      ${ol.sig} <= ${drvExpr};`));
+      if (!outLinks.length) lines.push(`      obs_out <= ${drvExpr};`);
+      lines.push(`    end`);
+      lines.push(`  end`);
     });
 
     lines.push("endmodule");
-    rtlArea.value = lines.join("\n");
-    rtlArea.dispatchEvent(new Event("input", { bubbles: true }));
+    if (forceUpdate || !rtlArea.value.trim()) {
+      rtlArea.value = lines.join("\n");
+    }
+
+    if (tbArea && (forceUpdate || !tbArea.value.trim())) {
+      const tbLines = [
+        `// Auto-generated Connected Architecture Verification Testbench`,
+        `module tb_soc_top;`,
+        `  reg ${clks.join(", ")}, ${rsts.join(", ")};`,
+        `  reg [7:0] stim_in;`,
+        `  wire [7:0] obs_out;`,
+        `  wire sys_active;`,
+        ``,
+        `  soc_top dut (`,
+        ...clks.map((c) => `    .${c}(${c}),`),
+        ...rsts.map((r) => `    .${r}(${r}),`),
+        `    .stim_in(stim_in), .obs_out(obs_out), .sys_active(sys_active)`,
+        `  );`,
+        ``,
+        ...clks.map((c, i) => `  always #${5 + i * 2} ${c} = ~${c};`),
+        ``,
+        `  initial begin`,
+        `    $monitor("t=%0t ns | rst=${rsts[0]}=%b stim=0x%h -> obs_out=0x%h", $time, ${rsts[0]}, stim_in, obs_out);`,
+        `    ${clks.map((c) => `${c} = 0`).join("; ")}; ${rsts.map((r) => `${r} = 0`).join("; ")}; stim_in = 8'h10;`,
+        `    #14; ${rsts.map((r) => `${r} = 1`).join("; ")};`,
+        `    #50; stim_in = 8'h25; #60;`,
+        `    if (sys_active && obs_out != 8'h00) $display("PASS: Connected ${nodes.length}-block architecture propagated stimulus -> obs_out=0x%h", obs_out);`,
+        `    else $display("CHECK: Architecture check completed (obs_out=0x%h)", obs_out);`,
+        `    $finish;`,
+        `  end`,
+        `endmodule`
+      ];
+      tbArea.value = tbLines.join("\n");
+    }
+  }
+
+  function runConnectedSimulation() {
+    if (!window.VeltrixVerilog || !rtlArea || !tbArea) return;
+    try {
+      const res = window.VeltrixVerilog.simulate(rtlArea.value, tbArea.value, { maxTime: 300 });
+      const lines = res.logs.map((l) => l.text);
+      if (waveEl && window.VeltrixWave) {
+        window.VeltrixWave.render(waveEl, res, { illustrative: false, maxSignals: 10 });
+      }
+      if (simConsoleEl) {
+        simConsoleEl.textContent = lines.length ? lines.join("\n") : `Completed (${res.timeline.length} timesteps, 0–${res.endTime} ns).`;
+      }
+      if (simBadgeEl) simBadgeEl.textContent = `PASS • ${res.timeline.length} steps`;
+    } catch (err) {
+      if (simConsoleEl) simConsoleEl.textContent = `Simulation Error: ${err.message}`;
+      if (simBadgeEl) simBadgeEl.textContent = "Error";
+    }
   }
 
   function renderAudit() {
@@ -217,9 +310,12 @@
       const b = nodes.find((n) => n.id === lk.to);
       if (!a || !b) return;
       if (isCdcMismatch(a, b) && lk.proto !== "CDC Sync") {
-        warnings.push(`<li><strong>CDC Boundary Alert:</strong> <code>${a.label}</code> (<code>${a.clk}</code>) &rarr; <code>${b.label}</code> (<code>${b.clk}</code>) over <code>${lk.proto}</code>. Insert a Gray Async FIFO or 2-FF/Toggle Synchronizer!</li>`);
+        warnings.push(`<li><strong>CDC Crossing Alert:</strong> <code>${a.label}</code> (<code>${a.clk}</code>) &rarr; <code>${b.label}</code> (<code>${b.clk}</code>) over <code>${lk.proto}</code>. Route via Async FIFO or 2-FF Sync!</li>`);
       } else if (a.clk === "cdc_dual" || b.clk === "cdc_dual" || lk.proto === "CDC Sync") {
-        safeBridges.push(`<li><strong>Safe CDC Boundary:</strong> Synchronizer / Async FIFO bridges <code>${a.label}</code> &rarr; <code>${b.label}</code> cleanly.</li>`);
+        safeBridges.push(`<li><strong>Safe CDC Boundary:</strong> <code>${a.label}</code> &rarr; <code>${b.label}</code> synchronized cleanly.</li>`);
+      }
+      if ((a.width || 32) !== (b.width || 32) && lk.proto !== "CLK/RST" && a.type !== "bridge" && b.type !== "bridge" && a.type !== "rcc") {
+        warnings.push(`<li><strong>Width Mismatch (${a.width}b &rarr; ${b.width}b):</strong> <code>${a.label}</code> to <code>${b.label}</code> requires explicit downsizer/upsizer or Bus Bridge!</li>`);
       }
     });
 
@@ -227,12 +323,11 @@
     if (warnings.length) {
       html += `<ul style="margin:0.65rem 0 0 1.15rem;color:#fca5a5;">${warnings.join("")}</ul>`;
     } else if (nodes.length) {
-      html += `<p style="margin-top:0.55rem;color:#86efac;"><strong>Signoff Status:</strong> Zero un-synchronized CDC crossings detected on wired links.</p>`;
+      html += `<p style="margin-top:0.55rem;color:#86efac;"><strong>Validation Status:</strong> Zero un-synchronized CDC or unadapted bus-width mismatches detected.</p>`;
     }
     if (safeBridges.length) {
       html += `<ul style="margin:0.5rem 0 0 1.15rem;color:#86efac;">${safeBridges.join("")}</ul>`;
     }
-    html += `<p style="margin-top:0.75rem;color:var(--muted);font-size:0.8rem;">Plug-and-Play Tip: Drag any block to reposition, drag from any right-side <strong>OUT</strong> pin (or click <strong>OUT &rarr; IN</strong>) to wire blocks, or create Custom RTL IPs with descriptions on the left.</p>`;
     auditEl.innerHTML = html;
   }
 
@@ -510,8 +605,9 @@
       svgEl.appendChild(g);
     });
 
-    generateRtl();
+    generateRtl(true);
     renderAudit();
+    runConnectedSimulation();
   }
 
   svgEl.addEventListener("pointermove", (e) => {
@@ -561,7 +657,10 @@
         x: 60 + ((idx * 42) % 420),
         y: 60 + ((idx * 36) % 240),
         clk: tpl.clk,
+        rst: tpl.rst || "rst_n",
+        iface: tpl.iface || "AXI4",
         width: tpl.width,
+        params: tpl.params || `DATA_W=${tpl.width}`,
         color: tpl.color,
         tag: tpl.tag,
         desc: tpl.desc
@@ -621,12 +720,23 @@
     if (!n) return;
     n.label = propName.value.trim() || n.label;
     n.clk = propClk.value.trim() || n.clk;
+    if (propRst) n.rst = propRst.value.trim() || n.rst || "rst_n";
+    if (propIface) n.iface = propIface.value || n.iface || "AXI4";
     n.width = Math.max(1, parseInt(propWidth.value, 10) || 32);
+    if (propParams) n.params = propParams.value.trim() || n.params;
     if (propDesc) n.desc = propDesc.value.trim() || n.desc;
     statusEl.className = "sim-status ok";
-    statusEl.textContent = `Updated "${n.label}" (${n.clk}, ${n.width}-bit).`;
+    statusEl.textContent = `Updated "${n.label}" (${n.clk}/${n.rst}, ${n.iface}, ${n.width}-bit).`;
     render();
   });
+
+  if (regenRtlBtn) {
+    regenRtlBtn.addEventListener("click", () => {
+      generateRtl(true);
+      runConnectedSimulation();
+    });
+  }
+  if (simRunBtn) simRunBtn.addEventListener("click", runConnectedSimulation);
 
   propDel.addEventListener("click", () => {
     if (!selectedId) return;

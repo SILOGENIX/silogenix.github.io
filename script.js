@@ -151,10 +151,10 @@ if (yearEl) {
       label: "Design Studios",
       keys: ["logic-play", "verilog-play", "basic-ips", "block-diagram"],
       items: [
-        ["logic-play.html", "Logic Simulator", "Standard gates, Universal NAND/NOR, D/JK/T flops & RTL"],
-        ["verilog-play.html", "Verilog Playground", "Interactive RTL editor, testbenches & waveforms"],
-        ["basic-ips.html", "RTL Microarchitecture Studio", "FIFO, Skid Buffer, Round-Robin Arbiter, FSM & SPI/UART"],
-        ["block-diagram.html", "Block Diagram Builder", "SoC architecture canvas, CDC audit & soc_top.v"]
+        ["logic-play.html", "Logic Simulator", "Gates, Universal NAND/NOR, D/JK/T flops & clock speed"],
+        ["verilog-play.html", "Verilog Playground & Microarchitecture", "Central RTL IDE, 30+ Parameterized IPs, Diagrams & Animations"],
+        ["basic-ips.html", "Legacy Microarchitecture Labs", "Direct quick-jump to FIFOs, Skid Buffer, Arbiters & Serial IPs"],
+        ["block-diagram.html", "Block Diagram Builder", "SoC architecture canvas, CDC audit, top RTL & system sim"]
       ]
     },
     {
@@ -380,24 +380,68 @@ if (navToggle && navLinks) {
   });
 }
 
-// --- Automatic Line Numbers for all RTL & Testbench Code Editors ---
+// --- Shared GVim-Style Verilog Syntax Highlighter ---
+window.VeltrixHighlightVerilog = function (source) {
+  const esc = (s) =>
+    String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const text = String(source || "");
+  const tokenRe = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|`[a-zA-Z_]\w*|\$[a-zA-Z_]\w*|\b\d+'[bBdDhHoO][0-9a-fA-FxXzZ_]+\b|\b\d+\b|\b(?:module|endmodule|input|output|inout|parameter|localparam|genvar|generate|endgenerate|assign|always|always_ff|always_comb|always_latch|initial|begin|end|if|else|case|casex|casez|endcase|default|for|while|repeat|function|endfunction|task|endtask|posedge|negedge|or|and|not|nand|nor|xor|xnor|property|endproperty|assert|cover|assume|disable|iff|typedef|struct|enum|union|class|endclass|interface|endinterface|modport|clocking|endclocking|import|export|package|endpackage|constraint|rand|randc|return|new)\b|\b(?:wire|reg|logic|bit|byte|int|integer|shortint|longint|signed|unsigned|real|time|string|void|supply0|supply1|tri)\b/g;
+  const kwRe = /^(?:module|endmodule|input|output|inout|parameter|localparam|genvar|generate|endgenerate|assign|always|always_ff|always_comb|always_latch|initial|begin|end|if|else|case|casex|casez|endcase|default|for|while|repeat|function|endfunction|task|endtask|posedge|negedge|or|and|not|nand|nor|xor|xnor|property|endproperty|assert|cover|assume|disable|iff|typedef|struct|enum|union|class|endclass|interface|endinterface|modport|clocking|endclocking|import|export|package|endpackage|constraint|rand|randc|return|new)$/;
+  const tyRe = /^(?:wire|reg|logic|bit|byte|int|integer|shortint|longint|signed|unsigned|real|time|string|void|supply0|supply1|tri)$/;
+
+  let out = "";
+  let last = 0;
+  let m;
+  while ((m = tokenRe.exec(text)) !== null) {
+    if (m.index > last) out += esc(text.slice(last, m.index));
+    const tok = m[0];
+    let cls = "";
+    if (tok.startsWith("//") || tok.startsWith("/*")) cls = "gv-cmt";
+    else if (tok.startsWith('"')) cls = "gv-str";
+    else if (tok.startsWith("`")) cls = "gv-dir";
+    else if (tok.startsWith("$")) cls = "gv-sys";
+    else if (/^\d/.test(tok)) cls = "gv-num";
+    else if (kwRe.test(tok)) cls = "gv-kw";
+    else if (tyRe.test(tok)) cls = "gv-ty";
+    out += cls ? `<span class="${cls}">${esc(tok)}</span>` : esc(tok);
+    last = m.index + tok.length;
+  }
+  if (last < text.length) out += esc(text.slice(last));
+  return out + (text.endsWith("\n") ? " " : "");
+};
+
+// --- Automatic Line Numbers & GVim Syntax Highlighting for RTL & Testbench Editors ---
 (function initCodeLineNumbers() {
   const editors = document.querySelectorAll("textarea.code-editor");
   const protoDesc = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+  const NON_VERILOG_IDS = new Set(["pf-md-preview", "upf-code", "sta-rpt-text"]);
 
   editors.forEach((ta) => {
-    if (!ta.parentElement || ta.parentElement.classList.contains("code-wrap")) return;
+    if (!ta.parentElement || ta.parentElement.classList.contains("code-stage")) return;
+    const isVerilog = !NON_VERILOG_IDS.has(ta.id) && ta.dataset.lang !== "plain";
     const wrap = document.createElement("div");
     wrap.className = "code-wrap";
     const gutter = document.createElement("div");
     gutter.className = "code-gutter";
     gutter.setAttribute("aria-hidden", "true");
 
+    const stage = document.createElement("div");
+    stage.className = "code-stage";
+    let hlPre = null;
+    if (isVerilog) {
+      hlPre = document.createElement("pre");
+      hlPre.className = "code-hl";
+      hlPre.setAttribute("aria-hidden", "true");
+      ta.classList.add("has-gvim-hl");
+      stage.appendChild(hlPre);
+    }
+
     ta.parentElement.insertBefore(wrap, ta);
     wrap.appendChild(gutter);
-    wrap.appendChild(ta);
+    wrap.appendChild(stage);
+    stage.appendChild(ta);
 
-    const updateGutter = () => {
+    const updateView = () => {
       const text = protoDesc ? protoDesc.get.call(ta) : ta.value;
       const lineCount = Math.max(1, text.split("\n").length);
       let nums = "";
@@ -406,6 +450,11 @@ if (navToggle && navLinks) {
       }
       gutter.textContent = nums;
       gutter.style.height = ta.style.height || "";
+      if (hlPre) {
+        hlPre.innerHTML = window.VeltrixHighlightVerilog(text);
+        hlPre.scrollTop = ta.scrollTop;
+        hlPre.scrollLeft = ta.scrollLeft;
+      }
     };
 
     if (protoDesc) {
@@ -413,16 +462,20 @@ if (navToggle && navLinks) {
         get() { return protoDesc.get.call(this); },
         set(v) {
           protoDesc.set.call(this, v);
-          updateGutter();
+          updateView();
         }
       });
     }
 
-    ta.addEventListener("input", updateGutter);
+    ta.addEventListener("input", updateView);
     ta.addEventListener("scroll", () => {
       gutter.scrollTop = ta.scrollTop;
+      if (hlPre) {
+        hlPre.scrollTop = ta.scrollTop;
+        hlPre.scrollLeft = ta.scrollLeft;
+      }
     });
-    updateGutter();
+    updateView();
   });
 })();
 
@@ -435,8 +488,8 @@ window.VeltrixWave = (function () {
     if (!container) return;
     const signals = (result && result.signals ? result.signals : []).slice(0, opts.maxSignals || 12);
     const timeline = (result && result.timeline) || [];
-    if (!signals.length || !timeline.length) {
-      container.innerHTML = `<div class="gtkw-panel"><div style="padding:1rem;color:#9AAABD;font-size:0.84rem;">No signal transitions recorded.</div></div>`;
+    if (!signals.length || !timeline.length || (timeline.length <= 1 && (result.endTime || 0) === 0)) {
+      container.innerHTML = `<div class="gtkw-panel"><div class="gtkw-toolbar"><span class="gtkw-badge concept">NO MULTI-CYCLE TRACE</span></div><div style="padding:1rem;background:#000000;color:#9AAABD;font-size:0.84rem;font-family:var(--mono);">No multi-cycle signal transitions recorded. Add <code>#delay</code> steps or clock toggles in the testbench to trace waveforms.</div></div>`;
       return;
     }
 
@@ -496,7 +549,7 @@ window.VeltrixWave = (function () {
             } else {
               const bit = rawVal ? 1 : 0;
               const y = bit ? yHigh : yLow;
-              const strokeCol = isSel ? "#FACC15" : (bit ? "#00FF66" : "#087A42");
+              const strokeCol = isSel ? "#FACC15" : (bit ? "#00FF66" : "#00B84D");
               if (bit && x2 > x1) {
                 rowsSvg += `<rect x="${x1.toFixed(1)}" y="${yHigh}" width="${(x2 - x1).toFixed(1)}" height="${yLow - yHigh}" fill="rgba(0,255,102,0.06)"/>`;
               }
@@ -560,7 +613,7 @@ window.VeltrixWave = (function () {
           </div>
           <div class="gtkw-scroll">
             <svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="display:block;font-family:var(--mono);">
-              <rect x="0" y="0" width="${svgW}" height="${svgH}" fill="#080D14"/>
+              <rect x="0" y="0" width="${svgW}" height="${svgH}" fill="#000000"/>
               <line x1="${labelW}" y1="0" x2="${labelW}" y2="${svgH}" stroke="#28384C" stroke-width="1"/>
               ${gridSvg}
               ${rowsSvg}
@@ -571,7 +624,7 @@ window.VeltrixWave = (function () {
             <span id="gtkw-readout" style="color:#FACC15;">Selected: ${esc(selObj ? selObj.name : "-")} = ${esc(selValStr)} @ ${Math.round(cursorTime)}ns</span>
             <div class="gtkw-legend">
               <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#00FF66;"></span>1 HIGH</span>
-              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#087A42;"></span>0 LOW</span>
+              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#00B84D;"></span>0 LOW</span>
               <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#F5B942;"></span>X</span>
               <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#A855F7;"></span>Z</span>
               <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#FACC15;"></span>SEL</span>
@@ -1338,7 +1391,7 @@ endmodule`
 const rtlEditor = document.getElementById("rtl-editor");
 const tbEditor = document.getElementById("tb-editor");
 
-if (rtlEditor && tbEditor && window.VeltrixVerilog) {
+if (rtlEditor && tbEditor && window.VeltrixVerilog && !rtlEditor.dataset.vpWorkspace) {
   const presetSelect = document.getElementById("preset-select");
   const selectButtons = document.querySelectorAll(".vp-select-btn");
   const exampleHeading = document.getElementById("example-heading");
@@ -1429,8 +1482,13 @@ if (rtlEditor && tbEditor && window.VeltrixVerilog) {
     try {
       const result = window.VeltrixVerilog.simulate(rtlEditor.value, tbEditor.value, { maxTime: 300 });
       if (simStatus) {
-        simStatus.className = "sim-status ok";
-        simStatus.textContent = `Simulation passed — ${result.dutName} verified by ${result.tbName} (${result.timeline.length} timesteps, 0–${result.endTime} ns).`;
+        if (!result.timeline || result.timeline.length <= 1 && (result.endTime || 0) === 0) {
+          simStatus.className = "sim-status warn";
+          simStatus.textContent = `Zero-cycle simulation (0 ns) — add #delay steps or clock toggles in ${result.tbName || "the testbench"} to trace transitions.`;
+        } else {
+          simStatus.className = "sim-status ok";
+          simStatus.textContent = `Simulation passed — ${result.dutName} verified by ${result.tbName} (${result.timeline.length} timesteps, 0–${result.endTime} ns).`;
+        }
       }
       renderWaveform(result);
       if (currentKey === "custom" && diagramLabel && diagramContainer) {

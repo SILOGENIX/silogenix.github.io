@@ -20,6 +20,10 @@
   const statusEl = document.getElementById("cdc-status");
   const dropSlotEl = document.getElementById("cdc-drop-slot");
   const toggleInBtn = document.getElementById("cdc-toggle-in");
+  const playAnimBtn = document.getElementById("cdc-play-btn");
+  const pauseAnimBtn = document.getElementById("cdc-pause-btn");
+  const srcFreqInput = document.getElementById("cdc-src-freq");
+  const dstFreqInput = document.getElementById("cdc-dst-freq");
   const stepDstBtn = document.getElementById("cdc-step-dst");
   const clearSyncBtn = document.getElementById("cdc-clear-sync");
   const resetBtn = document.getElementById("cdc-reset");
@@ -316,7 +320,15 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
   let simStage1 = 0;
   let simStage2 = 0;
   let simDstVal = 0;
+  let simHsPhase = 0;
+  let simBinPtr = 0;
+  let animTimer = null;
   const passedScenarios = new Set();
+
+  const toGray3 = (b) => {
+    const g = (b >> 1) ^ b;
+    return g.toString(2).padStart(3, "0");
+  };
 
   function updateMarksUi() {
     if (scoreBadgeEl) {
@@ -359,12 +371,21 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
         : `Placed: ${SYNC_NAMES[placedSync]} — drop/click another to swap, or click Clear Synchronizer`;
     }
 
+    const activeSrcMHz = Math.max(10, Math.min(500, parseFloat(srcFreqInput ? srcFreqInput.value : sc.srcMHz) || sc.srcMHz));
+    const activeDstMHz = Math.max(10, Math.min(500, parseFloat(dstFreqInput ? dstFreqInput.value : sc.dstMHz) || sc.dstMHz));
     if (rtlEl) {
       const code = fits ? sc.rtlFixed : sc.rtlBroken;
-      rtlEl.textContent = code
-        .split("\n")
-        .map((ln, idx) => `${String(idx + 1).padStart(2, " ")} | ${ln}`)
-        .join("\n");
+      if (window.VeltrixHighlightVerilog) {
+        rtlEl.innerHTML = code
+          .split("\n")
+          .map((ln, idx) => `<span style="color:rgba(148,163,184,0.52);user-select:none;">${String(idx + 1).padStart(2, " ")} | </span>` + window.VeltrixHighlightVerilog(ln))
+          .join("\n");
+      } else {
+        rtlEl.textContent = code
+          .split("\n")
+          .map((ln, idx) => `${String(idx + 1).padStart(2, " ")} | ${ln}`)
+          .join("\n");
+      }
     }
 
     problemBoxEl.innerHTML = `<div class="lint-item err">
@@ -436,46 +457,57 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
         <text x="258" y="99" fill="#4ade80" font-size="8.5" text-anchor="middle">${simDstVal}</text>
         <line x1="280" y1="86" x2="296" y2="86" class="${simDstVal ? "vx-flow-wire" : "vx-flow-slow"}" stroke="${stroke}" stroke-width="2"/>`;
     } else if (placedSync === "src_reg_ff2" || placedSync === "gray_enc") {
-      const firstLbl = placedSync === "gray_enc" ? "BIN2GRY" : "SRC REG";
+      const firstLbl = placedSync === "gray_enc" ? "BIN->GRAY" : "SRC REG";
+      const ptrDisp = placedSync === "gray_enc" ? `b=${simBinPtr}->g=${toGray3(simBinPtr)}` : `${simSrcVal}`;
       innerBlocks = `
-        <line x1="94" y1="86" x2="114" y2="86" stroke="${stroke}" stroke-width="2"/>
-        <rect x="114" y="64" width="58" height="44" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.8"/>
-        <text x="143" y="83" fill="#e2e8f0" font-size="8.2" text-anchor="middle" font-weight="700">${firstLbl}</text>
-        <text x="143" y="99" fill="#38bdf8" font-size="8.5" text-anchor="middle">${simSrcVal}</text>
-        <line x1="172" y1="86" x2="190" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>
-        <rect x="190" y="64" width="84" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.8"/>
-        <text x="232" y="83" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">2-FF SYNC</text>
-        <text x="232" y="99" fill="#4ade80" font-size="8.5" text-anchor="middle">${simStage1}->${simStage2}</text>
-        <line x1="274" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>`;
+        <line x1="94" y1="86" x2="114" y2="86" stroke="${stroke}" stroke-width="2" class="vx-flow-wire"/>
+        <rect x="114" y="64" width="60" height="44" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="144" y="82" fill="#e2e8f0" font-size="8" text-anchor="middle" font-weight="700">${firstLbl}</text>
+        <text x="144" y="99" fill="#38bdf8" font-size="7.8" text-anchor="middle">${ptrDisp}</text>
+        <line x1="174" y1="86" x2="192" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>
+        <rect x="192" y="64" width="84" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.8"/>
+        <text x="234" y="82" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">2-FF SYNC</text>
+        <text x="234" y="99" fill="#4ade80" font-size="8.5" text-anchor="middle">${placedSync === "gray_enc" ? `g=${toGray3(Math.max(0, simBinPtr - 1))}` : `${simStage1}->${simStage2}`}</text>
+        <line x1="276" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>`;
     } else if (placedSync === "toggle") {
       innerBlocks = `
-        <line x1="94" y1="86" x2="120" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>
-        <rect x="120" y="64" width="58" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.8"/>
-        <text x="149" y="83" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">TOG+2FF</text>
-        <text x="149" y="99" fill="#38bdf8" font-size="8.5" text-anchor="middle">${simStage1}->${simStage2}</text>
+        <line x1="94" y1="86" x2="118" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>
+        <rect x="118" y="64" width="60" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.8"/>
+        <text x="148" y="82" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">TOG+2FF</text>
+        <text x="148" y="99" fill="#38bdf8" font-size="8.5" text-anchor="middle">${simStage1}->${simStage2}</text>
         <line x1="178" y1="86" x2="206" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>
         <path d="M 204 68 Q 214 86 204 104" fill="none" stroke="${stroke}" stroke-width="1.7"/>
         <path d="M 211 68 Q 221 86 211 104 L 234 104 Q 252 104 262 86 Q 252 68 234 68 Z" fill="#111b2e" stroke="${stroke}" stroke-width="1.8"/>
-        <text x="236" y="90" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">XOR</text>
+        <text x="236" y="88" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">XOR</text>
+        <text x="236" y="100" fill="#00FF66" font-size="7.5" text-anchor="middle">p=${simDstVal}</text>
         <line x1="262" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>`;
     } else if (placedSync === "mux_hold" || placedSync === "handshake") {
-      const lbl = placedSync === "handshake" ? "REQ/ACK + HOLD" : "MUX-HOLD + REQ";
+      const hsLabels = ["IDLE", "REQ=1 ->", "ACK=1 <-", "CLR"];
+      const reqHi = simHsPhase === 1 || simHsPhase === 2;
+      const ackHi = simHsPhase === 2 || simHsPhase === 3;
+      const lbl = placedSync === "handshake" ? `4-PH ${hsLabels[simHsPhase % 4]}` : `MUX-HOLD (${reqHi ? "HOLD" : "OPEN"})`;
       innerBlocks = `
-        <line x1="94" y1="74" x2="296" y2="74" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>
-        <rect x="132" y="88" width="126" height="34" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.7"/>
-        <text x="195" y="109" fill="${stroke}" font-size="8.5" text-anchor="middle" font-weight="700">${lbl}</text>`;
+        <line x1="94" y1="70" x2="296" y2="70" stroke="${reqHi ? "#00FF66" : stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>
+        <text x="195" y="64" fill="#22C5E5" font-size="7.5" text-anchor="middle">REQ=${reqHi ? 1 : 0} (DATA HELD)</text>
+        <rect x="130" y="78" width="130" height="32" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.7"/>
+        <text x="195" y="98" fill="${stroke}" font-size="8.2" text-anchor="middle" font-weight="700">${lbl}</text>
+        <line x1="296" y1="118" x2="94" y2="118" stroke="${ackHi ? "#F5B942" : "#64748b"}" stroke-width="1.8" class="${ackHi ? "vx-flow-wire" : "vx-flow-slow"}"/>
+        <text x="195" y="130" fill="#F5B942" font-size="7.5" text-anchor="middle">ACK=${ackHi ? 1 : 0} (2-FF)</text>`;
     } else {
+      const wG = toGray3(simBinPtr);
+      const rG = toGray3(Math.max(0, simBinPtr - 1));
       innerBlocks = `
         <line x1="94" y1="86" x2="122" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>
-        <rect x="122" y="58" width="146" height="56" rx="8" fill="#111b2e" stroke="${stroke}" stroke-width="2"/>
-        <text x="195" y="83" fill="${stroke}" font-size="9.5" text-anchor="middle" font-weight="700">ASYNC FIFO</text>
-        <text x="195" y="100" fill="#94a3b8" font-size="8.5" text-anchor="middle">GRAY PTR 2-FF</text>
+        <rect x="122" y="54" width="146" height="64" rx="8" fill="#111b2e" stroke="${stroke}" stroke-width="2"/>
+        <text x="195" y="76" fill="${stroke}" font-size="9.5" text-anchor="middle" font-weight="700">GRAY ASYNC FIFO</text>
+        <text x="195" y="92" fill="#22C5E5" font-size="8" text-anchor="middle">W_GRAY=${wG} (1-bit Δ)</text>
+        <text x="195" y="107" fill="#00FF66" font-size="8" text-anchor="middle">R_GRAY=${rG}</text>
         <line x1="268" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>`;
     }
 
     diagramEl.innerHTML = `<svg viewBox="0 0 390 165" width="100%" style="max-width:390px;font-family:ui-monospace,Menlo,monospace;">
       <rect x="14" y="20" width="96" height="122" rx="10" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-dasharray="4 3"/>
-      <text x="62" y="38" fill="#38bdf8" font-size="10" text-anchor="middle" font-weight="700">${sc.srcMHz} MHz</text>
+      <text x="62" y="38" fill="#38bdf8" font-size="10" text-anchor="middle" font-weight="700">${activeSrcMHz} MHz</text>
       <rect x="28" y="64" width="66" height="44" rx="7" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/>
       <text x="61" y="82" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">${sc.srcLabel}</text>
       <text x="61" y="99" fill="#38bdf8" font-size="9" text-anchor="middle">val=${simSrcVal}</text>
@@ -483,7 +515,7 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
       ${innerBlocks}
 
       <rect x="280" y="20" width="96" height="122" rx="10" fill="rgba(74,222,128,0.06)" stroke="#4ade80" stroke-dasharray="4 3"/>
-      <text x="328" y="38" fill="#4ade80" font-size="10" text-anchor="middle" font-weight="700">${sc.dstMHz} MHz</text>
+      <text x="328" y="38" fill="#4ade80" font-size="10" text-anchor="middle" font-weight="700">${activeDstMHz} MHz</text>
       <rect x="296" y="64" width="66" height="44" rx="7" fill="#111b2e" stroke="${stroke}" stroke-width="1.6" class="${!fits && placedSync === "none" ? "vx-warn-pulse" : ""}"/>
       <text x="329" y="82" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">DST FF</text>
       <text x="329" y="99" fill="#4ade80" font-size="9" text-anchor="middle">out=${simDstVal}</text>
@@ -513,12 +545,17 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
 
   function loadScenario(key, initialSync = "none") {
     currentScenario = SCENARIOS[key] ? key : "ctrl_problem";
+    const sc = SCENARIOS[currentScenario];
+    if (srcFreqInput) srcFreqInput.value = String(sc.srcMHz);
+    if (dstFreqInput) dstFreqInput.value = String(sc.dstMHz);
     placedSync = initialSync;
     simSrcVal = 1;
     simStage1 = 0;
     simStage2 = 0;
     simDstVal = 0;
-    if (SCENARIOS[currentScenario].validSyncs.includes(placedSync)) {
+    simHsPhase = 0;
+    simBinPtr = 0;
+    if (sc.validSyncs.includes(placedSync)) {
       passedScenarios.add(currentScenario);
     }
     hidePassPopup();
@@ -526,8 +563,14 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
   }
 
   function stepDstClock() {
+    simHsPhase = (simHsPhase + 1) % 4;
+    simBinPtr = (simBinPtr + 1) % 8;
     if (placedSync === "none") {
       simDstVal = simSrcVal;
+    } else if (placedSync === "reset_sync" && simSrcVal === 0) {
+      simStage1 = 0;
+      simStage2 = 0;
+      simDstVal = 0;
     } else if (placedSync === "toggle") {
       const nextDst = simStage2 ^ simStage1;
       simStage2 = simStage1;
@@ -540,6 +583,24 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
     }
     renderAll();
   }
+
+  function stopCdcAnim() {
+    clearInterval(animTimer);
+    animTimer = null;
+    if (playAnimBtn) playAnimBtn.disabled = false;
+    if (pauseAnimBtn) pauseAnimBtn.disabled = true;
+  }
+  if (playAnimBtn) {
+    playAnimBtn.addEventListener("click", () => {
+      stopCdcAnim();
+      playAnimBtn.disabled = true;
+      if (pauseAnimBtn) pauseAnimBtn.disabled = false;
+      animTimer = setInterval(stepDstClock, 900);
+    });
+  }
+  if (pauseAnimBtn) pauseAnimBtn.addEventListener("click", stopCdcAnim);
+  if (srcFreqInput) srcFreqInput.addEventListener("input", renderAll);
+  if (dstFreqInput) dstFreqInput.addEventListener("input", renderAll);
 
   scenarioBtns.forEach((b) => b.addEventListener("click", () => loadScenario(b.dataset.cdc, "none")));
   syncBtns.forEach((b) => {

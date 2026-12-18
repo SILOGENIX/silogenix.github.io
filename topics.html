@@ -43,121 +43,75 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <div class="pill">Section 04 &bull; Domain Directory</div>
-        <h1>VLSI <span class="accent">Topics Explorer</span></h1>
+        <div class="pill">Learn Hub &bull; Interactive Technical Documentation</div>
+        <h1>VLSI <span class="accent">Documentation Core</span></h1>
         <p class="lead">
-          Filter by semiconductor domain or search across digital electronics, RTL, verification, physical design, DFT, protocols, and CMOS.
+          Browse structured semiconductor documentation—filter by keyword, expand topic categories on the left, and explore detailed notes, SVG architecture diagrams, GVim-highlighted RTL, and GTKWave waveforms on the right.
         </p>
       </div>
     </section>
 
     <section class="section section-alt">
       <div class="container">
-        <div class="toolbar">
-          <input id="topic-search" class="search-input" type="search" placeholder="Search topics (e.g., Full Adder, CDC, STA, AXI, JK)..." aria-label="Search VLSI topics" />
-          <div class="filter-group" role="tablist" aria-label="Filter topics by domain">
-            <button type="button" class="filter-btn active" data-topic-filter="all">All</button>
-            <button type="button" class="filter-btn" data-topic-filter="rtl">Digital &amp; RTL</button>
-            <button type="button" class="filter-btn" data-topic-filter="dv">Verification</button>
-            <button type="button" class="filter-btn" data-topic-filter="pd">Timing &amp; PD</button>
-            <button type="button" class="filter-btn" data-topic-filter="dft">DFT &amp; CMOS</button>
+        <div class="lp-workspace doc-workspace">
+          <aside class="lp-palette doc-sidebar" aria-label="Documentation topic navigation">
+            <div style="margin-bottom:0.65rem;">
+              <input id="doc-nav-search" class="text-input" type="search" placeholder="Search topics &amp; glossary..." aria-label="Search learning documentation" />
+            </div>
+            <div id="doc-nav-tree" class="doc-nav-tree"></div>
+          </aside>
+
+          <div class="vp-main-col">
+            <article class="card doc-reader-card">
+              <div class="pd-topic-head">
+                <div>
+                  <span id="doc-badge" class="tag">Digital Logic</span>
+                  <h2 id="doc-title" style="margin:0.3rem 0 0;">Boolean Logic &amp; Universal Gates</h2>
+                </div>
+                <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+                  <button type="button" id="doc-prev-top" class="btn btn-sm btn-ghost">&larr; Prev</button>
+                  <button type="button" id="doc-next-top" class="btn btn-sm btn-ghost">Next &rarr;</button>
+                  <a id="doc-studio-link" href="logic-play.html" class="btn btn-sm btn-primary">Open Lab &rarr;</a>
+                </div>
+              </div>
+
+              <p id="doc-lead" style="margin:0.75rem 0;color:var(--text);font-weight:500;"></p>
+              <div id="doc-body" class="doc-body"></div>
+
+              <div class="pd-topic-svg-wrap" style="margin-top:0.9rem;">
+                <div style="font-family:var(--mono);font-size:0.7rem;color:#22C5E5;padding:0.2rem 0.4rem 0;">ARCHITECTURE &amp; SIGNAL FLOW DIAGRAM</div>
+                <div id="doc-svg"></div>
+              </div>
+
+              <div class="editor-pane" style="margin-top:0.9rem;">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <span class="dot green"></span>
+                    <strong>Synthesizable Reference RTL</strong>
+                    <span class="file-chip" id="doc-rtl-file">universal_nand.v</span>
+                  </div>
+                  <button type="button" id="doc-copy-rtl" class="btn btn-sm btn-ghost">Copy RTL</button>
+                </div>
+                <pre id="doc-rtl-pre" class="code-hl" style="position:relative;overflow:auto;padding:14px 16px;margin:0;"></pre>
+              </div>
+
+              <div class="result-pane" style="margin-top:0.9rem;">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <span class="dot amber"></span>
+                    <strong>Interactive Waveform Trace (GTKWave)</strong>
+                  </div>
+                  <span class="pane-hint">Click signal row or hover to inspect</span>
+                </div>
+                <div id="doc-wave" class="waveform-container"></div>
+              </div>
+
+              <div class="doc-pager">
+                <button type="button" id="doc-prev-bot" class="btn btn-sm btn-ghost">&larr; Prev Topic</button>
+                <button type="button" id="doc-next-bot" class="btn btn-sm btn-primary">Next Topic &rarr;</button>
+              </div>
+            </article>
           </div>
-        </div>
-
-        <div class="grid-3">
-          <article class="card" data-topic-cat="rtl">
-            <span class="tag">Digital Foundations</span>
-            <h3>Boolean Logic &amp; Universal Gates</h3>
-            <p>AND, OR, NOT, XOR, XNOR, NAND/NOR universality, K-Maps, and combinational minimization.</p>
-          </article>
-
-          <article class="card" data-topic-cat="rtl">
-            <span class="tag">Arithmetic RTL</span>
-            <h3>Half Adder, Full Adder &amp; ALU</h3>
-            <p>Ripple-carry vs. carry-lookahead adders, multipliers, and synthesizable Verilog datapaths.</p>
-          </article>
-
-          <article class="card" data-topic-cat="rtl">
-            <span class="tag">Sequential Logic</span>
-            <h3>Clocks, Latches &amp; Flip-Flops</h3>
-            <p>D, JK, and T flip-flops, synchronous vs. asynchronous reset, counters, and Moore/Mealy FSMs.</p>
-          </article>
-
-          <article class="card" data-topic-cat="dv">
-            <span class="tag green">Verification</span>
-            <h3>Self-Checking Testbenches</h3>
-            <p>Stimulus generation, <code>$monitor</code>/<code>$display</code> debugging, reference models, and file I/O.</p>
-          </article>
-
-          <article class="card" data-topic-cat="dv">
-            <span class="tag green">Verification</span>
-            <h3>SystemVerilog Assertions &amp; UVM</h3>
-            <p>Immediate/concurrent assertions (SVA), constrained random stimulus, functional coverage, and UVM phases.</p>
-          </article>
-
-          <article class="card" data-topic-cat="pd">
-            <span class="tag amber">Timing &amp; CDC</span>
-            <h3>Clock Domain Crossing (CDC)</h3>
-            <p>Metastability, MTBF, 2-flop synchronizers, handshake protocols, and Gray-coded Async FIFOs.</p>
-          </article>
-
-          <article class="card" data-topic-cat="pd">
-            <span class="tag amber">Timing &amp; Sign-Off</span>
-            <h3>Static Timing Analysis (STA)</h3>
-            <p>Setup/hold paths, SDC constraints, clock skew, On-Chip Variation (OCV), and timing closure.</p>
-          </article>
-
-          <article class="card" data-topic-cat="pd">
-            <span class="tag amber">Back-End</span>
-            <h3>RTL-to-GDSII Physical Design</h3>
-            <p>Synthesis, floorplanning, power grid, standard-cell placement, CTS, routing, and DRC/LVS sign-off.</p>
-          </article>
-
-          <article class="card" data-topic-cat="dft">
-            <span class="tag violet">DFT &amp; Silicon</span>
-            <h3>Scan Chains, ATPG, MBIST &amp; JTAG</h3>
-            <p>Stuck-at/transition fault models, scan compression, March algorithms, and IEEE 1149.1 boundary scan.</p>
-          </article>
-
-          <article class="card" data-topic-cat="dft">
-            <span class="tag violet">Devices &amp; Power</span>
-            <h3>CMOS, FinFET &amp; Low Power</h3>
-            <p>Inverter VTC, logical effort, CV&sup2;f dynamic power, leakage, clock gating, and MTCMOS.</p>
-          </article>
-
-          <article class="card" data-topic-cat="rtl">
-            <span class="tag">SoC Protocols</span>
-            <h3>AXI, APB, I2C, PCIe &amp; CXL</h3>
-            <p>On-chip AMBA handshakes, serial buses, high-speed interconnects, and chiplet interfaces.</p>
-          </article>
-
-          <article class="card" data-topic-cat="pd">
-            <span class="tag amber">Open-Source EDA</span>
-            <h3>Yosys, OpenROAD &amp; OpenLane</h3>
-            <p>Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130.</p>
-          </article>
-        </div>
-
-        <div class="section-head" style="margin-top:2.5rem;">
-          <h2>Searchable VLSI Glossary</h2>
-          <p>Quick definitions filtered live by the search bar above.</p>
-        </div>
-
-        <div class="grid-3">
-          <article class="card" data-topic-cat="rtl"><h3>DUT &amp; Testbench</h3><p>Design Under Test (the RTL module being verified) paired with a simulation wrapper driving stimulus and checking outputs.</p></article>
-          <article class="card" data-topic-cat="pd"><h3>WNS &amp; TNS</h3><p>Worst Negative Slack (worst single violating path) and Total Negative Slack (sum of all negative path slacks) in STA.</p></article>
-          <article class="card" data-topic-cat="pd"><h3>Metastability &amp; MTBF</h3><p>Indeterminate flop output state from setup/hold violations at async crossings; Mean Time Between Failures improves exponentially per sync flop.</p></article>
-          <article class="card" data-topic-cat="dv"><h3>SVA &amp; Functional Coverage</h3><p>SystemVerilog Assertions check temporal protocol rules while coverage tracks which corner cases stimulus actually exercised.</p></article>
-          <article class="card" data-topic-cat="rtl"><h3>AMBA (APB / AHB / AXI)</h3><p>ARM on-chip bus family: APB (low-power registers), AHB (pipelined single-channel), and AXI (5-channel burst &amp; out-of-order).</p></article>
-          <article class="card" data-topic-cat="dft"><h3>ICG (Integrated Clock Gating)</h3><p>Standard cell combining a latch and AND gate to safely disable clocks to idle flip-flops and cut dynamic power.</p></article>
-        </div>
-
-        <div class="card" id="disclaimer" style="margin-top:2rem;">
-          <span class="tag amber">Documentation &amp; Engineering Disclaimer</span>
-          <h3>Educational Simulators vs. Commercial EDA Sign-Off</h3>
-          <p>
-            Veltrix client-side simulators (Logic Play, Verilog Play, Lint, CDC/RDC, Synthesis/STA estimators, Power calculator, AMBA protocol visualizers, and Debug Arena) provide deterministic educational models in the browser for microarchitecture intuition and interview mastery. They do <strong>not</strong> invoke licensed commercial EDA compilers or sign-off engines (such as Synopsys VCS/DC/PrimeTime, Cadence Xcelium/Genus/Tempus, or Siemens Questa/SpyGlass).
-          </p>
         </div>
       </div>
     </section>
@@ -165,21 +119,12 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>&copy; <span id="year"></span> Veltrix (`veltrix-vlsi.github.io`).</p>
-      <div class="footer-links">
-        <a href="index.html">Home</a>
-        <a href="logic-play.html">Simulate Logic Cells</a>
-        <a href="verilog-play.html">Verilog Play</a>
-        <a href="lint.html">Lint</a>
-        <a href="cdc.html">CDC</a>
-        <a href="synthesis.html">Synthesis</a>
-        <a href="timing.html">Timing</a>
-        <a href="power.html">Power</a>
-        <a href="basic-ips.html">Basic IPs</a>
-      </div>
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links"></div>
     </div>
   </footer>
 
   <script src="script.js"></script>
+  <script src="topics.js"></script>
 </body>
 </html>

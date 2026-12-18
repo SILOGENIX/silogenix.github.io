@@ -85,27 +85,34 @@
             <h3>IP Block Library</h3>
             <p class="lp-pal-hint">Click to drop a subsystem block onto the canvas. Drag right edge to resize panel.</p>
 
-            <div class="lp-pal-group">Core &amp; Fabric</div>
+            <div class="lp-pal-group">Core &amp; Arbiters</div>
             <div class="lp-pal-grid">
               <button type="button" class="lp-add-btn" data-bd-add="cpuss"><span class="lp-ico">&mu;C</span>CPUSS / Host</button>
               <button type="button" class="lp-add-btn" data-bd-add="bridge"><span class="lp-ico">&#8644;</span>Bus Bridge</button>
               <button type="button" class="lp-add-btn" data-bd-add="dma"><span class="lp-ico">DMA</span>DMA Engine</button>
+              <button type="button" class="lp-add-btn" data-bd-add="arbiter"><span class="lp-ico">ARB</span>RR Arbiter</button>
               <button type="button" class="lp-add-btn" data-bd-add="rcc"><span class="lp-ico">PLL</span>RCC / Clock</button>
+              <button type="button" class="lp-add-btn" data-bd-add="irq"><span class="lp-ico">IRQ</span>IRQ Ctrl</button>
             </div>
 
-            <div class="lp-pal-group">CDC &amp; Memory</div>
+            <div class="lp-pal-group">CDC, Flow &amp; Memory</div>
             <div class="lp-pal-grid">
               <button type="button" class="lp-add-btn" data-bd-add="fifo"><span class="lp-ico">FIFO</span>Async FIFO</button>
               <button type="button" class="lp-add-btn" data-bd-add="sram"><span class="lp-ico">RAM</span>SRAM Macro</button>
+              <button type="button" class="lp-add-btn" data-bd-add="mem_ctrl"><span class="lp-ico">MEM</span>Mem Ctrl</button>
+              <button type="button" class="lp-add-btn" data-bd-add="regfile"><span class="lp-ico">RF</span>Reg File</button>
+              <button type="button" class="lp-add-btn" data-bd-add="skid"><span class="lp-ico">SKD</span>Skid Slice</button>
               <button type="button" class="lp-add-btn" data-bd-add="cdc"><span class="lp-ico">2FF</span>CDC Sync</button>
-              <button type="button" class="lp-add-btn" data-bd-add="aes"><span class="lp-ico">AES</span>Crypto / DSP</button>
             </div>
 
-            <div class="lp-pal-group">Peripherals &amp; I/O</div>
+            <div class="lp-pal-group">Peripherals, Security &amp; I/O</div>
             <div class="lp-pal-grid">
-              <button type="button" class="lp-add-btn" data-bd-add="pmbus"><span class="lp-ico">I2C</span>PMBus / I2C</button>
+              <button type="button" class="lp-add-btn" data-bd-add="pmbus"><span class="lp-ico">PMB</span>PMBus</button>
+              <button type="button" class="lp-add-btn" data-bd-add="i2c"><span class="lp-ico">I2C</span>I2C Master</button>
               <button type="button" class="lp-add-btn" data-bd-add="spi"><span class="lp-ico">SPI</span>SPI / QSPI</button>
-              <button type="button" class="lp-add-btn" data-bd-add="uart"><span class="lp-ico">RX</span>UART / GPIO</button>
+              <button type="button" class="lp-add-btn" data-bd-add="uart"><span class="lp-ico">RX</span>UART TX/RX</button>
+              <button type="button" class="lp-add-btn" data-bd-add="pwm"><span class="lp-ico">PWM</span>PWM / WDT</button>
+              <button type="button" class="lp-add-btn" data-bd-add="aes"><span class="lp-ico">AES</span>Crypto/CRC</button>
               <button type="button" class="lp-add-btn" data-bd-add="custom"><span class="lp-ico">IP</span>Custom RTL</button>
             </div>
 
@@ -133,18 +140,41 @@
               <label>Block Name
                 <input type="text" id="bd-prop-name" class="text-input" placeholder="Select a block..." disabled />
               </label>
-              <label>Clock Domain
-                <input type="text" id="bd-prop-clk" class="text-input" placeholder="e.g. clk_100m" disabled />
-              </label>
-              <label>Data Width (bits)
-                <input type="number" id="bd-prop-width" class="text-input" value="32" min="1" max="512" disabled />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.35rem;">
+                <label>Clock Domain
+                  <input type="text" id="bd-prop-clk" class="text-input" placeholder="clk_100m" disabled />
+                </label>
+                <label>Reset Signal
+                  <input type="text" id="bd-prop-rst" class="text-input" placeholder="rst_n" disabled />
+                </label>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 68px;gap:0.35rem;">
+                <label>Interface
+                  <select id="bd-prop-iface" class="text-input" disabled>
+                    <option value="AXI4">AXI4</option>
+                    <option value="AHB-Lite">AHB-Lite</option>
+                    <option value="APB">APB</option>
+                    <option value="AXIS">AXI-Stream</option>
+                    <option value="SPI">SPI</option>
+                    <option value="I2C">I2C / PMBus</option>
+                    <option value="UART">UART</option>
+                    <option value="CDC Sync">CDC Sync</option>
+                    <option value="CLK/RST">CLK/RST</option>
+                  </select>
+                </label>
+                <label>Bits
+                  <input type="number" id="bd-prop-width" class="text-input" value="32" min="1" max="512" disabled />
+                </label>
+              </div>
+              <label>Parameters
+                <input type="text" id="bd-prop-params" class="text-input" placeholder="e.g. DEPTH=16" disabled />
               </label>
               <label>Description
-                <textarea id="bd-prop-desc" class="text-input" rows="2" placeholder="IP functional description..." style="resize:vertical;min-height:48px;font-size:0.78rem;" disabled></textarea>
+                <textarea id="bd-prop-desc" class="text-input" rows="2" placeholder="IP functional description..." style="resize:vertical;min-height:44px;font-size:0.78rem;" disabled></textarea>
               </label>
               <div style="display:flex;gap:0.45rem;margin-top:0.45rem;">
                 <button type="button" id="bd-prop-apply" class="btn btn-sm btn-primary" disabled>Apply</button>
-                <button type="button" id="bd-prop-del" class="btn btn-sm btn-ghost" disabled>Delete Block</button>
+                <button type="button" id="bd-prop-del" class="btn btn-sm btn-ghost" disabled>Delete</button>
               </div>
             </div>
           </aside>
@@ -162,25 +192,51 @@
             <div class="pane-bar">
               <div class="pane-title">
                 <span class="dot green"></span>
-                <strong>Generated Top-Level Wrapper &bull; soc_top.v</strong>
+                <strong>Generated Top RTL (Editable) &bull; soc_top.v</strong>
               </div>
-              <div style="display:flex;gap:0.45rem;">
-                <button type="button" id="bd-copy-rtl" class="btn btn-sm btn-ghost">Copy Verilog</button>
+              <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                <button type="button" id="bd-regen-rtl" class="btn btn-sm btn-ghost">Regenerate</button>
+                <button type="button" id="bd-copy-rtl" class="btn btn-sm btn-ghost">Copy</button>
                 <button type="button" id="bd-dl-rtl" class="btn btn-sm btn-primary">Download .v</button>
               </div>
             </div>
-            <textarea id="bd-rtl-code" class="code-editor" spellcheck="false" readonly aria-label="Auto-generated Verilog top wrapper"></textarea>
+            <textarea id="bd-rtl-code" class="code-editor" style="min-height:280px;" spellcheck="false" aria-label="Editable auto-generated Verilog top wrapper"></textarea>
+          </div>
+
+          <div class="editor-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot amber"></span>
+                <strong>Generated System Testbench &bull; tb_soc_top.v</strong>
+              </div>
+              <button type="button" id="bd-sim-run" class="btn btn-sm btn-primary">Simulate Connected Architecture</button>
+            </div>
+            <textarea id="bd-tb-code" class="code-editor" style="min-height:280px;" spellcheck="false" aria-label="Editable generated SoC testbench"></textarea>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:1.15rem;">
+          <div class="result-pane">
+            <div class="pane-bar">
+              <div class="pane-title">
+                <span class="dot amber"></span>
+                <strong>Width, Protocol &amp; CDC Boundary Audit</strong>
+              </div>
+              <span id="bd-count-chip" class="file-chip">0 Blocks &bull; 0 Links</span>
+            </div>
+            <div id="bd-audit-log" style="padding:0.95rem 1rem;font-size:0.86rem;line-height:1.6;"></div>
           </div>
 
           <div class="result-pane">
             <div class="pane-bar">
               <div class="pane-title">
-                <span class="dot amber"></span>
-                <strong>CDC Boundary &amp; Architecture Audit</strong>
+                <span class="dot green"></span>
+                <strong>Connected System Simulation &amp; GTKWave</strong>
               </div>
-              <span id="bd-count-chip" class="file-chip">0 Blocks &bull; 0 Links</span>
+              <span class="file-chip" id="bd-sim-badge">Ready</span>
             </div>
-            <div id="bd-audit-log" style="padding:0.95rem 1rem;font-size:0.86rem;line-height:1.6;"></div>
+            <div id="bd-wave" class="waveform-container"></div>
+            <pre id="bd-sim-console" class="sim-console" style="min-height:105px;border-top:1px solid var(--border);margin:0;">Click "Simulate Connected Architecture" to verify generated soc_top.v!</pre>
           </div>
         </div>
       </div>
@@ -190,17 +246,11 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
-      <div class="footer-links">
-        <a href="index.html">Home</a>
-        <a href="logic-play.html">Simulate Logic Cells</a>
-        <a href="verilog-play.html">Verilog Play</a>
-        <a href="verification.html">Verification Hub</a>
-        <a href="portfolio.html">IP Portfolio</a>
-        <a href="interview.html">Interview Prep</a>
-      </div>
+      <div class="footer-links"></div>
     </div>
   </footer>
 
+  <script src="verilog-sim.js"></script>
   <script src="script.js"></script>
   <script src="block-diagram.js"></script>
 </body>

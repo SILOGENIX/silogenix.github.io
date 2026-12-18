@@ -11,7 +11,13 @@
 
   const presetSelect = document.getElementById("lp-preset");
   const stepClkBtn = document.getElementById("lp-step-clk");
-  const autoClkCheckbox = document.getElementById("lp-auto-clk");
+  const startClkBtn = document.getElementById("lp-clk-start");
+  const pauseClkBtn = document.getElementById("lp-clk-pause");
+  const stopClkBtn = document.getElementById("lp-clk-stop");
+  const freqSelEl = document.getElementById("lp-freq-sel");
+  const speedRangeEl = document.getElementById("lp-speed-range");
+  const freqReadoutEl = document.getElementById("lp-freq-readout");
+  const clkStateEl = document.getElementById("lp-clk-state");
   const ttToggleCheckbox = document.getElementById("lp-tt-toggle");
   const ttLabelEl = document.getElementById("lp-tt-label");
   const ttPillEl = ttToggleCheckbox ? ttToggleCheckbox.closest(".tt-switch-pill") : null;
@@ -457,10 +463,10 @@
       renderLogicWaveform([]);
       return;
     }
-    const snap = {};
+    const snap = { _t: simTimeNs };
     signals.forEach((s) => (snap[s.id] = s.val));
     waveHistory.push(snap);
-    if (waveHistory.length > 24) waveHistory.shift();
+    if (waveHistory.length > 32) waveHistory.shift();
     renderLogicWaveform(signals);
   }
 
@@ -468,7 +474,7 @@
     if (!waveSvgEl) return;
     if (waveStepsEl) waveStepsEl.textContent = `${waveHistory.length} step${waveHistory.length === 1 ? "" : "s"}`;
     if (!signals.length || !waveHistory.length) {
-      waveSvgEl.innerHTML = `<div class="gtkw-panel"><div style="padding:1rem;color:#9AAABD;font-size:0.84rem;">Add Input switches, Clocks, Gates, Flops, or Output probes and toggle/pulse to plot live logic waveforms.</div></div>`;
+      waveSvgEl.innerHTML = `<div class="gtkw-panel"><div style="padding:1rem;color:#9AAABD;font-size:0.84rem;">Add Input switches, Clocks, Gates, Flops, or Output probes and toggle/step to plot live logic waveforms.</div></div>`;
       return;
     }
 
@@ -481,12 +487,15 @@
       return { id: s.id, name: disp.slice(0, 12), width: 1 };
     });
 
+    const baseT = waveHistory[0]._t ?? 0;
     const timeline = waveHistory.map((stepVals, idx) => {
       const values = {};
       waveSigs.forEach((ws) => { values[ws.name] = stepVals[ws.id] ? 1 : 0; });
-      return { time: idx * 10, values };
+      const rawT = typeof stepVals._t === "number" ? stepVals._t - baseT : idx * 10;
+      return { time: idx === 0 ? 0 : Math.max(idx, rawT), values };
     });
-    const endTime = Math.max(10, waveHistory.length * 10);
+    const lastT = timeline[timeline.length - 1].time;
+    const endTime = Math.max(10, lastT + getHalfPeriodNs());
 
     if (window.VeltrixWave) {
       window.VeltrixWave.render(waveSvgEl, {
@@ -804,17 +813,66 @@
       .replace(/>/g, "&gt;");
   }
 
-  function pulseClocks() {
+  let simTimeNs = 0;
+  let clkHz = 1.0;
+  let clkRunState = "stopped"; // "running" | "paused" | "stopped"
+
+  function getHalfPeriodNs() {
+    return Math.max(1, Math.round(50 / clkHz) * 10);
+  }
+
+  function syncClockUi() {
+    if (freqReadoutEl) freqReadoutEl.textContent = `${clkHz.toFixed(1)} Hz`;
+    if (clkStateEl) {
+      const clkNode = nodes.find((n) => n.type === "CLOCK");
+      const lvl = clkNode ? `CLK=${clkNode.val ? 1 : 0}` : "No CLK";
+      clkStateEl.textContent = `${clkRunState.toUpperCase()} • ${clkHz.toFixed(1)} Hz (${lvl})`;
+    }
+    if (startClkBtn) startClkBtn.disabled = clkRunState === "running";
+    if (pauseClkBtn) pauseClkBtn.disabled = clkRunState !== "running";
+  }
+
+  function toggleClockPhase(advanceNs = true) {
     const clocks = nodes.filter((n) => n.type === "CLOCK");
     if (!clocks.length) return;
-    clocks.forEach((c) => (c.val = 1));
+    clocks.forEach((c) => { c.val = c.val ? 0 : 1; });
+    if (advanceNs) simTimeNs += getHalfPeriodNs();
     evaluateCircuit();
     renderBoard();
-    setTimeout(() => {
-      clocks.forEach((c) => (c.val = 0));
-      evaluateCircuit();
-      renderBoard();
-    }, 220);
+    syncClockUi();
+  }
+
+  function startAutoClock() {
+    clearInterval(autoClkTimer);
+    clkRunState = "running";
+    const intervalMs = Math.max(45, Math.round(500 / clkHz));
+    autoClkTimer = setInterval(() => toggleClockPhase(true), intervalMs);
+    syncClockUi();
+  }
+
+  function pauseAutoClock() {
+    clearInterval(autoClkTimer);
+    autoClkTimer = null;
+    if (clkRunState === "running") clkRunState = "paused";
+    syncClockUi();
+  }
+
+  function stopAutoClock() {
+    clearInterval(autoClkTimer);
+    autoClkTimer = null;
+    clkRunState = "stopped";
+    nodes.forEach((n) => {
+      if (n.type === "CLOCK") n.val = 0;
+      if (CELL_DEFS[n.type] && CELL_DEFS[n.type].cat === "flop") {
+        n.q = 0;
+        n.prevClk = 0;
+      }
+    });
+    simTimeNs = 0;
+    waveHistory = [];
+    evaluateCircuit();
+    renderBoard();
+    syncClockUi();
   }
 
   window.addEventListener("mousemove", (e) => {
@@ -870,19 +928,45 @@
   });
 
   if (presetSelect) {
-    presetSelect.addEventListener("change", () => loadPreset(presetSelect.value));
+    presetSelect.addEventListener("change", () => {
+      clearInterval(autoClkTimer);
+      autoClkTimer = null;
+      clkRunState = "stopped";
+      simTimeNs = 0;
+      loadPreset(presetSelect.value);
+      syncClockUi();
+    });
   }
   if (resetBtn) {
-    resetBtn.addEventListener("click", () => loadPreset(presetSelect ? presetSelect.value : "half_adder"));
+    resetBtn.addEventListener("click", () => {
+      clearInterval(autoClkTimer);
+      autoClkTimer = null;
+      clkRunState = "stopped";
+      simTimeNs = 0;
+      loadPreset(presetSelect ? presetSelect.value : "half_adder");
+      syncClockUi();
+    });
   }
   if (clearBtn) {
     clearBtn.addEventListener("click", () => {
+      clearInterval(autoClkTimer);
+      autoClkTimer = null;
+      clkRunState = "stopped";
+      simTimeNs = 0;
       if (presetSelect) presetSelect.value = "blank";
       loadPreset("blank");
+      syncClockUi();
     });
   }
   if (stepClkBtn) {
-    stepClkBtn.addEventListener("click", pulseClocks);
+    stepClkBtn.addEventListener("click", () => {
+      if (!nodes.some((n) => n.type === "CLOCK")) {
+        const spot = findOpenSpot();
+        nodes.push(makeNode("CLOCK", spot.x, spot.y, "CLK"));
+      }
+      if (clkRunState === "running") pauseAutoClock();
+      toggleClockPhase(true);
+    });
   }
   function downloadTextFile(filename, content, mime) {
     const blob = new Blob([content], { type: mime });
@@ -1179,12 +1263,25 @@
     });
   }
 
-  if (autoClkCheckbox) {
-    autoClkCheckbox.addEventListener("change", () => {
-      clearInterval(autoClkTimer);
-      if (autoClkCheckbox.checked) {
-        autoClkTimer = setInterval(pulseClocks, 1000);
+  if (startClkBtn) startClkBtn.addEventListener("click", startAutoClock);
+  if (pauseClkBtn) pauseClkBtn.addEventListener("click", pauseAutoClock);
+  if (stopClkBtn) stopClkBtn.addEventListener("click", stopAutoClock);
+  if (freqSelEl) {
+    freqSelEl.addEventListener("change", () => {
+      clkHz = parseFloat(freqSelEl.value) || 1.0;
+      if (speedRangeEl) speedRangeEl.value = String(clkHz);
+      if (clkRunState === "running") startAutoClock();
+      else syncClockUi();
+    });
+  }
+  if (speedRangeEl) {
+    speedRangeEl.addEventListener("input", () => {
+      clkHz = Math.max(0.5, parseFloat(speedRangeEl.value) || 1.0);
+      if (freqSelEl && freqSelEl.querySelector(`option[value="${clkHz}"]`)) {
+        freqSelEl.value = String(clkHz);
       }
+      if (clkRunState === "running") startAutoClock();
+      else syncClockUi();
     });
   }
   function syncTtToggleUi(savePref) {
@@ -1221,4 +1318,5 @@
 
   renderTruthTableReference();
   loadPreset("half_adder");
+  syncClockUi();
 })();

@@ -28,12 +28,12 @@
       coverPoints: ["awlen (1..256)", "awburst (FIXED/INCR/WRAP)", "wstrb narrow/unaligned lanes", "outstanding ARID/AWID OOO"]
     },
     ahb: {
-      title: "AHB-Lite / Multi-Master SPLIT & WAIT",
+      title: "Full AHB (SPLIT/RETRY) & AHB-Lite Wait States",
       defaultClk: "hclk",
       rst: "hresetn",
       svaChecks: [
         ["Address Held During Wait", "!hready && (htrans inside {2'b10,2'b11}) |-> ##1 $stable(haddr)", "Locks HADDR whenever slave extends HREADY=0"],
-        ["2-Cycle Error Response", "(hresp != 2'b00 && !hready) |-> ##1 (hresp != 2'b00 && hready)", "Mandates 2-cycle ERROR/SPLIT/RETRY envelope"],
+        ["2-Cycle Non-OKAY Envelope", "(hresp != 2'b00 && !hready) |-> ##1 (hresp != 2'b00 && hready)", "Full AHB 2-bit HRESP (ERROR/RETRY/SPLIT); AHB-Lite uses 1-bit HRESP (OKAY/ERROR) with 2-cycle ERROR"],
         ["1KB Burst Boundary", "haddr[10] == $past(haddr[10]) || (htrans == 2'b10)", "Forces NONSEQ restart across 1KB boundary"]
       ],
       coverPoints: ["htrans (IDLE/BUSY/NSEQ/SEQ)", "hsize (8/16/32b)", "hburst WRAP4/8/16 wrap-around", "WAIT cycle insertion depth"]

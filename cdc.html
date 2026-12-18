@@ -60,9 +60,19 @@
           </div>
           <div class="lab-controls">
             <span class="file-chip cdc-score-chip" id="cdc-score-badge">Marks: 0 / 8 Passed</span>
+            <label class="select-wrap" for="cdc-src-freq" title="Source clock frequency (MHz)">
+              <span>SRC MHz:</span>
+              <input type="number" id="cdc-src-freq" value="100" min="10" max="500" style="width:52px;background:transparent;border:0;color:#22C5E5;font-weight:700;outline:none;" />
+            </label>
+            <label class="select-wrap" for="cdc-dst-freq" title="Destination clock frequency (MHz)">
+              <span>DST MHz:</span>
+              <input type="number" id="cdc-dst-freq" value="150" min="10" max="500" style="width:52px;background:transparent;border:0;color:#4ade80;font-weight:700;outline:none;" />
+            </label>
             <button type="button" id="cdc-toggle-in" class="btn btn-ghost btn-sm">Toggle Input (0/1)</button>
+            <button type="button" id="cdc-play-btn" class="btn btn-ghost btn-sm">Play Anim</button>
+            <button type="button" id="cdc-pause-btn" class="btn btn-ghost btn-sm" disabled>Pause</button>
             <button type="button" id="cdc-step-dst" class="btn btn-primary btn-sm">Step DST Clock</button>
-            <button type="button" id="cdc-clear-sync" class="btn btn-ghost btn-sm">Clear Synchronizer</button>
+            <button type="button" id="cdc-clear-sync" class="btn btn-ghost btn-sm">Clear Sync</button>
             <button type="button" id="cdc-reset" class="btn btn-ghost btn-sm">Reset</button>
           </div>
         </div>

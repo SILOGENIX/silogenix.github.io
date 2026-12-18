@@ -75,14 +75,28 @@
           </div>
         </div>
 
+        <div class="sim-status warn" id="syn-edu-banner" style="margin-bottom:0.85rem;">
+          <strong>Educational Simulation Notice:</strong> Client-side synthesis, GTECH mapping, and timing/area numbers below are <strong>simulated educational models</strong> for intuition—they are not executed by licensed Cadence Genus or Synopsys Design Compiler tools.
+        </div>
+
         <div class="lp-workspace">
           <aside class="lp-palette" aria-label="Synthesis examples">
             <div class="lp-group">
-              <h3>Synthesis Targets</h3>
+              <h3>Basic Logic Targets</h3>
               <button type="button" class="lp-add-btn vp-select-btn active" data-syn="full_adder">Full Adder Netlist</button>
               <button type="button" class="lp-add-btn vp-select-btn" data-syn="mux_tree">Mux &amp; Priority Logic</button>
               <button type="button" class="lp-add-btn vp-select-btn" data-syn="counter_en">Counter + Enable</button>
               <button type="button" class="lp-add-btn vp-select-btn" data-syn="icg">Clock Gating (ICG)</button>
+            </div>
+            <div class="lp-group">
+              <h3>Subsystem &amp; SoC RTL</h3>
+              <button type="button" class="lp-add-btn vp-select-btn" data-syn="fifo_subsys">FIFO Subsystem</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-syn="rr_arbiter">Round-Robin Arbiter</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-syn="apb_periph">APB Peripheral</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-syn="uart_tx">UART TX Engine</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-syn="regfile">Register File (4x8)</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-syn="axi4_lite">AXI4-Lite Peripheral</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-syn="dma_subsys">Educational DMA Subsys</button>
             </div>
           </aside>
 
@@ -103,13 +117,20 @@
               <div class="result-pane">
                 <div class="pane-bar">
                   <div class="pane-title">
-                    <strong>Generated Hardware Replication</strong>
+                    <strong>Simulated Synthesis Progression</strong>
                     <span class="file-chip" id="syn-cells-badge">0 cells</span>
                   </div>
-                  <span class="pane-hint" id="syn-slack-hint">Est. Slack</span>
+                  <span class="pane-hint" id="syn-slack-hint">Est. Slack (Simulated)</span>
+                </div>
+                <div id="syn-prog-tabs" class="filter-group" style="padding:0.45rem 0.7rem;border-bottom:1px solid var(--border);" role="tablist" aria-label="Synthesis progression stage">
+                  <button type="button" class="filter-btn active" data-syn-stage="schematic">Schematic</button>
+                  <button type="button" class="filter-btn" data-syn-stage="hierarchy">Elaborated Hierarchy</button>
+                  <button type="button" class="filter-btn" data-syn-stage="gtech">Generic Netlist</button>
+                  <button type="button" class="filter-btn" data-syn-stage="techmap">Tech Map &amp; Stats</button>
                 </div>
                 <div id="syn-pin-bar" class="toolbar" style="padding:0.5rem 0.85rem;margin:0;border-bottom:1px solid var(--border);gap:0.45rem;" aria-label="Interactive synthesized input pin stimuli"></div>
-                <div id="syn-diagram" class="diagram-container" style="min-height:275px;overflow:auto;"></div>
+                <div id="syn-diagram" class="diagram-container" style="min-height:245px;overflow:auto;"></div>
+                <pre id="syn-stage-box" class="sim-console hidden" style="min-height:245px;margin:0;"></pre>
                 <div id="syn-report" class="vlsi-report" style="min-height:135px;max-height:190px;border-top:1px solid var(--border);"></div>
               </div>
             </div>

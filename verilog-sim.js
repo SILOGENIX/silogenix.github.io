@@ -251,12 +251,16 @@
     throw new Error(`Unexpected token in expression: '${t.value}'`);
   }
 
-  function parseWidth(ts) {
+  function parseWidth(ts, params = {}) {
     if (!ts.eat("[")) return { msb: 0, lsb: 0, width: 1 };
-    const msbLit = parseNumberLiteral(ts.next().value).value;
+    const msbExpr = parseExpression(ts);
     ts.expect(":");
-    const lsbLit = parseNumberLiteral(ts.next().value).value;
+    const lsbExpr = parseExpression(ts);
     ts.expect("]");
+    const pWidths = {};
+    for (const k of Object.keys(params)) pWidths[k] = 32;
+    const msbLit = evalExpr(msbExpr, params, pWidths, 0).value;
+    const lsbLit = evalExpr(lsbExpr, params, pWidths, 0).value;
     return { msb: msbLit, lsb: lsbLit, width: Math.abs(msbLit - lsbLit) + 1 };
   }
 
@@ -420,19 +424,39 @@
       : { kind: "comb" };
   }
 
-  function parseModule(ts) {
+  function parseModule(ts, inheritedParams = {}) {
     ts.expect("module");
     const nameTok = ts.next();
     if (!nameTok) throw new Error("Missing module name");
 
     const mod = {
       name: nameTok.value,
+      params: { ...inheritedParams },
       ports: [],
       signals: {},
       assigns: [],
       alwaysBlocks: [],
       initials: [],
       instances: []
+    };
+
+    const parseParamDeclList = (stopAtParen) => {
+      const pWidths = {};
+      while (ts.peek()) {
+        if (stopAtParen && ts.is(")")) break;
+        if (!stopAtParen && ts.is(";")) break;
+        ts.eat("parameter");
+        ts.eat("localparam");
+        if (ts.is("integer") || ts.is("int")) ts.next();
+        if (ts.is("[")) parseWidth(ts, mod.params);
+        const pTok = ts.next();
+        if (!pTok || pTok.type !== "ident") break;
+        ts.expect("=");
+        const valExpr = parseExpression(ts);
+        for (const k of Object.keys(mod.params)) pWidths[k] = 32;
+        mod.params[pTok.value] = evalExpr(valExpr, mod.params, pWidths, 0).value;
+        ts.eat(",");
+      }
     };
 
     const ensureSignal = (name, meta = {}) => {
@@ -458,7 +482,7 @@
 
     if (ts.eat("#")) {
       ts.expect("(");
-      while (ts.peek() && !ts.is(")")) ts.next();
+      parseParamDeclList(true);
       ts.expect(")");
     }
 
@@ -472,13 +496,13 @@
           lastKind = "wire";
           lastRange = { msb: 0, lsb: 0, width: 1 };
           if (ts.is("reg") || ts.is("wire") || ts.is("logic")) lastKind = ts.next().value;
-          if (ts.is("[")) lastRange = parseWidth(ts);
+          if (ts.is("[")) lastRange = parseWidth(ts, mod.params);
           const sigName = ts.next().value;
           ensureSignal(sigName, { dir: lastDir, kind: lastKind, ...lastRange });
           mod.ports.push(sigName);
         } else if (ts.is("reg") || ts.is("wire") || ts.is("logic")) {
           lastKind = ts.next().value;
-          if (ts.is("[")) lastRange = parseWidth(ts);
+          if (ts.is("[")) lastRange = parseWidth(ts, mod.params);
           const sigName = ts.next().value;
           ensureSignal(sigName, { dir: lastDir || "internal", kind: lastKind, ...lastRange });
           mod.ports.push(sigName);
@@ -498,7 +522,7 @@
         const dir = ts.next().value;
         let kind = "wire";
         if (ts.is("reg") || ts.is("wire") || ts.is("logic")) kind = ts.next().value;
-        const range = ts.is("[") ? parseWidth(ts) : { msb: 0, lsb: 0, width: 1 };
+        const range = ts.is("[") ? parseWidth(ts, mod.params) : { msb: 0, lsb: 0, width: 1 };
         do {
           ensureSignal(ts.next().value, { dir, kind, ...range });
         } while (ts.eat(","));
@@ -509,14 +533,14 @@
           kind === "integer"
             ? { msb: 31, lsb: 0, width: 32 }
             : ts.is("[")
-              ? parseWidth(ts)
+              ? parseWidth(ts, mod.params)
               : { msb: 0, lsb: 0, width: 1 };
         do {
           ensureSignal(ts.next().value, { kind, ...range });
         } while (ts.eat(","));
         ts.expect(";");
-      } else if (ts.eat("parameter") || ts.eat("localparam")) {
-        while (ts.peek() && !ts.is(";")) ts.next();
+      } else if (ts.is("parameter") || ts.is("localparam")) {
+        parseParamDeclList(false);
         ts.expect(";");
       } else if (ts.eat("assign")) {
         const lhs = parseLValue(ts);
@@ -574,10 +598,10 @@
     return mod;
   }
 
-  function parseProgram(source) {
+  function parseProgram(source, inheritedParams = {}) {
     const ts = new TokenStream(tokenize(source));
     const modules = [];
-    while (ts.peek()) modules.push(parseModule(ts));
+    while (ts.peek()) modules.push(parseModule(ts, inheritedParams));
     return modules;
   }
 
@@ -821,8 +845,8 @@
   function simulateVerilog(rtlSource, tbSource, options = {}) {
     const maxTime = options.maxTime || 250;
     const rtlModules = parseProgram(rtlSource);
-    const tbModules = parseProgram(tbSource);
     if (!rtlModules.length) throw new Error("No RTL module found.");
+    const tbModules = parseProgram(tbSource, rtlModules[0].params || {});
     if (!tbModules.length) throw new Error("No Testbench module found.");
 
     const dutMod = rtlModules[0];
@@ -832,6 +856,12 @@
     const state = {};
     const signalOrder = [];
     const seenSignals = new Set();
+
+    const mergedParams = { ...(dutMod.params || {}), ...(tbMod.params || {}) };
+    for (const [pName, pVal] of Object.entries(mergedParams)) {
+      state[pName] = pVal;
+      widths[pName] = 32;
+    }
 
     const addSig = (name, width) => {
       widths[name] = width || 1;

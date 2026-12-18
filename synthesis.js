@@ -20,6 +20,9 @@
   const pinBarEl = document.getElementById("syn-pin-bar");
   const statusEl = document.getElementById("syn-status");
   const runBtn = document.getElementById("syn-run");
+  const stageTabs = document.querySelectorAll("[data-syn-stage]");
+  const stageBoxEl = document.getElementById("syn-stage-box");
+  let activeStageTab = "schematic";
   const presetBtns = document.querySelectorAll("[data-syn]");
   const toolSelect = document.getElementById("syn-tool");
   const icgCheck = document.getElementById("syn-icg-opt");
@@ -91,6 +94,152 @@ endmodule`
   // Synthesizes into latch-based ICG cell gating clk with 'en'
   always @(posedge clk) begin
     if (en) q <= d;
+  end
+endmodule`
+    },
+    fifo_subsys: {
+      title: "FIFO Subsystem (Pointers + Status)",
+      desc: "Synchronous FIFO write/read pointer registers, fill-level comparator & full/empty control logic.",
+      file: "fifo_subsys.v",
+      code: `module fifo_subsys (
+  input  wire       clk, rst_n, wr_en, rd_en,
+  input  wire [7:0] din,
+  output reg  [7:0] dout,
+  output wire       full, empty
+);
+  reg [2:0] count;
+  reg [7:0] slot_q;
+  assign empty = (count == 3'd0);
+  assign full  = (count == 3'd4);
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin count <= 3'd0; dout <= 8'h00; slot_q <= 8'h00; end
+    else begin
+      if (wr_en && !full) slot_q <= din;
+      if (rd_en && !empty) dout <= slot_q;
+      if (wr_en && !rd_en) count <= count + 3'd1;
+      else if (rd_en && !wr_en) count <= count - 3'd1;
+    end
+  end
+endmodule`
+    },
+    rr_arbiter: {
+      title: "Round-Robin Arbiter Synthesis",
+      desc: "Rotating fair arbiter synthesized into mask/priority tree + state pointer registers.",
+      file: "rr_arbiter_syn.v",
+      code: `module rr_arbiter_syn (
+  input  wire       clk, rst_n,
+  input  wire [3:0] req,
+  output reg  [3:0] gnt
+);
+  reg [3:0] mask;
+  wire [3:0] mreq;
+  assign mreq = req & mask;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin mask <= 4'b1111; gnt <= 4'b0000; end
+    else if (mreq[0]) begin gnt <= 4'b0001; mask <= 4'b1110; end
+    else if (mreq[1]) begin gnt <= 4'b0010; mask <= 4'b1100; end
+    else begin gnt <= req[2] ? 4'b0100 : 4'b1000; mask <= 4'b1111; end
+  end
+endmodule`
+    },
+    apb_periph: {
+      title: "APB Slave CSR Peripheral",
+      desc: "Two-phase PSEL/PENABLE register bank decoding control/status write enables.",
+      file: "apb_periph.v",
+      code: `module apb_periph (
+  input  wire       pclk, presetn, psel, penable, pwrite,
+  input  wire [3:0] paddr,
+  input  wire [7:0] pwdata,
+  output reg  [7:0] prdata,
+  output wire       pready
+);
+  reg [7:0] csr_ctrl;
+  assign pready = 1'b1;
+  always @(posedge pclk or negedge presetn) begin
+    if (!presetn) begin csr_ctrl <= 8'h00; prdata <= 8'h00; end
+    else if (psel && penable && pwrite) csr_ctrl <= pwdata;
+    else if (psel && penable && !pwrite) prdata <= csr_ctrl;
+  end
+endmodule`
+    },
+    uart_tx: {
+      title: "UART TX Engine",
+      desc: "Serial shift-out transmitter with busy state register and frame bit counter.",
+      file: "uart_tx_syn.v",
+      code: `module uart_tx_syn (
+  input  wire       clk, rst_n, start,
+  input  wire [7:0] tx_byte,
+  output reg        txd, busy
+);
+  reg [7:0] sreg;
+  reg [3:0] bcnt;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin txd <= 1'b1; busy <= 1'b0; sreg <= 8'd0; bcnt <= 4'd0; end
+    else if (!busy && start) begin busy <= 1'b1; txd <= 1'b0; sreg <= tx_byte; bcnt <= 4'd8; end
+    else if (busy) begin txd <= sreg[0]; sreg <= {1'b1, sreg[7:1]}; bcnt <= bcnt - 4'd1; if (bcnt == 4'd0) busy <= 1'b0; end
+  end
+endmodule`
+    },
+    regfile: {
+      title: "Register File (4x8 Bank)",
+      desc: "Write address decoder + 4x8 storage flops + 4:1 combinational read mux.",
+      file: "regfile_syn.v",
+      code: `module regfile_syn (
+  input  wire       clk, rst_n, we,
+  input  wire [1:0] waddr, raddr,
+  input  wire [7:0] wdata,
+  output wire [7:0] rdata
+);
+  reg [7:0] r0, r1, r2, r3;
+  assign rdata = (raddr == 2'd0) ? r0 : (raddr == 2'd1) ? r1 : (raddr == 2'd2) ? r2 : r3;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin r0<=0; r1<=0; r2<=0; r3<=0; end
+    else if (we) begin
+      if (waddr==2'd0) r0<=wdata; else if (waddr==2'd1) r1<=wdata;
+      else if (waddr==2'd2) r2<=wdata; else r3<=wdata;
+    end
+  end
+endmodule`
+    },
+    axi4_lite: {
+      title: "AXI4-Lite Slave Peripheral",
+      desc: "Handshake state logic for AW/W channels writing CSR registers and asserting BVALID.",
+      file: "axi4_lite_syn.v",
+      code: `module axi4_lite_syn (
+  input  wire       aclk, aresetn, awvalid, wvalid, bready,
+  input  wire [7:0] wdata,
+  output reg        bvalid,
+  output reg  [7:0] csr_q
+);
+  always @(posedge aclk or negedge aresetn) begin
+    if (!aresetn) begin bvalid <= 1'b0; csr_q <= 8'h00; end
+    else begin
+      if (awvalid && wvalid) begin csr_q <= wdata; bvalid <= 1'b1; end
+      else if (bvalid && bready) bvalid <= 1'b0;
+    end
+  end
+endmodule`
+    },
+    dma_subsys: {
+      title: "Educational DMA Subsystem",
+      desc: "Config CSR + burst beat down-counter + data register engine coordinating transfers.",
+      file: "dma_subsys.v",
+      code: `module dma_subsys (
+  input  wire       clk, rst_n, go,
+  input  wire [3:0] len,
+  input  wire [7:0] src_data,
+  output reg  [7:0] dst_bus,
+  output reg        active, done
+);
+  reg [3:0] rem_cnt;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin active <= 1'b0; done <= 1'b0; rem_cnt <= 4'd0; dst_bus <= 8'h00; end
+    else if (!active && go) begin active <= 1'b1; done <= 1'b0; rem_cnt <= len; end
+    else if (active) begin
+      dst_bus <= src_data;
+      if (rem_cnt == 4'd0) begin active <= 1'b0; done <= 1'b1; end
+      else rem_cnt <= rem_cnt - 4'd1;
+    end else done <= 1'b0;
   end
 endmodule`
     }
@@ -835,10 +984,64 @@ endmodule`
 
     if (statusEl) {
       statusEl.className = (slackOk && !traps.some((t) => t.sev === "err")) ? "sim-status ok" : "sim-status err";
-      statusEl.textContent = `Synthesized ${res.totalCells} estimated cell(s) for ${res.modName} — critical path ~${res.gateDelayNs} ns (slack ${res.slackNs >= 0 ? "+" : ""}${res.slackNs} ns)${traps.length ? ` • ${traps.length} pre-synth trap(s)` : ""}.`;
+      statusEl.textContent = `[SIMULATED EDUCATIONAL MODEL] Estimated ${res.totalCells} cell(s) for ${res.modName} — critical path ~${res.gateDelayNs} ns (slack ${res.slackNs >= 0 ? "+" : ""}${res.slackNs} ns)${traps.length ? ` • ${traps.length} pre-synth trap(s)` : ""}.`;
     }
 
+    renderStageProgression(res, goal, targetClk);
     renderTclScript(res.modName, goal, targetClk);
+  }
+
+  function renderStageProgression(res, goal, targetClk) {
+    if (!diagramEl || !stageBoxEl) return;
+    if (activeStageTab === "schematic") {
+      diagramEl.classList.remove("hidden");
+      stageBoxEl.classList.add("hidden");
+      return;
+    }
+    diagramEl.classList.add("hidden");
+    stageBoxEl.classList.remove("hidden");
+
+    const ports = (res.ports || []).map((p) => `${p.dir.padEnd(6)} ${p.name}`).join("\n  ") || "(none)";
+    const seqNames = res.units.filter((u) => u.kind === "seq_reg").map((u) => u.target);
+    const combCount = res.units.filter((u) => u.kind !== "seq_reg").length;
+
+    if (activeStageTab === "hierarchy") {
+      stageBoxEl.textContent =
+`=== 1. ELABORATED HIERARCHY (SIMULATED MODEL) ===
+Top Module : ${res.modName}
+Ports (${(res.ports || []).length}):
+  ${ports}
+Sequential Registers (${seqNames.length}): ${seqNames.join(", ") || "None (Pure Combinational)"}
+Combinational Cones  (${combCount})
+Sub-Units Detected   : ${res.units.map((u) => `${u.kind}:${u.target}`).join(", ") || "GTECH generic"}`;
+    } else if (activeStageTab === "gtech") {
+      const gtechLines = Object.entries(res.counts)
+        .filter(([, c]) => c > 0)
+        .map(([k, c]) => `  GTECH_${k.padEnd(6)} x ${c}  (Tech-independent generic primitive)`)
+        .join("\n");
+      stageBoxEl.textContent =
+`=== 2. GENERIC GTECH NETLIST (SIMULATED MODEL) ===
+Design      : ${res.modName}
+Target Goal : ${goal} (Clock ${targetClk} ns)
+Generic Primitives:
+${gtechLines || "  GTECH_BUF x 1"}`;
+    } else {
+      const libTag = goal === "speed" ? "LVT_FAST" : goal === "area" ? "HVT_DENSE" : "SVT_BAL";
+      const areaUm = (res.counts.DFF || 0) * 6.4 + (res.counts.ICG || 0) * 4.8 + (res.totalCells - (res.counts.DFF || 0) - (res.counts.ICG || 0)) * 2.1;
+      const mapped = Object.entries(res.counts)
+        .filter(([, c]) => c > 0)
+        .map(([k, c]) => `  ${k}_X1_${libTag.padEnd(10)} : ${String(c).padStart(3)} instances`)
+        .join("\n");
+      stageBoxEl.textContent =
+`=== 3. TECHNOLOGY MAPPING & CELL STATISTICS (SIMULATED MODEL) ===
+Library Corner : stdcell_${libTag.toLowerCase()}.lib
+Optimization   : ${goal} | Clock: ${targetClk} ns
+Est. Leaf Cells: ${res.totalCells}
+Est. Cell Area : ${areaUm.toFixed(1)} um^2 (educational estimate)
+Est. Slack     : ${res.slackNs >= 0 ? "+" : ""}${res.slackNs} ns
+Mapped Cells:
+${mapped || "  (none)"}`;
+    }
   }
 
   function renderTclScript(modName, goal, targetClk) {
@@ -982,6 +1185,13 @@ ${cellLines || "  (none)"}
   }
   editor.addEventListener("input", runSynthesis);
   presetBtns.forEach((b) => b.addEventListener("click", () => loadPreset(b.dataset.syn)));
+  stageTabs.forEach((t) => {
+    t.addEventListener("click", () => {
+      activeStageTab = t.dataset.synStage || "schematic";
+      stageTabs.forEach((x) => x.classList.toggle("active", x === t));
+      if (lastSyn) renderStageProgression(lastSyn.res, lastSyn.goal, lastSyn.targetClk);
+    });
+  });
 
   loadPreset("full_adder");
 })();

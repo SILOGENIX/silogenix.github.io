@@ -46,10 +46,13 @@
           <div class="lab-controls">
             <button type="button" id="dbg-run-btn" class="btn btn-sm btn-primary">Run Simulation &amp; TB</button>
             <button type="button" id="dbg-load-fix-btn" class="btn btn-sm btn-ghost">Load Fixed RTL &amp; Re-Run</button>
+            <button type="button" id="dbg-regress-btn" class="btn btn-sm btn-ghost">Run All 10 Regression</button>
             <button type="button" id="dbg-reveal-btn" class="btn btn-sm btn-ghost">Reveal Root Cause</button>
             <button type="button" id="dbg-reset-btn" class="btn btn-sm btn-ghost">Reset</button>
           </div>
         </div>
+
+        <div id="dbg-regress-summary" class="sim-status hidden" style="margin-bottom:0.85rem;"></div>
 
         <div id="dbg-selector" class="grid-5" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:0.6rem;margin-bottom:1.25rem;"></div>
 
