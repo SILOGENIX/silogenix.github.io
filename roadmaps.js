@@ -36,16 +36,19 @@
   assign clk_out = (clk_a & en_a2) | (clk_b & en_b2);
 endmodule`,
       tb: `module tb_clk_mux2;
-  reg clk_a, clk_b, rst_n, sel; wire clk_out;
+  reg clk_a, clk_b, rst_n, sel, ok1, ok2; wire clk_out;
   clk_mux2 dut (.clk_a(clk_a), .clk_b(clk_b), .rst_n(rst_n), .sel(sel), .clk_out(clk_out));
   always #5 clk_a = ~clk_a;
   always #7 clk_b = ~clk_b;
   initial begin
-    clk_a = 0; clk_b = 0; rst_n = 0; sel = 0;
-    #15 rst_n = 1; #17; // sel=0 locked onto clk_a
-    #25 sel = 1; #28;   // Switched to clk_b
-    if (clk_out == clk_b) $display("PASS: Clock mux cleanly synchronized onto clk_b after sel=1!");
-    else                  $display("FAIL: clk_out did not track switched clk_b (complete both negedge blocks!)");
+    clk_a = 0; clk_b = 0; rst_n = 0; sel = 0; ok1 = 0; ok2 = 0;
+    #15; rst_n = 1; #21; // t=36: sel=0 locked onto clk_a=1
+    ok1 = (clk_out == 1'b1);
+    #21; sel = 1; #49;   // t=106: switched to clk_b=1
+    ok2 = (clk_out == 1'b1);
+    #7;                  // t=113: clk_b=0
+    if (ok1 && ok2 && clk_out == 1'b0) $display("PASS: Clock mux cleanly switched clk_a -> clk_b!");
+    else                               $display("FAIL: clk_out failed to track active clock (complete both negedge blocks!)");
     $finish;
   end
 endmodule`,
@@ -166,14 +169,16 @@ endmodule`
   assign clk_div3 = (cnt == 2'd0) | neg_q;
 endmodule`,
       tb: `module tb_div3;
-  reg clk, rst_n; wire clk_div3;
+  reg clk, rst_n, ok1, ok2; wire clk_div3;
   div3 dut (.clk(clk), .rst_n(rst_n), .clk_div3(clk_div3));
   always #5 clk = ~clk;
   initial begin
-    clk = 0; rst_n = 0; #12 rst_n = 1;
-    #25; // Must not remain stuck flat 1
-    if (clk_div3 == 1'b0) $display("PASS: Divide-by-3 waveform toggled low cleanly after initial high window!");
-    else                  $display("FAIL: clk_div3 stuck at %b (check mod-3 counter increment!)", clk_div3);
+    clk = 0; rst_n = 0; ok1 = 0; ok2 = 0; #12; rst_n = 1;
+    #15; ok1 = (clk_div3 == 1'b0); // t=27: low window
+    #15; ok2 = (clk_div3 == 1'b1); // t=42: high window
+    #15;                           // t=57: low window
+    if (ok1 && ok2 && clk_div3 == 1'b0) $display("PASS: Divide-by-3 50%-duty waveform verified!");
+    else                                $display("FAIL: clk_div3 waveform incorrect (check mod-3 counter increment!)");
     $finish;
   end
 endmodule`,
