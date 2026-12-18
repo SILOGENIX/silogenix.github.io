@@ -398,12 +398,12 @@
 
     let html = `<p><strong>Active Clock Domains (${domains.length}):</strong> ${domains.map((d) => `<code>${d}</code>`).join(", ") || "None"}</p>`;
     if (warnings.length) {
-      html += `<ul style="margin:0.65rem 0 0 1.15rem;color:#fca5a5;">${warnings.join("")}</ul>`;
+      html += `<ul style="margin:0.65rem 0 0 1.15rem;color:var(--red);">${warnings.join("")}</ul>`;
     } else if (nodes.length) {
-      html += `<p style="margin-top:0.55rem;color:#86efac;"><strong>Validation Status:</strong> Zero un-synchronized CDC or unadapted bus-width mismatches detected.</p>`;
+      html += `<p style="margin-top:0.55rem;color:var(--green);"><strong>Validation Status:</strong> Zero un-synchronized CDC or unadapted bus-width mismatches detected.</p>`;
     }
     if (safeBridges.length) {
-      html += `<ul style="margin:0.5rem 0 0 1.15rem;color:#86efac;">${safeBridges.join("")}</ul>`;
+      html += `<ul style="margin:0.5rem 0 0 1.15rem;color:var(--green);">${safeBridges.join("")}</ul>`;
     }
     auditEl.innerHTML = html;
   }

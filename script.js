@@ -653,7 +653,7 @@ window.VeltrixWave = (function () {
             </div>
           </div>
           <div class="gtkw-scroll">
-            <svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="display:block;font-family:var(--mono);">
+            <svg class="gtkw-svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="display:block;font-family:var(--mono);">
               <rect x="0" y="0" width="${svgW}" height="${svgH}" fill="#000000"/>
               <line x1="${labelW}" y1="0" x2="${labelW}" y2="${svgH}" stroke="#28384C" stroke-width="1"/>
               ${gridSvg}

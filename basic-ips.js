@@ -1175,9 +1175,9 @@ endmodule`
     }).join("");
 
     return `
-      <div style="background:#080D14;border:1px solid #28384C;border-radius:8px;padding:0.45rem;margin-bottom:0.65rem;">
-        <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:0.68rem;color:#9AAABD;margin-bottom:0.25rem;">
-          <span style="color:#22C5E5;font-weight:700;">MICRO-ARCHITECTURE DIAGRAM &bull; ${p.rtlFile}</span>
+      <div style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;padding:0.45rem;margin-bottom:0.65rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:0.68rem;color:var(--muted);margin-bottom:0.25rem;">
+          <span style="color:var(--accent);font-weight:700;">MICRO-ARCHITECTURE DIAGRAM &bull; ${p.rtlFile}</span>
           <span>${spec.loop}</span>
         </div>
         <svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;font-family:var(--mono);">

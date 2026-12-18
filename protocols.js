@@ -118,7 +118,7 @@
           <span style="font-family:var(--mono);font-size:0.72rem;color:#9AAABD;">5-Channel Handshake &bull; 4KB Guard</span>
         </div>
         <div class="gtkw-scroll">
-          <svg viewBox="0 0 ${x0 + cols * dx + 20} 138" width="100%" style="display:block;font-family:var(--mono);background:#080D14;">
+          <svg class="gtkw-svg" viewBox="0 0 ${x0 + cols * dx + 20} 138" width="100%" style="display:block;font-family:var(--mono);background:#000000;">
             <text x="8" y="23" fill="#00FF66" font-size="8.5" font-weight="700">ACLK</text>
             <path d="${clkPath}" fill="none" stroke="#00FF66" stroke-width="1.6"/>
             <text x="8" y="52" fill="#22C5E5" font-size="8.5" font-weight="700">${chA}</text>
@@ -139,7 +139,7 @@
         <li><strong>Transfer Span:</strong> <code>0x${addrNum.toString(16).toUpperCase()}</code> &rarr; <code>+${span}B</code> (${beats} beats, page offset <code>0x${pageOffset.toString(16).toUpperCase()}</code>)</li>
         <li><strong>Bus Utilization:</strong> <code>${beats} / ${totalCycles}</code> cycles (${eff}% effective data throughput with ${stalls} stall cycle/beat)</li>
         <li><strong>Ordering Model:</strong> ${ooo ? "Multiple outstanding IDs allow faster slave responses to overtake slower transactions (Out-of-Order)." : "Single ID strictly enforces in-order completion across slave responses."}</li>
-        <li><strong>4KB Check:</strong> ${crosses4K ? "<span style='color:#fca5a5'>VIOLATED — split across 0x1000 boundary!</span>" : "<span style='color:#86efac'>CLEAN — stays within single 4KB slave region.</span>"}</li>
+        <li><strong>4KB Check:</strong> ${crosses4K ? "<span style='color:var(--red)'>VIOLATED — split across 0x1000 boundary!</span>" : "<span style='color:var(--green)'>CLEAN — stays within single 4KB slave region.</span>"}</li>
       </ul>`;
   }
 
@@ -249,8 +249,8 @@
       <ul style="margin:0 0 0 1.1rem;color:var(--muted);">
         <li><strong>Pipeline Span:</strong> 1 Address cycle + ${beats} Data cycle(s) (${totalCycles} total HCLK edges).</li>
         <li><strong>Address vs Data Alignment:</strong> Address Phase N+1 overlaps cleanly with Data Phase N; stalling <code>HREADY=0</code> stretches both simultaneously.</li>
-        <li><strong>1KB Boundary Check:</strong> Offset <code>0x${offset1K.toString(16).toUpperCase()}</code> + <code>${span}B</code> &rarr; ${crosses1K ? "<span style='color:#fca5a5'>CROSSES 1KB (VIOLATION)!</span>" : "<span style='color:#86efac'>WITHIN 1KB BANK (CLEAN)</span>"}</li>
-        <li><strong>Full AHB vs Lite:</strong> ${illegalSplitOnLite ? "<span style='color:#fca5a5'>Invalid SPLIT/RETRY selected for AHB-Lite!</span>" : (isFull ? "Central Arbiter grants <code>HGRANT</code> &amp; masks splits via <code>HSPLITx</code>." : "Single-master AHB-Lite removes arbiter and SPLIT/RETRY logic.")}</li>
+        <li><strong>1KB Boundary Check:</strong> Offset <code>0x${offset1K.toString(16).toUpperCase()}</code> + <code>${span}B</code> &rarr; ${crosses1K ? "<span style='color:var(--red)'>CROSSES 1KB (VIOLATION)!</span>" : "<span style='color:var(--green)'>WITHIN 1KB BANK (CLEAN)</span>"}</li>
+        <li><strong>Full AHB vs Lite:</strong> ${illegalSplitOnLite ? "<span style='color:var(--red)'>Invalid SPLIT/RETRY selected for AHB-Lite!</span>" : (isFull ? "Central Arbiter grants <code>HGRANT</code> &amp; masks splits via <code>HSPLITx</code>." : "Single-master AHB-Lite removes arbiter and SPLIT/RETRY logic.")}</li>
       </ul>`;
   }
 
@@ -450,7 +450,7 @@
     }).join("");
 
     ambaViz.innerHTML = `
-      <div style="font-size:0.8rem;color:${ambaFaultActive ? "#fca5a5" : "#86efac"};font-weight:700;margin-bottom:0.35rem;">${ambaFaultActive ? sc.faultTitle : sc.cleanTitle}</div>
+      <div style="font-size:0.8rem;color:${ambaFaultActive ? "var(--red)" : "var(--green)"};font-weight:700;margin-bottom:0.35rem;">${ambaFaultActive ? sc.faultTitle : sc.cleanTitle}</div>
       <svg viewBox="0 0 ${6 + boxes.length * (w + 10)} 72" width="100%" style="font-family:ui-monospace,Menlo,monospace;">
         ${nodes}
       </svg>`;

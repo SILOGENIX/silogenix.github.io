@@ -247,7 +247,7 @@
     const timeNote = snapPt ? ` • t=${snapPt.time}ns` : "";
 
     diagramContainer.innerHTML = `
-      <svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;background:#080D14;border-radius:8px;font-family:var(--mono);">
+      <svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
         <defs>
           <marker id="vp-arrow-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#22C5E5"/>
@@ -298,7 +298,7 @@
 
     if (animStatusEl) animStatusEl.textContent = `${f.title}${timeNote} — ${f.note}`;
     if (archExplainEl) {
-      archExplainEl.innerHTML = `<strong>Control vs. Datapath Separation:</strong> ${esc(ip.docs)}<br/><span style="color:#F5B942;"><strong>Active Phase (${esc(f.title)}${esc(timeNote)}):</strong> ${esc(f.note)}</span>`;
+      archExplainEl.innerHTML = `<strong>Control vs. Datapath Separation:</strong> ${esc(ip.docs)}<br/><span style="color:var(--amber);"><strong>Active Phase (${esc(f.title)}${esc(timeNote)}):</strong> ${esc(f.note)}</span>`;
     }
   }
 

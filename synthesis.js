@@ -733,7 +733,7 @@ endmodule`
     const env = buildSimEnv(res);
     renderPinBar(res, env);
     if (!units.length) {
-      diagramEl.innerHTML = `<p style="color:#94a3b8;font-size:0.85rem;">Add combinational <code>assign</code> equations, <code>case</code>/<code>if</code> blocks, or clocked <code>always @(posedge clk)</code> registers to synthesize live hardware.</p>`;
+      diagramEl.innerHTML = `<p style="color:var(--muted);font-size:0.85rem;">Add combinational <code>assign</code> equations, <code>case</code>/<code>if</code> blocks, or clocked <code>always @(posedge clk)</code> registers to synthesize live hardware.</p>`;
       return;
     }
 

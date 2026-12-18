@@ -66,7 +66,7 @@
     const pCol = pmosState === "CUTOFF (OFF)" ? "#64748B" : "#9B87F5";
     const nCol = nmosState === "CUTOFF (OFF)" ? "#64748B" : "#00FF66";
 
-    cmosTransSvg.innerHTML = `<svg viewBox="0 0 380 230" width="100%" style="background:#080D14;border-radius:8px;font-family:var(--mono);">
+    cmosTransSvg.innerHTML = `<svg viewBox="0 0 380 230" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
       <line x1="120" y1="22" x2="260" y2="22" stroke="#F87171" stroke-width="2.5"/>
       <text x="190" y="15" fill="#F87171" font-size="9" font-weight="700" text-anchor="middle">VDD = 1.00 V</text>
       <line x1="190" y1="22" x2="190" y2="48" stroke="${pCol}" stroke-width="2.4" class="${pmosState !== "CUTOFF (OFF)" ? "vx-flow-wire" : ""}"/>
@@ -98,7 +98,7 @@
     }
     const cx = 46 + vin * 290;
     const cy = 195 - vout * 160;
-    cmosVtcSvg.innerHTML = `<svg viewBox="0 0 380 230" width="100%" style="background:#080D14;border-radius:8px;font-family:var(--mono);">
+    cmosVtcSvg.innerHTML = `<svg viewBox="0 0 380 230" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
       <line x1="46" y1="30" x2="46" y2="195" stroke="#475569" stroke-width="1.5"/>
       <line x1="46" y1="195" x2="346" y2="195" stroke="#475569" stroke-width="1.5"/>
       <rect x="46" y="35" width="95" height="160" fill="rgba(0,255,102,0.06)"/>
@@ -191,7 +191,7 @@
     if (crSvg) {
       const col = isErr ? "#F87171" : "#00FF66";
       const valPairs = Object.entries(pt.values).map(([k, v]) => `${k}=${v}`).join("  |  ");
-      crSvg.innerHTML = `<svg viewBox="0 0 380 200" width="100%" style="background:#080D14;border-radius:8px;font-family:var(--mono);">
+      crSvg.innerHTML = `<svg viewBox="0 0 380 200" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
         <rect x="24" y="28" width="110" height="72" rx="8" fill="#17263A" stroke="#22C5E5" stroke-width="1.8"/>
         <text x="79" y="60" fill="#22C5E5" font-size="9.5" font-weight="700" text-anchor="middle">${mode.toUpperCase()}</text>
         <text x="79" y="78" fill="#9AAABD" font-size="8" text-anchor="middle">Control Stage</text>
@@ -258,7 +258,7 @@
           <text x="${58 + i * 86}" y="68" fill="#F1F5F9" font-size="9.5" font-weight="700" text-anchor="middle">SDFF_${i}</text>
           <text x="${58 + i * 86}" y="90" fill="${col}" font-size="11" font-weight="700" text-anchor="middle">Q=${bit}</text>`;
       }).join("");
-      dftSvg.innerHTML = `<svg viewBox="0 0 380 200" width="100%" style="background:#080D14;border-radius:8px;font-family:var(--mono);">
+      dftSvg.innerHTML = `<svg viewBox="0 0 380 200" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
         <text x="190" y="24" fill="#F5B942" font-size="9" font-weight="700" text-anchor="middle">${step.phase}</text>
         ${cells}
         <text x="190" y="148" fill="#9AAABD" font-size="8.2" text-anchor="middle">scan_en=${step.en} (${step.en ? "SHIFT SI->Q" : "FUNC CAPTURE"}) | Fault=${fault.toUpperCase()}</text>
@@ -337,7 +337,7 @@
       const fwdArc = fwdOn && st.fwd
         ? `<path d="M 272 122 Q 230 155 190 122" fill="none" stroke="#FACC15" stroke-width="2" stroke-dasharray="4 3" class="vx-flow-wire"/><text x="230" y="164" fill="#FACC15" font-size="8.2" text-anchor="middle">EX->EX RAW Forwarding Active</text>`
         : `<text x="190" y="164" fill="#9AAABD" font-size="8.2" text-anchor="middle">ALU Result = ${st.alu}  |  Stall=${extraStall}</text>`;
-      cpuSvg.innerHTML = `<svg viewBox="0 0 385 200" width="100%" style="background:#080D14;border-radius:8px;font-family:var(--mono);">
+      cpuSvg.innerHTML = `<svg viewBox="0 0 385 200" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
         ${boxes}
         ${fwdArc}
       </svg>`;

@@ -983,7 +983,7 @@
   function exportSchematicSvg() {
     const w = Math.max(760, canvas.scrollWidth);
     const h = Math.max(440, canvas.scrollHeight);
-    let out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="background:#080f1c;font-family:ui-monospace,Menlo,monospace;">`;
+    let out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="background:var(--diag-bg);font-family:ui-monospace,Menlo,monospace;">`;
     const nodeMap = Object.fromEntries(nodes.map((n) => [n.id, n]));
     for (const wire of wires) {
       const p1 = getPinCenter(wire.fromNode, "out", wire.fromPin);

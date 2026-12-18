@@ -48,7 +48,7 @@
         "4. Connect PC+1 vs branch target redirection",
         "5. Run self-checking instruction trace & inspect GTKWave"
       ],
-      svg: `<svg viewBox="0 0 600 120" width="100%" style="background:#080D14;border-radius:8px;font-family:var(--mono);">
+      svg: `<svg viewBox="0 0 600 120" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
         <rect x="14" y="24" width="96" height="72" rx="7" fill="#17263A" stroke="#22C5E5"/><text x="62" y="54" fill="#22C5E5" font-size="9.5" font-weight="700" text-anchor="middle">PC + Fetch</text><text x="62" y="74" fill="#9AAABD" font-size="7.8" text-anchor="middle">pc / imem[pc]</text>
         <line x1="110" y1="60" x2="132" y2="60" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/>
         <rect x="132" y="24" width="102" height="72" rx="7" fill="#17263A" stroke="#9B87F5"/><text x="183" y="54" fill="#9B87F5" font-size="9.5" font-weight="700" text-anchor="middle">ID + RegFile</text><text x="183" y="74" fill="#9AAABD" font-size="7.8" text-anchor="middle">op, rd, rs1, imm</text>
@@ -114,7 +114,7 @@ endmodule`
         "3. Wire write/read mux into 4x8 synchronous SRAM",
         "4. Verify CPU write -> DMA readback cleanly"
       ],
-      svg: `<svg viewBox="0 0 600 115" width="100%" style="background:#080D14;border-radius:8px;font-family:var(--mono);">
+      svg: `<svg viewBox="0 0 600 115" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
         <rect x="18" y="22" width="120" height="70" rx="7" fill="#17263A" stroke="#22C5E5"/><text x="78" y="53" fill="#22C5E5" font-size="9.5" font-weight="700" text-anchor="middle">CPU / DMA Req</text><text x="78" y="71" fill="#9AAABD" font-size="7.8" text-anchor="middle">RR Arbiter Mux</text>
         <line x1="138" y1="57" x2="210" y2="57" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/>
         <rect x="210" y="22" width="145" height="70" rx="7" fill="#17263A" stroke="#F5B942"/><text x="282" y="53" fill="#F5B942" font-size="9.5" font-weight="700" text-anchor="middle">Addr Dec + Guard</text><text x="282" y="71" fill="#9AAABD" font-size="7.8" text-anchor="middle">Valid Range vs dec_err</text>
@@ -172,7 +172,7 @@ endmodule`
         "3. Combine W1C software clears with HW pulse events",
         "4. Verify SETUP vs ACCESS & IRQ generation"
       ],
-      svg: `<svg viewBox="0 0 600 115" width="100%" style="background:#080D14;border-radius:8px;font-family:var(--mono);">
+      svg: `<svg viewBox="0 0 600 115" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
         <rect x="18" y="22" width="145" height="70" rx="7" fill="#17263A" stroke="#22C5E5"/><text x="90" y="53" fill="#22C5E5" font-size="9.5" font-weight="700" text-anchor="middle">APB Interface</text><text x="90" y="71" fill="#9AAABD" font-size="7.8" text-anchor="middle">PSEL && PENABLE</text>
         <line x1="163" y1="57" x2="225" y2="57" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/>
         <rect x="225" y="22" width="160" height="70" rx="7" fill="#17263A" stroke="#F5B942"/><text x="305" y="53" fill="#F5B942" font-size="9.5" font-weight="700" text-anchor="middle">CSR Reg Map + W1C</text><text x="305" y="71" fill="#9AAABD" font-size="7.8" text-anchor="middle">0x0 CTRL | 0x4 STAT</text>
@@ -225,7 +225,7 @@ endmodule`
         "3. Hold payload unchanged during out_ready=0 backpressure",
         "4. Verify stall release drains buffered beats in order"
       ],
-      svg: `<svg viewBox="0 0 600 115" width="100%" style="background:#080D14;border-radius:8px;font-family:var(--mono);">
+      svg: `<svg viewBox="0 0 600 115" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
         <rect x="20" y="22" width="150" height="70" rx="7" fill="#17263A" stroke="#22C5E5"/><text x="95" y="53" fill="#22C5E5" font-size="9.5" font-weight="700" text-anchor="middle">Stage 1 Transform</text><text x="95" y="71" fill="#9AAABD" font-size="7.8" text-anchor="middle">in_data + 1 (if vld)</text>
         <line x1="170" y1="57" x2="235" y2="57" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/>
         <rect x="235" y="22" width="155" height="70" rx="7" fill="#17263A" stroke="#F5B942"/><text x="312" y="53" fill="#F5B942" font-size="9.5" font-weight="700" text-anchor="middle">Skid Reg Slice</text><text x="312" y="71" fill="#9AAABD" font-size="7.8" text-anchor="middle">Zero-Comb READY</text>
@@ -276,7 +276,7 @@ endmodule`
         "3. Add low-phase latch ICG gating output clock",
         "4. Verify clean reset deassertion & clock switchover"
       ],
-      svg: `<svg viewBox="0 0 600 115" width="100%" style="background:#080D14;border-radius:8px;font-family:var(--mono);">
+      svg: `<svg viewBox="0 0 600 115" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
         <rect x="20" y="22" width="150" height="70" rx="7" fill="#17263A" stroke="#F5B942"/><text x="95" y="53" fill="#F5B942" font-size="9.5" font-weight="700" text-anchor="middle">AASD Reset Sync</text><text x="95" y="71" fill="#9AAABD" font-size="7.8" text-anchor="middle">r1 -&gt; r2 -> sync_rst_n</text>
         <line x1="170" y1="57" x2="225" y2="57" stroke="#F5B942" stroke-width="2" class="vx-flow-wire"/>
         <rect x="225" y="22" width="160" height="70" rx="7" fill="#17263A" stroke="#22C5E5"/><text x="305" y="53" fill="#22C5E5" font-size="9.5" font-weight="700" text-anchor="middle">Glitch-Free Mux</text><text x="305" y="71" fill="#9AAABD" font-size="7.8" text-anchor="middle">negedge interlocks</text>

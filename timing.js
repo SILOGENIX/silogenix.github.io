@@ -151,7 +151,7 @@
         <span style="font-family:var(--mono);font-size:0.72rem;color:#9AAABD;">Launch &rarr; Capture Edges</span>
       </div>
       <div class="gtkw-scroll">
-        <svg viewBox="0 0 460 185" width="100%" style="display:block;font-family:var(--mono);background:#080D14;">
+        <svg class="gtkw-svg" viewBox="0 0 460 185" width="100%" style="display:block;font-family:var(--mono);background:#000000;">
           <text x="12" y="34" fill="#00FF66" font-size="9.5" font-weight="700">CLK_FF1</text>
           <path d="M 78 38 L ${xLaunch} 38 L ${xLaunch} 20 L ${sx(tclk * 0.5 + tclk1)} 20 L ${sx(tclk * 0.5 + tclk1)} 38 L ${sx(tclk + tclk1)} 38 L ${sx(tclk + tclk1)} 20 L 442 20" fill="none" stroke="#00FF66" stroke-width="1.8"/>
 
