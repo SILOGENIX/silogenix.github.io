@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Synthesis — Veltrix RTL-to-Hardware &amp; Genus / DC Guide</title>
-  <meta name="description" content="Real-time RTL-to-hardware synthesis visualization plus complete ASIC synthesis flow, input/output files, logs, and Cadence Genus / Synopsys DC reports on Veltrix." />
+  <title>Synthesis — Veltrix Educational RTL-to-Gate Visualizer &amp; Genus / DC Reference</title>
+  <meta name="description" content="Educational client-side RTL-to-gate synthesis visualization plus reference ASIC synthesis flow, input/output files, and Genus / Design Compiler Tcl scripts on Veltrix." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -43,10 +43,10 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <div class="pill">Debug &amp; Analyze &bull; Real-Time Hardware Replication &amp; Genus / DC Sign-Off</div>
+        <div class="pill">Debug &amp; Analyze &bull; Educational RTL-to-Gate Visualizer &amp; Genus / DC Reference</div>
         <h1>RTL <span class="accent">Synthesis</span></h1>
         <p class="lead">
-          Edit Verilog RTL in the left panel to see a real-time schematic replication of the synthesized hardware on the right—then review the complete synthesis flow, input/output files, and Genus vs. Design Compiler reports below.
+          Edit Verilog RTL on the left for a live educational gate/timing estimate on the right&mdash;clearly separate from the commercial Cadence Genus &amp; Synopsys Design Compiler reference flow and Tcl generators below.
         </p>
       </div>
     </section>
@@ -136,7 +136,7 @@
             </div>
 
             <div id="syn-status" class="sim-status ok" role="status" aria-live="polite">
-              Synthesis complete.
+              [Educational Model] Synthesis visualization ready.
             </div>
           </div>
         </div>
@@ -197,8 +197,8 @@
     <section class="section" id="syn-tools">
       <div class="container">
         <div class="section-head">
-          <h2>3. Cadence Genus vs. Synopsys Design Compiler (DC) Reports &amp; Logs</h2>
-          <p>Tool-by-tool report commands, filenames, and exact metrics verified in each log and report.</p>
+          <h2>3. Cadence Genus vs. Synopsys Design Compiler (DC) Reference Reports &amp; Logs</h2>
+          <p>Reference commands, filenames, and metrics produced by commercial EDA tools (not executed inside browser).</p>
         </div>
 
         <div class="card">
@@ -264,8 +264,8 @@
       <div class="container">
         <div class="lab-header">
           <div>
-            <h2>4. Genus / DC Tcl Script Generator</h2>
-            <p>Generate a ready-to-run synthesis script for your current RTL module and download it as <code>.tcl</code>.</p>
+            <h2>4. Reference Genus / DC Tcl Script Generator</h2>
+            <p>Generate a starting synthesis Tcl template for external Genus/DC runs (does not execute EDA tools in browser).</p>
           </div>
           <div class="lab-controls">
             <label class="select-wrap" for="syn-tool">
@@ -281,7 +281,7 @@
             </label>
             <button type="button" id="syn-copy-tcl" class="btn btn-ghost btn-sm">Copy Script</button>
             <button type="button" id="syn-dl-tcl" class="btn btn-primary btn-sm">Download .tcl</button>
-            <button type="button" id="syn-dl-rpt" class="btn btn-ghost btn-sm">Download timing.rpt</button>
+            <button type="button" id="syn-dl-rpt" class="btn btn-ghost btn-sm">Download Est. timing.rpt</button>
           </div>
         </div>
 

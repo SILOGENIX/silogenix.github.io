@@ -201,15 +201,15 @@
   let crTimer = null;
   const CR_TRACES = {
     safe_mux: {
-      note: "Negedge 2-FF sync disables clk0 cleanly while low before enabling clk1 — zero runt sliver glitches.",
-      signals: [{ name: "clk0", width: 1 }, { name: "sel", width: 1 }, { name: "en0", width: 1 }, { name: "en1", width: 1 }, { name: "clk_out", width: 1 }],
+      note: "Break-before-make cross-coupled negedge mux: !en1 gates clk0 leg & !en0 gates clk1 leg on falling edges (a standalone 2-FF sync on sel alone is NOT glitch-free!).",
+      signals: [{ name: "clk0", width: 1 }, { name: "clk1", width: 1 }, { name: "sel", width: 1 }, { name: "en0", width: 1 }, { name: "en1", width: 1 }, { name: "clk_out", width: 1 }],
       timeline: [
-        { time: 0, values: { clk0: 0, sel: 0, en0: 1, en1: 0, clk_out: 0 } },
-        { time: 10, values: { clk0: 1, sel: 0, en0: 1, en1: 0, clk_out: 1 } },
-        { time: 20, values: { clk0: 0, sel: 1, en0: 1, en1: 0, clk_out: 0 } },
-        { time: 30, values: { clk0: 1, sel: 1, en0: 0, en1: 0, clk_out: 0 } },
-        { time: 40, values: { clk0: 0, sel: 1, en0: 0, en1: 1, clk_out: 1 } },
-        { time: 50, values: { clk0: 1, sel: 1, en0: 0, en1: 1, clk_out: 0 } }
+        { time: 0,  values: { clk0: 0, clk1: 1, sel: 0, en0: 1, en1: 0, clk_out: 0 } },
+        { time: 10, values: { clk0: 1, clk1: 0, sel: 0, en0: 1, en1: 0, clk_out: 1 } },
+        { time: 20, values: { clk0: 0, clk1: 1, sel: 1, en0: 1, en1: 0, clk_out: 0 } },
+        { time: 30, values: { clk0: 1, clk1: 0, sel: 1, en0: 0, en1: 0, clk_out: 0 } },
+        { time: 40, values: { clk0: 0, clk1: 1, sel: 1, en0: 0, en1: 1, clk_out: 1 } },
+        { time: 50, values: { clk0: 1, clk1: 0, sel: 1, en0: 0, en1: 1, clk_out: 0 } }
       ]
     },
     bad_mux: {
@@ -235,7 +235,7 @@
       ]
     },
     aasd: {
-      note: "AASD Reset Synchronizer asserts immediately when ext_rst_n=0 and releases synchronously after 2 clk edges.",
+      note: "Reset Synchronizer (distinct from clock muxes): Async assert (ext_rst_n=0 clears flops immediately even if clk stops); Sync deassert releases rst_sync_n after 2 posedge clk cycles.",
       signals: [{ name: "clk", width: 1 }, { name: "ext_rst_n", width: 1 }, { name: "rff1", width: 1 }, { name: "rst_sync_n", width: 1 }],
       timeline: [
         { time: 0, values: { clk: 0, ext_rst_n: 0, rff1: 0, rst_sync_n: 0 } },
@@ -260,16 +260,52 @@
     if (crSvg) {
       const col = isErr ? "#F87171" : "#00FF66";
       const valPairs = Object.entries(pt.values).map(([k, v]) => `${k}=${v}`).join("  |  ");
+      let archSvg = "";
+      if (mode === "safe_mux") {
+        archSvg = `
+          <rect x="16" y="16" width="166" height="44" rx="7" fill="#17263A" stroke="#22C5E5" stroke-width="1.6"/>
+          <text x="99" y="34" fill="#22C5E5" font-size="8.4" font-weight="700" text-anchor="middle">clk0 Negedge Sync (~sel &amp; ~en1)</text>
+          <text x="99" y="49" fill="#9AAABD" font-size="7.6" text-anchor="middle">en0=${pt.values.en0} (AND w/ clk0)</text>
+          <rect x="16" y="72" width="166" height="44" rx="7" fill="#17263A" stroke="#F5B942" stroke-width="1.6"/>
+          <text x="99" y="90" fill="#F5B942" font-size="8.4" font-weight="700" text-anchor="middle">clk1 Negedge Sync (sel &amp; ~en0)</text>
+          <text x="99" y="105" fill="#9AAABD" font-size="7.6" text-anchor="middle">en1=${pt.values.en1} (AND w/ clk1)</text>
+          <line x1="182" y1="38" x2="232" y2="58" stroke="#22C5E5" stroke-width="1.8" class="vx-flow-wire"/>
+          <line x1="182" y1="94" x2="232" y2="74" stroke="#F5B942" stroke-width="1.8" class="vx-flow-wire"/>
+          <rect x="232" y="36" width="132" height="58" rx="8" fill="#111D2E" stroke="${col}" stroke-width="1.9"/>
+          <text x="298" y="59" fill="${col}" font-size="9.5" font-weight="700" text-anchor="middle">(clk0&amp;en0)|(clk1&amp;en1)</text>
+          <text x="298" y="78" fill="#F1F5F9" font-size="8" text-anchor="middle">Zero Slivers • clk_out=${pt.values.clk_out}</text>`;
+      } else if (mode === "bad_mux") {
+        archSvg = `
+          <rect x="20" y="24" width="128" height="76" rx="8" fill="#17263A" stroke="#F87171" stroke-width="1.7"/>
+          <text x="84" y="54" fill="#F87171" font-size="9" font-weight="700" text-anchor="middle">RAW COMBO MUX</text>
+          <text x="84" y="74" fill="#9AAABD" font-size="7.8" text-anchor="middle">assign clk_out = sel ? clk1 : clk0</text>
+          <line x1="148" y1="62" x2="220" y2="62" stroke="${col}" stroke-width="2.2" class="${isErr ? "vx-warn-pulse" : "vx-flow-wire"}"/>
+          <rect x="220" y="24" width="140" height="76" rx="8" fill="#111D2E" stroke="${col}" stroke-width="2"/>
+          <text x="290" y="54" fill="${col}" font-size="9.5" font-weight="700" text-anchor="middle">${isErr ? "GLITCH HAZARD (X)" : "UNSAFE PASS"}</text>
+          <text x="290" y="74" fill="#F1F5F9" font-size="8" text-anchor="middle">sel=${pt.values.sel} while clk0=${pt.values.clk0}</text>`;
+      } else if (mode === "icg") {
+        archSvg = `
+          <rect x="18" y="24" width="138" height="76" rx="8" fill="#17263A" stroke="#22C5E5" stroke-width="1.7"/>
+          <text x="87" y="52" fill="#22C5E5" font-size="9" font-weight="700" text-anchor="middle">!clk Level Latch</text>
+          <text x="87" y="72" fill="#9AAABD" font-size="7.8" text-anchor="middle">en_lat=${pt.values.en_lat} (en|scan_en)</text>
+          <line x1="156" y1="62" x2="224" y2="62" stroke="${col}" stroke-width="2" class="vx-flow-wire"/>
+          <rect x="224" y="24" width="136" height="76" rx="8" fill="#111D2E" stroke="${col}" stroke-width="2"/>
+          <text x="292" y="52" fill="${col}" font-size="9.5" font-weight="700" text-anchor="middle">AND Gate (clk &amp; en_lat)</text>
+          <text x="292" y="72" fill="#F1F5F9" font-size="8" text-anchor="middle">gclk=${pt.values.gclk} (Clean Pulse)</text>`;
+      } else {
+        archSvg = `
+          <rect x="18" y="24" width="144" height="76" rx="8" fill="#17263A" stroke="#F5B942" stroke-width="1.7"/>
+          <text x="90" y="52" fill="#F5B942" font-size="9" font-weight="700" text-anchor="middle">AASD Reset Tree</text>
+          <text x="90" y="72" fill="#9AAABD" font-size="7.8" text-anchor="middle">Async clr (D=1'b1) rff1=${pt.values.rff1}</text>
+          <line x1="162" y1="62" x2="224" y2="62" stroke="${col}" stroke-width="2" class="vx-flow-wire"/>
+          <rect x="224" y="24" width="136" height="76" rx="8" fill="#111D2E" stroke="${col}" stroke-width="2"/>
+          <text x="292" y="52" fill="${col}" font-size="9.5" font-weight="700" text-anchor="middle">2-FF Sync Release</text>
+          <text x="292" y="72" fill="#F1F5F9" font-size="8" text-anchor="middle">rst_sync_n=${pt.values.rst_sync_n}</text>`;
+      }
       crSvg.innerHTML = `<svg viewBox="0 0 380 200" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
-        <rect x="24" y="28" width="110" height="72" rx="8" fill="#17263A" stroke="#22C5E5" stroke-width="1.8"/>
-        <text x="79" y="60" fill="#22C5E5" font-size="9.5" font-weight="700" text-anchor="middle">${mode.toUpperCase()}</text>
-        <text x="79" y="78" fill="#9AAABD" font-size="8" text-anchor="middle">Control Stage</text>
-        <line x1="134" y1="64" x2="215" y2="64" stroke="${col}" stroke-width="2.2" class="${isErr ? "vx-warn-pulse" : "vx-flow-wire"}"/>
-        <rect x="215" y="28" width="140" height="72" rx="8" fill="#111D2E" stroke="${col}" stroke-width="2"/>
-        <text x="285" y="60" fill="${col}" font-size="10" font-weight="700" text-anchor="middle">${isErr ? "GLITCH HAZARD (X)" : "CLEAN OUTPUT"}</text>
-        <text x="285" y="78" fill="#F1F5F9" font-size="8" text-anchor="middle">t=${pt.time}ns</text>
-        <rect x="24" y="122" width="331" height="52" rx="6" fill="#0B1220" stroke="#28384C"/>
-        <text x="190" y="152" fill="#FACC15" font-size="8.2" text-anchor="middle">${valPairs}</text>
+        ${archSvg}
+        <rect x="20" y="130" width="340" height="50" rx="6" fill="#0B1220" stroke="#28384C"/>
+        <text x="190" y="160" fill="#FACC15" font-size="8" text-anchor="middle">${valPairs}</text>
       </svg>`;
     }
     if (crWave && window.VeltrixWave) {

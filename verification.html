@@ -101,9 +101,9 @@
           <article class="card">
             <span class="tag green">SVA &bull; Protocol Checks</span>
             <h3>APB &amp; AXI Handshake Assertions</h3>
-            <p>Concurrent properties verify that valid/select signals stay stable until handshake completion:</p>
-            <div class="formula-box">property p_apb_access;&#10;  @(posedge pclk) disable iff (!presetn)&#10;  (psel &amp;&amp; !penable) |-&gt; ##1 (psel &amp;&amp; penable);&#10;endproperty&#10;assert property (p_apb_access);</div>
-            <div class="formula-box">property p_axi_aw_hold;&#10;  @(posedge aclk) (awvalid &amp;&amp; !awready) |-&gt; ##1 awvalid;&#10;endproperty</div>
+            <p>Concurrent properties verify protocol transitions AND payload stability throughout stalls / wait states:</p>
+            <div class="formula-box">property p_apb_access_and_hold;&#10;  @(posedge pclk) disable iff (!presetn)&#10;  (psel &amp;&amp; !penable) |-&gt; ##1 (psel &amp;&amp; penable);&#10;endproperty&#10;property p_apb_wait_stable;&#10;  @(posedge pclk) disable iff (!presetn)&#10;  (psel &amp;&amp; (!penable || !pready)) |-&gt; ##1 (psel &amp;&amp; $stable({paddr, pwrite, pwdata}));&#10;endproperty&#10;assert property (p_apb_access_and_hold);&#10;assert property (p_apb_wait_stable);</div>
+            <div class="formula-box">property p_axi_aw_hold;&#10;  @(posedge aclk) disable iff (!aresetn)&#10;  (awvalid &amp;&amp; !awready) |-&gt; ##1 (awvalid &amp;&amp; $stable({awid, awaddr, awlen, awsize, awburst}));&#10;endproperty&#10;property p_axi_w_hold;&#10;  @(posedge aclk) disable iff (!aresetn)&#10;  (wvalid &amp;&amp; !wready) |-&gt; ##1 (wvalid &amp;&amp; $stable({wdata, wstrb, wlast}));&#10;endproperty&#10;assert property (p_axi_aw_hold); assert property (p_axi_w_hold);</div>
           </article>
 
           <article class="card">
@@ -115,7 +115,7 @@
                 <tr><td><strong>Sequence / Item</strong></td><td>Generates constrained-random transactions (read/write/burst).</td></tr>
                 <tr><td><strong>Driver &amp; Monitor</strong></td><td>Drives pin-level timing on virtual interface; samples transactions passively.</td></tr>
                 <tr><td><strong>Scoreboard</strong></td><td>Compares observed DUT outputs against golden reference model.</td></tr>
-                <tr><td><strong>Code, Func &amp; Assertion Cov</strong></td><td>100% coverage confirms executed lines &amp; planned covergroup bins matched—NOT that zero corner-case bugs exist. Coverage closure requires auditing uncovered bins/states and complementing simulation with formal assertion proofs.</td></tr>
+                <tr><td><strong>Code, Func &amp; Assertion Cov</strong></td><td>100% coverage confirms only that executed RTL lines &amp; explicitly coded covergroup bins were hit—it does <strong>NOT</strong> prove 100% corner-case testing or bug-free silicon. Unmodeled crosses, timing races, and protocol deadlocks require self-checking scoreboards, SVA, and Formal proofs.</td></tr>
               </tbody>
             </table>
           </article>
@@ -203,7 +203,7 @@
           <article class="card">
             <span class="tag green">SVA, Generate, Formal &amp; DFT</span>
             <h3><code>|-></code> vs <code>|=></code>, <code>$past/$rose/$fell</code> &amp; Formal</h3>
-            <p>Overlapping implication (<code>|-></code> same cycle) vs non-overlapping (<code>|=></code> next cycle), <code>generate</code> replicated instances, temporal checks (<code>$stable</code>, <code>disable iff</code>, <code>cover property</code>), and Formal verification (reachability, property checking, LEC/SLEC equivalence, <code>assume</code> constraints, counterexample traces, state mapping, and X semantics).</p>
+            <p>Overlapping implication (<code>|-></code> same cycle) vs non-overlapping (<code>|=></code> next cycle), <code>generate</code> replicated instances, temporal checks (<code>$stable</code>, <code>disable iff</code>, <code>cover property</code>), and Formal verification: symbolic state-space exploration proving invariants (<code>assert</code>) under legal environment bounds (<code>assume</code>), checking state reachability (<code>cover</code>), diagnosing counterexample traces (CEX), and combinational LEC / sequential SLEC.</p>
           </article>
         </div>
 

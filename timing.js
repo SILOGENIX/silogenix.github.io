@@ -445,9 +445,9 @@ Path Type:  max (Setup, 100 MHz PCLK = 10.00 ns)
       diag: "ERROR CAUGHT: Setup MCP=3 pushes capture edge forward to T=3, and default Hold tracks 1 cycle prior (T=2 -> huge hold failure!). Adding `set_multicycle_path 2 -hold` pulls hold check cleanly back to launch edge T=0."
     },
     false_on_bus: {
-      buggy: "set_false_path -from [get_clocks clk_a] -to [get_clocks clk_b]\n# Applied globally across synchronous multi-bit bus instead of explicit CDC cells!",
-      fixed: "# Replace global false_path on functional crossings with Gray FIFO / max_delay:\nset_max_delay -datapath_only 3.5 -from [get_pins u_src*] -to [get_pins u_sync*]\nset_false_path -from [get_pins cfg_static_reg/Q] # Only truly static mux config pins",
-      diag: "ERROR CAUGHT: Global `set_false_path` hides unconstrained CDC skew (bits arrive cycles apart!). Use `set_max_delay -datapath_only` for sync bounds."
+      buggy: "set_clock_groups -asynchronous -group {clk_a} -group {clk_b}\n# Overrides set_max_delay and disables skew checks on Gray FIFO pointers too!",
+      fixed: "# Isolate static/1-bit synced paths only; bound Gray-bus CDC skew explicitly:\nset_max_delay 3.5 -datapath_only -from [get_pins u_src_gray*/C] -to [get_pins u_sync*/D]\nset_bus_skew  3.5 -from [get_pins u_src_gray*/C] -to [get_pins u_sync*/D]\nset_false_path -from [get_pins cfg_static_reg/Q] # Only truly static config pins",
+      diag: "ERROR CAUGHT: Blanket `set_clock_groups -asynchronous` or `set_false_path` cuts ALL timing checks and overrides `set_max_delay`! Constrain Gray FIFO buses with `set_max_delay -datapath_only` + `set_bus_skew` (< min period)."
     },
     missing_gen_clk: {
       buggy: "# Divider u_div/Q clocks downstream logic at f_pll/2, but no SDC clock defined!\ncreate_clock -name clk_pll -period 4.0 [get_ports pll_in]",

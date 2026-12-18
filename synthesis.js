@@ -1167,7 +1167,8 @@ write_sdf outputs/${modName}.sdf`;
         .map(([k, c]) => `  ${k.padEnd(8)} : ${c}`)
         .join("\n");
       const rpt = `============================================================
-Veltrix Estimated Synthesis Timing & QoR Report
+[SIMULATED EDUCATIONAL ESTIMATE — NOT COMMERCIAL GENUS / DC]
+Veltrix Client-Side Estimated Synthesis Timing & QoR Summary
 Design       : ${res.modName}
 Target Clock : ${targetClk.toFixed(2)} ns
 Optimization : ${goal}

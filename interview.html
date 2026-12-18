@@ -1258,7 +1258,7 @@ When rd_en pulses, consumer captures word #0 immediately and rptr steps directly
               <span class="tier-badge tier-3">CDC &bull; Synchronizer Sizing</span>
               <h3>How to Decide Number of Synchronizer Flops (MTBF &amp; Flop Capacity)</h3>
               <p>
-                Calculated via the <strong>Mean Time Between Failures (MTBF)</strong> equation: <code>MTBF = exp(t_res / &tau;) / (T_w &times; f_clk &times; f_data)</code>. For standard frequencies (&le; 1 GHz), 2 stages provide hundreds of years of MTBF; ultra-high-frequency links or high toggle rates require 3+ stages.<br/>
+                Calculated via the <strong>Mean Time Between Failures (MTBF)</strong> equation: <code>MTBF = exp(t_r / &tau;) / (T_w &times; f_clk &times; f_data)</code>, where resolution time <code>t_r = (N_sync &minus; 1)&middot;T_dst &minus; t_su &minus; t_route</code> shrinks directly with interconnect routing delay between sync flops. Depending on node <code>&tau;</code>, <code>T_w</code>, voltage, toggle rate <code>f_data</code>, and total chip synchronizer count (<code>1/&Sigma;(1/MTBF_i)</code>), 2 stages suffice at moderate clocks while ultra-high frequencies, low-Vdd corners, or massive sync arrays require 3+ stages.<br/>
                 <strong>Other than MTBF?</strong> The <strong>metastability resolution capacity of the flip-flop library cell</strong> (its regeneration time constant <code>&tau;</code> and aperture window <code>T_w</code>, plus VT/process skew) determines whether 2 stages resolve fast enough at a given technology node and voltage.
               </p>
             </article>
@@ -1326,7 +1326,7 @@ When rd_en pulses, consumer captures word #0 immediately and rptr steps directly
               <span class="tier-badge tier-3">CDC &bull; Plesiochronous Clocks</span>
               <h3>Two Independent PLLs With the Same Frequency (100 MHz vs 100 MHz)</h3>
               <p>
-                Clocks from two separate PLLs / crystals are <strong>plesiochronous (asynchronous)</strong>&mdash;they have arbitrary phase skew, independent jitter, and crystal PPM frequency drift (<code>&plusmn;50&ndash;100 ppm</code>). Treating them as synchronous guarantees eventual setup/hold failures and slip. Fix with a full <strong>Asynchronous FIFO</strong> (or elasticity slip buffer for SerDes) plus <code>set_clock_groups -asynchronous</code>.
+                Clocks from two separate PLLs / crystals are <strong>plesiochronous (asynchronous)</strong>&mdash;they have arbitrary phase skew, independent jitter, and crystal PPM frequency drift (<code>&plusmn;50&ndash;100 ppm</code>). Treating them as synchronous guarantees eventual setup/hold failures and slip. Fix with a full <strong>Asynchronous FIFO</strong> (or elasticity slip buffer for SerDes) constrained via <code>set_max_delay -datapath_only</code> + <code>set_bus_skew</code> (or <code>set_clock_groups -asynchronous</code> only on isolated 1-bit syncs so Gray-bus skew remains bounded).
               </p>
             </article>
 

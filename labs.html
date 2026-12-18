@@ -111,13 +111,13 @@
           <div class="lab-header">
             <div>
               <h2>2. Clock &amp; Reset Architecture Lab (Mux, ICG &amp; AASD)</h2>
-              <p>Observe why raw combo clock muxes &amp; async reset release cause glitches/metastability vs glitch-free 2-FF &amp; AASD synchronizers.</p>
+              <p>Observe why raw combo clock muxes cause sliver glitches vs. <strong>cross-coupled negative-edge clock switching</strong> (distinct from standalone 2-FF data synchronizers), latch-based ICG, and <strong>AASD reset synchronizers</strong> (async assert, sync deassert).</p>
             </div>
             <div class="lab-controls">
               <label class="select-wrap" for="cr-mode">
                 <span>Scenario:</span>
                 <select id="cr-mode">
-                  <option value="safe_mux">Glitch-Free 2:1 Clock Mux (Negedge Sync)</option>
+                  <option value="safe_mux">Glitch-Free 2:1 Clock Mux (Cross-Coupled Negedge)</option>
                   <option value="bad_mux">Unsafe Raw Combo Mux (sel ? clk1 : clk0)</option>
                   <option value="icg">Latch-Based ICG (en + scan_en Bypass)</option>
                   <option value="aasd">AASD Reset Synchronizer + Recovery/Removal</option>

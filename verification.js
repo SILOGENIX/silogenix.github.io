@@ -21,9 +21,10 @@
       defaultClk: "aclk",
       rst: "aresetn",
       svaChecks: [
-        ["AxVALID Hold Rule", "AxVALID && !AxREADY |-> ##1 $stable(AxVALID)", "Prevents master dropping VALID mid-stall"],
-        ["4KB Boundary Guard", "(awaddr[11:0] + ((awlen + 1) << awsize)) <= 13'h1000", "Ensures burst never crosses two slave memory maps"],
-        ["WLAST Final Beat", "wvalid && wready && wlast |-> beat_cnt == awlen", "Verifies W-channel beat length matches AWLEN"]
+        ["AWVALID + Payload Hold", "(awvalid && !awready) |=> (awvalid && $stable({awid, awaddr, awlen, awsize, awburst}))", "Source MUST keep AWVALID high and address/burst payload unchanged during !AWREADY stalls"],
+        ["WVALID + Payload Hold", "(wvalid && !wready) |=> (wvalid && $stable({wdata, wstrb, wlast}))", "Source MUST keep WVALID, WDATA, WSTRB, and WLAST unchanged during !WREADY backpressure"],
+        ["4KB Boundary Guard", "(awvalid && awready) |-> (({1'b0, awaddr[11:0]} + (({9'd0, awlen} + 13'd1) << awsize)) <= 13'h1000)", "Ensures burst never crosses a 4KB slave address boundary"],
+        ["WLAST Beat Accuracy", "(wvalid && wready) |-> (wlast == (beat_cnt == active_awlen))", "Verifies WLAST asserts strictly on the final beat matching queued AWLEN"]
       ],
       coverPoints: ["awlen (1..256)", "awburst (FIXED/INCR/WRAP)", "wstrb narrow/unaligned lanes", "outstanding ARID/AWID OOO"]
     },
@@ -43,9 +44,10 @@
       defaultClk: "pclk",
       rst: "presetn",
       svaChecks: [
-        ["SETUP to ACCESS", "(psel && !penable) |-> ##1 (psel && penable)", "Requires 1 full SETUP cycle before PENABLE strobes"],
-        ["Control Stability", "(psel && !pready) |-> ##1 $stable({paddr,pwrite,pwdata})", "Protects address/write data during wait states"],
-        ["Access Drop After Ready", "(psel && penable && pready) |-> ##1 !penable", "Confirms clean return to IDLE or next SETUP"]
+        ["SETUP to ACCESS", "(psel && !penable) |=> (psel && penable)", "Requires 1 full SETUP cycle before PENABLE strobes on the next pclk"],
+        ["Control & Data Stability", "(psel && (!penable || !pready)) |=> (psel && $stable({paddr, pwrite, pwdata}))", "Holds PSEL, PADDR, PWRITE, and PWDATA stable from SETUP through all PREADY=0 wait states"],
+        ["No PENABLE Without PSEL", "penable |-> psel", "Flags illegal orphan PENABLE assertion during bus IDLE"],
+        ["Access Drop After Ready", "(psel && penable && pready) |=> !penable", "Confirms clean transition to IDLE or next SETUP after handshake"]
       ],
       coverPoints: ["paddr register decode", "pwrite READ/WRITE mix", "pready wait states (0..8)", "pstrb byte write lanes"]
     },
@@ -92,12 +94,18 @@
     fileLabel.textContent = `${p}_uvm_${activeLayer}.sv`;
     badgeEl.textContent = `${spec.title.split(" ")[0]} • ${w}-bit`;
 
+    const protoWires = p === "apb"
+      ? `  logic psel, penable, pwrite, pready;\n  logic [${w - 1}:0] paddr, pwdata, prdata;`
+      : p === "axi4"
+      ? `  logic [3:0] awid; logic [31:0] awaddr; logic [7:0] awlen, active_awlen, beat_cnt; logic [2:0] awsize; logic [1:0] awburst;\n  logic awvalid, awready, wvalid, wready, wlast;\n  logic [${w - 1}:0] wdata; logic [${Math.max(1, w >> 3) - 1}:0] wstrb;`
+      : `  logic wr_en, rd_en; // Protocol control wires`;
+
     const svaBlock = [
       `// Inline comments highlight why each assertion and UVM block exists`,
       `interface ${base} (input logic ${clk}, input logic ${spec.rst});`,
       `  logic [${w - 1}:0] data;`,
       `  logic valid, ready;`,
-      p === "apb" ? `  logic psel, penable, pwrite, pready;\n  logic [${w - 1}:0] paddr, pwdata, prdata;` : `  logic wr_en, rd_en; // Protocol control wires`,
+      protoWires,
       "",
       `  // --- SVA Concurrent Protocol Checks ---`,
       ...spec.svaChecks.map(([name, expr, why], i) =>
@@ -113,7 +121,7 @@
       `  uvm_analysis_imp #(${p}_seq_item, ${p}_scoreboard) item_export;`,
       `  bit [${w - 1}:0] ref_queue[$]; // Golden model FIFO`,
       "",
-      `  // Covergroup tracks key protocol corners`,
+      `  // Covergroup tracks planned stimulus bins (100% bin coverage != 100% corner-case proof)`,
       `  covergroup cg_${p} with function sample(${p}_seq_item tr);`,
       ...spec.coverPoints.map((cp, idx) => `    cp_${idx}: coverpoint tr.data { bins range_${idx}[] = {[0:15], [${Math.pow(2, Math.min(w, 16)) - 4}:${Math.pow(2, Math.min(w, 16)) - 1}]}; } // ${cp}`),
       `  endgroup`,
@@ -256,7 +264,7 @@ assert property (p_ack_next_cycle);`,
     },
     sva_edge: {
       code: `sequence s_handshake;
-  valid ##1 ready;
+  (valid && ready); // Both valid and ready sampled high on same posedge
 endsequence
 
 // Check rising edge of req triggers clean increment from previous cycle value
@@ -265,11 +273,12 @@ property p_cnt_step;
   $rose(en) |=> (cnt == ($past(cnt) + 1'b1));
 endproperty
 
-// Ensure data bus stays rock steady during wait states until $fell(stall)
-property p_data_stable;
-  @(posedge clk) (stall && !$rose(stall)) |-> $stable(data_bus);
+// Ensure VALID and payload data stay $stable during !ready backpressure
+property p_rv_stable;
+  @(posedge clk) disable iff (!rst_n)
+  (valid && !ready) |=> (valid && $stable(data));
 endproperty
-cover property (s_handshake); // Proves stimulus actually exercised backpressure!`,
+cover property (s_handshake); // Confirms stimulus actually achieved valid && ready handshakes!`,
       note: "Expected Result & Interview Notes:\n- `$rose(sig)` detects 0/X/Z -> 1 transitions across consecutive sample clocks.\n- `$fell(sig)` detects 1 -> 0; `$past(expr, N)` returns value N cycles earlier.\n- Always pair assertions with `cover property` so formal/simulation proves the antecedent was NOT vacuously true (never triggered)!"
     },
     sv_if_cb: {
@@ -330,10 +339,10 @@ endgenerate`,
       code: `// Practical Verification Checklist Across Core SoC Blocks:
 // 1. FIFO:      assert (!(full && wr_en)); assert (!(empty && rd_en)); cover (almost_full ##1 full);
 // 2. Arbiter:   assert ($onehot0(gnt));   cover (req[0] && req[1] |-> ##[1:4] gnt[1]); // No starvation!
-// 3. APB:       assert ((psel && !penable) |=> (psel && penable));
-// 4. AXI4-Lite: assert (awvalid && !awready |=> $stable({awvalid, awaddr}));
+// 3. APB:       assert ((psel && (!penable || !pready)) |=> (psel && $stable({paddr, pwrite, pwdata})));
+// 4. AXI4-Lite: assert ((awvalid && !awready) |=> (awvalid && $stable(awaddr)));
 // 5. FSM:       cover property (@(posedge clk) (state == IDLE) ##1 (state == RUN) ##[1:3] (state == DONE));
-// 6. Ready/Val: assert (!(valid && !ready) || ##1 $stable(valid)); // Source MUST hold payload!`,
+// 6. Ready/Val: assert property (@(posedge clk) disable iff (!rst_n) (valid && !ready) |=> (valid && $stable(data))); // Source MUST hold payload!`,
       note: "Practical Exercises to Master:\n- Try writing and executing live self-checking Verilog checks for FIFO, Round-Robin Arbiter, APB Slave, AXI4-Lite Slave & Skid Buffer in Basic IPs (basic-ips.html) or reproducing protocol bugs in Silicon Debug Arena (debug-arena.html)!\n- Always verify both positive behavior (`assert`) AND stimulus reachability (`cover` + fault injection) so assertions never pass vacuously."
     },
     formal_ex: {
@@ -352,7 +361,7 @@ assert property (@(posedge clk) disable iff (!rst_n) (state == WAIT_ACK && ack) 
 // - SLEC: Compares unmapped retimed/clock-gated RTL pipelines across clock cycles.
 // - CEX (Counterexample): Shortest input trace breaking an assert -> inspect for missing assumes vs real DUT bug.
 // - X Semantics: RTL 'if (x_sel) a else b' optimistically drops X; netlist gates conservatively propagate X!`,
-      note: "Formal & Equivalence Takeaways (Conceptual Reference — runs in Formal FPV/LEC engines):\n- Distinguish Reachability/Property Checking (FPV) from Equivalence Checking (combinational LEC with state mapping vs sequential SLEC).\n- Reaching 100% formal pass under conflicting `assume` constraints is vacuous: always inspect `cover` traces and counterexamples (CEX)."
+      note: "Formal & Equivalence Takeaways (Conceptual Reference — runs in Formal FPV/LEC engines):\n- Reachability (`cover`) verifies states can actually be reached from reset; Invariants (`assert`) must hold across all reachable states under legal environment constraints (`assume`).\n- A Counterexample (CEX) is a concrete trace from reset violating `assert`: check whether it exposes a real DUT bug or a missing legal `assume`.\n- Contradictory or over-constrained `assume` statements cause vacuous passes (even 100% assertion pass means nothing if `cover` witnesses fail); LEC uses State Mapping while SLEC handles retiming.",
     },
     uvm_full_ex: {
       code: `// CONCEPTUAL UVM ARCHITECTURE EXERCISE (Interface -> Sequence -> Driver/Monitor -> Scoreboard)
@@ -613,7 +622,7 @@ compare                    // Combinational SAT prove per cone
           { time: 20, values: { clk: 0, a: 1, sel: "X", gold_q: 0, rev_q: "X", eq_ok: 0 } }
         ],
         signals: [{ name: "clk", width: 1 }, { name: "gold_q", width: 1 }, { name: "rev_q", width: 1 }, { name: "eq_ok", width: 1 }],
-        explainPass: "<strong>Conceptual Formal LEC/SLEC Result:</strong> Mapped registers align cleanly (`eq_ok=1` across all input vectors, no simulation vector gaps!).",
+        explainPass: "<strong>Conceptual Formal LEC/SLEC Result:</strong> Mapped register cones prove equivalent across all reachable input combinations under the mapped reset state.",
         explainFail: "<strong>Equivalence Mismatch Limitation:</strong> Golden RTL drops `X` through `if/else` while gate netlist outputs conservative `X` — combinational LEC fails until reset initialization & X-assignments match.",
         fix: `// Eliminate X-optimism in RTL or pass .svf retiming guidance + match initial reset`
       },
@@ -640,7 +649,7 @@ cover  property (@(posedge clk) req0 && req1 ##1 gnt1);`,
           { time: 20, values: { clk: 1, rst_n: 1, req1: 1, gnt1: 0, cex_hit: 1 } }
         ],
         signals: [{ name: "clk", width: 1 }, { name: "rst_n", width: 1 }, { name: "req1", width: 1 }, { name: "gnt1", width: 1 }, { name: "cex_hit", width: 1 }],
-        explainPass: "<strong>Conceptual Unbounded Formal Proof:</strong> Formal init sets reset state and proves <code>gnt1</code> always answers <code>req1</code> within bounded depth without starvation.",
+        explainPass: "<strong>Conceptual Formal Proof:</strong> Starting from reset initialization, symbolic state exploration proves invariant `gnt1` answers `req1` under legal environment `assume` bounds while companion `cover` confirms reachability (not vacuous).",
         explainFail: "<strong>Counterexample (CEX) Interpretation:</strong> Solver kept unconstrained signal high (or reset inactive at t=0), triggering <code>cex_hit=1</code>. Either fix RTL bug or add a legal <code>assume</code> matching upstream protocol!",
         fix: `assume property (@(posedge clk) hold_bus |=> ##[0:2] !hold_bus); // Bound legal bus lock`
       }

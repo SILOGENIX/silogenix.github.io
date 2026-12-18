@@ -514,9 +514,20 @@ endmodule`
   const NEXT_BTN = document.getElementById("cf-next-btn");
 
   function buildGoldenRtl(cfg) {
+    const aw = Math.max(2, Math.min(4, cfg.addrW || 2));
+    const depth = 1 << aw;
+    const memList = Array.from({ length: depth }, (_, i) => `mem${i}`).join(", ");
+    const memClr = Array.from({ length: depth }, (_, i) => `mem${i}<=0;`).join(" ");
+    const wrChain = Array.from({ length: depth }, (_, i) =>
+      `${i === 0 ? "if" : "else if"} (wbin[${aw - 1}:0]==${aw}'d${i}) mem${i}<=wdata;`
+    ).join("\n        ");
+    const rdChain = Array.from({ length: depth - 1 }, (_, i) =>
+      `(rbin[${aw - 1}:0]==${aw}'d${i}) ? mem${i}`
+    ).join(" : ") + ` : mem${depth - 1}`;
+    const lowSlice = aw === 2 ? "rgray_sync[0]" : `rgray_sync[${aw - 2}:0]`;
     return `module async_fifo_v4 #(
   parameter DATA_W = ${cfg.dataW},
-  parameter ADDR_W = ${cfg.addrW},
+  parameter ADDR_W = ${aw},
   parameter SYNC_FF = ${cfg.syncFf}
 ) (
   input  wire              wclk, wrst_n, wr_en,
@@ -526,28 +537,27 @@ endmodule`
   output wire              wfull, rempty,
   output reg               overflow, underflow
 );
-  reg [2:0] wbin, rbin, wgray, rgray;
-  reg [2:0] rq1, rq2, rq3, wq1, wq2, wq3;
-  reg [DATA_W-1:0] mem0, mem1, mem2, mem3;
+  reg [${aw}:0] wbin, rbin, wgray, rgray;
+  reg [${aw}:0] rq1, rq2, rq3, wq1, wq2, wq3;
+  reg [DATA_W-1:0] ${memList};
 
-  wire [2:0] wbin_n  = wbin + (wr_en && !wfull);
-  wire [2:0] rbin_n  = rbin + (rd_en && !rempty);
-  wire [2:0] wgray_n = (wbin_n >> 1) ^ wbin_n;
-  wire [2:0] rgray_n = (rbin_n >> 1) ^ rbin_n;
+  wire [${aw}:0] wbin_n  = wbin + (wr_en && !wfull);
+  wire [${aw}:0] rbin_n  = rbin + (rd_en && !rempty);
+  wire [${aw}:0] wgray_n = (wbin_n >> 1) ^ wbin_n;
+  wire [${aw}:0] rgray_n = (rbin_n >> 1) ^ rbin_n;
 
-  wire [2:0] rgray_sync = (SYNC_FF == 3) ? rq3 : rq2;
-  wire [2:0] wgray_sync = (SYNC_FF == 3) ? wq3 : wq2;
+  wire [${aw}:0] rgray_sync = (SYNC_FF == 3) ? rq3 : rq2;
+  wire [${aw}:0] wgray_sync = (SYNC_FF == 3) ? wq3 : wq2;
   assign rempty = (rgray == wgray_sync);
-  assign wfull  = (wgray == {~rgray_sync[2:1], rgray_sync[0]});
+  assign wfull  = (wgray == {~rgray_sync[${aw}:${aw - 1}], ${lowSlice}});
 
   always @(posedge wclk or negedge wrst_n) begin
     if (!wrst_n) begin
-      wbin<=0; wgray<=0; rq1<=0; rq2<=0; rq3<=0; mem0<=0; mem1<=0; mem2<=0; mem3<=0; overflow<=0;
+      wbin<=0; wgray<=0; rq1<=0; rq2<=0; rq3<=0; ${memClr} overflow<=0;
     end else begin
       overflow <= wr_en && wfull;
       if (wr_en && !wfull) begin
-        if (wbin[1:0]==2'd0) mem0<=wdata; else if (wbin[1:0]==2'd1) mem1<=wdata;
-        else if (wbin[1:0]==2'd2) mem2<=wdata; else mem3<=wdata;
+        ${wrChain}
       end
       wbin <= wbin_n; wgray <= wgray_n;
       rq1 <= rgray; rq2 <= rq1; rq3 <= rq2;
@@ -560,7 +570,7 @@ endmodule`
     end else begin
       underflow <= rd_en && rempty;
       if (rd_en && !rempty) begin
-        rdata <= (rbin[1:0]==2'd0) ? mem0 : (rbin[1:0]==2'd1) ? mem1 : (rbin[1:0]==2'd2) ? mem2 : mem3;
+        rdata <= ${rdChain};
       end
       rbin <= rbin_n; rgray <= rgray_n;
       wq1 <= wgray; wq2 <= wq1; wq3 <= wq2;
@@ -882,14 +892,17 @@ assert property (p_gray_1bit);`;
     } else if (st.id === "sta") {
       if (STAGE_BANNER) STAGE_BANNER.textContent = "Educational Dual-Domain Timing & SDC CDC Delay Analysis (NOT commercial PrimeTime signoff).";
       STAGE_BODY.innerHTML = `
-        <div class="formula-box" style="margin-bottom:0.7rem;">Write Period T_wclk = <strong>${m.tW} ns</strong> (Setup Slack &approx; <strong>+${m.wSlack} ns</strong>) | Read Period T_rclk = <strong>${m.tR} ns</strong> (Setup Slack &approx; <strong>+${m.rSlack} ns</strong>) | Safe Gray Skew Bound (<code>set_max_delay -datapath_only</code>) = <strong>${m.sdcMaxDelay} ns</strong></div>
+        <div class="formula-box" style="margin-bottom:0.7rem;">Write Period T_wclk = <strong>${m.tW} ns</strong> (Setup Slack &approx; <strong>+${m.wSlack} ns</strong>) | Read Period T_rclk = <strong>${m.tR} ns</strong> (Setup Slack &approx; <strong>+${m.rSlack} ns</strong>) | Gray Skew Bound (<code>set_max_delay -datapath_only</code> &amp; <code>set_bus_skew</code>) = <strong>${m.sdcMaxDelay} ns</strong></div>
         <pre id="cf-sdc-pre" class="vx-rtl-pre"></pre>`;
       const sdc = `# Representative SDC Constraints (Commercial STA Reference)
 create_clock -name wclk -period ${m.tW} [get_ports wclk]
 create_clock -name rclk -period ${m.tR} [get_ports rclk]
-set_clock_groups -asynchronous -group {wclk} -group {rclk}
+# IMPORTANT: Do NOT apply blanket set_clock_groups -asynchronous if it overrides set_max_delay on Gray buses!
+# Constrain Gray pointer crossings explicitly so inter-bit routing skew stays < min(T_wclk, T_rclk):
 set_max_delay ${m.sdcMaxDelay} -datapath_only -from [get_cells *wgray_reg*] -to [get_cells *wq1_reg*]
-set_max_delay ${m.sdcMaxDelay} -datapath_only -from [get_cells *rgray_reg*] -to [get_cells *rq1_reg*]`;
+set_max_delay ${m.sdcMaxDelay} -datapath_only -from [get_cells *rgray_reg*] -to [get_cells *rq1_reg*]
+set_bus_skew  ${m.sdcMaxDelay} -from [get_cells *wgray_reg*] -to [get_cells *wq1_reg*]
+set_bus_skew  ${m.sdcMaxDelay} -from [get_cells *rgray_reg*] -to [get_cells *rq1_reg*]`;
       const sp = document.getElementById("cf-sdc-pre");
       sp.textContent = sdc;
     } else if (st.id === "power") {
