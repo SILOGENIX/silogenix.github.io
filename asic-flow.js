@@ -1,13 +1,20 @@
-/* Veltrix V2 — Interactive 16-Stage ASIC Flow Explorer */
+/* Veltrix V2.1 — Interactive 16-Stage ASIC Flow Explorer with Animated Flow Pipes & Popup Modal */
 (function () {
+  const wrap = document.getElementById("asic-flow-wrap");
+  const pipesSvg = document.getElementById("asic-flow-pipes");
   const grid = document.getElementById("asic-stage-grid");
+  const modal = document.getElementById("asic-stage-modal");
+  const closeBtn = document.getElementById("asic-modal-close");
+  const prevBtn = document.getElementById("asic-prev-stage");
+  const nextBtn = document.getElementById("asic-next-stage");
+  const labLinkEl = document.getElementById("asic-lab-link");
   const badgeEl = document.getElementById("asic-badge");
   const titleEl = document.getElementById("asic-title");
   const descEl = document.getElementById("asic-desc");
   const ioEl = document.getElementById("asic-io");
   const respEl = document.getElementById("asic-resp");
   const impactEl = document.getElementById("asic-pd-impact");
-  if (!grid) return;
+  if (!grid || !wrap) return;
 
   const STAGES = [
     { id: "01", name: "RTL Design", phase: "Front-End", link: "verilog-play.html", desc: "Capture microarchitecture in synthesizable Verilog/SystemVerilog with clean FSMs, valid/ready protocols & reset conventions.", inputs: "Inputs: Microarchitecture Spec, Bus Interface Docs, CSR Map", outputs: "Outputs: Synthesizable RTL (.v / .sv), Filelists (.f)", reports: "Checks: Behavioral Simulation & Code Reviews", impact: "Bad RTL structure (unregistered outputs, giant combo cones) locks in critical paths early." },
@@ -28,15 +35,7 @@
     { id: "16", name: "ECO (Engineering Change)", phase: "Post-Route / Silicon", desc: "Apply surgical Timing (Vt swap/sizing/buffer) or Functional fixes using spare cells (Base-frozen) or metal-only layers.", inputs: "Inputs: ECO change script, Routed DEF, Spare-cell map", outputs: "Outputs: Patched Netlist + incremental re-routed GDS", reports: "Reports: LEC equivalence + incremental STA & DRC pass", impact: "Knowing how to map combinational spare cells saves millions vs re-spinning base silicon masks!" }
   ];
 
-  function selectStage(st) {
-    grid.querySelectorAll(".vp-select-btn").forEach((b) => b.classList.toggle("active", b.dataset.stage === st.id));
-    badgeEl.textContent = `Stage ${st.id} • ${st.phase}`;
-    titleEl.textContent = `${st.id}. ${st.name}`;
-    descEl.innerHTML = st.desc + (st.link ? ` <a href="${st.link}" style="color:var(--accent);font-weight:600;">Open ${st.name} Lab &rarr;</a>` : "");
-    ioEl.textContent = `${st.inputs}\n${st.outputs}`;
-    respEl.textContent = `${st.reports}`;
-    impactEl.innerHTML = `<strong>RTL-to-Physical Engineering Impact:</strong> ${st.impact}`;
-  }
+  let activeIdx = 0;
 
   const phaseClass = (phase) => {
     if (/Signoff|Physical Verif|Extraction/i.test(phase)) return "phase-signoff";
@@ -45,25 +44,78 @@
     return "phase-fe";
   };
 
-  grid.innerHTML = STAGES.map((st, idx) => {
-    const conn = idx < STAGES.length - 1 ? `<span class="asic-stage-connector" aria-hidden="true">&rarr;</span>` : "";
-    return `
-      <button type="button" class="vp-select-btn asic-stage-card ${phaseClass(st.phase)}" data-stage="${st.id}">
-        <div class="asic-stage-top">
-          <span class="asic-stage-num">STAGE ${st.id}</span>
-          <span class="asic-stage-phase">${st.phase}</span>
-        </div>
-        <span class="asic-stage-name">${st.name}</span>
-        ${conn}
-      </button>`;
-  }).join("");
+  grid.innerHTML = STAGES.map((st) => `
+    <button type="button" class="vp-select-btn asic-stage-card ${phaseClass(st.phase)}" data-stage="${st.id}">
+      <div class="asic-stage-top">
+        <span class="asic-stage-num">STAGE ${st.id}</span>
+        <span class="asic-stage-phase">${st.phase}</span>
+      </div>
+      <span class="asic-stage-name">${st.name}</span>
+    </button>
+  `).join("");
 
-  grid.querySelectorAll("[data-stage]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const st = STAGES.find((x) => x.id === btn.dataset.stage);
-      if (st) selectStage(st);
-    });
+  function drawFlowPipes() {
+    if (window.VeltrixRenderPipes) {
+      window.VeltrixRenderPipes(wrap, pipesSvg, ".asic-stage-card", activeIdx);
+    }
+  }
+
+  function populateModal(idx) {
+    activeIdx = Math.max(0, Math.min(STAGES.length - 1, idx));
+    const st = STAGES[activeIdx];
+    grid.querySelectorAll(".vp-select-btn").forEach((b, i) => b.classList.toggle("active", i === activeIdx));
+
+    if (badgeEl) badgeEl.textContent = `Stage ${st.id} • ${st.phase}`;
+    if (titleEl) titleEl.textContent = `${st.id}. ${st.name}`;
+    if (descEl) descEl.textContent = st.desc;
+    if (ioEl) ioEl.textContent = `${st.inputs}\n${st.outputs}`;
+    if (respEl) respEl.textContent = `${st.reports}`;
+    if (impactEl) impactEl.innerHTML = `<strong>RTL-to-Physical Engineering Impact:</strong> ${st.impact}`;
+
+    if (labLinkEl) {
+      if (st.link) {
+        labLinkEl.href = st.link;
+        labLinkEl.textContent = `Open ${st.name} Lab →`;
+        labLinkEl.classList.remove("hidden");
+      } else {
+        labLinkEl.classList.add("hidden");
+      }
+    }
+    if (prevBtn) prevBtn.disabled = activeIdx === 0;
+    if (nextBtn) nextBtn.disabled = activeIdx === STAGES.length - 1;
+    drawFlowPipes();
+  }
+
+  function openStageModal(idx) {
+    populateModal(idx);
+    if (modal) modal.classList.add("open");
+  }
+
+  function closeStageModal() {
+    if (modal) modal.classList.remove("open");
+  }
+
+  grid.querySelectorAll("[data-stage]").forEach((btn, idx) => {
+    btn.addEventListener("click", () => openStageModal(idx));
   });
 
-  selectStage(STAGES[0]);
+  if (closeBtn) closeBtn.addEventListener("click", closeStageModal);
+  if (prevBtn) prevBtn.addEventListener("click", () => populateModal(activeIdx - 1));
+  if (nextBtn) nextBtn.addEventListener("click", () => populateModal(activeIdx + 1));
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeStageModal();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal && modal.classList.contains("open")) {
+      closeStageModal();
+    }
+  });
+
+  populateModal(0);
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(drawFlowPipes).observe(wrap);
+  }
+  window.addEventListener("resize", drawFlowPipes);
 })();

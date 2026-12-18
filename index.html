@@ -43,18 +43,16 @@
             <a href="debug-arena.html" class="btn btn-ghost">Enter Debug Arena &rarr;</a>
           </div>
 
-          <div class="asic-flow-strip" aria-label="ASIC Design Flow Pipeline">
-            <a href="verilog-play.html" class="asic-stage-pill" title="Interactive RTL Design &amp; Testbenches">RTL</a>
-            <span class="asic-stage-arrow" aria-hidden="true">&rarr;</span>
-            <a href="lint.html" class="asic-stage-pill" title="Static RTL Quality &amp; Latch Checks">Lint</a>
-            <span class="asic-stage-arrow" aria-hidden="true">&rarr;</span>
-            <a href="cdc.html" class="asic-stage-pill" title="Clock Domain Crossing Verification">CDC</a>
-            <span class="asic-stage-arrow" aria-hidden="true">&rarr;</span>
-            <a href="synthesis.html" class="asic-stage-pill" title="RTL-to-Gate Synthesis &amp; Constraints">Synthesis</a>
-            <span class="asic-stage-arrow" aria-hidden="true">&rarr;</span>
-            <a href="timing.html" class="asic-stage-pill" title="Static Timing Analysis (Setup / Hold)">STA</a>
-            <span class="asic-stage-arrow" aria-hidden="true">&rarr;</span>
-            <a href="asic-flow.html" class="asic-stage-pill" title="Floorplan, CTS, Routing &amp; DFT">Physical Design</a>
+          <div id="home-flow-wrap" class="asic-flow-strip" aria-label="ASIC Design Flow Pipeline">
+            <svg id="home-flow-pipes" class="asic-flow-pipes" aria-hidden="true"></svg>
+            <div class="asic-flow-nodes">
+              <a href="verilog-play.html" class="asic-stage-pill active" title="Interactive RTL Design &amp; Testbenches">RTL</a>
+              <a href="lint.html" class="asic-stage-pill" title="Static RTL Quality &amp; Latch Checks">Lint</a>
+              <a href="cdc.html" class="asic-stage-pill" title="Clock Domain Crossing Verification">CDC</a>
+              <a href="synthesis.html" class="asic-stage-pill" title="RTL-to-Gate Synthesis &amp; Constraints">Synthesis</a>
+              <a href="timing.html" class="asic-stage-pill" title="Static Timing Analysis (Setup / Hold)">STA</a>
+              <a href="asic-flow.html" class="asic-stage-pill" title="Floorplan, CTS, Routing &amp; DFT">Physical Design</a>
+            </div>
           </div>
         </div>
 

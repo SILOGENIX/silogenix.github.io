@@ -442,35 +442,35 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
         <rect x="114" y="64" width="58" height="44" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.8"/>
         <text x="143" y="83" fill="#e2e8f0" font-size="8.2" text-anchor="middle" font-weight="700">${firstLbl}</text>
         <text x="143" y="99" fill="#38bdf8" font-size="8.5" text-anchor="middle">${simSrcVal}</text>
-        <line x1="172" y1="86" x2="190" y2="86" stroke="${stroke}" stroke-width="2"/>
+        <line x1="172" y1="86" x2="190" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>
         <rect x="190" y="64" width="84" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.8"/>
         <text x="232" y="83" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">2-FF SYNC</text>
         <text x="232" y="99" fill="#4ade80" font-size="8.5" text-anchor="middle">${simStage1}->${simStage2}</text>
-        <line x1="274" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2"/>`;
+        <line x1="274" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>`;
     } else if (placedSync === "toggle") {
       innerBlocks = `
-        <line x1="94" y1="86" x2="120" y2="86" stroke="${stroke}" stroke-width="2"/>
+        <line x1="94" y1="86" x2="120" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>
         <rect x="120" y="64" width="58" height="44" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.8"/>
         <text x="149" y="83" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">TOG+2FF</text>
         <text x="149" y="99" fill="#38bdf8" font-size="8.5" text-anchor="middle">${simStage1}->${simStage2}</text>
-        <line x1="178" y1="86" x2="206" y2="86" stroke="${stroke}" stroke-width="2"/>
+        <line x1="178" y1="86" x2="206" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>
         <path d="M 204 68 Q 214 86 204 104" fill="none" stroke="${stroke}" stroke-width="1.7"/>
         <path d="M 211 68 Q 221 86 211 104 L 234 104 Q 252 104 262 86 Q 252 68 234 68 Z" fill="#111b2e" stroke="${stroke}" stroke-width="1.8"/>
         <text x="236" y="90" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">XOR</text>
-        <line x1="262" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2"/>`;
+        <line x1="262" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>`;
     } else if (placedSync === "mux_hold" || placedSync === "handshake") {
       const lbl = placedSync === "handshake" ? "REQ/ACK + HOLD" : "MUX-HOLD + REQ";
       innerBlocks = `
-        <line x1="94" y1="74" x2="296" y2="74" stroke="${stroke}" stroke-width="2"/>
+        <line x1="94" y1="74" x2="296" y2="74" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>
         <rect x="132" y="88" width="126" height="34" rx="6" fill="#111b2e" stroke="${stroke}" stroke-width="1.7"/>
         <text x="195" y="109" fill="${stroke}" font-size="8.5" text-anchor="middle" font-weight="700">${lbl}</text>`;
     } else {
       innerBlocks = `
-        <line x1="94" y1="86" x2="122" y2="86" stroke="${stroke}" stroke-width="2"/>
+        <line x1="94" y1="86" x2="122" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>
         <rect x="122" y="58" width="146" height="56" rx="8" fill="#111b2e" stroke="${stroke}" stroke-width="2"/>
         <text x="195" y="83" fill="${stroke}" font-size="9.5" text-anchor="middle" font-weight="700">ASYNC FIFO</text>
         <text x="195" y="100" fill="#94a3b8" font-size="8.5" text-anchor="middle">GRAY PTR 2-FF</text>
-        <line x1="268" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2"/>`;
+        <line x1="268" y1="86" x2="296" y2="86" stroke="${stroke}" stroke-width="2" class="${fits ? "vx-flow-wire" : "vx-warn-pulse"}"/>`;
     }
 
     diagramEl.innerHTML = `<svg viewBox="0 0 390 165" width="100%" style="max-width:390px;font-family:ui-monospace,Menlo,monospace;">
@@ -484,7 +484,7 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
 
       <rect x="280" y="20" width="96" height="122" rx="10" fill="rgba(74,222,128,0.06)" stroke="#4ade80" stroke-dasharray="4 3"/>
       <text x="328" y="38" fill="#4ade80" font-size="10" text-anchor="middle" font-weight="700">${sc.dstMHz} MHz</text>
-      <rect x="296" y="64" width="66" height="44" rx="7" fill="#111b2e" stroke="${stroke}" stroke-width="1.6"/>
+      <rect x="296" y="64" width="66" height="44" rx="7" fill="#111b2e" stroke="${stroke}" stroke-width="1.6" class="${!fits && placedSync === "none" ? "vx-warn-pulse" : ""}"/>
       <text x="329" y="82" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">DST FF</text>
       <text x="329" y="99" fill="#4ade80" font-size="9" text-anchor="middle">out=${simDstVal}</text>
     </svg>`;

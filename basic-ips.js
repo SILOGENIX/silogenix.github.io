@@ -999,6 +999,198 @@ endmodule`
     }
   }
 
+  const MICROARCH = {
+    sync_fifo: {
+      in: ["wr_en, wr_data[7:0]", "rd_en, clk, rst"],
+      stages: [
+        ["WR / RD Ctrl", "wr_ptr & rd_ptr +1", "#22C5E5"],
+        ["Dual-Port SRAM", "4 x 8-bit Array", "#00FF66"],
+        ["Status Flags", "full / empty / cnt", "#F5B942"]
+      ],
+      out: ["rd_data[7:0]", "full, empty"],
+      loop: "Pointer wrap MSB compare"
+    },
+    async_fifo_ref: {
+      in: ["wclk, wr_en", "rclk, rd_en"],
+      stages: [
+        ["wbin -> Gray FF", "g = b^(b>>1) @wclk", "#22C5E5"],
+        ["2-FF CDC Sync", "Cross wptr/rptr", "#9B87F5"],
+        ["rbin -> Gray CMP", "Full(~2MSB)/Empty", "#F5B942"]
+      ],
+      out: ["wptr_gray[2:0]", "full, empty"],
+      loop: "Registered Gray prevents glitch"
+    },
+    skid_buf: {
+      in: ["in_valid, in_data", "out_ready (stall)"],
+      stages: [
+        ["Valid & Ready Reg", "Cut comb READY!", "#22C5E5"],
+        ["1-Deep Skid Reg", "skid_data[7:0] Buf", "#F5B942"],
+        ["Output Bypass MUX", "skid_val ? skid : in", "#00FF66"]
+      ],
+      out: ["in_ready (Reg!)", "out_valid, out_data"],
+      loop: "Holds 1 stalled beat w/o drop"
+    },
+    rv_pipe: {
+      in: ["in_valid, in_data", "out_ready"],
+      stages: [
+        ["Enable Ctrl", "in_rdy=!out_v||out_r", "#22C5E5"],
+        ["Data/Valid FFs", "out_valid, out_data", "#00FF66"]
+      ],
+      out: ["in_ready", "out_valid, out_data"],
+      loop: "Zero-bubble 1-stage forward slice"
+    },
+    rr_arbiter: {
+      in: ["req[3:0]", "clk, rst"],
+      stages: [
+        ["Mask Split", "masked = req & mask", "#22C5E5"],
+        ["2x Prio Encoder", "masked_gnt | raw", "#F5B942"],
+        ["Rotate Pointer", "Update fair mask", "#9B87F5"]
+      ],
+      out: ["gnt[3:0] (1-hot)", "fair_ptr"],
+      loop: "Rotates past last granted ID"
+    },
+    arbiter: {
+      in: ["req[3:0]", "clk, rst"],
+      stages: [
+        ["Priority Decoder", "Bit 0 > Bit 1 > 2 > 3", "#22C5E5"],
+        ["Grant Flops", "gnt_q[3:0]", "#00FF66"]
+      ],
+      out: ["gnt[3:0]"],
+      loop: "Combinational tree -> DFF"
+    },
+    regfile: {
+      in: ["wr_en, waddr[1:0]", "wdata, raddr[1:0]"],
+      stages: [
+        ["2:4 Write Decode", "Select Reg[0..3]", "#22C5E5"],
+        ["4x8 Storage Bank", "4x 8-bit Flops", "#00FF66"],
+        ["4:1 Read MUX", "Async/Mux raddr", "#F5B942"]
+      ],
+      out: ["rdata[7:0]"],
+      loop: "Independent WR & RD ports"
+    },
+    res_share: {
+      in: ["start, phase0(a,b)", "phase1(c,d)"],
+      stages: [
+        ["2x Input MUX", "phase ? (c,d) : (a,b)", "#F5B942"],
+        ["Shared 8x8 Mult", "Single DSP Core", "#22C5E5"],
+        ["y0 / y1 Capture", "TDM Regs + done", "#00FF66"]
+      ],
+      out: ["y0[15:0], y1[15:0]", "busy, done"],
+      loop: "Cuts 2 multipliers down to 1"
+    },
+    apb_slave: {
+      in: ["psel, penable", "pwrite, paddr, pwdata"],
+      stages: [
+        ["APB Decode", "SETUP=PSEL&!PEN", "#22C5E5"],
+        ["ACCESS Reg Bank", "pready=1 handshake", "#00FF66"]
+      ],
+      out: ["pready", "prdata[7:0]"],
+      loop: "Non-pipelined 2-PCLK CSR"
+    },
+    ahb_slave: {
+      in: ["hsel, htrans, hwrite", "haddr, hwdata"],
+      stages: [
+        ["Addr Phase Latch", "haddr_q, hwrite_q", "#22C5E5"],
+        ["Data Phase Bank", "Mem[haddr_q] + HREADY", "#00FF66"]
+      ],
+      out: ["hready", "hrdata[7:0]"],
+      loop: "Overlapped Addr N+1 | Data N"
+    },
+    axi_slave: {
+      in: ["AW(addr), W(data)", "AR(addr), B/R Ready"],
+      stages: [
+        ["AW+W Shake", "Decode reg0 / reg1", "#22C5E5"],
+        ["AR Read Path", "Fetch CSR", "#9B87F5"],
+        ["BVALID / RVALID", "Hold til B/RREADY", "#00FF66"]
+      ],
+      out: ["awready, wready", "bvalid, rvalid, rdata"],
+      loop: "Decoupled 5-channel AXI4-Lite"
+    },
+    spi_tx: {
+      in: ["start, tx_data[3:0]", "clk, rst"],
+      stages: [
+        ["TX Control FSM", "Assert cs_n=0, busy", "#F5B942"],
+        ["4b Shift Reg", "MSB-first on sclk", "#22C5E5"]
+      ],
+      out: ["mosi, cs_n", "busy"],
+      loop: "Bit counter 3 -> 0 done"
+    },
+    uart_tx: {
+      in: ["start, tx_data[3:0]", "clk, rst"],
+      stages: [
+        ["Frame Builder", "{Stop(1), Data, Start(0)}", "#9B87F5"],
+        ["LSB Shift Reg", "Shift 1 bit / tick", "#22C5E5"]
+      ],
+      out: ["tx_line", "tx_busy"],
+      loop: "Idle(1) -> Start -> Bits -> Stop"
+    },
+    pwm_timer: {
+      in: ["duty[3:0]", "clk, rst"],
+      stages: [
+        ["Mod-8 Counter", "cnt[3:0] wrap=7", "#22C5E5"],
+        ["Comparator", "(cnt < duty)", "#00FF66"]
+      ],
+      out: ["pwm_out, tick", "cnt[3:0]"],
+      loop: "Wrap sets tick=1"
+    }
+  };
+
+  function buildMicroArchSvg(key, p) {
+    const spec = MICROARCH[key] || MICROARCH.sync_fifo;
+    const stages = spec.stages;
+    const w = 520;
+    const h = 132;
+    const boxW = stages.length === 2 ? 124 : 96;
+    const gap = stages.length === 2 ? 28 : 16;
+    const startX = 112;
+
+    const inBoxes = spec.in.map((lbl, idx) => {
+      const y = idx === 0 ? 22 : 66;
+      return `
+        <rect x="6" y="${y}" width="88" height="28" rx="4" fill="#111D2E" stroke="#22C5E5" stroke-width="1.1"/>
+        <text x="50" y="${y + 17}" fill="#F1F5F9" font-size="7.4" text-anchor="middle">${lbl}</text>
+        <line x1="94" y1="${y + 14}" x2="${startX}" y2="58" stroke="#22C5E5" stroke-width="1.3" class="vx-flow-slow"/>`;
+    }).join("");
+
+    const midBoxes = stages.map(([title, sub, col], idx) => {
+      const x = startX + idx * (boxW + gap);
+      const nextArrow = idx < stages.length - 1
+        ? `<line x1="${x + boxW}" y1="58" x2="${x + boxW + gap}" y2="58" stroke="#9AAABD" stroke-width="1.5" class="vx-flow-slow" marker-end="url(#ma-arr)"/>`
+        : "";
+      return `
+        <rect x="${x}" y="28" width="${boxW}" height="60" rx="6" fill="#17263A" stroke="${col}" stroke-width="1.5"/>
+        <text x="${x + boxW / 2}" y="52" fill="${col}" font-size="8.4" font-weight="700" text-anchor="middle">${title}</text>
+        <text x="${x + boxW / 2}" y="69" fill="#9AAABD" font-size="7.1" text-anchor="middle">${sub}</text>
+        ${nextArrow}`;
+    }).join("");
+
+    const lastEnd = startX + stages.length * boxW + (stages.length - 1) * gap;
+    const outX = 416;
+    const outBoxes = spec.out.map((lbl, idx) => {
+      const y = idx === 0 ? 22 : 66;
+      return `
+        <line x1="${lastEnd}" y1="58" x2="${outX}" y2="${y + 14}" stroke="#00FF66" stroke-width="1.4" class="vx-flow-wire"/>
+        <rect x="${outX}" y="${y}" width="98" height="28" rx="4" fill="#0D1F18" stroke="#00FF66" stroke-width="1.2"/>
+        <text x="${outX + 49}" y="${y + 17}" fill="#00FF66" font-size="7.5" font-weight="600" text-anchor="middle">${lbl}</text>`;
+    }).join("");
+
+    return `
+      <div style="background:#080D14;border:1px solid #28384C;border-radius:8px;padding:0.45rem;margin-bottom:0.65rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:0.68rem;color:#9AAABD;margin-bottom:0.25rem;">
+          <span style="color:#22C5E5;font-weight:700;">MICRO-ARCHITECTURE DIAGRAM &bull; ${p.rtlFile}</span>
+          <span>${spec.loop}</span>
+        </div>
+        <svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;font-family:var(--mono);">
+          <defs><marker id="ma-arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#9AAABD"/></marker></defs>
+          ${inBoxes}
+          ${midBoxes}
+          ${outBoxes}
+          <path d="M ${lastEnd - 12} 88 V 112 H ${startX + 18} V 88" fill="none" stroke="#F5B942" stroke-width="1.25" class="vx-flow-slow"/>
+          <text x="${(startX + lastEnd) / 2}" y="123" fill="#F5B942" font-size="7.3" text-anchor="middle">Control / Status Feedback: ${spec.loop}</text>
+        </svg>
+      </div>`;
+  }
+
   function loadIp(key) {
     currentKey = IP_PROJECTS[key] ? key : "sync_fifo";
     const p = IP_PROJECTS[currentKey];
@@ -1010,10 +1202,11 @@ endmodule`
     if (tbFileEl) tbFileEl.textContent = p.tbFile;
     if (archChipEl) archChipEl.textContent = p.arch;
     if (overviewEl) {
+      const archSvg = buildMicroArchSvg(currentKey, p);
       const extraMeta = p.tradeoffs
         ? `<p style="font-size:0.82rem;color:var(--muted);margin-top:0.45rem;"><strong>Design Trade-Offs &amp; Edge Cases:</strong> ${p.tradeoffs}</p><p style="font-size:0.82rem;color:var(--accent);margin-top:0.25rem;"><strong>Interview Question:</strong> ${p.interviewQ || "Explain area/latency trade-offs & reset edge cases."}</p>`
         : "";
-      overviewEl.innerHTML = `<div class="lint-item pass">
+      overviewEl.innerHTML = `${archSvg}<div class="lint-item pass">
         <div class="lint-head"><span class="sev-badge pass">IP SPEC</span><strong>${p.title}</strong></div>
         <p class="lint-msg">${p.summary}</p>
         <p class="lint-fix" style="margin-top:0.45rem;"><code>${p.ports}</code></p>

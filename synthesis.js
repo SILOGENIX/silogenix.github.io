@@ -717,12 +717,12 @@ endmodule`
           bodySvg += `<text x="64" y="${dPinY + 3}" fill="#38bdf8" font-size="8.5" font-weight="700" text-anchor="middle">${esc(u.rhs)}</text>`;
           bodySvg += `<line x1="108" y1="${dPinY}" x2="${gate.inX}" y2="${dPinY}" stroke="#38bdf8" stroke-width="1.7"/>`;
           bodySvg += gate.svg;
-          bodySvg += `<line x1="${gate.outX}" y1="${dPinY}" x2="${dffX}" y2="${dPinY}" stroke="${dVal ? "#4ade80" : "#64748b"}" stroke-width="1.8"/>`;
+          bodySvg += `<line x1="${gate.outX}" y1="${dPinY}" x2="${dffX}" y2="${dPinY}" stroke="${dVal ? "#4ade80" : "#64748b"}" stroke-width="1.8" class="${dVal ? "vx-flow-wire" : ""}"/>`;
         } else {
           const rhsLabel = u.rhs + (u.width > 1 && !/\[/.test(u.rhs) ? u.bw : "");
           bodySvg += `<rect x="20" y="${dPinY - 11}" width="88" height="22" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>`;
           bodySvg += `<text x="64" y="${dPinY + 3}" fill="#38bdf8" font-size="9" font-weight="700" text-anchor="middle">${esc(rhsLabel)}=${dVal}</text>`;
-          bodySvg += `<line x1="108" y1="${dPinY}" x2="${dffX}" y2="${dPinY}" stroke="${dVal ? "#4ade80" : "#64748b"}" stroke-width="1.8"/>`;
+          bodySvg += `<line x1="108" y1="${dPinY}" x2="${dffX}" y2="${dPinY}" stroke="${dVal ? "#4ade80" : "#64748b"}" stroke-width="1.8" class="${dVal ? "vx-flow-wire" : ""}"/>`;
         }
 
         const clkPinY = dffY + 54;
@@ -730,13 +730,13 @@ endmodule`
         bodySvg += `<text x="52" y="${clkPinY + 3}" fill="#fde68a" font-size="9" font-weight="700" text-anchor="middle">${esc(u.clkSig)}</text>`;
 
         if (u.useIcg && u.enSig) {
-          bodySvg += `<line x1="84" y1="${clkPinY}" x2="150" y2="${clkPinY}" stroke="#f59e0b" stroke-width="1.6"/>`;
+          bodySvg += `<line x1="84" y1="${clkPinY}" x2="150" y2="${clkPinY}" stroke="#f59e0b" stroke-width="1.6" class="vx-flow-slow"/>`;
           bodySvg += `<rect x="150" y="${clkPinY - 16}" width="102" height="32" rx="6" fill="#111b2e" stroke="#f59e0b" stroke-width="1.8"/>`;
           bodySvg += `<text x="201" y="${clkPinY - 1}" fill="#fde68a" font-size="8.8" font-weight="700" text-anchor="middle">ICG_${driveTag}</text>`;
           bodySvg += `<text x="201" y="${clkPinY + 11}" fill="#94a3b8" font-size="7.5" text-anchor="middle">${esc(u.enSig)}=${env[u.enSig] || 0} -> gclk</text>`;
-          bodySvg += `<line x1="252" y1="${clkPinY}" x2="${dffX}" y2="${clkPinY}" stroke="${env[u.enSig] ? "#4ade80" : "#64748b"}" stroke-width="1.8"/>`;
+          bodySvg += `<line x1="252" y1="${clkPinY}" x2="${dffX}" y2="${clkPinY}" stroke="${env[u.enSig] ? "#4ade80" : "#64748b"}" stroke-width="1.8" class="${env[u.enSig] ? "vx-flow-wire" : ""}"/>`;
         } else {
-          bodySvg += `<line x1="84" y1="${clkPinY}" x2="${dffX}" y2="${clkPinY}" stroke="#f59e0b" stroke-width="1.6"/>`;
+          bodySvg += `<line x1="84" y1="${clkPinY}" x2="${dffX}" y2="${clkPinY}" stroke="#f59e0b" stroke-width="1.6" class="vx-flow-slow"/>`;
         }
 
         if (u.rstSig) {
@@ -753,7 +753,7 @@ endmodule`
 
         const outPinX = width - 104;
         const oc = qVal ? "#4ade80" : "#94a3b8";
-        bodySvg += `<line x1="${dffX + dffW}" y1="${dPinY}" x2="${outPinX}" y2="${dPinY}" stroke="${oc}" stroke-width="2"/>`;
+        bodySvg += `<line x1="${dffX + dffW}" y1="${dPinY}" x2="${outPinX}" y2="${dPinY}" stroke="${oc}" stroke-width="2" class="${qVal ? "vx-flow-wire" : ""}"/>`;
         bodySvg += `<rect x="${outPinX}" y="${dPinY - 11}" width="90" height="22" rx="6" fill="rgba(74,222,128,0.12)" stroke="${oc}" stroke-width="1.5"/>`;
         bodySvg += `<text x="${outPinX + 45}" y="${dPinY + 3.5}" fill="${qVal ? "#86efac" : "#cbd5e1"}" font-size="9" font-weight="700" text-anchor="middle">${esc(u.target)}=${qVal}</text>`;
 

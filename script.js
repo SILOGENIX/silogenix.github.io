@@ -426,6 +426,366 @@ if (navToggle && navLinks) {
   });
 })();
 
+// --- Veltrix Shared GTKWave-Inspired Digital Waveform Viewer + Collapsible Workspace Helper ---
+window.VeltrixWave = (function () {
+  const esc = (s) =>
+    String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  function render(container, result, opts = {}) {
+    if (!container) return;
+    const signals = (result && result.signals ? result.signals : []).slice(0, opts.maxSignals || 12);
+    const timeline = (result && result.timeline) || [];
+    if (!signals.length || !timeline.length) {
+      container.innerHTML = `<div class="gtkw-panel"><div style="padding:1rem;color:#9AAABD;font-size:0.84rem;">No signal transitions recorded.</div></div>`;
+      return;
+    }
+
+    const totalTime = Math.max(result.endTime || 0, timeline[timeline.length - 1].time || 0, 10);
+    let zoom = opts.zoom || 1;
+    let selectedSig = signals[0] ? signals[0].name : null;
+    let cursorTime = timeline[0].time || 0;
+    const isIllustrative = Boolean(opts.illustrative);
+
+    function draw() {
+      const labelW = 112;
+      const baseChartW = 540;
+      const chartW = Math.round(baseChartW * zoom);
+      const rowH = 34;
+      const topPad = 24;
+      const svgW = labelW + chartW + 18;
+      const svgH = topPad + signals.length * rowH + 10;
+      const xAt = (t) => labelW + (t / totalTime) * chartW;
+
+      const ticks = Math.min(16, Math.max(6, Math.round(8 * zoom)));
+      let gridSvg = "";
+      for (let i = 0; i <= ticks; i++) {
+        const t = Math.round((i / ticks) * totalTime);
+        const x = xAt(t);
+        gridSvg += `<line x1="${x.toFixed(1)}" y1="${topPad - 4}" x2="${x.toFixed(1)}" y2="${svgH - 6}" stroke="rgba(40,56,76,0.75)" stroke-dasharray="3 3"/>`;
+        gridSvg += `<text x="${x.toFixed(1)}" y="14" fill="#9AAABD" font-size="9.5" text-anchor="middle">${t}ns</text>`;
+      }
+
+      let rowsSvg = "";
+      signals.forEach((sig, rowIdx) => {
+        const yTop = topPad + rowIdx * rowH;
+        const yHigh = yTop + 6;
+        const yLow = yTop + rowH - 7;
+        const yMid = (yHigh + yLow) / 2;
+        const isSel = sig.name === selectedSig;
+
+        rowsSvg += `<rect class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="0" y="${yTop}" width="${svgW}" height="${rowH}" fill="${isSel ? "rgba(250,204,21,0.10)" : (rowIdx % 2 === 0 ? "rgba(255,255,255,0.015)" : "transparent")}" style="cursor:pointer;"/>`;
+        if (isSel) {
+          rowsSvg += `<rect x="0" y="${yTop}" width="3" height="${rowH}" fill="#FACC15"/>`;
+        }
+        rowsSvg += `<text class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="8" y="${yMid + 3.5}" fill="${isSel ? "#FACC15" : "#F1F5F9"}" font-size="10.5" font-weight="${isSel ? "700" : "600"}" style="cursor:pointer;">${esc(sig.name)}${sig.width > 1 ? `[${sig.width - 1}:0]` : ""}</text>`;
+
+        if (sig.width === 1) {
+          for (let i = 0; i < timeline.length; i++) {
+            const rawVal = timeline[i].values[sig.name];
+            const nextT = i + 1 < timeline.length ? timeline[i + 1].time : totalTime;
+            const x1 = xAt(timeline[i].time);
+            const x2 = xAt(nextT);
+            const strVal = typeof rawVal === "string" ? rawVal.toUpperCase() : null;
+
+            if (strVal === "X" || rawVal === "x") {
+              rowsSvg += `<rect x="${x1.toFixed(1)}" y="${yHigh}" width="${Math.max(2, x2 - x1).toFixed(1)}" height="${yLow - yHigh}" fill="rgba(245,185,66,0.22)" stroke="#F5B942" stroke-width="1.3"/>`;
+              if (x2 - x1 > 16) rowsSvg += `<text x="${((x1 + x2) / 2).toFixed(1)}" y="${yMid + 3}" fill="#F5B942" font-size="8.5" text-anchor="middle">X</text>`;
+            } else if (strVal === "Z" || rawVal === "z") {
+              rowsSvg += `<line x1="${x1.toFixed(1)}" y1="${yMid.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yMid.toFixed(1)}" stroke="#A855F7" stroke-width="2" stroke-dasharray="4 2"/>`;
+              if (x2 - x1 > 16) rowsSvg += `<text x="${((x1 + x2) / 2).toFixed(1)}" y="${yMid - 3}" fill="#C084FC" font-size="8" text-anchor="middle">Z</text>`;
+            } else {
+              const bit = rawVal ? 1 : 0;
+              const y = bit ? yHigh : yLow;
+              const strokeCol = isSel ? "#FACC15" : (bit ? "#00FF66" : "#087A42");
+              if (bit && x2 > x1) {
+                rowsSvg += `<rect x="${x1.toFixed(1)}" y="${yHigh}" width="${(x2 - x1).toFixed(1)}" height="${yLow - yHigh}" fill="rgba(0,255,102,0.06)"/>`;
+              }
+              rowsSvg += `<line x1="${x1.toFixed(1)}" y1="${y}" x2="${x2.toFixed(1)}" y2="${y}" stroke="${strokeCol}" stroke-width="${bit ? "2.1" : "1.8"}"/>`;
+              if (i > 0) {
+                const prevRaw = timeline[i - 1].values[sig.name];
+                const prevBit = typeof prevRaw === "string" ? null : (prevRaw ? 1 : 0);
+                if (prevBit !== null && prevBit !== bit) {
+                  rowsSvg += `<line x1="${x1.toFixed(1)}" y1="${yHigh}" x2="${x1.toFixed(1)}" y2="${yLow}" stroke="${isSel ? "#FACC15" : "#00FF66"}" stroke-width="1.4"/>`;
+                }
+              }
+            }
+          }
+        } else {
+          for (let i = 0; i < timeline.length; i++) {
+            const rawVal = timeline[i].values[sig.name];
+            let endIdx = i;
+            while (endIdx + 1 < timeline.length && timeline[endIdx + 1].values[sig.name] === rawVal) endIdx++;
+            const nextT = endIdx + 1 < timeline.length ? timeline[endIdx + 1].time : totalTime;
+            const x1 = xAt(timeline[i].time);
+            const x2 = xAt(nextT);
+            const w = Math.max(2, x2 - x1);
+            const isX = typeof rawVal === "string" && /x/i.test(rawVal);
+            const isZ = typeof rawVal === "string" && /z/i.test(rawVal);
+            const strokeCol = isX ? "#F5B942" : (isZ ? "#A855F7" : (isSel ? "#FACC15" : "#00FF66"));
+            const fillCol = isX ? "rgba(245,185,66,0.16)" : (isZ ? "rgba(168,85,247,0.16)" : "rgba(8,122,66,0.34)");
+            const labelTxt = typeof rawVal === "string" ? rawVal.toUpperCase() : "0x" + ((rawVal ?? 0) >>> 0).toString(16).toUpperCase();
+            rowsSvg += `<rect class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="${x1.toFixed(1)}" y="${yHigh}" width="${w.toFixed(1)}" height="${yLow - yHigh}" rx="2.5" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.25" style="cursor:pointer;"/>`;
+            if (w > 24) {
+              rowsSvg += `<text class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="${(x1 + w / 2).toFixed(1)}" y="${yMid + 3.5}" fill="#F1F5F9" font-size="9.5" text-anchor="middle" style="cursor:pointer;">${esc(labelTxt)}</text>`;
+            }
+            i = endIdx;
+          }
+        }
+      });
+
+      const curX = xAt(cursorTime).toFixed(1);
+      let curSnap = timeline[0];
+      for (const pt of timeline) {
+        if (pt.time <= cursorTime) curSnap = pt;
+        else break;
+      }
+      const selObj = signals.find((s) => s.name === selectedSig) || signals[0];
+      const selRaw = curSnap && selObj ? (curSnap.values[selObj.name] ?? 0) : 0;
+      const selValStr = typeof selRaw === "string" ? selRaw.toUpperCase() : (selObj && selObj.width > 1 ? `0x${(selRaw >>> 0).toString(16).toUpperCase()} (${selRaw})` : `${selRaw ? 1 : 0}`);
+
+      container.innerHTML = `
+        <div class="gtkw-panel">
+          <div class="gtkw-toolbar">
+            <span class="gtkw-badge ${isIllustrative ? "concept" : "live"}">
+              <span class="dot ${isIllustrative ? "amber" : "green"}" style="width:7px;height:7px;"></span>
+              ${isIllustrative ? "ILLUSTRATIVE WAVEFORM" : "LIVE SIMULATED OUTPUT"}
+            </span>
+            <div class="gtkw-controls">
+              <button type="button" class="gtkw-btn" data-wave-act="prev" title="Previous sample point">&larr; Edge</button>
+              <button type="button" class="gtkw-btn" data-wave-act="next" title="Next sample point">Edge &rarr;</button>
+              <button type="button" class="gtkw-btn" data-wave-act="zoom-out" title="Zoom out">-</button>
+              <button type="button" class="gtkw-btn" data-wave-act="zoom-fit" title="Reset zoom">${Math.round(zoom * 100)}%</button>
+              <button type="button" class="gtkw-btn" data-wave-act="zoom-in" title="Zoom in">+</button>
+            </div>
+          </div>
+          <div class="gtkw-scroll">
+            <svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="display:block;font-family:var(--mono);">
+              <rect x="0" y="0" width="${svgW}" height="${svgH}" fill="#080D14"/>
+              <line x1="${labelW}" y1="0" x2="${labelW}" y2="${svgH}" stroke="#28384C" stroke-width="1"/>
+              ${gridSvg}
+              ${rowsSvg}
+              <line id="gtkw-cursor-line" x1="${curX}" y1="${topPad - 4}" x2="${curX}" y2="${svgH - 6}" stroke="#FACC15" stroke-width="1.35" stroke-dasharray="3 2"/>
+            </svg>
+          </div>
+          <div class="gtkw-footer">
+            <span id="gtkw-readout" style="color:#FACC15;">Selected: ${esc(selObj ? selObj.name : "-")} = ${esc(selValStr)} @ ${Math.round(cursorTime)}ns</span>
+            <div class="gtkw-legend">
+              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#00FF66;"></span>1 HIGH</span>
+              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#087A42;"></span>0 LOW</span>
+              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#F5B942;"></span>X</span>
+              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#A855F7;"></span>Z</span>
+              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#FACC15;"></span>SEL</span>
+            </div>
+          </div>
+        </div>`;
+
+      container.querySelectorAll(".gtkw-row-hit").forEach((el) => {
+        el.addEventListener("click", (ev) => {
+          selectedSig = el.dataset.sig;
+          const svgEl = container.querySelector(".gtkw-scroll svg");
+          if (svgEl) {
+            const rect = svgEl.getBoundingClientRect();
+            const sx = (ev.clientX - rect.left) * (svgW / rect.width);
+            if (sx >= labelW && sx <= labelW + chartW) {
+              cursorTime = Math.max(0, Math.min(totalTime, ((sx - labelW) / chartW) * totalTime));
+            }
+          }
+          draw();
+        });
+      });
+
+      const svgEl = container.querySelector(".gtkw-scroll svg");
+      const cursorLine = container.querySelector("#gtkw-cursor-line");
+      const readoutEl = container.querySelector("#gtkw-readout");
+      if (svgEl && cursorLine) {
+        svgEl.addEventListener("mousemove", (ev) => {
+          const rect = svgEl.getBoundingClientRect();
+          const sx = (ev.clientX - rect.left) * (svgW / rect.width);
+          if (sx < labelW || sx > labelW + chartW) return;
+          const t = ((sx - labelW) / chartW) * totalTime;
+          cursorLine.setAttribute("x1", sx.toFixed(1));
+          cursorLine.setAttribute("x2", sx.toFixed(1));
+          let snap = timeline[0];
+          for (const pt of timeline) {
+            if (pt.time <= t) snap = pt;
+            else break;
+          }
+          if (snap) {
+            const sObj = signals.find((s) => s.name === selectedSig) || signals[0];
+            const sv = sObj ? (snap.values[sObj.name] ?? 0) : 0;
+            if (readoutEl) readoutEl.textContent = `Selected: ${sObj ? sObj.name : "-"} = ${sv} @ ${Math.round(t)}ns (snap ${snap.time}ns)`;
+            if (opts.onHoverText) {
+              opts.onHoverText(`t=${Math.round(t)}ns (@${snap.time}ns): ` + signals.slice(0, 5).map((s) => `${s.name}=${snap.values[s.name] ?? 0}`).join("  "));
+            }
+          }
+        });
+        svgEl.addEventListener("mouseleave", () => {
+          cursorLine.setAttribute("x1", xAt(cursorTime).toFixed(1));
+          cursorLine.setAttribute("x2", xAt(cursorTime).toFixed(1));
+          if (opts.onHoverText) opts.onHoverText("Hover or click signal row to inspect values");
+        });
+      }
+
+      container.querySelectorAll("[data-wave-act]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const act = btn.dataset.waveAct;
+          if (act === "zoom-in") zoom = Math.min(3, +(zoom * 1.4).toFixed(2));
+          else if (act === "zoom-out") zoom = Math.max(0.6, +(zoom / 1.4).toFixed(2));
+          else if (act === "zoom-fit") zoom = 1;
+          else if (act === "next") {
+            const nextPt = timeline.find((p) => p.time > cursorTime + 0.5);
+            cursorTime = nextPt ? nextPt.time : timeline[timeline.length - 1].time;
+          } else if (act === "prev") {
+            const prevPts = timeline.filter((p) => p.time < cursorTime - 0.5);
+            cursorTime = prevPts.length ? prevPts[prevPts.length - 1].time : timeline[0].time;
+          }
+          draw();
+        });
+      });
+    }
+
+    draw();
+  }
+
+  return { render };
+})();
+
+// Shared SVG Fluid-Conduit Pipe Renderer (used on Homepage Flow & 16-Stage ASIC Flow)
+window.VeltrixRenderPipes = function (wrap, svgEl, selector, activeIdx) {
+  if (!wrap || !svgEl) return;
+  const nodes = Array.from(wrap.querySelectorAll(selector));
+  if (!nodes.length) return;
+  const wr = wrap.getBoundingClientRect();
+  const w = Math.max(100, wr.width);
+  const h = Math.max(60, wr.height);
+  svgEl.setAttribute("viewBox", `0 0 ${w} ${h}`);
+
+  const shells = [];
+  const cores = [];
+  const streams = [];
+  for (let i = 0; i < nodes.length - 1; i++) {
+    const a = nodes[i].getBoundingClientRect();
+    const b = nodes[i + 1].getBoundingClientRect();
+    const axR = a.right - wr.left;
+    const ayM = a.top - wr.top + a.height / 2;
+    const ayB = a.bottom - wr.top;
+    const bxL = b.left - wr.left;
+    const byT = b.top - wr.top;
+    const byM = b.top - wr.top + b.height / 2;
+
+    let d = "";
+    if (Math.abs(a.top - b.top) < 22) {
+      d = `M ${axR.toFixed(1)} ${ayM.toFixed(1)} L ${bxL.toFixed(1)} ${byM.toFixed(1)}`;
+    } else {
+      const yGap = ((ayB + byT) / 2).toFixed(1);
+      const exitX = Math.min(w - 4, axR + 10).toFixed(1);
+      const enterX = Math.max(4, bxL - 10).toFixed(1);
+      d = `M ${axR.toFixed(1)} ${ayM.toFixed(1)} L ${exitX} ${ayM.toFixed(1)} L ${exitX} ${yGap} L ${enterX} ${yGap} L ${enterX} ${byM.toFixed(1)} L ${bxL.toFixed(1)} ${byM.toFixed(1)}`;
+    }
+
+    const active = typeof activeIdx === "number" ? i < activeIdx : true;
+    shells.push(`<path class="asic-pipe-shell" d="${d}"/>`);
+    cores.push(`<path class="asic-pipe-core" d="${d}"/>`);
+    streams.push(`<path class="${active ? "asic-pipe-stream" : "asic-pipe-stream downstream"}" d="${d}"/>`);
+  }
+  svgEl.innerHTML = shells.join("") + cores.join("") + streams.join("");
+};
+
+(function initHomepageFlowPipes() {
+  const wrap = document.getElementById("home-flow-wrap");
+  const svg = document.getElementById("home-flow-pipes");
+  if (!wrap || !svg) return;
+  const redraw = () => window.VeltrixRenderPipes(wrap, svg, ".asic-stage-pill", 6);
+  redraw();
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(redraw).observe(wrap);
+  window.addEventListener("resize", redraw);
+})();
+
+(function initCollapsibleWorkspaceSidebar() {
+  const ws = document.querySelector(".lp-workspace");
+  const labControls = document.querySelector(".lab-header .lab-controls");
+  if (!ws || !labControls) return;
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "ws-sidebar-toggle";
+  toggle.setAttribute("aria-expanded", "true");
+  toggle.textContent = "Hide Sidebar";
+  toggle.addEventListener("click", () => {
+    const collapsed = ws.classList.toggle("sidebar-collapsed");
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    toggle.textContent = collapsed ? "Show Sidebar" : "Hide Sidebar";
+    if (!collapsed && ws.dataset.savedCols) {
+      ws.style.gridTemplateColumns = ws.dataset.savedCols;
+    }
+  });
+  labControls.insertBefore(toggle, labControls.firstChild);
+})();
+
+// --- Universal Interactive Panel Width Resizer across Veltrix Workspaces & 2-Column Grids ---
+(function initResizableSplitters() {
+  const containers = document.querySelectorAll(".lp-workspace, .editor-grid, .results-grid, .grid-2");
+  containers.forEach((grid) => {
+    const kids = Array.from(grid.children).filter((el) => !el.classList.contains("vx-col-splitter"));
+    if (kids.length !== 2) return;
+
+    const isSidebarLayout = grid.classList.contains("lp-workspace");
+    const splitter = document.createElement("div");
+    splitter.className = "vx-col-splitter";
+    splitter.setAttribute("role", "separator");
+    splitter.setAttribute("aria-orientation", "vertical");
+    splitter.title = "Drag to adjust panel width (double-click to reset)";
+    grid.insertBefore(splitter, kids[1]);
+
+    const applyDefault = () => {
+      if (isSidebarLayout) {
+        const cols = "250px 8px minmax(0, 1fr)";
+        grid.style.gridTemplateColumns = cols;
+        grid.dataset.savedCols = cols;
+      } else {
+        grid.style.gridTemplateColumns = "minmax(0, 1fr) 8px minmax(0, 1fr)";
+      }
+      grid.style.columnGap = "0.35rem";
+    };
+    applyDefault();
+
+    splitter.addEventListener("dblclick", applyDefault);
+
+    splitter.addEventListener("pointerdown", (e) => {
+      if (window.innerWidth <= 960) return;
+      e.preventDefault();
+      splitter.setPointerCapture(e.pointerId);
+      splitter.classList.add("dragging");
+      document.body.classList.add("vx-resizing");
+      const rect = grid.getBoundingClientRect();
+
+      const onMove = (ev) => {
+        const dx = ev.clientX - rect.left;
+        if (isSidebarLayout) {
+          const leftPx = Math.max(190, Math.min(rect.width * 0.48, Math.round(dx)));
+          const cols = `${leftPx}px 8px minmax(0, 1fr)`;
+          grid.style.gridTemplateColumns = cols;
+          grid.dataset.savedCols = cols;
+        } else {
+          const pct = Math.max(22, Math.min(78, (dx / rect.width) * 100));
+          grid.style.gridTemplateColumns = `minmax(0, ${pct.toFixed(1)}fr) 8px minmax(0, ${(100 - pct).toFixed(1)}fr)`;
+        }
+      };
+
+      const onUp = () => {
+        splitter.classList.remove("dragging");
+        document.body.classList.remove("vx-resizing");
+        splitter.removeEventListener("pointermove", onMove);
+        splitter.removeEventListener("pointerup", onUp);
+        splitter.removeEventListener("pointercancel", onUp);
+      };
+
+      splitter.addEventListener("pointermove", onMove);
+      splitter.addEventListener("pointerup", onUp);
+      splitter.addEventListener("pointercancel", onUp);
+    });
+  });
+})();
+
 // --- Visual SVG Block Diagrams for Verilog Play ---
 const DIAGRAMS = {
   full_adder: {
@@ -1264,247 +1624,6 @@ quizOptions.forEach((btn) => {
     updateQuizScore();
   });
 });
-
-// --- Veltrix Shared GTKWave-Inspired Digital Waveform Viewer + Collapsible Workspace Helper ---
-window.VeltrixWave = (function () {
-  const esc = (s) =>
-    String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-  function render(container, result, opts = {}) {
-    if (!container) return;
-    const signals = (result && result.signals ? result.signals : []).slice(0, opts.maxSignals || 12);
-    const timeline = (result && result.timeline) || [];
-    if (!signals.length || !timeline.length) {
-      container.innerHTML = `<div class="gtkw-panel"><div style="padding:1rem;color:#9AAABD;font-size:0.84rem;">No signal transitions recorded.</div></div>`;
-      return;
-    }
-
-    const totalTime = Math.max(result.endTime || 0, timeline[timeline.length - 1].time || 0, 10);
-    let zoom = opts.zoom || 1;
-    let selectedSig = signals[0] ? signals[0].name : null;
-    let cursorTime = timeline[0].time || 0;
-    const isIllustrative = Boolean(opts.illustrative);
-
-    function draw() {
-      const labelW = 112;
-      const baseChartW = 540;
-      const chartW = Math.round(baseChartW * zoom);
-      const rowH = 34;
-      const topPad = 24;
-      const svgW = labelW + chartW + 18;
-      const svgH = topPad + signals.length * rowH + 10;
-      const xAt = (t) => labelW + (t / totalTime) * chartW;
-
-      const ticks = Math.min(16, Math.max(6, Math.round(8 * zoom)));
-      let gridSvg = "";
-      for (let i = 0; i <= ticks; i++) {
-        const t = Math.round((i / ticks) * totalTime);
-        const x = xAt(t);
-        gridSvg += `<line x1="${x.toFixed(1)}" y1="${topPad - 4}" x2="${x.toFixed(1)}" y2="${svgH - 6}" stroke="rgba(40,56,76,0.75)" stroke-dasharray="3 3"/>`;
-        gridSvg += `<text x="${x.toFixed(1)}" y="14" fill="#9AAABD" font-size="9.5" text-anchor="middle">${t}ns</text>`;
-      }
-
-      let rowsSvg = "";
-      signals.forEach((sig, rowIdx) => {
-        const yTop = topPad + rowIdx * rowH;
-        const yHigh = yTop + 6;
-        const yLow = yTop + rowH - 7;
-        const yMid = (yHigh + yLow) / 2;
-        const isSel = sig.name === selectedSig;
-
-        rowsSvg += `<rect class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="0" y="${yTop}" width="${svgW}" height="${rowH}" fill="${isSel ? "rgba(250,204,21,0.10)" : (rowIdx % 2 === 0 ? "rgba(255,255,255,0.015)" : "transparent")}" style="cursor:pointer;"/>`;
-        if (isSel) {
-          rowsSvg += `<rect x="0" y="${yTop}" width="3" height="${rowH}" fill="#FACC15"/>`;
-        }
-        rowsSvg += `<text class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="8" y="${yMid + 3.5}" fill="${isSel ? "#FACC15" : "#F1F5F9"}" font-size="10.5" font-weight="${isSel ? "700" : "600"}" style="cursor:pointer;">${esc(sig.name)}${sig.width > 1 ? `[${sig.width - 1}:0]` : ""}</text>`;
-
-        if (sig.width === 1) {
-          for (let i = 0; i < timeline.length; i++) {
-            const rawVal = timeline[i].values[sig.name];
-            const nextT = i + 1 < timeline.length ? timeline[i + 1].time : totalTime;
-            const x1 = xAt(timeline[i].time);
-            const x2 = xAt(nextT);
-            const strVal = typeof rawVal === "string" ? rawVal.toUpperCase() : null;
-
-            if (strVal === "X" || rawVal === "x") {
-              rowsSvg += `<rect x="${x1.toFixed(1)}" y="${yHigh}" width="${Math.max(2, x2 - x1).toFixed(1)}" height="${yLow - yHigh}" fill="rgba(245,185,66,0.22)" stroke="#F5B942" stroke-width="1.3"/>`;
-              if (x2 - x1 > 16) rowsSvg += `<text x="${((x1 + x2) / 2).toFixed(1)}" y="${yMid + 3}" fill="#F5B942" font-size="8.5" text-anchor="middle">X</text>`;
-            } else if (strVal === "Z" || rawVal === "z") {
-              rowsSvg += `<line x1="${x1.toFixed(1)}" y1="${yMid.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yMid.toFixed(1)}" stroke="#A855F7" stroke-width="2" stroke-dasharray="4 2"/>`;
-              if (x2 - x1 > 16) rowsSvg += `<text x="${((x1 + x2) / 2).toFixed(1)}" y="${yMid - 3}" fill="#C084FC" font-size="8" text-anchor="middle">Z</text>`;
-            } else {
-              const bit = rawVal ? 1 : 0;
-              const y = bit ? yHigh : yLow;
-              const strokeCol = isSel ? "#FACC15" : (bit ? "#00FF66" : "#087A42");
-              if (bit && x2 > x1) {
-                rowsSvg += `<rect x="${x1.toFixed(1)}" y="${yHigh}" width="${(x2 - x1).toFixed(1)}" height="${yLow - yHigh}" fill="rgba(0,255,102,0.06)"/>`;
-              }
-              rowsSvg += `<line x1="${x1.toFixed(1)}" y1="${y}" x2="${x2.toFixed(1)}" y2="${y}" stroke="${strokeCol}" stroke-width="${bit ? "2.1" : "1.8"}"/>`;
-              if (i > 0) {
-                const prevRaw = timeline[i - 1].values[sig.name];
-                const prevBit = typeof prevRaw === "string" ? null : (prevRaw ? 1 : 0);
-                if (prevBit !== null && prevBit !== bit) {
-                  rowsSvg += `<line x1="${x1.toFixed(1)}" y1="${yHigh}" x2="${x1.toFixed(1)}" y2="${yLow}" stroke="${isSel ? "#FACC15" : "#00FF66"}" stroke-width="1.4"/>`;
-                }
-              }
-            }
-          }
-        } else {
-          for (let i = 0; i < timeline.length; i++) {
-            const rawVal = timeline[i].values[sig.name];
-            let endIdx = i;
-            while (endIdx + 1 < timeline.length && timeline[endIdx + 1].values[sig.name] === rawVal) endIdx++;
-            const nextT = endIdx + 1 < timeline.length ? timeline[endIdx + 1].time : totalTime;
-            const x1 = xAt(timeline[i].time);
-            const x2 = xAt(nextT);
-            const w = Math.max(2, x2 - x1);
-            const isX = typeof rawVal === "string" && /x/i.test(rawVal);
-            const isZ = typeof rawVal === "string" && /z/i.test(rawVal);
-            const strokeCol = isX ? "#F5B942" : (isZ ? "#A855F7" : (isSel ? "#FACC15" : "#00FF66"));
-            const fillCol = isX ? "rgba(245,185,66,0.16)" : (isZ ? "rgba(168,85,247,0.16)" : "rgba(8,122,66,0.34)");
-            const labelTxt = typeof rawVal === "string" ? rawVal.toUpperCase() : "0x" + ((rawVal ?? 0) >>> 0).toString(16).toUpperCase();
-            rowsSvg += `<rect class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="${x1.toFixed(1)}" y="${yHigh}" width="${w.toFixed(1)}" height="${yLow - yHigh}" rx="2.5" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.25" style="cursor:pointer;"/>`;
-            if (w > 24) {
-              rowsSvg += `<text class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="${(x1 + w / 2).toFixed(1)}" y="${yMid + 3.5}" fill="#F1F5F9" font-size="9.5" text-anchor="middle" style="cursor:pointer;">${esc(labelTxt)}</text>`;
-            }
-            i = endIdx;
-          }
-        }
-      });
-
-      const curX = xAt(cursorTime).toFixed(1);
-      let curSnap = timeline[0];
-      for (const pt of timeline) {
-        if (pt.time <= cursorTime) curSnap = pt;
-        else break;
-      }
-      const selObj = signals.find((s) => s.name === selectedSig) || signals[0];
-      const selRaw = curSnap && selObj ? (curSnap.values[selObj.name] ?? 0) : 0;
-      const selValStr = typeof selRaw === "string" ? selRaw.toUpperCase() : (selObj && selObj.width > 1 ? `0x${(selRaw >>> 0).toString(16).toUpperCase()} (${selRaw})` : `${selRaw ? 1 : 0}`);
-
-      container.innerHTML = `
-        <div class="gtkw-panel">
-          <div class="gtkw-toolbar">
-            <span class="gtkw-badge ${isIllustrative ? "concept" : "live"}">
-              <span class="dot ${isIllustrative ? "amber" : "green"}" style="width:7px;height:7px;"></span>
-              ${isIllustrative ? "ILLUSTRATIVE WAVEFORM" : "LIVE SIMULATED OUTPUT"}
-            </span>
-            <div class="gtkw-controls">
-              <button type="button" class="gtkw-btn" data-wave-act="prev" title="Previous sample point">&larr; Edge</button>
-              <button type="button" class="gtkw-btn" data-wave-act="next" title="Next sample point">Edge &rarr;</button>
-              <button type="button" class="gtkw-btn" data-wave-act="zoom-out" title="Zoom out">-</button>
-              <button type="button" class="gtkw-btn" data-wave-act="zoom-fit" title="Reset zoom">${Math.round(zoom * 100)}%</button>
-              <button type="button" class="gtkw-btn" data-wave-act="zoom-in" title="Zoom in">+</button>
-            </div>
-          </div>
-          <div class="gtkw-scroll">
-            <svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="display:block;font-family:var(--mono);">
-              <rect x="0" y="0" width="${svgW}" height="${svgH}" fill="#080D14"/>
-              <line x1="${labelW}" y1="0" x2="${labelW}" y2="${svgH}" stroke="#28384C" stroke-width="1"/>
-              ${gridSvg}
-              ${rowsSvg}
-              <line id="gtkw-cursor-line" x1="${curX}" y1="${topPad - 4}" x2="${curX}" y2="${svgH - 6}" stroke="#FACC15" stroke-width="1.35" stroke-dasharray="3 2"/>
-            </svg>
-          </div>
-          <div class="gtkw-footer">
-            <span id="gtkw-readout" style="color:#FACC15;">Selected: ${esc(selObj ? selObj.name : "-")} = ${esc(selValStr)} @ ${Math.round(cursorTime)}ns</span>
-            <div class="gtkw-legend">
-              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#00FF66;"></span>1 HIGH</span>
-              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#087A42;"></span>0 LOW</span>
-              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#F5B942;"></span>X</span>
-              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#A855F7;"></span>Z</span>
-              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#FACC15;"></span>SEL</span>
-            </div>
-          </div>
-        </div>`;
-
-      container.querySelectorAll(".gtkw-row-hit").forEach((el) => {
-        el.addEventListener("click", (ev) => {
-          selectedSig = el.dataset.sig;
-          const svgEl = container.querySelector(".gtkw-scroll svg");
-          if (svgEl) {
-            const rect = svgEl.getBoundingClientRect();
-            const sx = (ev.clientX - rect.left) * (svgW / rect.width);
-            if (sx >= labelW && sx <= labelW + chartW) {
-              cursorTime = Math.max(0, Math.min(totalTime, ((sx - labelW) / chartW) * totalTime));
-            }
-          }
-          draw();
-        });
-      });
-
-      const svgEl = container.querySelector(".gtkw-scroll svg");
-      const cursorLine = container.querySelector("#gtkw-cursor-line");
-      const readoutEl = container.querySelector("#gtkw-readout");
-      if (svgEl && cursorLine) {
-        svgEl.addEventListener("mousemove", (ev) => {
-          const rect = svgEl.getBoundingClientRect();
-          const sx = (ev.clientX - rect.left) * (svgW / rect.width);
-          if (sx < labelW || sx > labelW + chartW) return;
-          const t = ((sx - labelW) / chartW) * totalTime;
-          cursorLine.setAttribute("x1", sx.toFixed(1));
-          cursorLine.setAttribute("x2", sx.toFixed(1));
-          let snap = timeline[0];
-          for (const pt of timeline) {
-            if (pt.time <= t) snap = pt;
-            else break;
-          }
-          if (snap) {
-            const sObj = signals.find((s) => s.name === selectedSig) || signals[0];
-            const sv = sObj ? (snap.values[sObj.name] ?? 0) : 0;
-            if (readoutEl) readoutEl.textContent = `Selected: ${sObj ? sObj.name : "-"} = ${sv} @ ${Math.round(t)}ns (snap ${snap.time}ns)`;
-            if (opts.onHoverText) {
-              opts.onHoverText(`t=${Math.round(t)}ns (@${snap.time}ns): ` + signals.slice(0, 5).map((s) => `${s.name}=${snap.values[s.name] ?? 0}`).join("  "));
-            }
-          }
-        });
-        svgEl.addEventListener("mouseleave", () => {
-          cursorLine.setAttribute("x1", xAt(cursorTime).toFixed(1));
-          cursorLine.setAttribute("x2", xAt(cursorTime).toFixed(1));
-          if (opts.onHoverText) opts.onHoverText("Hover or click signal row to inspect values");
-        });
-      }
-
-      container.querySelectorAll("[data-wave-act]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const act = btn.dataset.waveAct;
-          if (act === "zoom-in") zoom = Math.min(3, +(zoom * 1.4).toFixed(2));
-          else if (act === "zoom-out") zoom = Math.max(0.6, +(zoom / 1.4).toFixed(2));
-          else if (act === "zoom-fit") zoom = 1;
-          else if (act === "next") {
-            const nextPt = timeline.find((p) => p.time > cursorTime + 0.5);
-            cursorTime = nextPt ? nextPt.time : timeline[timeline.length - 1].time;
-          } else if (act === "prev") {
-            const prevPts = timeline.filter((p) => p.time < cursorTime - 0.5);
-            cursorTime = prevPts.length ? prevPts[prevPts.length - 1].time : timeline[0].time;
-          }
-          draw();
-        });
-      });
-    }
-
-    draw();
-  }
-
-  return { render };
-})();
-
-(function initCollapsibleWorkspaceSidebar() {
-  const ws = document.querySelector(".lp-workspace");
-  const labControls = document.querySelector(".lab-header .lab-controls");
-  if (!ws || !labControls) return;
-  const toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "ws-sidebar-toggle";
-  toggle.setAttribute("aria-expanded", "true");
-  toggle.textContent = "Hide Sidebar";
-  toggle.addEventListener("click", () => {
-    const collapsed = ws.classList.toggle("sidebar-collapsed");
-    toggle.setAttribute("aria-expanded", String(!collapsed));
-    toggle.textContent = collapsed ? "Show Sidebar" : "Hide Sidebar";
-  });
-  labControls.insertBefore(toggle, labControls.firstChild);
-})();
 
 // --- Global Persistent Search Bar & Ctrl+K Topic Finder (All Pages) ---
 (function initGlobalSearch() {

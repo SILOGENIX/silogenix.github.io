@@ -242,7 +242,7 @@
       <!-- MTCMOS Power Switch -->
       <rect x="244" y="46" width="184" height="32" rx="6" fill="#111b2e" stroke="${swStroke}" stroke-width="1.6"/>
       <text x="336" y="66" fill="${swStroke}" font-size="8.8" text-anchor="middle" font-weight="700">${useSw ? "MTCMOS POWER SWITCH (ON/OFF)" : "NO POWER SWITCH (ALWAYS ON)"}</text>
-      <line x1="148" y1="62" x2="244" y2="62" stroke="${swStroke}" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="148" y1="62" x2="244" y2="62" stroke="${swStroke}" stroke-width="1.6" class="${useSw ? "vx-flow-slow" : ""}"/>
 
       <!-- Retention FF -->
       <rect x="260" y="96" width="152" height="50" rx="7" fill="#111b2e" stroke="${retStroke}" stroke-width="1.7"/>
@@ -250,7 +250,7 @@
       <text x="336" y="134" fill="#94a3b8" font-size="7.6" text-anchor="middle">${useRet ? "Saves state when VDD=0" : "State lost on power-down"}</text>
 
       <!-- Boundary Cells: ISO + LS -->
-      <line x1="260" y1="166" x2="148" y2="166" stroke="${isoStroke}" stroke-width="1.8"/>
+      <line x1="260" y1="166" x2="148" y2="166" stroke="${isoStroke}" stroke-width="1.8" class="${useIso ? "vx-flow-wire" : "vx-warn-pulse"}"/>
       <rect x="206" y="148" width="56" height="36" rx="5" fill="#111b2e" stroke="${isoStroke}" stroke-width="1.7"/>
       <text x="234" y="169" fill="${isoStroke}" font-size="8.5" text-anchor="middle" font-weight="700">${useIso ? "ISO=0" : "NO ISO"}</text>
 

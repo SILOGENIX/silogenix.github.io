@@ -1,19 +1,56 @@
-/* Veltrix V2.1 — AMBA Protocol Studio: AXI4, AXI4-Lite, AXI-Stream, Full AHB vs AHB-Lite & APB Bridges */
+/* Veltrix V2.1 — AMBA Protocol Studio: Interactive AXI4, AHB, APB Models & Bridge Debugger */
 (function () {
-  // --- 1. Interactive AXI4 Visualizer ---
+  // --- 1. Interactive AMBA Protocol Models (AXI4 / AHB / APB) ---
+  const protoTabs = document.querySelectorAll("[data-proto-tab]");
+  const ctrlGroups = {
+    axi: document.getElementById("ctrl-group-axi"),
+    ahb: document.getElementById("ctrl-group-ahb"),
+    apb: document.getElementById("ctrl-group-apb")
+  };
+  const waveTitle = document.getElementById("proto-wave-title");
+  const auditTag = document.getElementById("proto-audit-tag");
+  const auditTitle = document.getElementById("proto-audit-title");
+  const rulesBox = document.getElementById("proto-rules-box");
+
   const axiDir = document.getElementById("axi-dir");
   const axiLen = document.getElementById("axi-len");
   const axiBurst = document.getElementById("axi-burst");
   const axiStall = document.getElementById("axi-stall");
   const axiAddr = document.getElementById("axi-addr");
   const axiOoo = document.getElementById("axi-ooo");
+
+  const ahbMode = document.getElementById("ahb-mode");
+  const ahbBurst = document.getElementById("ahb-burst");
+  const ahbWait = document.getElementById("ahb-wait");
+  const ahbResp = document.getElementById("ahb-resp");
+  const ahbAddr = document.getElementById("ahb-addr");
+
+  const apbDir = document.getElementById("apb-dir");
+  const apbTxns = document.getElementById("apb-txns");
+  const apbWait = document.getElementById("apb-wait");
+  const apbStrb = document.getElementById("apb-strb");
+  const apbSlverr = document.getElementById("apb-slverr");
+
   const axiStatus = document.getElementById("axi-status");
   const axiWave = document.getElementById("axi-wave");
   const axiAudit = document.getElementById("axi-audit");
   const axiLatChip = document.getElementById("axi-latency-chip");
 
+  let activeProto = "axi";
+
   function renderAxi() {
     if (!axiWave) return;
+    if (waveTitle) waveTitle.textContent = "AXI4 5-Channel Timing Diagram";
+    if (auditTag) auditTag.textContent = "AXI4 Verification & Throughput";
+    if (auditTitle) auditTitle.textContent = "Channel Audit, Burst Math & Protocol Rules";
+    if (rulesBox) {
+      rulesBox.textContent =
+`VALID/READY Handshake Rule:
+1) Source asserts VALID independently (NEVER wait for READY before asserting VALID -> avoids deadlock).
+2) Once VALID=1, payload MUST remain stable until READY=1 on posedge ACLK.
+3) Crossing a 4KB (0x1000) page boundary in a single burst violates AXI4 spec!`;
+    }
+
     const mode = axiDir.value;
     const isLite = mode === "LITE";
     const isAxis = mode === "AXIS";
@@ -106,9 +143,233 @@
       </ul>`;
   }
 
-  [axiDir, axiLen, axiBurst, axiStall, axiOoo].forEach((el) => el && el.addEventListener("change", renderAxi));
-  if (axiAddr) axiAddr.addEventListener("input", renderAxi);
-  renderAxi();
+  function renderAhb() {
+    if (!axiWave || !ahbMode) return;
+    const mode = ahbMode.value;
+    const burst = ahbBurst.value;
+    const waits = parseInt(ahbWait.value, 10) || 0;
+    const resp = ahbResp.value;
+    const isFull = mode === "AHB_FULL";
+    const isWr = mode !== "AHB_LITE_RD";
+    const beats = burst === "SINGLE" ? 1 : 4;
+
+    const cleanHex = (ahbAddr.value || "200003FC").replace(/[^0-9a-fA-F]/g, "") || "200003FC";
+    const baseAddr = parseInt(cleanHex, 16) >>> 0;
+    const offset1K = baseAddr & 0x3FF;
+    const span = beats * 4;
+    const crosses1K = burst === "INCR4" && (offset1K + span > 0x400);
+    const illegalSplitOnLite = !isFull && (resp === "RETRY" || resp === "SPLIT");
+
+    if (waveTitle) waveTitle.textContent = "AHB Pipelined Address / Data GTKWave Model";
+    if (auditTag) auditTag.textContent = isFull ? "Full AHB Multi-Master Arbitration" : "AHB-Lite Pipelined Slave";
+    if (auditTitle) auditTitle.textContent = "Address/Data Overlapping, HREADY Stalls & 1KB Check";
+    if (rulesBox) {
+      rulesBox.textContent =
+`AHB Pipelining & Boundary Rules:
+1) Address Phase N overlaps Data Phase N-1 on every HCLK posedge.
+2) While HREADY=0 (slave wait), Master MUST hold HADDR, HTRANS & HWRITE steady.
+3) AHB bursts MUST NOT cross 1KB (0x400) address boundaries!
+4) ERROR / SPLIT / RETRY HRESP always takes 2 cycles (HREADY=0 cyc1 -> HREADY=1 cyc2).`;
+    }
+
+    const timeline = [];
+    let t = 0;
+    const pushCycle = (vals) => {
+      timeline.push({ time: t, values: { ...vals, hclk: 1 } });
+      timeline.push({ time: t + 5, values: { ...vals, hclk: 0 } });
+      t += 10;
+    };
+
+    pushCycle({ hsel: 1, hready: 1, htrans: "NSEQ", haddr: `0x${(baseAddr & 0xFF).toString(16).toUpperCase().padStart(2, "0")}`, data_phase: "IDLE", hresp: "OKAY", hgrant: isFull ? 1 : 1 });
+
+    for (let b = 0; b < beats; b++) {
+      const aNext = b + 1 < beats ? `0x${((baseAddr + (b + 1) * 4) & 0xFF).toString(16).toUpperCase().padStart(2, "0")}` : "IDLE";
+      const tNext = b + 1 < beats ? (burst === "WRAP4" ? "WRAP" : "SEQ") : "IDLE";
+      const dLabel = isWr ? `W${b}` : `R${b}`;
+
+      for (let w = 0; w < waits; w++) {
+        pushCycle({ hsel: 1, hready: 0, htrans: tNext, haddr: aNext, data_phase: `${dLabel}(WAIT)`, hresp: "OKAY", hgrant: isFull ? 1 : 1 });
+      }
+      if (resp !== "OKAY" && b === 0) {
+        pushCycle({ hsel: 1, hready: 0, htrans: tNext, haddr: aNext, data_phase: "FAULT_C1", hresp: resp, hgrant: isFull ? 1 : 1 });
+        pushCycle({ hsel: isFull && resp === "SPLIT" ? 0 : 1, hready: 1, htrans: "IDLE", haddr: "CANCEL", data_phase: `${resp}_C2`, hresp: resp, hgrant: resp === "SPLIT" ? 0 : 1 });
+        break;
+      } else {
+        pushCycle({ hsel: b + 1 < beats ? 1 : 0, hready: 1, htrans: tNext, haddr: aNext, data_phase: dLabel, hresp: "OKAY", hgrant: 1 });
+      }
+    }
+
+    const totalCycles = Math.round(t / 10);
+    axiLatChip.textContent = `Cycles: ${totalCycles} • ${isFull ? "Full AHB" : "AHB-Lite"} ${burst}`;
+
+    if (illegalSplitOnLite) {
+      axiStatus.className = "sim-status err";
+      axiStatus.textContent = `AHB-LITE SPEC VIOLATION: ${resp} HRESP is forbidden on AHB-Lite (only OKAY/ERROR exist). Switch mode to "Full AHB" to support SPLIT/RETRY!`;
+    } else if (crosses1K) {
+      axiStatus.className = "sim-status err";
+      axiStatus.textContent = `PROTOCOL VIOLATION (1KB BOUNDARY): 0x${baseAddr.toString(16).toUpperCase()} + ${span}B crosses 0x400 boundary! Restart with HTRANS=NONSEQ.`;
+    } else if (resp !== "OKAY") {
+      axiStatus.className = "sim-status warn";
+      axiStatus.textContent = `2-CYCLE ${resp} ENVELOPE: Cycle 1 drives HREADY=0 + ${resp}; Master drives HTRANS=IDLE while Cycle 2 completes with HREADY=1.`;
+    } else {
+      axiStatus.className = "sim-status ok";
+      axiStatus.textContent = `PASS (${isFull ? "Full AHB" : "AHB-Lite"}): ${beats}-beat ${burst} pipelined across ${totalCycles} HCLK cycles with ${waits} wait state(s)/beat.`;
+    }
+
+    if (window.VeltrixWave) {
+      window.VeltrixWave.render(axiWave, {
+        endTime: t,
+        signals: [
+          { name: "hclk", width: 1 },
+          { name: "hsel", width: 1 },
+          ...(isFull ? [{ name: "hgrant", width: 1 }] : []),
+          { name: "hready", width: 1 },
+          { name: "htrans", width: 2 },
+          { name: "haddr", width: 8 },
+          { name: isWr ? "hwdata" : "hrdata", width: 8 },
+          { name: "hresp", width: 2 }
+        ].map((s) => s),
+        timeline: timeline.map((pt) => ({
+          time: pt.time,
+          values: {
+            hclk: pt.values.hclk,
+            hsel: pt.values.hsel,
+            hgrant: pt.values.hgrant,
+            hready: pt.values.hready,
+            htrans: pt.values.htrans,
+            haddr: pt.values.haddr,
+            [isWr ? "hwdata" : "hrdata"]: pt.values.data_phase,
+            hresp: pt.values.hresp
+          }
+        }))
+      }, { illustrative: true, zoom: 1 });
+    }
+
+    axiAudit.innerHTML = `
+      <ul style="margin:0 0 0 1.1rem;color:var(--muted);">
+        <li><strong>Pipeline Span:</strong> 1 Address cycle + ${beats} Data cycle(s) (${totalCycles} total HCLK edges).</li>
+        <li><strong>Address vs Data Alignment:</strong> Address Phase N+1 overlaps cleanly with Data Phase N; stalling <code>HREADY=0</code> stretches both simultaneously.</li>
+        <li><strong>1KB Boundary Check:</strong> Offset <code>0x${offset1K.toString(16).toUpperCase()}</code> + <code>${span}B</code> &rarr; ${crosses1K ? "<span style='color:#fca5a5'>CROSSES 1KB (VIOLATION)!</span>" : "<span style='color:#86efac'>WITHIN 1KB BANK (CLEAN)</span>"}</li>
+        <li><strong>Full AHB vs Lite:</strong> ${illegalSplitOnLite ? "<span style='color:#fca5a5'>Invalid SPLIT/RETRY selected for AHB-Lite!</span>" : (isFull ? "Central Arbiter grants <code>HGRANT</code> &amp; masks splits via <code>HSPLITx</code>." : "Single-master AHB-Lite removes arbiter and SPLIT/RETRY logic.")}</li>
+      </ul>`;
+  }
+
+  function renderApb() {
+    if (!axiWave || !apbDir) return;
+    const isWr = apbDir.value === "WRITE";
+    const txns = parseInt(apbTxns.value, 10) || 1;
+    const waits = parseInt(apbWait.value, 10) || 0;
+    const strb = apbStrb.value;
+    const injectErr = apbSlverr && apbSlverr.checked;
+
+    if (waveTitle) waveTitle.textContent = "APB3 / APB4 Phase FSM GTKWave Model";
+    if (auditTag) auditTag.textContent = "APB3 / APB4 Low-Power Peripheral Bus";
+    if (auditTitle) auditTitle.textContent = "IDLE -> SETUP -> ACCESS State Timing & PREADY Stalls";
+    if (rulesBox) {
+      rulesBox.textContent =
+`APB Protocol State Rules:
+1) IDLE:   PSEL=0, PENABLE=0 (bus parked cleanly with zero toggling).
+2) SETUP:  PSEL=1, PENABLE=0 for strictly 1 PCLK cycle (slave decodes PADDR & PWRITE).
+3) ACCESS: PSEL=1, PENABLE=1; PADDR/PWRITE/PWDATA remain stable until PREADY=1!
+4) APB4 adds PSTRB[3:0] (must be 4'b0000 on Read transfers!) & PPROT[2:0].`;
+    }
+
+    const timeline = [];
+    let t = 0;
+    const pushCycle = (vals) => {
+      timeline.push({ time: t, values: { ...vals, pclk: 1 } });
+      timeline.push({ time: t + 5, values: { ...vals, pclk: 0 } });
+      t += 10;
+    };
+
+    pushCycle({ psel: 0, penable: 0, pwrite: 0, pready: 1, pslverr: 0, paddr: "IDLE", data: "IDLE" });
+    for (let k = 0; k < txns; k++) {
+      const addrHex = k === 0 ? "0x10" : "0x14";
+      const dLabel = isWr ? (k === 0 ? "W_A5" : "W_3C") : (k === 0 ? "R_D0" : "R_D1");
+      pushCycle({ psel: 1, penable: 0, pwrite: isWr ? 1 : 0, pready: 0, pslverr: 0, paddr: addrHex, data: isWr ? dLabel : "SETUP" });
+      for (let w = 0; w < waits; w++) {
+        pushCycle({ psel: 1, penable: 1, pwrite: isWr ? 1 : 0, pready: 0, pslverr: 0, paddr: addrHex, data: "WAIT" });
+      }
+      pushCycle({ psel: 1, penable: 1, pwrite: isWr ? 1 : 0, pready: 1, pslverr: injectErr ? 1 : 0, paddr: addrHex, data: injectErr ? "SLVERR" : dLabel });
+    }
+    pushCycle({ psel: 0, penable: 0, pwrite: 0, pready: 1, pslverr: 0, paddr: "IDLE", data: "DONE" });
+
+    const cyclesPerTxn = 2 + waits;
+    const totalCycles = Math.round(t / 10);
+    axiLatChip.textContent = `${cyclesPerTxn} cyc/txn (${totalCycles} total PCLK)`;
+
+    if (injectErr) {
+      axiStatus.className = "sim-status warn";
+      axiStatus.textContent = `PSLVERR=1 ASSERTED ON FINAL ACCESS CYCLE: Slave rejected ${isWr ? "write" : "read"} at PADDR=0x10 when PENABLE=1 & PREADY=1!`;
+    } else {
+      axiStatus.className = "sim-status ok";
+      axiStatus.textContent = `PASS (APB4 Clean): ${txns} ${isWr ? `Write (PSTRB=${strb})` : "Read"} transfer(s) executed cleanly via SETUP (1 clk) -> ACCESS (${1 + waits} clk).`;
+    }
+
+    if (window.VeltrixWave) {
+      window.VeltrixWave.render(axiWave, {
+        endTime: t,
+        signals: [
+          { name: "pclk", width: 1 },
+          { name: "psel", width: 1 },
+          { name: "penable", width: 1 },
+          { name: "pwrite", width: 1 },
+          { name: "pready", width: 1 },
+          { name: "pslverr", width: 1 },
+          { name: "paddr", width: 8 },
+          { name: isWr ? "pwdata" : "prdata", width: 8 }
+        ],
+        timeline: timeline.map((pt) => ({
+          time: pt.time,
+          values: {
+            pclk: pt.values.pclk,
+            psel: pt.values.psel,
+            penable: pt.values.penable,
+            pwrite: pt.values.pwrite,
+            pready: pt.values.pready,
+            pslverr: pt.values.pslverr,
+            paddr: pt.values.paddr,
+            [isWr ? "pwdata" : "prdata"]: pt.values.data
+          }
+        }))
+      }, { illustrative: true, zoom: 1 });
+    }
+
+    axiAudit.innerHTML = `
+      <ul style="margin:0 0 0 1.1rem;color:var(--muted);">
+        <li><strong>Non-Pipelined Timing:</strong> Minimum <code>2 PCLK</code> cycles per transfer (1 SETUP + 1 ACCESS). Adding ${waits} wait cycle(s) extends ACCESS to ${1 + waits} cycle(s).</li>
+        <li><strong>Bridge Handshake:</strong> During APB execution, an AHB2APB bridge pulls <code>HREADY=0</code> while AXI2APB holds <code>BVALID/RVALID</code> low.</li>
+        <li><strong>APB4 Byte Strobe:</strong> ${isWr ? `<code>PSTRB = ${strb}</code> writes selected byte lanes cleanly.` : "<code>PSTRB</code> MUST remain <code>4'b0000</code> during APB Read transfers!"}</li>
+        <li><strong>Live Testbench Link:</strong> Modify &amp; run a real Verilog APB4 Slave testbench in <a href="basic-ips.html" style="color:var(--accent);">Basic IPs &rarr; AMBA APB Slave</a>.</li>
+      </ul>`;
+  }
+
+  function renderActiveProto() {
+    if (activeProto === "ahb") renderAhb();
+    else if (activeProto === "apb") renderApb();
+    else renderAxi();
+  }
+
+  protoTabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeProto = btn.dataset.protoTab || "axi";
+      protoTabs.forEach((b) => b.classList.toggle("active", b === btn));
+      Object.keys(ctrlGroups).forEach((k) => {
+        if (ctrlGroups[k]) ctrlGroups[k].classList.toggle("hidden", k !== activeProto);
+      });
+      renderActiveProto();
+    });
+  });
+
+  [axiDir, axiLen, axiBurst, axiStall, axiOoo].forEach((el) => el && el.addEventListener("change", renderActiveProto));
+  if (axiAddr) axiAddr.addEventListener("input", renderActiveProto);
+
+  [ahbMode, ahbBurst, ahbWait, ahbResp].forEach((el) => el && el.addEventListener("change", renderActiveProto));
+  if (ahbAddr) ahbAddr.addEventListener("input", renderActiveProto);
+
+  [apbDir, apbTxns, apbWait, apbStrb, apbSlverr].forEach((el) => el && el.addEventListener("change", renderActiveProto));
+
+  renderActiveProto();
 
   // --- 2. Full AHB vs AHB-Lite, AXI4-Lite/Stream & Bridge Protocol Debugger ---
   const ambaMode = document.getElementById("amba-mode");
@@ -181,7 +442,7 @@
     const w = 102;
     const nodes = boxes.map((txt, idx) => {
       const x = 6 + idx * (w + 10);
-      const arrow = idx < boxes.length - 1 ? `<path d="M ${x + w + 2} 36 H ${x + w + 9}" stroke="${stroke}" stroke-width="1.6"/>` : "";
+      const arrow = idx < boxes.length - 1 ? `<path d="M ${x + w + 2} 36 H ${x + w + 9}" stroke="${stroke}" stroke-width="1.8" class="${ambaFaultActive ? "vx-flow-wire vx-warn-pulse" : "vx-flow-wire"}"/>` : "";
       return `
         <rect x="${x}" y="14" width="${w}" height="44" rx="5" fill="${fill}" stroke="${stroke}"/>
         <text x="${x + w / 2}" y="39" fill="${textCol}" font-size="7.3" text-anchor="middle" font-weight="600">${txt}</text>

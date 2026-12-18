@@ -40,55 +40,111 @@
       <div class="container">
         <div class="lab-header">
           <div>
-            <h2>1. Interactive AXI4 Transaction &amp; Backpressure Visualizer</h2>
-            <p>Configure burst parameters, inject slave <code>WREADY</code> stalls, and watch how the 5 independent AXI channels calculate latency &amp; detect 4KB violations.</p>
+            <h2>1. Interactive AMBA Protocol Models (AXI4, AHB &amp; APB)</h2>
+            <p>Switch between <strong>AXI4</strong>, <strong>AHB / AHB-Lite</strong>, and <strong>APB3 / APB4</strong> interactive models to configure bursts, inject <code>READY</code>/<code>HREADY</code>/<code>PREADY</code> wait states &amp; errors, and inspect live signal waveforms.</p>
           </div>
           <div class="lab-controls">
-            <select id="axi-dir" class="select-input" aria-label="AXI transfer direction">
-              <option value="WRITE">AXI4 Write Burst (AW + W + B)</option>
-              <option value="READ">AXI4 Read Burst (AR + R)</option>
-              <option value="LITE">AXI4-Lite (Single 32b Control Reg)</option>
-              <option value="AXIS">AXI-Stream (TVALID/TREADY/TLAST)</option>
-            </select>
-            <select id="axi-len" class="select-input" aria-label="Burst length">
-              <option value="1">Beats: 1 (AWLEN=0)</option>
-              <option value="4" selected>Beats: 4 (AWLEN=3)</option>
-              <option value="8">Beats: 8 (AWLEN=7)</option>
-            </select>
-            <select id="axi-burst" class="select-input" aria-label="Burst mode">
-              <option value="INCR">INCR Burst</option>
-              <option value="WRAP">WRAP Burst</option>
-              <option value="FIXED">FIXED Burst</option>
-            </select>
-            <select id="axi-stall" class="select-input" aria-label="Slave backpressure stalls">
-              <option value="0">Backpressure: 0 Wait Cycles</option>
-              <option value="1" selected>Backpressure: 1 Wait Cycle</option>
-              <option value="2">Backpressure: 2 Wait Cycles</option>
-            </select>
-            <input type="text" id="axi-addr" class="text-input" value="0x1000_0FFC" style="width:130px;" aria-label="Start address hex" />
-            <label class="tt-switch-pill"><input type="checkbox" id="axi-ooo" checked /><span>Unique IDs (OOO)</span></label>
+            <div class="tier-filters" id="amba-proto-tabs" role="tablist" aria-label="Choose AMBA protocol model">
+              <button type="button" class="filter-btn active" data-proto-tab="axi">AXI4 / Lite / Stream</button>
+              <button type="button" class="filter-btn" data-proto-tab="ahb">AHB / AHB-Lite</button>
+              <button type="button" class="filter-btn" data-proto-tab="apb">APB3 / APB4</button>
+            </div>
           </div>
         </div>
 
-        <div id="axi-status" class="sim-status ok">Evaluating AXI4 transaction timeline...</div>
+        <div id="ctrl-group-axi" class="lab-controls" style="margin-bottom:0.85rem;">
+          <select id="axi-dir" class="select-input" aria-label="AXI transfer direction">
+            <option value="WRITE">AXI4 Write Burst (AW + W + B)</option>
+            <option value="READ">AXI4 Read Burst (AR + R)</option>
+            <option value="LITE">AXI4-Lite (Single 32b Control Reg)</option>
+            <option value="AXIS">AXI-Stream (TVALID/TREADY/TLAST)</option>
+          </select>
+          <select id="axi-len" class="select-input" aria-label="Burst length">
+            <option value="1">Beats: 1 (AWLEN=0)</option>
+            <option value="4" selected>Beats: 4 (AWLEN=3)</option>
+            <option value="8">Beats: 8 (AWLEN=7)</option>
+          </select>
+          <select id="axi-burst" class="select-input" aria-label="Burst mode">
+            <option value="INCR">INCR Burst</option>
+            <option value="WRAP">WRAP Burst</option>
+            <option value="FIXED">FIXED Burst</option>
+          </select>
+          <select id="axi-stall" class="select-input" aria-label="Slave backpressure stalls">
+            <option value="0">Backpressure: 0 Wait Cycles</option>
+            <option value="1" selected>Backpressure: 1 Wait Cycle</option>
+            <option value="2">Backpressure: 2 Wait Cycles</option>
+          </select>
+          <input type="text" id="axi-addr" class="text-input" value="0x1000_0FFC" style="width:130px;" aria-label="Start address hex" />
+          <label class="tt-switch-pill"><input type="checkbox" id="axi-ooo" checked /><span>Unique IDs (OOO)</span></label>
+        </div>
+
+        <div id="ctrl-group-ahb" class="lab-controls hidden" style="margin-bottom:0.85rem;">
+          <select id="ahb-mode" class="select-input" aria-label="AHB bus mode">
+            <option value="AHB_LITE_WR">AHB-Lite Write (HWRITE=1)</option>
+            <option value="AHB_LITE_RD">AHB-Lite Read (HWRITE=0)</option>
+            <option value="AHB_FULL">Full AHB (Multi-Master SPLIT/RETRY)</option>
+          </select>
+          <select id="ahb-burst" class="select-input" aria-label="AHB burst type">
+            <option value="SINGLE">SINGLE (1 Beat)</option>
+            <option value="INCR4" selected>INCR4 (4 Beats)</option>
+            <option value="WRAP4">WRAP4 (4-Beat Wrap)</option>
+            <option value="INCR">INCR (Unspecified Len)</option>
+          </select>
+          <select id="ahb-wait" class="select-input" aria-label="AHB HREADY wait states">
+            <option value="0">HREADY Wait States: 0</option>
+            <option value="1" selected>HREADY=0 Wait States: 1</option>
+            <option value="2">HREADY=0 Wait States: 2</option>
+          </select>
+          <select id="ahb-resp" class="select-input" aria-label="AHB HRESP response">
+            <option value="OKAY" selected>HRESP: OKAY (Normal)</option>
+            <option value="ERROR">HRESP: ERROR (2-Cycle Cancel)</option>
+            <option value="RETRY">HRESP: RETRY (Full AHB Only)</option>
+            <option value="SPLIT">HRESP: SPLIT + HSPLIT (Full AHB)</option>
+          </select>
+          <input type="text" id="ahb-addr" class="text-input" value="0x2000_03FC" style="width:130px;" aria-label="AHB start address hex" />
+        </div>
+
+        <div id="ctrl-group-apb" class="lab-controls hidden" style="margin-bottom:0.85rem;">
+          <select id="apb-dir" class="select-input" aria-label="APB operation">
+            <option value="WRITE" selected>APB Write (PWRITE=1, PSTRB)</option>
+            <option value="READ">APB Read (PWRITE=0, PRDATA)</option>
+          </select>
+          <select id="apb-txns" class="select-input" aria-label="Number of APB transfers">
+            <option value="1" selected>1 Transfer (IDLE &rarr; SETUP &rarr; ACCESS)</option>
+            <option value="2">2 Back-to-Back Transfers</option>
+          </select>
+          <select id="apb-wait" class="select-input" aria-label="APB PREADY wait cycles">
+            <option value="0">PREADY=0 Wait Cycles: 0 (2-clk)</option>
+            <option value="1" selected>PREADY=0 Wait Cycles: 1 (3-clk)</option>
+            <option value="2">PREADY=0 Wait Cycles: 2 (4-clk)</option>
+          </select>
+          <select id="apb-strb" class="select-input" aria-label="APB4 PSTRB byte lanes">
+            <option value="0xF" selected>PSTRB=4'b1111 (32b Word)</option>
+            <option value="0x3">PSTRB=4'b0011 (Lower Halfword)</option>
+            <option value="0x1">PSTRB=4'b0001 (Byte Lane 0)</option>
+          </select>
+          <label class="tt-switch-pill"><input type="checkbox" id="apb-slverr" /><span>Inject PSLVERR=1</span></label>
+        </div>
+
+        <div id="axi-status" class="sim-status ok">Evaluating AMBA transaction timeline...</div>
 
         <div class="grid-2">
           <div class="result-pane">
             <div class="pane-bar">
-              <div class="pane-title"><span class="dot green"></span><strong>AXI4 5-Channel Timing Diagram</strong></div>
+              <div class="pane-title"><span class="dot green"></span><strong id="proto-wave-title">AXI4 5-Channel Timing Diagram</strong></div>
               <span id="axi-latency-chip" class="file-chip">Latency: 0 cycles</span>
             </div>
             <div id="axi-wave" class="waveform-container"></div>
           </div>
 
           <div class="card">
-            <span class="tag">AXI4 Verification &amp; Throughput</span>
-            <h3>Channel Audit, Burst Math &amp; Protocol Rules</h3>
+            <span class="tag" id="proto-audit-tag">AXI4 Verification &amp; Throughput</span>
+            <h3 id="proto-audit-title">Channel Audit, Burst Math &amp; Protocol Rules</h3>
             <div id="axi-audit" style="font-size:0.86rem;line-height:1.58;"></div>
-            <div class="formula-box" style="margin-top:0.75rem;">VALID/READY Handshake Rule:
+            <pre id="proto-rules-box" class="formula-box" style="margin-top:0.75rem;">VALID/READY Handshake Rule:
 1) Source asserts VALID independently (NEVER wait for READY before asserting VALID -> avoids deadlock).
 2) Once VALID=1, payload MUST remain stable until READY=1 on posedge ACLK.
-3) Crossing a 4KB (0x1000) page boundary in a single burst violates AXI4 spec!</div>
+3) Crossing a 4KB (0x1000) page boundary in a single burst violates AXI4 spec!</pre>
           </div>
         </div>
       </div>

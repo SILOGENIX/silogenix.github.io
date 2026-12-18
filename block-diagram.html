@@ -80,10 +80,10 @@
           </div>
         </div>
 
-        <div class="lp-layout">
+        <div class="lp-workspace">
           <aside class="lp-palette" aria-label="Hardware IP block palette">
             <h3>IP Block Library</h3>
-            <p class="lp-pal-hint">Click to drop a subsystem block onto the canvas.</p>
+            <p class="lp-pal-hint">Click to drop a subsystem block onto the canvas. Drag right edge to resize panel.</p>
 
             <div class="lp-pal-group">Core &amp; Fabric</div>
             <div class="lp-pal-grid">
@@ -109,7 +109,26 @@
               <button type="button" class="lp-add-btn" data-bd-add="custom"><span class="lp-ico">IP</span>Custom RTL</button>
             </div>
 
-            <div class="lp-pal-group" style="margin-top:0.85rem;">Selected Block Inspector</div>
+            <div class="lp-pal-group" style="margin-top:0.55rem;">Create Custom IP</div>
+            <div class="bd-inspector" style="margin-bottom:0.45rem;">
+              <label>IP Name
+                <input type="text" id="bd-cust-name" class="text-input" placeholder="e.g. fft_accel" />
+              </label>
+              <div style="display:grid;grid-template-columns:1fr 64px;gap:0.35rem;">
+                <label>Clock
+                  <input type="text" id="bd-cust-clk" class="text-input" value="clk_100m" />
+                </label>
+                <label>Bits
+                  <input type="number" id="bd-cust-width" class="text-input" value="32" min="1" max="512" />
+                </label>
+              </div>
+              <label>Description
+                <textarea id="bd-cust-desc" class="text-input" rows="2" placeholder="Describe IP function, latency &amp; ports..." style="resize:vertical;min-height:48px;font-size:0.78rem;"></textarea>
+              </label>
+              <button type="button" id="bd-cust-add" class="btn btn-sm btn-primary">+ Add Custom IP to Canvas</button>
+            </div>
+
+            <div class="lp-pal-group" style="margin-top:0.55rem;">Selected Block Inspector</div>
             <div id="bd-inspector" class="bd-inspector">
               <label>Block Name
                 <input type="text" id="bd-prop-name" class="text-input" placeholder="Select a block..." disabled />
@@ -120,6 +139,9 @@
               <label>Data Width (bits)
                 <input type="number" id="bd-prop-width" class="text-input" value="32" min="1" max="512" disabled />
               </label>
+              <label>Description
+                <textarea id="bd-prop-desc" class="text-input" rows="2" placeholder="IP functional description..." style="resize:vertical;min-height:48px;font-size:0.78rem;" disabled></textarea>
+              </label>
               <div style="display:flex;gap:0.45rem;margin-top:0.45rem;">
                 <button type="button" id="bd-prop-apply" class="btn btn-sm btn-primary" disabled>Apply</button>
                 <button type="button" id="bd-prop-del" class="btn btn-sm btn-ghost" disabled>Delete Block</button>
@@ -127,10 +149,10 @@
             </div>
           </aside>
 
-          <div class="lp-workspace">
-            <div id="bd-status" class="sim-status ok">Loaded preset architecture. Click blocks to inspect or toggle Connect Mode to wire interfaces.</div>
-            <div class="lp-canvas-wrap" style="min-height:460px;">
-              <svg id="bd-svg" viewBox="0 0 860 460" width="100%" height="460" style="display:block;cursor:default;" aria-label="Interactive SoC Block Diagram Canvas"></svg>
+          <div class="vp-main-col">
+            <div id="bd-status" class="sim-status ok" style="margin-bottom:0.75rem;">Loaded preset architecture. Click blocks to inspect or toggle Connect Mode to wire interfaces.</div>
+            <div class="lp-canvas-wrap" style="min-height:480px;">
+              <svg id="bd-svg" viewBox="0 0 860 460" width="100%" height="460" style="display:block;cursor:default;touch-action:none;" aria-label="Interactive SoC Block Diagram Canvas"></svg>
             </div>
           </div>
         </div>
