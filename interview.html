@@ -141,7 +141,7 @@
               <span class="tier-badge tier-1">Fundamentals &bull; Universal Gates</span>
               <h3>Q5. What are universal gates and why are they used?</h3>
               <p>
-                <strong>NAND</strong> and <strong>NOR</strong> are universal because any Boolean logic or memory element can be built solely from NANDs or solely from NORs. In CMOS, both are single-stage 4-transistor inverting gates (vs. 6T for non-inverting AND/OR), and <strong>NAND is faster than NOR</strong> for equal transistor area because series NMOS pull-downs have ~2&ndash;3&times; higher carrier mobility than series PMOS pull-ups.
+                <strong>NAND</strong> and <strong>NOR</strong> are universal because any Boolean logic or memory element can be built solely from NANDs or solely from NORs. In CMOS, both are single-stage 4-transistor inverting gates (vs. 6T for non-inverting AND/OR). <strong>NAND2 has lower logical effort (<code>g = 4/3</code>) than NOR2 (<code>g = 5/3</code>)</strong>: at equal transistor area, series NMOS pull-downs conduct with ~2&ndash;3&times; higher carrier mobility than series PMOS pull-ups; NOR2 can match rise/fall speed only by widening its PMOS stack ~2&ndash;3&times;, which increases input capacitance and silicon area.
               </p>
             </article>
 
@@ -1706,6 +1706,24 @@ grep -E '^([^,]*,){5}[^,]*$' input.csv</div>
               <p>
                 <strong>2:1 MUX LUT Count:</strong> Requires just <strong>1 single <code>LUT3</code></strong> (3 inputs: <code>sel, in0, in1</code>; modern 6-input <code>LUT6</code> fits two 2:1 MUXes sharing 2 inputs).<br/>
                 <strong>BRAM vs Distributed RAM vs FIFO:</strong> <em>Distributed RAM</em> uses CLB SLICEM LUTs (async read, tiny capacity &le;1 Kb, consumes logic area); <em>Block RAM (BRAM)</em> gives dedicated <code>18 Kb / 36 Kb</code> dual-port synchronous SRAM blocks without burning LUTs; <em>Hard/Soft FIFO</em> wraps BRAM/Dist-RAM with built-in empty/full flags and optional async CDC Gray counters.
+              </p>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-formal-dft-v3">
+              <span class="tier-badge tier-2">Formal &amp; DFT &bull; Proofs &amp; Scan</span>
+              <h3>Formal Verification Proofs vs Simulation &amp; DFT Stuck-At / At-Speed Coverage</h3>
+              <p>
+                <strong>Formal Property Verification (FPV):</strong> Uses SAT/SMT/PDR solvers under <code>assume</code> constraints to mathematically prove <code>assert</code> properties across ALL reachable states (vs simulation sampling subsets). <em>Caveat:</em> Pair every proof with a <code>cover</code> witness to ensure assumptions didn't over-constrain logic into vacuous passes!<br/>
+                <strong>DFT Faults:</strong> Stuck-At (<code>SA0/SA1</code>) tests steady logic defects during shift-capture cycles; Transition Delay Faults test slow-to-rise/fall paths at full rated functional speed via Launch-on-Capture (<code>LOC</code>) OCC clocks, while <strong>MBIST March-C</strong> algorithms exhaustively verify SRAM bitcells.
+              </p>
+            </article>
+
+            <article class="card" data-tier="signoff" id="iq-uarch-tradeoff-v3">
+              <span class="tier-badge tier-2">Microarchitecture &amp; Trade-Offs</span>
+              <h3>Skid Buffer vs Sync FIFO &amp; UPF Power Sequencing Order</h3>
+              <p>
+                <strong>Skid Buffer vs Sync FIFO:</strong> A 2-entry Skid Buffer breaks combinational <code>out_ready &rarr; in_ready</code> paths at minimum area while sustaining 1-beat/cycle bandwidth; choose a deeper Sync FIFO when absorbing multi-cycle burst rate mismatches.<br/>
+                <strong>UPF Power-Down / Power-Up Sequence:</strong> Before cutting domain VDD: (1) Assert <code>ISO</code> clamps on domain outputs, (2) Save state via <code>RET</code> flops, (3) Disable power switches. Reverse in exact opposite order on wake-up so floating gates never crowbar or corrupt Always-On domains.
               </p>
             </article>
           </div>

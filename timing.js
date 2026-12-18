@@ -191,6 +191,130 @@
   if (presetEl) presetEl.addEventListener("change", () => loadPreset(presetEl.value));
   if (resetBtn) resetBtn.addEventListener("click", () => loadPreset(presetEl ? presetEl.value : "nominal"));
 
+  const staSpecMount = document.getElementById("sta-spec-doc");
+  if (staSpecMount && window.VeltrixRenderSpecDoc) {
+    window.VeltrixRenderSpecDoc(staSpecMount, {
+      searchPlaceholder: "Search Setup, Hold, LVT, PVT...",
+      onRenderItem: (_it, contentEl) => {
+        contentEl.querySelectorAll("[data-sta-load]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            loadPreset(btn.dataset.staLoad);
+            const h = document.getElementById("sta-lab");
+            if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+      },
+      categories: [
+        {
+          title: "Core Setup & Hold Equations",
+          open: true,
+          items: [
+            {
+              id: "sta_setup_eq",
+              badge: "Max Delay Check",
+              title: "Setup Time (T_setup) & F_max Equations",
+              summary: "Checked on late/worst-case (SS) paths across one clock period T_clk between Launch FF1 and Capture FF2.",
+              sections: [
+                {
+                  heading: "1. Timing Budget Equations & F_max",
+                  open: true,
+                  html: `<p><strong>Definition:</strong> Minimum time data must remain stable <em>before</em> the capture clock rising edge so FF2 samples cleanly.</p><div class="formula-box">Clock Skew:  T_skew = T_clk2 - T_clk1\nArrival (Max): T_arr_max = T_clk1 + T_c2q(max) + T_comb(max)\nRequired (Setup): T_req_setup = T_clk + T_clk2 - T_setup - T_uncert\nSetup Slack = T_req_setup - T_arr_max  (&ge; 0 to PASS)</div><div class="formula-box">Max Clock Frequency:\nF_max = 1 / (T_c2q(max) + T_comb(max) + T_setup + T_uncert - T_skew)</div>`
+                },
+                {
+                  heading: "2. Design Fixes & Signoff Notes",
+                  open: false,
+                  html: `<p><strong>Fixes:</strong> Lower frequency (increase <code>T_clk</code>), pipeline long combo logic, swap to faster LVT cells, upsize high-fanout buffers, or apply useful positive skew.</p>`
+                }
+              ]
+            },
+            {
+              id: "sta_hold_eq",
+              badge: "Min Delay Check",
+              title: "Hold Time (T_hold) Equations (Freq-Independent)",
+              summary: "Checked on early/best-case (FF) paths on the same launching clock edge — independent of T_clk!",
+              sections: [
+                {
+                  heading: "1. Hold Arrival vs Required Equations",
+                  open: true,
+                  html: `<p><strong>Definition:</strong> Minimum time data must stay stable <em>after</em> the capture clock edge so the new launch bit does not overwrite the prior bit.</p><div class="formula-box">Clock Skew:  T_skew = T_clk2 - T_clk1\nArrival (Min): T_arr_min = T_clk1 + T_c2q(min) + T_comb(min)\nRequired (Hold): T_req_hold = T_clk2 + T_hold + T_uncert\nHold Slack = T_arr_min - T_req_hold  (&ge; 0 to PASS)</div><div class="formula-box">Simplified Hold Requirement:\nT_c2q(min) + T_comb(min) &ge; T_hold + T_skew + T_uncert</div>`
+                },
+                {
+                  heading: "2. Hold Fixes & Silicon Risks",
+                  open: false,
+                  html: `<p><strong>Fixes:</strong> Insert delay buffers on the fast data path, downsize drivers / swap to slower HVT cells, or reduce positive capture clock skew. Note that hold failures break silicon at ANY frequency!</p>`
+                }
+              ]
+            }
+          ]
+        },
+        {
+          title: "Worked Calculation Examples",
+          open: true,
+          items: [
+            {
+              id: "sta_ex_setup",
+              badge: "Worked Example 1",
+              title: "Register-to-Register Setup Calculation (200 MHz)",
+              summary: "Step-by-step arrival, required, and +0.95 ns positive slack calculation with launch/capture path diagram.",
+              sections: [
+                {
+                  heading: "1. Path Diagram & Numerical Calculation",
+                  open: true,
+                  html: `<p>Given: <code>T_clk = 5.0 ns</code>, <code>T_clk1 = 0.40 ns</code>, <code>T_clk2 = 0.60 ns</code> (<code>T_skew = +0.20 ns</code>), <code>T_c2q = 0.35 ns</code>, <code>T_comb = 3.50 ns</code>, <code>T_setup = 0.25 ns</code>, <code>T_uncert = 0.15 ns</code>.</p><svg viewBox="0 0 420 135" width="100%" style="margin:0.5rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Setup time calculation path diagram"><rect x="8" y="24" width="76" height="50" rx="7" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/><text x="46" y="47" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">FF1</text><text x="46" y="62" fill="#38bdf8" font-size="8" text-anchor="middle">Tc2q=0.35</text><line x1="84" y1="48" x2="146" y2="48" stroke="#38bdf8" stroke-width="1.8"/><rect x="146" y="22" width="122" height="54" rx="22" fill="#111b2e" stroke="#a78bfa" stroke-width="1.6"/><text x="207" y="47" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">COMBO CLOUD</text><text x="207" y="62" fill="#c4b5fd" font-size="8" text-anchor="middle">Tcomb=3.50 ns</text><line x1="268" y1="48" x2="332" y2="48" stroke="#4ade80" stroke-width="1.8"/><rect x="332" y="24" width="78" height="50" rx="7" fill="#111b2e" stroke="#4ade80" stroke-width="1.6"/><text x="371" y="47" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">FF2</text><text x="371" y="62" fill="#86efac" font-size="8" text-anchor="middle">Tsu=0.25</text><text x="46" y="102" fill="#f59e0b" font-size="8.5" text-anchor="middle">Tclk1=0.40</text><line x1="46" y1="90" x2="46" y2="74" stroke="#f59e0b" stroke-width="1.5"/><text x="371" y="102" fill="#f59e0b" font-size="8.5" text-anchor="middle">Tclk2=0.60</text><line x1="371" y1="90" x2="371" y2="74" stroke="#f59e0b" stroke-width="1.5"/><text x="210" y="124" fill="#86efac" font-size="9" text-anchor="middle" font-weight="700">Arr = 4.25 ns  |  Req = 5.20 ns  |  Slack = +0.95 ns (MET)</text></svg><div class="formula-box">1) Arrival Time  = 0.40 + 0.35 + 3.50 = 4.25 ns\n2) Required Time = 5.00 + 0.60 - 0.25 - 0.15 = 5.20 ns\n3) Setup Slack   = 5.20 - 4.25 = +0.95 ns  --&gt; PASS (MET)</div><button type="button" class="btn btn-sm btn-primary" data-sta-load="nominal">Load in Calculator &uarr;</button>`
+                }
+              ]
+            },
+            {
+              id: "sta_ex_hold",
+              badge: "Worked Example 2",
+              title: "Short Path Hold Violation & Buffer Fix (T_comb = 0.10 ns)",
+              summary: "Back-to-back flops suffering -0.35 ns hold violation from +0.35 ns positive capture skew.",
+              sections: [
+                {
+                  heading: "1. Path Diagram & Hold Slack Fix",
+                  open: true,
+                  html: `<p>Back-to-back flops with minimal routing: <code>T_clk1 = 0.30 ns</code>, <code>T_clk2 = 0.65 ns</code> (<code>T_skew = +0.35 ns</code>), <code>T_c2q(min) = 0.20 ns</code>, <code>T_comb(min) = 0.10 ns</code>, <code>T_hold = 0.20 ns</code>, <code>T_uncert = 0.10 ns</code>.</p><svg viewBox="0 0 420 135" width="100%" style="margin:0.5rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Hold time violation and buffer fix diagram"><rect x="8" y="24" width="76" height="50" rx="7" fill="#111b2e" stroke="#38bdf8" stroke-width="1.6"/><text x="46" y="47" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">FF1</text><text x="46" y="62" fill="#38bdf8" font-size="8" text-anchor="middle">Tc2q=0.20</text><line x1="84" y1="48" x2="152" y2="48" stroke="#f87171" stroke-width="1.8"/><rect x="152" y="28" width="110" height="40" rx="8" fill="rgba(248,113,113,0.1)" stroke="#f87171" stroke-dasharray="4 3"/><text x="207" y="46" fill="#fca5a5" font-size="8.5" text-anchor="middle" font-weight="700">FAST WIRE (0.10)</text><text x="207" y="59" fill="#fde68a" font-size="7.5" text-anchor="middle">+ Add Delay Buf Fix</text><line x1="262" y1="48" x2="332" y2="48" stroke="#f87171" stroke-width="1.8"/><rect x="332" y="24" width="78" height="50" rx="7" fill="#111b2e" stroke="#f87171" stroke-width="1.6"/><text x="371" y="47" fill="#e2e8f0" font-size="9.5" text-anchor="middle" font-weight="700">FF2</text><text x="371" y="62" fill="#fca5a5" font-size="8" text-anchor="middle">Thold=0.20</text><text x="46" y="102" fill="#f59e0b" font-size="8.5" text-anchor="middle">Tclk1=0.30</text><line x1="46" y1="90" x2="46" y2="74" stroke="#f59e0b" stroke-width="1.5"/><text x="371" y="102" fill="#f59e0b" font-size="8.5" text-anchor="middle">Tclk2=0.65 (+skew)</text><line x1="371" y1="90" x2="371" y2="74" stroke="#f59e0b" stroke-width="1.5"/><text x="210" y="124" fill="#fca5a5" font-size="9" text-anchor="middle" font-weight="700">Arr = 0.60 ns  |  Req = 0.95 ns  |  Slack = -0.35 ns (VIOL)</text></svg><div class="formula-box">1) Arrival(min) = 0.30 + 0.20 + 0.10 = 0.60 ns\n2) Required(hold)= 0.65 + 0.20 + 0.10 = 0.95 ns\n3) Hold Slack    = 0.60 - 0.95 = -0.35 ns --&gt; VIOLATION (Add &gt;= 0.35 ns buf delay!)</div><button type="button" class="btn btn-sm btn-primary" data-sta-load="hold_fail">Load Violation in Calculator &uarr;</button>`
+                }
+              ]
+            }
+          ]
+        },
+        {
+          title: "Cell Delays & PVT Corners",
+          open: false,
+          items: [
+            {
+              id: "sta_gates_combo",
+              badge: "Relative Ratios",
+              title: "Single-Stage Gates & Multi-Gate Combo Delays",
+              summary: "Normalized delay budgets across INV, NAND2, NOR2, MUX, Adders, and arithmetic datapaths.",
+              sections: [
+                {
+                  heading: "1. Basic Gates vs Combinational Macro Cells (28nm/16nm Ref)",
+                  open: true,
+                  html: `<div class="grid-2"><table class="mini-table" style="text-align:left;"><thead><tr><th>Cell Type</th><th>Pin Arc</th><th>Rel. Ratio</th><th>Typ Delay (SS)</th></tr></thead><tbody><tr><td><code>INV_X1</code></td><td><code>A &rarr; Y</code></td><td>1.0&times;</td><td>0.030 ns</td></tr><tr><td><code>NAND2_X1</code></td><td><code>A/B &rarr; Y</code></td><td>1.3&times;</td><td>0.040 ns</td></tr><tr><td><code>NOR2_X1</code></td><td><code>A/B &rarr; Y</code></td><td>1.7&times;</td><td>0.052 ns</td></tr><tr><td><code>AND2_X1</code></td><td><code>A/B &rarr; Y</code></td><td>2.0&times;</td><td>0.060 ns</td></tr><tr><td><code>OR2_X1</code></td><td><code>A/B &rarr; Y</code></td><td>2.2&times;</td><td>0.066 ns</td></tr><tr><td><code>XOR2_X1</code></td><td><code>A/B &rarr; Y</code></td><td>3.6&times;</td><td>0.110 ns</td></tr><tr><td><code>XNOR2_X1</code></td><td><code>A/B &rarr; Y</code></td><td>3.7&times;</td><td>0.112 ns</td></tr></tbody></table><table class="mini-table" style="text-align:left;"><thead><tr><th>Combo Part</th><th>Structure</th><th>Logic Lvls</th><th>Typ Delay (SS)</th></tr></thead><tbody><tr><td><code>AOI21_X1</code></td><td>AND-OR-Invert</td><td>1 complex</td><td>0.055 ns</td></tr><tr><td><code>MUX2_X1</code></td><td>2:1 Select Mux</td><td>2 levels</td><td>0.105 ns</td></tr><tr><td><code>MUX4_X1</code></td><td>4:1 Mux Tree</td><td>4 levels</td><td>0.195 ns</td></tr><tr><td><code>HA_1b</code></td><td>XOR + AND2</td><td>2 levels</td><td>0.130 ns</td></tr><tr><td><code>FA_1b</code></td><td>2 XOR + AOI</td><td>3 levels</td><td>0.220 ns</td></tr><tr><td><code>DEC_3to8</code></td><td>3:8 Address Dec</td><td>3 levels</td><td>0.175 ns</td></tr><tr><td><code>ADD_32b</code></td><td>Prefix Kogge-Stone</td><td>8–10 lvls</td><td>0.650 ns</td></tr></tbody></table></div>`
+                }
+              ]
+            },
+            {
+              id: "sta_flops_pvt",
+              badge: "Sequential & Corners",
+              title: "Flop Clock-to-Q Categories & PVT Signoff Corners",
+              summary: "LVT/RVT/HVT sequential cells alongside SS Setup and FF Hold PVT signoff bounds.",
+              sections: [
+                {
+                  heading: "1. Flip-Flop Vt Families & Corner Matrix",
+                  open: true,
+                  html: `<table class="mini-table" style="text-align:left;margin-bottom:0.85rem;"><thead><tr><th>Flop Category</th><th><code>T_c2q</code></th><th><code>T_setup</code></th><th><code>T_hold</code></th></tr></thead><tbody><tr><td><code>DFFQ_LVT</code> (Ultra-Fast)</td><td>0.14 ns</td><td>0.08 ns</td><td>0.04 ns</td></tr><tr><td><code>DFFQ_RVT</code> (Balanced)</td><td>0.19 ns</td><td>0.11 ns</td><td>0.05 ns</td></tr><tr><td><code>DFFQ_HVT</code> (Low-Power)</td><td>0.28 ns</td><td>0.16 ns</td><td>0.07 ns</td></tr><tr><td><code>SDFFQ_RVT</code> (Scan DFT)</td><td>0.22 ns</td><td>0.15 ns</td><td>0.06 ns</td></tr><tr><td><code>DFFRPQ</code> (Async Reset)</td><td>0.21 ns</td><td>0.12 ns</td><td>0.05 ns</td></tr><tr><td><code>SYNC2_DFF</code> (CDC Meta)</td><td>0.24 ns</td><td>0.12 ns</td><td>0.06 ns</td></tr><tr><td><code>ICG_X1</code> (Clk Gate)</td><td>0.09 ns*</td><td>0.14 ns</td><td>0.05 ns</td></tr></tbody></table><table class="mini-table" style="text-align:left;"><thead><tr><th>Check Type</th><th>PVT Corner</th><th>Delay Bound Used</th><th>Clock Period Impact</th><th>Derate / Margin Applied</th></tr></thead><tbody><tr><td><strong>Setup (Max Path)</strong></td><td>Slow-Slow (SS), 0.9&times;Vdd, High/Cold Temp</td><td>Max Cell + Max RC Wire (<code>late</code>)</td><td>Directly depends on <code>T_clk</code></td><td>Late launch (+AOCV/OCV) vs early capture</td></tr><tr><td><strong>Hold (Min Path)</strong></td><td>Fast-Fast (FF), 1.1&times;Vdd, Low Temp</td><td>Min Cell + Min RC Wire (<code>early</code>)</td><td>Independent of <code>T_clk</code></td><td>Early launch vs late capture + hold uncertainty</td></tr></tbody></table>`
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    });
+  }
+
   document.querySelectorAll("[data-sta-load]").forEach((link) => {
     link.addEventListener("click", () => loadPreset(link.dataset.staLoad));
   });

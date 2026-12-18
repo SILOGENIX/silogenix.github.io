@@ -68,6 +68,14 @@
               <span>DST MHz:</span>
               <input type="number" id="cdc-dst-freq" value="150" min="10" max="500" style="width:52px;background:transparent;border:0;color:#4ade80;font-weight:700;outline:none;" />
             </label>
+            <label class="select-wrap" for="cdc-anim-speed" title="CDC Animation playback speed">
+              <span>Speed:</span>
+              <select id="cdc-anim-speed">
+                <option value="1500">0.5&times;</option>
+                <option value="900" selected>1&times;</option>
+                <option value="420">2&times;</option>
+              </select>
+            </label>
             <button type="button" id="cdc-toggle-in" class="btn btn-ghost btn-sm">Toggle Input (0/1)</button>
             <button type="button" id="cdc-play-btn" class="btn btn-ghost btn-sm">Play Anim</button>
             <button type="button" id="cdc-pause-btn" class="btn btn-ghost btn-sm" disabled>Pause</button>
@@ -130,7 +138,12 @@
                   </div>
                   <div id="cdc-diagram" class="diagram-container" style="min-height:190px;"></div>
                 </div>
-                <pre id="cdc-rtl" class="sim-console" style="min-height:140px;border-top:1px solid var(--border);"></pre>
+                <div class="pane-bar" style="border-top:1px solid var(--border);">
+                  <div class="pane-title"><span class="dot amber"></span><strong>Synchronized CDC Timing Waveform</strong></div>
+                  <span class="pane-hint" id="cdc-wave-hint">Updates per clock step</span>
+                </div>
+                <div id="cdc-wave" class="waveform-container"></div>
+                <pre id="cdc-rtl" class="sim-console vx-rtl-pre" style="min-height:140px;border-top:1px solid var(--border);border-radius:0;"></pre>
               </div>
 
               <div class="result-pane">

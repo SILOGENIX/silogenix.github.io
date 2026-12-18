@@ -25,7 +25,11 @@
   const propIface = document.getElementById("bd-prop-iface");
   const propWidth = document.getElementById("bd-prop-width");
   const propParams = document.getElementById("bd-prop-params");
+  const propBase = document.getElementById("bd-prop-base");
+  const propSize = document.getElementById("bd-prop-size");
   const propDesc = document.getElementById("bd-prop-desc");
+  const addrMapEl = document.getElementById("bd-addr-map");
+  const addrChipEl = document.getElementById("bd-addr-chip");
   const propApply = document.getElementById("bd-prop-apply");
   const propDel = document.getElementById("bd-prop-del");
 
@@ -41,25 +45,25 @@
   const BLOCK_H = 88;
 
   const BLOCK_TEMPLATES = {
-    cpuss:    { label: "CPUSS Host", clk: "clk_100m", rst: "rst_n", iface: "AHB-Lite", width: 32, params: "HART=1", color: "#22C5E5", tag: "MASTER", desc: "Embedded processor core initiating bus transactions" },
-    bridge:   { label: "AHB2APB Bridge", clk: "clk_100m", rst: "rst_n", iface: "APB", width: 32, params: "SLAVES=4", color: "#9B87F5", tag: "BRIDGE", desc: "Converts pipelined AHB/AXI transfers to APB" },
-    dma:      { label: "DMA Engine", clk: "clk_300m", rst: "rst_n", iface: "AXI4", width: 64, params: "CH=4", color: "#22C5E5", tag: "MASTER", desc: "High-bandwidth burst DMA memory-to-peripheral engine" },
-    arbiter:  { label: "RR Arbiter", clk: "clk_100m", rst: "rst_n", iface: "AXI4", width: 32, params: "MASTERS=4", color: "#F5B942", tag: "ARBITER", desc: "Fair round-robin multi-master bus arbiter" },
-    rcc:      { label: "RCC / PLL", clk: "clk_ref", rst: "por_n", iface: "CLK/RST", width: 1, params: "DIV=2", color: "#F5B942", tag: "CLK/RST", desc: "Clock PLL divider and AASD reset synchronizer block" },
-    irq:      { label: "IRQ Controller", clk: "clk_100m", rst: "rst_n", iface: "APB", width: 8, params: "IRQS=8", color: "#F87171", tag: "PLIC", desc: "Priority interrupt encoder & mask controller" },
-    fifo:     { label: "Async FIFO", clk: "cdc_dual", rst: "rst_n", iface: "CDC Sync", width: 32, params: "DEPTH=16", color: "#00FF66", tag: "CDC", desc: "Dual-clock Gray-pointer FIFO isolating async domains" },
-    sram:     { label: "SRAM Macro", clk: "clk_100m", rst: "rst_n", iface: "AXI4", width: 64, params: "KB=64", color: "#477BFF", tag: "MEM", desc: "Compiled on-chip single/dual-port SRAM storage array" },
-    mem_ctrl: { label: "Memory Ctrl", clk: "clk_100m", rst: "rst_n", iface: "AHB-Lite", width: 32, params: "WS=1", color: "#477BFF", tag: "CTRL", desc: "Finite-state SRAM/Flash wait-state controller" },
-    regfile:  { label: "Register File", clk: "clk_100m", rst: "rst_n", iface: "APB", width: 32, params: "REGS=16", color: "#4EC9B0", tag: "MEM", desc: "2R1W multi-port register storage bank" },
-    skid:     { label: "Skid Reg Slice", clk: "clk_100m", rst: "rst_n", iface: "AXIS", width: 32, params: "PIPE=1", color: "#22C5E5", tag: "SLICE", desc: "1-deep elastic skid buffer breaking READY combinational loop" },
-    cdc:      { label: "2-FF Sync", clk: "cdc_dual", rst: "rst_n", iface: "CDC Sync", width: 1, params: "STAGES=2", color: "#00FF66", tag: "CDC", desc: "Two-stage flip-flop metastability synchronizer" },
-    aes:      { label: "Crypto / CRC", clk: "clk_300m", rst: "rst_n", iface: "AXIS", width: 64, params: "SEED=255", color: "#9B87F5", tag: "ACCEL", desc: "Hardware AES cipher / CRC checksum engine" },
-    pmbus:    { label: "PMBus / SMBus", clk: "clk_100m", rst: "rst_n", iface: "I2C", width: 8, params: "SPEED=400K", color: "#F5B942", tag: "SLAVE", desc: "Power management serial peripheral controller" },
-    i2c:      { label: "I2C Master", clk: "clk_100m", rst: "rst_n", iface: "I2C", width: 8, params: "ADDR7=1", color: "#27C995", tag: "PERIPH", desc: "Open-drain 2-wire I2C START/ACK/STOP master" },
-    spi:      { label: "SPI Master", clk: "sclk_25m", rst: "rst_n", iface: "SPI", width: 8, params: "CPOL=0", color: "#22C5E5", tag: "PERIPH", desc: "Full-duplex 4-wire SPI master controller" },
-    uart:     { label: "UART TX/RX", clk: "clk_100m", rst: "rst_n", iface: "UART", width: 8, params: "BAUD=115200", color: "#27C995", tag: "PERIPH", desc: "16x oversampled serial UART TX/RX peripheral" },
-    pwm:      { label: "PWM / Watchdog", clk: "clk_100m", rst: "rst_n", iface: "APB", width: 8, params: "PERIOD=255", color: "#F5B942", tag: "TIMER", desc: "Programmable timer, PWM duty & watchdog safety IP" },
-    custom:   { label: "Custom RTL IP", clk: "clk_100m", rst: "rst_n", iface: "AXI4", width: 32, params: "DATA_W=32", color: "#F1F5F9", tag: "USER IP", desc: "User-defined RTL IP block" }
+    cpuss:    { label: "CPUSS Host", clk: "clk_100m", rst: "rst_n", iface: "AHB-Lite", width: 32, params: "HART=1", base: "0x00000000", sizeKb: 0, color: "#22C5E5", tag: "MASTER", desc: "Embedded processor core initiating bus transactions" },
+    bridge:   { label: "AHB2APB Bridge", clk: "clk_100m", rst: "rst_n", iface: "APB", width: 32, params: "SLAVES=4", base: "0x40000000", sizeKb: 64, color: "#9B87F5", tag: "BRIDGE", desc: "Converts pipelined AHB/AXI transfers to APB" },
+    dma:      { label: "DMA Engine", clk: "clk_300m", rst: "rst_n", iface: "AXI4", width: 64, params: "CH=4", base: "0x40020000", sizeKb: 16, color: "#22C5E5", tag: "MASTER", desc: "High-bandwidth burst DMA memory-to-peripheral engine" },
+    arbiter:  { label: "RR Arbiter", clk: "clk_100m", rst: "rst_n", iface: "AXI4", width: 32, params: "MASTERS=4", base: "0x00000000", sizeKb: 0, color: "#F5B942", tag: "ARBITER", desc: "Fair round-robin multi-master bus arbiter" },
+    rcc:      { label: "RCC / PLL", clk: "clk_ref", rst: "por_n", iface: "CLK/RST", width: 1, params: "DIV=2", base: "0x40030000", sizeKb: 4, color: "#F5B942", tag: "CLK/RST", desc: "Clock PLL divider and AASD reset synchronizer block" },
+    irq:      { label: "IRQ Controller", clk: "clk_100m", rst: "rst_n", iface: "APB", width: 8, params: "IRQS=8", base: "0x40040000", sizeKb: 4, color: "#F87171", tag: "PLIC", desc: "Priority interrupt encoder & mask controller" },
+    fifo:     { label: "Async FIFO", clk: "cdc_dual", rst: "rst_n", iface: "CDC Sync", width: 32, params: "DEPTH=16", base: "0x00000000", sizeKb: 0, color: "#00FF66", tag: "CDC", desc: "Dual-clock Gray-pointer FIFO isolating async domains" },
+    sram:     { label: "SRAM Macro", clk: "clk_100m", rst: "rst_n", iface: "AXI4", width: 64, params: "KB=64", base: "0x20000000", sizeKb: 64, color: "#477BFF", tag: "MEM", desc: "Compiled on-chip single/dual-port SRAM storage array" },
+    mem_ctrl: { label: "Memory Ctrl", clk: "clk_100m", rst: "rst_n", iface: "AHB-Lite", width: 32, params: "WS=1", base: "0x20010000", sizeKb: 64, color: "#477BFF", tag: "CTRL", desc: "Finite-state SRAM/Flash wait-state controller" },
+    regfile:  { label: "Register File", clk: "clk_100m", rst: "rst_n", iface: "APB", width: 32, params: "REGS=16", base: "0x40050000", sizeKb: 4, color: "#4EC9B0", tag: "MEM", desc: "2R1W multi-port register storage bank" },
+    skid:     { label: "Skid Reg Slice", clk: "clk_100m", rst: "rst_n", iface: "AXIS", width: 32, params: "PIPE=1", base: "0x00000000", sizeKb: 0, color: "#22C5E5", tag: "SLICE", desc: "1-deep elastic skid buffer breaking READY combinational loop" },
+    cdc:      { label: "2-FF Sync", clk: "cdc_dual", rst: "rst_n", iface: "CDC Sync", width: 1, params: "STAGES=2", base: "0x00000000", sizeKb: 0, color: "#00FF66", tag: "CDC", desc: "Two-stage flip-flop metastability synchronizer" },
+    aes:      { label: "Crypto / CRC", clk: "clk_300m", rst: "rst_n", iface: "AXIS", width: 64, params: "SEED=255", base: "0x40060000", sizeKb: 16, color: "#9B87F5", tag: "ACCEL", desc: "Hardware AES cipher / CRC checksum engine" },
+    pmbus:    { label: "PMBus / SMBus", clk: "clk_100m", rst: "rst_n", iface: "I2C", width: 8, params: "SPEED=400K", base: "0x40070000", sizeKb: 4, color: "#F5B942", tag: "SLAVE", desc: "Power management serial peripheral controller" },
+    i2c:      { label: "I2C Master", clk: "clk_100m", rst: "rst_n", iface: "I2C", width: 8, params: "ADDR7=1", base: "0x40080000", sizeKb: 4, color: "#27C995", tag: "PERIPH", desc: "Open-drain 2-wire I2C START/ACK/STOP master" },
+    spi:      { label: "SPI Master", clk: "sclk_25m", rst: "rst_n", iface: "SPI", width: 8, params: "CPOL=0", base: "0x40090000", sizeKb: 4, color: "#22C5E5", tag: "PERIPH", desc: "Full-duplex 4-wire SPI master controller" },
+    uart:     { label: "UART TX/RX", clk: "clk_100m", rst: "rst_n", iface: "UART", width: 8, params: "BAUD=115200", base: "0x400A0000", sizeKb: 4, color: "#27C995", tag: "PERIPH", desc: "16x oversampled serial UART TX/RX peripheral" },
+    pwm:      { label: "PWM / Watchdog", clk: "clk_100m", rst: "rst_n", iface: "APB", width: 8, params: "PERIOD=255", base: "0x400B0000", sizeKb: 4, color: "#F5B942", tag: "TIMER", desc: "Programmable timer, PWM duty & watchdog safety IP" },
+    custom:   { label: "Custom RTL IP", clk: "clk_100m", rst: "rst_n", iface: "AXI4", width: 32, params: "DATA_W=32", base: "0x400C0000", sizeKb: 16, color: "#F1F5F9", tag: "USER IP", desc: "User-defined RTL IP block" }
   };
 
   let nodes = [];
@@ -135,16 +139,21 @@
     if (propIface) propIface.disabled = !has;
     propWidth.disabled = !has;
     if (propParams) propParams.disabled = !has;
+    if (propBase) propBase.disabled = !has;
+    if (propSize) propSize.disabled = !has;
     if (propDesc) propDesc.disabled = !has;
     propApply.disabled = !has;
     propDel.disabled = !has;
     if (n) {
+      const tpl = BLOCK_TEMPLATES[n.type] || BLOCK_TEMPLATES.custom;
       propName.value = n.label;
       propClk.value = n.clk;
       if (propRst) propRst.value = n.rst || "rst_n";
-      if (propIface) propIface.value = n.iface || "AXI4";
+      if (propIface) propIface.value = n.iface || tpl.iface || "AXI4";
       propWidth.value = n.width;
-      if (propParams) propParams.value = n.params || `DATA_W=${n.width}`;
+      if (propParams) propParams.value = n.params || tpl.params || `DATA_W=${n.width}`;
+      if (propBase) propBase.value = n.base || tpl.base || "0x40000000";
+      if (propSize) propSize.value = n.sizeKb !== undefined ? n.sizeKb : (tpl.sizeKb ?? 16);
       if (propDesc) propDesc.value = n.desc || "";
     } else {
       propName.value = "";
@@ -153,6 +162,8 @@
       if (propIface) propIface.value = "AXI4";
       propWidth.value = "32";
       if (propParams) propParams.value = "";
+      if (propBase) propBase.value = "";
+      if (propSize) propSize.value = "64";
       if (propDesc) propDesc.value = "";
     }
   }
@@ -200,18 +211,46 @@
       };
     }).filter(Boolean);
 
+    const mappedSlaves = nodes
+      .map((n, idx) => {
+        const tpl = BLOCK_TEMPLATES[n.type] || BLOCK_TEMPLATES.custom;
+        const sizeKb = n.sizeKb !== undefined ? Number(n.sizeKb) : (tpl.sizeKb ?? 16);
+        const rawBase = String(n.base || tpl.base || `0x400${idx}0000`).replace(/[^0-9a-fA-F]/g, "") || "40000000";
+        const base = (parseInt(rawBase, 16) >>> 0);
+        const end = base + Math.max(0, sizeKb) * 1024 - 1;
+        return { n, idx, base, sizeKb, end };
+      })
+      .filter((m) => m.sizeKb > 0);
+
     const lines = [
       `// Auto-generated SoC Top Architecture (${nodes.length} IP blocks, ${linkNets.length} links)`,
+      `// Includes parameterized Address Map, Interconnect Decoder, Clock/Reset Routing & Subsystems`,
       "module soc_top (",
-      clks.map((c) => `  input  wire       ${c},`).join("\n"),
-      rsts.map((r) => `  input  wire       ${r},`).join("\n"),
-      "  input  wire [7:0] stim_in,",
-      "  output reg  [7:0] obs_out,",
-      "  output wire       sys_active",
+      clks.map((c) => `  input  wire        ${c},`).join("\n"),
+      rsts.map((r) => `  input  wire        ${r},`).join("\n"),
+      "  input  wire [31:0] bus_addr,",
+      "  input  wire [7:0]  stim_in,",
+      "  output wire        dec_err,",
+      "  output reg  [7:0]  obs_out,",
+      "  output wire        sys_active",
       ");",
       `  assign sys_active = ${rsts[0]};`,
       ""
     ];
+
+    if (mappedSlaves.length) {
+      lines.push("  // Explicit Memory-Mapped Slave Address Window Parameters & Interconnect Decode");
+      mappedSlaves.forEach((m) => {
+        const nm = sanitizeIdent(m.n.label).toUpperCase();
+        lines.push(`  localparam [31:0] BASE_${nm} = 32'h${m.base.toString(16).toUpperCase().padStart(8, "0")}; // ${m.sizeKb} KB`);
+        lines.push(`  wire sel_${sanitizeIdent(m.n.label)} = (bus_addr >= BASE_${nm}) && (bus_addr < (BASE_${nm} + 32'd${m.sizeKb * 1024}));`);
+      });
+      const selOr = mappedSlaves.map((m) => `sel_${sanitizeIdent(m.n.label)}`).join(" || ");
+      lines.push(`  assign dec_err = !(${selOr});`);
+      lines.push("");
+    } else {
+      lines.push("  assign dec_err = 1'b0;", "");
+    }
 
     if (linkNets.length) {
       lines.push("  // Interconnect nets matching wired canvas topology");
@@ -254,23 +293,25 @@
         `// Auto-generated Connected Architecture Verification Testbench`,
         `module tb_soc_top;`,
         `  reg ${clks.join(", ")}, ${rsts.join(", ")};`,
+        `  reg [31:0] bus_addr;`,
         `  reg [7:0] stim_in;`,
+        `  wire dec_err;`,
         `  wire [7:0] obs_out;`,
         `  wire sys_active;`,
         ``,
         `  soc_top dut (`,
         ...clks.map((c) => `    .${c}(${c}),`),
         ...rsts.map((r) => `    .${r}(${r}),`),
-        `    .stim_in(stim_in), .obs_out(obs_out), .sys_active(sys_active)`,
+        `    .bus_addr(bus_addr), .stim_in(stim_in), .dec_err(dec_err), .obs_out(obs_out), .sys_active(sys_active)`,
         `  );`,
         ``,
         ...clks.map((c, i) => `  always #${5 + i * 2} ${c} = ~${c};`),
         ``,
         `  initial begin`,
-        `    $monitor("t=%0t ns | rst=${rsts[0]}=%b stim=0x%h -> obs_out=0x%h", $time, ${rsts[0]}, stim_in, obs_out);`,
-        `    ${clks.map((c) => `${c} = 0`).join("; ")}; ${rsts.map((r) => `${r} = 0`).join("; ")}; stim_in = 8'h10;`,
+        `    $monitor("t=%0t ns | rst=${rsts[0]}=%b addr=0x%h dec_err=%b stim=0x%h -> obs_out=0x%h", $time, ${rsts[0]}, bus_addr, dec_err, stim_in, obs_out);`,
+        `    ${clks.map((c) => `${c} = 0`).join("; ")}; ${rsts.map((r) => `${r} = 0`).join("; ")}; bus_addr = 32'h40000000; stim_in = 8'h10;`,
         `    #14; ${rsts.map((r) => `${r} = 1`).join("; ")};`,
-        `    #50; stim_in = 8'h25; #60;`,
+        `    #50; bus_addr = 32'h20000000; stim_in = 8'h25; #60;`,
         `    if (sys_active && obs_out != 8'h00) $display("PASS: Connected ${nodes.length}-block architecture propagated stimulus -> obs_out=0x%h", obs_out);`,
         `    else $display("CHECK: Architecture check completed (obs_out=0x%h)", obs_out);`,
         `    $finish;`,
@@ -317,7 +358,43 @@
       if ((a.width || 32) !== (b.width || 32) && lk.proto !== "CLK/RST" && a.type !== "bridge" && b.type !== "bridge" && a.type !== "rcc") {
         warnings.push(`<li><strong>Width Mismatch (${a.width}b &rarr; ${b.width}b):</strong> <code>${a.label}</code> to <code>${b.label}</code> requires explicit downsizer/upsizer or Bus Bridge!</li>`);
       }
+      if (lk.proto === "AXI4" && (b.iface === "APB" || b.iface === "I2C" || b.iface === "SPI") && b.type !== "bridge") {
+        warnings.push(`<li><strong>Bus Protocol Compatibility Alert:</strong> Direct <code>AXI4</code> link into <code>${b.label}</code> (<code>${b.iface}</code>) requires an intermediate <code>AXI2APB / Bridge</code>!</li>`);
+      }
     });
+
+    // Address Map & Overlap Check
+    const mapped = nodes
+      .map((n, idx) => {
+        const tpl = BLOCK_TEMPLATES[n.type] || BLOCK_TEMPLATES.custom;
+        const sizeKb = n.sizeKb !== undefined ? Number(n.sizeKb) : (tpl.sizeKb ?? 16);
+        const rawBase = String(n.base || tpl.base || `0x400${idx}0000`).replace(/[^0-9a-fA-F]/g, "") || "40000000";
+        const base = parseInt(rawBase, 16) >>> 0;
+        const end = base + Math.max(0, sizeKb) * 1024 - 1;
+        return { n, base, sizeKb, end };
+      })
+      .filter((m) => m.sizeKb > 0);
+
+    let overlaps = 0;
+    for (let i = 0; i < mapped.length; i++) {
+      for (let j = i + 1; j < mapped.length; j++) {
+        if (mapped[i].base <= mapped[j].end && mapped[j].base <= mapped[i].end) {
+          overlaps++;
+          warnings.push(`<li><strong>Address Overlap Collision:</strong> <code>${mapped[i].n.label}</code> and <code>${mapped[j].n.label}</code> share decoded address space!</li>`);
+        }
+      }
+    }
+
+    if (addrChipEl) {
+      addrChipEl.textContent = overlaps ? `${overlaps} Overlap Alert(s)` : `${mapped.length} Mapped Regions Clean`;
+    }
+    if (addrMapEl) {
+      if (!mapped.length) {
+        addrMapEl.innerHTML = `<p style="font-size:0.8rem;color:var(--muted);margin:0;">No memory-mapped slave targets currently on canvas (all blocks are Masters/Clocks/CDC wires).</p>`;
+      } else {
+        addrMapEl.innerHTML = `<table class="mini-table" style="text-align:left;margin:0;"><thead><tr><th>Target Block</th><th>Interface</th><th>Base Addr</th><th>End Addr</th><th>Size</th></tr></thead><tbody>${mapped.map((m) => `<tr><td><strong>${m.n.label}</strong></td><td><code>${m.n.iface || "AXI4"}</code></td><td><code>0x${m.base.toString(16).toUpperCase().padStart(8, "0")}</code></td><td><code>0x${m.end.toString(16).toUpperCase().padStart(8, "0")}</code></td><td>${m.sizeKb} KB</td></tr>`).join("")}</tbody></table>`;
+      }
+    }
 
     let html = `<p><strong>Active Clock Domains (${domains.length}):</strong> ${domains.map((d) => `<code>${d}</code>`).join(", ") || "None"}</p>`;
     if (warnings.length) {
@@ -661,6 +738,8 @@
         iface: tpl.iface || "AXI4",
         width: tpl.width,
         params: tpl.params || `DATA_W=${tpl.width}`,
+        base: tpl.base ? `0x${((parseInt(tpl.base.replace(/^0x/i, ""), 16) + idx * 0x10000) >>> 0).toString(16).toUpperCase().padStart(8, "0")}` : "0x00000000",
+        sizeKb: tpl.sizeKb ?? 16,
         color: tpl.color,
         tag: tpl.tag,
         desc: tpl.desc
@@ -724,6 +803,8 @@
     if (propIface) n.iface = propIface.value || n.iface || "AXI4";
     n.width = Math.max(1, parseInt(propWidth.value, 10) || 32);
     if (propParams) n.params = propParams.value.trim() || n.params;
+    if (propBase) n.base = propBase.value.trim() || n.base;
+    if (propSize) n.sizeKb = Math.max(0, parseInt(propSize.value, 10) || 0);
     if (propDesc) n.desc = propDesc.value.trim() || n.desc;
     statusEl.className = "sim-status ok";
     statusEl.textContent = `Updated "${n.label}" (${n.clk}/${n.rst}, ${n.iface}, ${n.width}-bit).`;

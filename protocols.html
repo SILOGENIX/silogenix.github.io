@@ -198,47 +198,10 @@
     <section class="section section-alt">
       <div class="container">
         <div class="section-head">
-          <h2>3. Complete AMBA &amp; Peripheral SoC Protocol Matrix</h2>
-          <p>AMBA AXI4 / AHB / APB / ACE / CHI, PCIe, and Low-Speed Peripherals (SPI, I2C, UART, JTAG) architectural specifications.</p>
+          <h2>3. Complete AMBA &amp; Peripheral SoC Protocol Specification</h2>
+          <p>Searchable engineering specifications for AMBA AXI4 / AHB / APB / ACE / CHI, PCIe, Serial IPs (SPI, I2C, UART), and JTAG.</p>
         </div>
-
-        <div class="grid-3">
-          <article class="card">
-            <span class="tag">AMBA &bull; AHB &amp; AHB-Lite</span>
-            <h3>AHB Pipelined Shared Bus</h3>
-            <p>Splits transfers into 1-cycle <strong>Address Phase</strong> overlapped with previous <strong>Data Phase</strong>. Uses <code>HTRANS</code> (IDLE, BUSY, NONSEQ, SEQ), <code>HBURST</code> (SINGLE, INCR, WRAP4/8/16), <code>HREADY</code> wait states, <code>HRESP</code> (2-cycle ERROR/SPLIT/RETRY), 1KB boundary limit, and Dummy Master 0 for locked splits.</p>
-          </article>
-
-          <article class="card">
-            <span class="tag green">AMBA &bull; APB3 / APB4 &amp; Bridges</span>
-            <h3>APB Bus, AHB-to-APB &amp; AXI-to-APB Bridges</h3>
-            <p>APB uses 2 non-pipelined phases: <strong>SETUP</strong> (<code>PSEL=1, PENABLE=0</code>) &rarr; <strong>ACCESS</strong> (<code>PENABLE=1</code>, wait via <code>PREADY</code>; fault via <code>PSLVERR</code>). <strong>AHB2APB Bridge</strong> stalls AHB with <code>HREADY=0</code> while executing SETUP+ACCESS on slow PCLK. <strong>AXI2APB Bridge</strong> decodes single-beat AW/AR transactions into sequential APB accesses and returns SLVERR on invalid lengths (&gt;1 beat).</p>
-          </article>
-
-          <article class="card">
-            <span class="tag violet">AMBA &bull; ACE &amp; CHI Coherency</span>
-            <h3>Cache-Coherent Interconnects</h3>
-            <p><strong>ACE (AXI Coherency Extensions)</strong> adds 3 snoop channels (<code>AC, CR, CD</code>) atop AXI4 for hardware cache coherency across CPU clusters. <strong>CHI (Coherent Hub Interface)</strong> moves from bus channels to packetized layered RN/HN/SN directory nodes powering modern server Mesh NoCs.</p>
-          </article>
-
-          <article class="card">
-            <span class="tag amber">High-Speed &bull; PCIe Gen5 / Gen6</span>
-            <h3>PCIe Transaction / Data Link / PHY</h3>
-            <p><strong>Transaction Layer</strong> builds TLPs (MemRd/Wr, Cfg, Msg, Tags); <strong>Data Link Layer</strong> adds LCRC, Seq ID &amp; Ack/Nak Replay DLLPs; <strong>Physical Layer</strong> handles 8b/10b, 128b/130b or PAM4 FLIT mode, scrambling, and LTSSM Detect &rarr; Polling &rarr; Config &rarr; L0.</p>
-          </article>
-
-          <article class="card">
-            <span class="tag">Peripherals &bull; SPI, I2C &amp; UART</span>
-            <h3>Serial Interface Protocols</h3>
-            <p><strong>SPI:</strong> Full-duplex 4-wire (<code>SCLK, MOSI, MISO, CS_N</code>) with CPOL/CPHA modes. <strong>I2C / PMBus:</strong> Open-drain 2-wire (<code>SCL, SDA</code>) with START/STOP edge detectors &amp; clock stretching. <strong>UART:</strong> Async NRZ framing (Start + 8b + Parity + Stop) oversampled at 16&times; baud.</p>
-          </article>
-
-          <article class="card">
-            <span class="tag green">DFT &bull; IEEE 1149.1 JTAG</span>
-            <h3>TAP Controller FSM &amp; Boundary Scan</h3>
-            <p>5-pin test interface (<code>TCK, TMS, TDI, TDO, TRST_N</code>) driving the 16-state <strong>TAP FSM</strong> for Boundary Scan (<code>EXTEST, SAMPLE</code>), <code>BYPASS</code>, <code>IDCODE</code>, and internal MBIST/ATPG debug register access.</p>
-          </article>
-        </div>
+        <div id="proto-spec-doc"></div>
       </div>
     </section>
   </main>

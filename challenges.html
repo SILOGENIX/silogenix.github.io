@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTL Challenge Arena — Veltrix Practice (Levels 1–4)</title>
+  <meta name="description" content="Solve 20 Beginner-to-Expert Verilog RTL design challenges with visible sample tests, hidden corner-case testbenches, GTKWave inspection, and reference solutions." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#22C5E5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="nav-links" aria-label="Primary"></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Practice Hub &bull; 20 Simulation-Graded RTL Challenges</div>
+        <h1>RTL <span class="accent">Challenge Arena</span></h1>
+        <p class="lead">
+          Write synthesizable Verilog from engineering specs across <strong>Level 1 (Beginner)</strong> to <strong>Level 4 (Expert)</strong>. Test locally against sample vectors, then run the <strong>Hidden Corner-Case Grader</strong> to unlock reference solutions and alternative architectures.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+              <span id="ch-level-badge" class="tag green">Level 1 &bull; Beginner</span>
+              <h2 id="ch-title" style="margin:0;">Loading challenge...</h2>
+            </div>
+            <p id="ch-progress-label" style="margin-top:0.25rem;">Solved: 0 / 20 Challenges (Saved locally in browser storage)</p>
+          </div>
+          <div class="lab-controls">
+            <button type="button" id="ch-run-sample" class="btn btn-ghost btn-sm">Run Sample Test</button>
+            <button type="button" id="ch-submit-grade" class="btn btn-primary btn-sm">Submit &amp; Grade Hidden Suite</button>
+            <button type="button" id="ch-reset-btn" class="btn btn-ghost btn-sm">Reset Starter RTL</button>
+          </div>
+        </div>
+
+        <div class="lp-workspace">
+          <aside class="lp-palette" aria-label="Challenge Browser">
+            <div style="margin-bottom:0.55rem;">
+              <input id="ch-search" type="search" class="text-input" placeholder="Filter FIFO, FSM, AXI, Arbiter..." aria-label="Filter challenges" />
+            </div>
+            <div id="ch-tree" class="doc-nav-tree"></div>
+          </aside>
+
+          <div class="vp-main-col">
+            <div class="card" style="margin-bottom:0.85rem;">
+              <span class="tag">Engineering Specification</span>
+              <p id="ch-statement" style="margin:0.35rem 0 0.65rem;font-weight:500;"></p>
+              <div class="grid-2" style="gap:0.75rem;">
+                <div class="formula-box" id="ch-spec-box" style="margin:0;"></div>
+                <div class="formula-box" id="ch-timing-box" style="margin:0;"></div>
+              </div>
+            </div>
+
+            <div class="editor-grid">
+              <div class="editor-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <span class="dot green"></span>
+                    <strong>Your Synthesizable Solution RTL</strong>
+                    <span class="file-chip" id="ch-rtl-file">solution.v</span>
+                  </div>
+                  <span class="pane-hint">Editable Verilog</span>
+                </div>
+                <textarea id="ch-rtl-editor" class="code-editor" style="min-height:280px;" spellcheck="false" aria-label="Challenge solution RTL editor"></textarea>
+              </div>
+
+              <div class="editor-pane">
+                <div class="pane-bar">
+                  <div class="pane-title">
+                    <span class="dot amber"></span>
+                    <strong>Visible Sample Testbench</strong>
+                    <span class="file-chip">Hidden suite kept sealed until submit</span>
+                  </div>
+                  <span class="pane-hint">Read-Only Sample Vectors</span>
+                </div>
+                <textarea id="ch-tb-editor" class="code-editor" style="min-height:280px;" readonly spellcheck="false" aria-label="Visible sample testbench"></textarea>
+              </div>
+            </div>
+
+            <div id="ch-status" class="sim-status warn" role="status" aria-live="polite" style="margin-top:0.85rem;">
+              Edit your RTL on the left, run the sample test, or click Submit &amp; Grade Hidden Suite.
+            </div>
+
+            <div id="ch-diag-checks" class="card" style="margin-bottom:0.85rem;">
+              <span class="tag">Grading Breakdown (Simulated vs Educational Static Checks)</span>
+              <div id="ch-checks-list" style="margin-top:0.45rem;font-size:0.86rem;line-height:1.55;">
+                Submit your solution to execute both Simulated Sample/Hidden Testbenches and Educational Static RTL Checks.
+              </div>
+            </div>
+
+            <div class="results-grid">
+              <div class="result-pane">
+                <div class="pane-bar">
+                  <div class="pane-title"><strong>Simulation Output Waveform (GTKWave)</strong></div>
+                  <span class="file-chip" id="ch-wave-mode">Sample Sim</span>
+                </div>
+                <div id="ch-wave" class="waveform-container"></div>
+              </div>
+
+              <div class="result-pane">
+                <div class="pane-bar">
+                  <div class="pane-title"><strong>Testbench Console &amp; Diagnostics</strong></div>
+                  <span class="pane-hint" id="ch-log-count">0 lines</span>
+                </div>
+                <pre id="ch-console" class="sim-console"></pre>
+              </div>
+            </div>
+
+            <div id="ch-solution-panel" class="card hidden" style="margin-top:0.85rem;">
+              <span class="tag green">Unlocked Reference Solution &amp; Trade-Offs</span>
+              <h3 style="margin:0.35rem 0;">Reference Architecture, Alternative Approaches &amp; Notes</h3>
+              <p id="ch-ref-explain" style="margin-bottom:0.65rem;"></p>
+              <pre id="ch-ref-rtl" class="vx-rtl-pre" data-lang="verilog"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links"></div>
+    </div>
+  </footer>
+
+  <script src="verilog-sim.js"></script>
+  <script src="script.js"></script>
+  <script src="challenges.js"></script>
+</body>
+</html>

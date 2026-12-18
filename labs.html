@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Visual Engineering Labs — Veltrix (CMOS, Clock/Reset, DFT &amp; CPU)</title>
+  <meta name="description" content="Connected visual engineering labs for CMOS Semiconductor VTC, Clock &amp; Reset Architecture, DFT Scan Chains &amp; Fault Detection, and 5-Stage Educational Processor Pipelines with synchronized waveforms." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#22C5E5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="nav-links" aria-label="Primary"></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Design &amp; Simulate &bull; Interactive Visual Engineering Labs</div>
+        <h1>Visual <span class="accent">Engineering Labs</span></h1>
+        <p class="lead">
+          Connected, synchronized visual laboratories for <strong>Semiconductor CMOS (VTC)</strong>, <strong>Clock &amp; Reset Architecture</strong>, <strong>DFT Scan &amp; Stuck-At Faults</strong>, and an <strong>Educational 5-Stage Processor Pipeline</strong>—plus direct links to Timing, CDC &amp; Synthesis studios.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="toolbar" id="lab-switcher" style="margin-bottom:1rem;">
+          <div class="filter-group" role="tablist" aria-label="Select Visual Engineering Lab">
+            <button type="button" class="filter-btn active" data-lab-tab="cmos">8.1 Semiconductor CMOS Lab</button>
+            <button type="button" class="filter-btn" data-lab-tab="clkrst">8.3 Clock &amp; Reset Lab</button>
+            <button type="button" class="filter-btn" data-lab-tab="dft">8.6 DFT Scan &amp; Fault Lab</button>
+            <button type="button" class="filter-btn" data-lab-tab="cpu">8.7 Processor Pipeline Lab</button>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <a href="timing.html" class="btn btn-sm btn-ghost">8.2 Timing Lab &rarr;</a>
+            <a href="cdc.html" class="btn btn-sm btn-ghost">8.4 CDC Lab &rarr;</a>
+            <a href="synthesis.html" class="btn btn-sm btn-ghost">8.5 Synthesis Lab &rarr;</a>
+          </div>
+        </div>
+
+        <!-- LAB 8.1: SEMICONDUCTOR & CMOS INVERTER VTC -->
+        <div id="lab-panel-cmos" class="card">
+          <div class="lab-header">
+            <div>
+              <h2>8.1 Semiconductor &amp; CMOS Inverter VTC Laboratory</h2>
+              <p>Inspect NMOS pull-down &amp; PMOS pull-up operating regions, real-time Voltage Transfer Characteristic (VTC), and noise margins.</p>
+            </div>
+            <div class="lab-controls">
+              <label class="select-wrap" for="cmos-vin">
+                <span>V<sub>in</sub> (V):</span>
+                <input type="range" id="cmos-vin" min="0" max="1.0" step="0.02" value="0.20" />
+                <strong id="cmos-vin-val" style="color:#22C5E5;">0.20 V</strong>
+              </label>
+              <label class="select-wrap" for="cmos-ratio">
+                <span>&beta; Ratio (W<sub>p</sub>/W<sub>n</sub>):</span>
+                <select id="cmos-ratio">
+                  <option value="1.0">1.0 (Unbalanced / Low Vth)</option>
+                  <option value="2.2" selected>2.2 (Matched &mu;n/&mu;p Symmetric)</option>
+                  <option value="3.5">3.5 (PMOS-Strong / High Vth)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div id="cmos-status" class="sim-status ok" style="margin-bottom:0.85rem;">Evaluating CMOS switching state...</div>
+          <div class="grid-2">
+            <div class="result-pane">
+              <div class="pane-bar"><div class="pane-title"><strong>Transistor Cross-Section &amp; Pull-Up/Down State</strong></div></div>
+              <div id="cmos-trans-svg" class="diagram-container" style="min-height:245px;"></div>
+            </div>
+            <div class="result-pane">
+              <div class="pane-bar"><div class="pane-title"><strong>CMOS Voltage Transfer Curve (V<sub>out</sub> vs V<sub>in</sub>) &amp; Noise Margins</strong></div></div>
+              <div id="cmos-vtc-svg" class="diagram-container" style="min-height:245px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB 8.3: CLOCK & RESET ARCHITECTURE -->
+        <div id="lab-panel-clkrst" class="card hidden">
+          <div class="lab-header">
+            <div>
+              <h2>8.3 Clock &amp; Reset Architecture Lab (Mux, ICG &amp; AASD)</h2>
+              <p>Observe why raw combo clock muxes &amp; async reset release cause glitches/metastability vs glitch-free 2-FF &amp; AASD synchronizers.</p>
+            </div>
+            <div class="lab-controls">
+              <label class="select-wrap" for="cr-mode">
+                <span>Scenario:</span>
+                <select id="cr-mode">
+                  <option value="safe_mux">Glitch-Free 2:1 Clock Mux (Negedge Sync)</option>
+                  <option value="bad_mux">Unsafe Raw Combo Mux (sel ? clk1 : clk0)</option>
+                  <option value="icg">Latch-Based ICG (en + scan_en Bypass)</option>
+                  <option value="aasd">AASD Reset Synchronizer + Recovery/Removal</option>
+                </select>
+              </label>
+              <label class="select-wrap" for="cr-speed">
+                <span>Speed:</span>
+                <select id="cr-speed">
+                  <option value="1300">0.5&times;</option>
+                  <option value="750" selected>1&times;</option>
+                  <option value="350">2&times;</option>
+                </select>
+              </label>
+              <button type="button" id="cr-play" class="btn btn-sm btn-primary">Play</button>
+              <button type="button" id="cr-pause" class="btn btn-sm btn-ghost" disabled>Pause</button>
+              <button type="button" id="cr-step" class="btn btn-sm btn-ghost">Step</button>
+              <button type="button" id="cr-reset" class="btn btn-sm btn-ghost">Reset</button>
+            </div>
+          </div>
+          <div id="cr-status" class="sim-status ok" style="margin-bottom:0.85rem;">Step or Play to observe synchronized clock/reset transitions.</div>
+          <div class="grid-2">
+            <div class="result-pane">
+              <div class="pane-bar"><div class="pane-title"><strong>Circuit Diagram &amp; Gating State</strong></div></div>
+              <div id="cr-svg" class="diagram-container" style="min-height:220px;"></div>
+            </div>
+            <div class="result-pane">
+              <div class="pane-bar"><div class="pane-title"><strong>Synchronized GTKWave Timing Trace</strong></div></div>
+              <div id="cr-wave" class="waveform-container"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB 8.6: DFT SCAN-CHAIN & STUCK-AT FAULT -->
+        <div id="lab-panel-dft" class="card hidden">
+          <div class="lab-header">
+            <div>
+              <h2>8.6 DFT Scan-Chain Shift/Capture &amp; Stuck-At Fault Lab</h2>
+              <p>Walk 4 SDFF scan flops through Shift (<code>scan_en=1</code>) &rarr; Capture (<code>scan_en=0</code>) &rarr; Shift-Out while injecting SA0/SA1 faults.</p>
+            </div>
+            <div class="lab-controls">
+              <label class="select-wrap" for="dft-fault">
+                <span>Fault Injection:</span>
+                <select id="dft-fault">
+                  <option value="none">Fault-Free Silicon (Golden)</option>
+                  <option value="sa0">Inject SA0 on Node G1 (Stuck-At-0)</option>
+                  <option value="sa1">Inject SA1 on Node G1 (Stuck-At-1)</option>
+                </select>
+              </label>
+              <label class="select-wrap" for="dft-speed">
+                <span>Speed:</span>
+                <select id="dft-speed">
+                  <option value="1300">0.5&times;</option>
+                  <option value="750" selected>1&times;</option>
+                  <option value="350">2&times;</option>
+                </select>
+              </label>
+              <button type="button" id="dft-play" class="btn btn-sm btn-primary">Play</button>
+              <button type="button" id="dft-pause" class="btn btn-sm btn-ghost" disabled>Pause</button>
+              <button type="button" id="dft-step" class="btn btn-sm btn-ghost">Step</button>
+              <button type="button" id="dft-reset" class="btn btn-sm btn-ghost">Reset</button>
+            </div>
+          </div>
+          <div id="dft-status" class="sim-status ok" style="margin-bottom:0.85rem;">Ready — step ATPG shift/capture sequence.</div>
+          <div class="grid-2">
+            <div class="result-pane">
+              <div class="pane-bar"><div class="pane-title"><strong>SDFF Scan Chain (SI &rarr; Q0..Q3 &rarr; SO)</strong></div></div>
+              <div id="dft-svg" class="diagram-container" style="min-height:220px;"></div>
+            </div>
+            <div class="result-pane">
+              <div class="pane-bar"><div class="pane-title"><strong>Synchronized Scan &amp; Capture Waveform</strong></div></div>
+              <div id="dft-wave" class="waveform-container"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB 8.7: EDUCATIONAL 5-STAGE PROCESSOR PIPELINE -->
+        <div id="lab-panel-cpu" class="card hidden">
+          <div class="lab-header">
+            <div>
+              <h2>8.7 Processor Architecture Lab (Educational 5-Stage Pipeline)</h2>
+              <p><em>Educational RISC-V-Style Model (not a commercial CPU):</em> Inspect IF/ID/EX/MEM/WB stages, ALU forwarding bypass, load-use stall &amp; branch flush.</p>
+            </div>
+            <div class="lab-controls">
+              <label class="auto-toggle"><input type="checkbox" id="cpu-fwd" checked /><span>EX Forwarding</span></label>
+              <label class="select-wrap" for="cpu-speed">
+                <span>Speed:</span>
+                <select id="cpu-speed">
+                  <option value="1400">0.5&times;</option>
+                  <option value="850" selected>1&times;</option>
+                  <option value="400">2&times;</option>
+                </select>
+              </label>
+              <button type="button" id="cpu-play" class="btn btn-sm btn-primary">Play</button>
+              <button type="button" id="cpu-pause" class="btn btn-sm btn-ghost" disabled>Pause</button>
+              <button type="button" id="cpu-step" class="btn btn-sm btn-ghost">Step</button>
+              <button type="button" id="cpu-reset" class="btn btn-sm btn-ghost">Reset</button>
+            </div>
+          </div>
+          <div id="cpu-status" class="sim-status ok" style="margin-bottom:0.85rem;">Cycle 0 initialized — click Step or Play to trace instructions across IF/ID/EX/MEM/WB.</div>
+          <div class="grid-2">
+            <div class="result-pane">
+              <div class="pane-bar"><div class="pane-title"><strong>5-Stage Pipeline, Decoder, RegFile &amp; Hazard Bypass</strong></div></div>
+              <div id="cpu-svg" class="diagram-container" style="min-height:230px;"></div>
+            </div>
+            <div class="result-pane">
+              <div class="pane-bar"><div class="pane-title"><strong>Synchronized Pipeline Stage &amp; Hazard Waveform</strong></div></div>
+              <div id="cpu-wave" class="waveform-container"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links"></div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="labs.js"></script>
+</body>
+</html>

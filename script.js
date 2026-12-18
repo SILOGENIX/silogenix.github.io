@@ -98,7 +98,20 @@ if (yearEl) {
     "debug-arena": `
       <path d="M100 300 H280 V220 H380 V380 H480 V300 H680 V220 H820 V380 H940 V300 H1100" fill="none" stroke="#f87171" stroke-width="1.8"/>
       <circle cx="430" cy="300" r="85" fill="rgba(248,113,113,0.06)" stroke="#f87171" stroke-dasharray="6 4"/>
-      <path d="M395 265 L465 335 M465 265 L395 335" stroke="#f87171" stroke-width="2"/>`
+      <path d="M395 265 L465 335 M465 265 L395 335" stroke="#f87171" stroke-width="2"/>`,
+    "challenges": `
+      <rect x="200" y="160" width="800" height="480" rx="22" fill="none" stroke="#22C5E5" stroke-width="1.4"/>
+      <path d="M260 280 H560 V400 H940 M260 520 H660 V400" fill="none" stroke="#00FF66" stroke-width="1.8"/>
+      <circle cx="560" cy="400" r="24" fill="rgba(0,255,102,0.12)" stroke="#00FF66" stroke-width="2"/>`,
+    "labs": `
+      <path d="M140 520 C 340 520, 420 220, 600 220 S 860 520, 1060 220" fill="none" stroke="#22C5E5" stroke-width="1.8"/>
+      <rect x="360" y="160" width="480" height="460" rx="18" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="8 6"/>`,
+    "projects": `
+      <rect x="160" y="140" width="240" height="180" rx="14" fill="none" stroke="#38bdf8" stroke-width="1.6"/>
+      <rect x="480" y="140" width="240" height="180" rx="14" fill="none" stroke="#4ade80" stroke-width="1.6"/>
+      <rect x="800" y="140" width="240" height="180" rx="14" fill="none" stroke="#f59e0b" stroke-width="1.6"/>
+      <rect x="320" y="440" width="560" height="180" rx="16" fill="none" stroke="#22C5E5" stroke-width="1.5"/>
+      <path d="M280 320 V440 M600 320 V440 M920 320 V440" fill="none" stroke="#22C5E5" stroke-width="1.5"/>`
   };
 
   const inner = MOTIFS[pageKey] || MOTIFS["index"];
@@ -117,24 +130,27 @@ if (yearEl) {
   const pageKey = file.replace(".html", "") || "index";
 
   const PAGE_META = {
-    "index": { cat: "Home", title: "Veltrix V2", sim: false },
-    "topics": { cat: "Learn", title: "VLSI Topics & Learning Core", sim: false },
-    "roadmaps": { cat: "Learn", title: "Learning Roadmaps & Progress", sim: false },
-    "logic-play": { cat: "Design Labs", title: "Logic Simulator", sim: true },
-    "verilog-play": { cat: "Design Labs", title: "Verilog Playground", sim: true },
-    "basic-ips": { cat: "Design Labs", title: "Basic IPs & Parameterized RTL", sim: true },
-    "block-diagram": { cat: "Design Labs", title: "Block Diagram Builder", sim: true },
-    "portfolio": { cat: "Design Labs", title: "IP Showcase & Portfolio", sim: false },
-    "verification": { cat: "Verification", title: "Verification, SystemVerilog & SVA Studio", sim: true },
-    "lint": { cat: "Verification", title: "RTL Lint Studio", sim: true },
-    "cdc": { cat: "Verification", title: "CDC & RDC Studio", sim: true },
-    "debug-arena": { cat: "Silicon Debug Arena", title: "Silicon Debug Arena (10 Failure Cases)", sim: true },
-    "asic-flow": { cat: "ASIC Design Flow", title: "16-Stage RTL-to-Silicon Flow", sim: false },
-    "synthesis": { cat: "ASIC Design Flow", title: "Synthesis & Physical Design Awareness", sim: true },
-    "timing": { cat: "ASIC Design Flow", title: "STA & Timing Closure Studio", sim: true },
-    "power": { cat: "ASIC Design Flow", title: "Low Power Design & UPF Studio", sim: true },
-    "protocols": { cat: "AMBA Protocols", title: "AMBA AXI4, AXI4-Lite, AXI-Stream, AHB & APB Studio", sim: true },
-    "interview": { cat: "Interview Prep", title: "Career & Experience-Based Interview Prep", sim: false }
+    "index": { cat: "Home", title: "Veltrix V3 Workstation", sim: false },
+    "topics": { cat: "Learn", title: "14-Domain Engineering Curriculum", sim: false },
+    "roadmaps": { cat: "Learn", title: "Learning Tracks, Progress & Weekly Labs", sim: false },
+    "logic-play": { cat: "Design & Simulate", title: "Logic Simulator", sim: true },
+    "verilog-play": { cat: "Design & Simulate", title: "Verilog RTL Workbench & IP Library", sim: true },
+    "basic-ips": { cat: "Design & Simulate", title: "Basic IPs Quick Launch", sim: true },
+    "block-diagram": { cat: "Design & Simulate", title: "SoC Block Diagram Builder", sim: true },
+    "labs": { cat: "Design & Simulate", title: "Interactive Visual Labs (CMOS, Clk/Rst, DFT, CPU)", sim: true },
+    "debug-arena": { cat: "Debug & Analyze", title: "Silicon Debug Arena (14 Scenarios)", sim: true },
+    "cdc": { cat: "Debug & Analyze", title: "CDC & RDC Studio", sim: true },
+    "timing": { cat: "Debug & Analyze", title: "Static Timing Analysis & Closure", sim: true },
+    "synthesis": { cat: "Debug & Analyze", title: "Synthesis & RTL Optimization Lab", sim: true },
+    "lint": { cat: "Debug & Analyze", title: "RTL Lint Studio", sim: true },
+    "power": { cat: "Debug & Analyze", title: "Low Power Design & UPF Studio", sim: true },
+    "protocols": { cat: "Debug & Analyze", title: "AMBA AXI4, AHB & APB Studio", sim: true },
+    "asic-flow": { cat: "Debug & Analyze", title: "RTL-to-GDSII Physical Design & DFT Flow", sim: false },
+    "challenges": { cat: "Practice", title: "RTL Challenge Arena (Levels 1–4)", sim: true },
+    "verification": { cat: "Practice", title: "Verification, SystemVerilog, SVA & UVM Studio", sim: true },
+    "interview": { cat: "Practice", title: "Interview Preparation & Technical Quizzes", sim: false },
+    "projects": { cat: "Build Projects", title: "5 Guided End-to-End Silicon Projects", sim: true },
+    "portfolio": { cat: "Build Projects", title: "IP Showcase & Portfolio", sim: false }
   };
 
   const NAV_GROUPS = [
@@ -142,38 +158,50 @@ if (yearEl) {
       label: "Learn",
       keys: ["topics", "roadmaps"],
       items: [
-        ["topics.html", "Topics & Fundamentals Core", "Digital, Number Systems, CMOS, Verilog & Glossary"],
-        ["roadmaps.html", "Learning Roadmaps (A–F)", "Experience tracks, Progress, Bookmarks & Daily RTL"],
-        ["interview.html#quiz", "Knowledge Assessment Quiz", "Multi-domain self-check quiz & formulas"]
+        ["topics.html", "Complete Engineering Curriculum (4.1–4.14)", "Digital, Verilog, SV, Microarch, Clock/Reset, STA, DFT, CMOS & Formal"],
+        ["roadmaps.html", "Structured Learning Tracks (9 Tracks)", "Prerequisites, ordered modules, local progress & weekly challenges"]
       ]
     },
     {
-      label: "Design Studios",
-      keys: ["logic-play", "verilog-play", "basic-ips", "block-diagram"],
+      label: "Design & Simulate",
+      keys: ["verilog-play", "logic-play", "block-diagram", "labs", "basic-ips"],
       items: [
-        ["logic-play.html", "Logic Simulator", "Gates, Universal NAND/NOR, D/JK/T flops & clock speed"],
-        ["verilog-play.html", "Verilog Playground & Microarchitecture", "Central RTL IDE, 30+ Parameterized IPs, Diagrams & Animations"],
-        ["basic-ips.html", "Legacy Microarchitecture Labs", "Direct quick-jump to FIFOs, Skid Buffer, Arbiters & Serial IPs"],
-        ["block-diagram.html", "Block Diagram Builder", "SoC architecture canvas, CDC audit, top RTL & system sim"]
+        ["verilog-play.html", "Verilog RTL Workbench (40+ IPs)", "Categorized IP catalog, params, Control/Datapath & GTKWave waveforms"],
+        ["logic-play.html", "Drag-and-Drop Logic Simulator", "Gates, Universal NAND/NOR, D/JK/T flops, adjustable clock & RTL export"],
+        ["block-diagram.html", "SoC Block Diagram Builder", "Explicit interfaces, address map decode, CDC checks & top RTL/TB sim"],
+        ["labs.html", "Interactive Visual Engineering Labs", "Semiconductor CMOS, Clock/Reset, DFT Scan/Fault & 5-Stage CPU Pipeline"],
+        ["basic-ips.html", "Legacy Microarchitecture Quick-Jump", "Direct launch to FIFOs, Skid Buffer, Arbiters & Serial IPs"]
       ]
     },
     {
-      label: "Verification",
-      keys: ["verification", "lint", "cdc"],
+      label: "Debug & Analyze",
+      keys: ["debug-arena", "cdc", "timing", "synthesis", "lint", "power", "protocols", "asic-flow"],
       items: [
-        ["verification.html", "SystemVerilog, SVA & UVM Studio", "SV types/OOP, SVA Playground, UVM templates & coverage"],
-        ["lint.html", "RTL Lint Checker Lab", "Latches, blocking hazards, incomplete case & SpyGlass rules"],
-        ["cdc.html", "CDC & RDC Studio", "Parametric pulse sync, MTBF, RDC & glitch-free clock mux"]
+        ["debug-arena.html", "Silicon Debug Arena (14 Cases)", "Buggy RTL, testbench reproduction, failing waveforms & verified fixes"],
+        ["cdc.html", "CDC & RDC Studio", "Single/Multi-bit synchronizers, Gray FIFO, reset sync & live wave"],
+        ["timing.html", "STA & Timing Closure Lab", "Setup/Hold math, Launch/Capture visualizer, MMMC/CRPR & SDC debugger"],
+        ["synthesis.html", "Logic Synthesis & Netlist Lab", "Elaboration, GTECH, standard-cell mapping, Genus/DC reports & Tcl"],
+        ["lint.html", "RTL Lint & SpyGlass Engine", "Latch inference, blocking hazards, combo loops & SpyGlass flows"],
+        ["power.html", "Low Power & UPF Studio", "Dynamic/leakage power, ICG, Multi-Vt, DVFS & IEEE 1801 UPF generator"],
+        ["protocols.html", "AMBA & SoC Interconnect Studio", "AXI4, AXI4-Lite, AXI-Stream, Full AHB vs AHB-Lite & APB bridges"],
+        ["asic-flow.html", "16-Stage Physical Design & DFT", "Floorplan, CTS, IR Drop, Scan/ATPG/MBIST, LVS/DRC & ECO closure"]
       ]
     },
     {
-      label: "ASIC Flow",
-      keys: ["asic-flow", "synthesis", "timing", "power"],
+      label: "Practice",
+      keys: ["challenges", "verification", "interview"],
       items: [
-        ["asic-flow.html", "16-Stage ASIC Flow, PD & DFT", "RTL-to-ECO explorer, Floorplan, CTS, IR Drop, Scan & MBIST"],
-        ["synthesis.html", "Synthesis Studio", "RTL-to-gates, optimization, Genus/DC reports & Tcl"],
-        ["timing.html", "Advanced STA & Closure", "Setup/Hold math, OCV/AOCV/POCV, CRPR & Report Analyzer"],
-        ["power.html", "Low Power & UPF Studio", "Dynamic/leakage calculator, ICG, MTCMOS & UPF domains"]
+        ["challenges.html", "RTL Challenge Arena (Levels 1–4)", "Beginner-to-Expert coding tasks with hidden grader tests & waveforms"],
+        ["verification.html", "SystemVerilog, SVA & UVM Hub", "Data types, OOP, randomization, assertions & coverage generator"],
+        ["interview.html", "Interview Prep & Mastery Quiz", "14 VLSI domains, mock interview tracks, waveforms & diagnostics"]
+      ]
+    },
+    {
+      label: "Build Projects",
+      keys: ["projects", "portfolio"],
+      items: [
+        ["projects.html", "5 Guided End-to-End Projects", "Educational RISC-V CPU, Memory, AMBA Periph, RV Datapath & Clk/Rst"],
+        ["portfolio.html", "IP Showcase & Portfolio Builder", "Export structured VLSI projects to PORTFOLIO.md, JSON, or PDF"]
       ]
     }
   ];
@@ -224,7 +252,7 @@ if (yearEl) {
       grp.items.forEach(([href, title, desc]) => {
         const a = document.createElement("a");
         a.href = href;
-        if (href === file) a.classList.add("active");
+        if (href.split("#")[0] === file) a.classList.add("active");
         a.innerHTML = `${title}<small>${desc}</small>`;
         menu.appendChild(a);
       });
@@ -278,19 +306,6 @@ if (yearEl) {
       wrap.appendChild(btn);
       wrap.appendChild(menu);
       nav.appendChild(wrap);
-    });
-
-    [
-      ["protocols.html", "AMBA Protocols", "protocols"],
-      ["debug-arena.html", "Debug Arena", "debug-arena"],
-      ["interview.html", "Interview Prep", "interview"],
-      ["portfolio.html", "IP Portfolio", "portfolio"]
-    ].forEach(([href, txt, key]) => {
-      const a = document.createElement("a");
-      a.href = href;
-      a.textContent = txt;
-      if (pageKey === key) a.className = "active";
-      nav.appendChild(a);
     });
 
     document.addEventListener("click", () => {
@@ -479,6 +494,32 @@ window.VeltrixHighlightVerilog = function (source) {
   });
 })();
 
+// --- Global Static RTL / Testbench Syntax Highlighting Helper (Dark + Light Themes) ---
+window.VeltrixHighlightStaticRtl = function (rootEl) {
+  const scope = rootEl || document;
+  if (!window.VeltrixHighlightVerilog) return;
+  const verilogHintRe = /\b(?:module|endmodule|always|always_ff|always_comb|assign|wire|reg|logic|posedge|negedge|endcase)\b/;
+
+  scope.querySelectorAll("pre.code-block, pre[data-lang='verilog'], #daily-sol").forEach((el) => {
+    if (el.dataset.gvDone === "1" && !el.dataset.gvDynamic) return;
+    const raw = el.textContent || "";
+    if (!raw.trim()) return;
+    el.innerHTML = window.VeltrixHighlightVerilog(raw);
+    el.classList.add("vx-rtl-pre");
+    el.dataset.gvDone = "1";
+  });
+
+  scope.querySelectorAll(".formula-box").forEach((el) => {
+    if (el.dataset.gvDone === "1" || el.children.length > 0) return;
+    const raw = el.textContent || "";
+    if (!verilogHintRe.test(raw)) return;
+    el.innerHTML = window.VeltrixHighlightVerilog(raw);
+    el.classList.add("vx-rtl-pre");
+    el.dataset.gvDone = "1";
+  });
+};
+window.VeltrixHighlightStaticRtl(document);
+
 // --- Veltrix Shared GTKWave-Inspired Digital Waveform Viewer + Collapsible Workspace Helper ---
 window.VeltrixWave = (function () {
   const esc = (s) =>
@@ -496,7 +537,7 @@ window.VeltrixWave = (function () {
     const totalTime = Math.max(result.endTime || 0, timeline[timeline.length - 1].time || 0, 10);
     let zoom = opts.zoom || 1;
     let selectedSig = signals[0] ? signals[0].name : null;
-    let cursorTime = timeline[0].time || 0;
+    let cursorTime = typeof opts.cursorTime === "number" ? opts.cursorTime : (timeline[0].time || 0);
     const isIllustrative = Boolean(opts.illustrative);
 
     function draw() {
@@ -697,11 +738,128 @@ window.VeltrixWave = (function () {
       });
     }
 
+    container._vxWaveSetTime = function (t) {
+      cursorTime = Math.max(0, Math.min(totalTime, Number(t) || 0));
+      draw();
+    };
     draw();
   }
 
   return { render };
 })();
+
+// Shared Specification Document Renderer (Left Searchable Contents + Right Expandable Spec Sheet)
+window.VeltrixRenderSpecDoc = function (mountEl, config) {
+  if (!mountEl || !config || !Array.isArray(config.categories)) return null;
+  const uid = "spec_" + Math.random().toString(36).slice(2, 8);
+  const allItems = [];
+  config.categories.forEach((cat) => {
+    cat.items.forEach((item) => allItems.push({ ...item, catTitle: cat.title }));
+  });
+  if (!allItems.length) return null;
+
+  let activeIdx = 0;
+  mountEl.innerHTML = `
+    <div class="spec-doc-shell">
+      <aside class="spec-nav" aria-label="Specification document contents">
+        <div style="margin-bottom:0.65rem;">
+          <input type="search" id="${uid}_search" class="text-input" placeholder="${config.searchPlaceholder || "Search sections & specs..."}" aria-label="Search specification sections" />
+        </div>
+        <div id="${uid}_tree" class="doc-nav-tree"></div>
+      </aside>
+      <div class="spec-body">
+        <div class="pd-topic-head">
+          <div>
+            <span id="${uid}_badge" class="tag">Specification</span>
+            <h3 id="${uid}_title" style="margin:0.3rem 0 0;"></h3>
+          </div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="${uid}_prev" class="btn btn-sm btn-ghost">&larr; Prev</button>
+            <button type="button" id="${uid}_next" class="btn btn-sm btn-ghost">Next &rarr;</button>
+          </div>
+        </div>
+        <div id="${uid}_content"></div>
+      </div>
+    </div>`;
+
+  const searchEl = document.getElementById(`${uid}_search`);
+  const treeEl = document.getElementById(`${uid}_tree`);
+  const badgeEl = document.getElementById(`${uid}_badge`);
+  const titleEl = document.getElementById(`${uid}_title`);
+  const contentEl = document.getElementById(`${uid}_content`);
+  const prevBtn = document.getElementById(`${uid}_prev`);
+  const nextBtn = document.getElementById(`${uid}_next`);
+
+  function renderTree(q = "") {
+    const query = q.trim().toLowerCase();
+    treeEl.innerHTML = config.categories.map((cat) => {
+      const matched = cat.items.filter((it) => !query || `${cat.title} ${it.title} ${it.summary || ""} ${it.badge || ""}`.toLowerCase().includes(query));
+      if (!matched.length) return "";
+      const isOpen = query ? true : (cat.open !== false);
+      return `
+        <details class="doc-cat-group" ${isOpen ? "open" : ""}>
+          <summary class="doc-cat-summary">${cat.title} <span class="doc-cat-count">${matched.length}</span></summary>
+          <div class="doc-cat-items">
+            ${matched.map((it) => {
+              const idx = allItems.findIndex((x) => x.id === it.id);
+              return `<button type="button" class="lp-add-btn vp-select-btn doc-topic-btn${idx === activeIdx ? " active" : ""}" data-spec-idx="${idx}">${it.title}</button>`;
+            }).join("")}
+          </div>
+        </details>`;
+    }).join("") || `<p style="font-size:0.8rem;color:var(--muted);padding:0.4rem;">No matching sections found.</p>`;
+
+    treeEl.querySelectorAll("[data-spec-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeIdx = parseInt(btn.dataset.specIdx, 10) || 0;
+        renderDoc();
+      });
+    });
+  }
+
+  function renderDoc() {
+    const it = allItems[activeIdx] || allItems[0];
+    badgeEl.textContent = `${it.catTitle}${it.badge ? " • " + it.badge : ""}`;
+    titleEl.textContent = it.title;
+
+    let html = it.summary ? `<p style="margin:0.75rem 0;font-weight:500;">${it.summary}</p>` : "";
+    if (Array.isArray(it.sections)) {
+      html += it.sections.map((sec, sIdx) => `
+        <details class="spec-subsec" ${sec.open !== false || sIdx === 0 ? "open" : ""}>
+          <summary>${sec.heading}</summary>
+          <div class="spec-subsec-inner">${sec.html}</div>
+        </details>`).join("");
+    } else if (it.html) {
+      html += `<div class="spec-subsec-inner" style="padding:0.75rem 0 0;">${it.html}</div>`;
+    }
+    contentEl.innerHTML = html;
+
+    if (window.VeltrixHighlightStaticRtl) window.VeltrixHighlightStaticRtl(contentEl);
+    if (it.wave && window.VeltrixWave) {
+      const waveHost = contentEl.querySelector("[data-spec-wave]");
+      if (waveHost) window.VeltrixWave.render(waveHost, it.wave, { illustrative: true, maxSignals: 8 });
+    }
+    if (typeof config.onRenderItem === "function") config.onRenderItem(it, contentEl);
+
+    prevBtn.disabled = activeIdx <= 0;
+    nextBtn.disabled = activeIdx >= allItems.length - 1;
+    treeEl.querySelectorAll("[data-spec-idx]").forEach((b) => {
+      const act = parseInt(b.dataset.specIdx, 10) === activeIdx;
+      b.classList.toggle("active", act);
+      if (act) {
+        const d = b.closest("details");
+        if (d) d.open = true;
+      }
+    });
+  }
+
+  prevBtn.addEventListener("click", () => { if (activeIdx > 0) { activeIdx--; renderDoc(); } });
+  nextBtn.addEventListener("click", () => { if (activeIdx < allItems.length - 1) { activeIdx++; renderDoc(); } });
+  searchEl.addEventListener("input", () => renderTree(searchEl.value));
+
+  renderTree();
+  renderDoc();
+  return { selectById: (id) => { const idx = allItems.findIndex((x) => x.id === id); if (idx >= 0) { activeIdx = idx; renderDoc(); } } };
+};
 
 // Shared SVG Fluid-Conduit Pipe Renderer (used on Homepage Flow & 16-Stage ASIC Flow)
 window.VeltrixRenderPipes = function (wrap, svgEl, selector, activeIdx) {
@@ -1690,7 +1848,10 @@ quizOptions.forEach((btn) => {
 
   const INDEX = [
     { title: "Action: Toggle Silicon Dark / CAD Light Theme", desc: "Switch between obsidian dark mode and crisp CAD blueprint drafting light theme", tag: "Action", action: "toggle-theme" },
-    { title: "Silicon Debug Arena (10 Real Failure Cases)", desc: "Debug FIFO overflow/underflow, reset release, CDC pulse loss, FSM stuck, Ready/Valid deadlock & sim-vs-synth", tag: "Flagship V2", url: "debug-arena.html" },
+    { title: "RTL Challenge Arena (Levels 1–4 Beginner to Expert)", desc: "Write synthesizable RTL, pass sample + hidden corner-case tests, inspect waveforms & solutions", tag: "Practice V3", url: "challenges.html" },
+    { title: "Interactive Visual Labs (CMOS, Clk/Rst, DFT, RISC-V CPU)", desc: "VTC CMOS inverter, Glitch-free clock/reset lab, Scan/Stuck-at DFT lab & 5-stage pipeline visualizer", tag: "Visual Labs", url: "labs.html" },
+    { title: "Guided End-to-End Silicon Projects (5 Projects)", desc: "Educational RISC-V CPU, Memory Subsystem, APB Subsystem, Ready/Valid Datapath & Clk/Rst Subsystem", tag: "Projects V3", url: "projects.html" },
+    { title: "Silicon Debug Arena (14 Real Failure Cases)", desc: "Debug FIFO overflow/underflow, reset release, CDC pulse loss, FSM stuck, Ready/Valid deadlock & signedness", tag: "Debug V3", url: "debug-arena.html" },
     { title: "AMBA Protocol Studio (AXI4, AHB, APB)", desc: "Interactive AXI4/Lite/Stream visualizer, Full AHB SPLIT/RETRY vs AHB-Lite, APB bridges & deadlock debugger", tag: "AMBA Protocols", url: "protocols.html" },
     { title: "SystemVerilog Verification Studio", desc: "SV data types, interfaces, OOP, constrained randomization, SVA, functional coverage & verification labs", tag: "Verification", url: "verification.html" },
     { title: "RTL Microarchitecture Studio", desc: "Sync/Async FIFO, Round-Robin Arbiter, Skid Buffer, Ready/Valid pipeline & resource sharing labs", tag: "Design Labs", url: "basic-ips.html" },

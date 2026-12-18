@@ -461,29 +461,36 @@ endmodule`
         const enM = body.match(/\bif\s*\(\s*(!?\s*(?:en[a-zA-Z_0-9]*|[a-zA-Z_]*_en))\s*\)/i);
         const enSig = enM ? enM[1].replace(/^!/, "").trim() : null;
 
-        // Grab last active non-reset assignment target & RHS
+        // Extract EVERY unique sequential register target updated inside this always block
         const seqAssigns = [...body.matchAll(/([a-zA-Z_]\w*)\s*<=\s*([^;]+);/g)];
-        const nonZeroAssign = seqAssigns.find((a) => !/^(?:\d+'[bBdDhHoO]0+|0+)$/.test(a[2].trim())) || seqAssigns[0];
-        const target = nonZeroAssign ? nonZeroAssign[1] : "q";
-        const rhs = nonZeroAssign ? nonZeroAssign[2].trim() : "d";
-        const w = widths[target] || 1;
-        const hasAdd = /\+/.test(rhs);
-        const useIcg = !!(useIcgOpt && enSig && w >= 4 && !hasAdd);
-        const nextAst = parseExprAst(rhs);
+        const regMap = new Map();
+        seqAssigns.forEach((a) => {
+          const t = a[1];
+          const r = a[2].trim();
+          const isZero = /^(?:\d+'[bBdDhHoO]0+|0+)$/.test(r);
+          if (!regMap.has(t) || !isZero) regMap.set(t, r);
+        });
+        if (!regMap.size) regMap.set("q", "d");
 
-        units.push({
-          kind: "seq_reg",
-          target,
-          width: w,
-          bw: w > 1 ? `[${w - 1}:0]` : "",
-          clkSig,
-          rstSig,
-          enSig,
-          useIcg,
-          hasAdd,
-          hasFeedbackMux: !!(enSig && !useIcg),
-          rhs,
-          nextAst
+        regMap.forEach((rhs, target) => {
+          const w = widths[target] || 1;
+          const hasAdd = /[+-]/.test(rhs);
+          const useIcg = !!(useIcgOpt && enSig && w >= 4 && !hasAdd);
+          const nextAst = parseExprAst(rhs);
+          units.push({
+            kind: "seq_reg",
+            target,
+            width: w,
+            bw: w > 1 ? `[${w - 1}:0]` : "",
+            clkSig,
+            rstSig,
+            enSig,
+            useIcg,
+            hasAdd,
+            hasFeedbackMux: !!(enSig && !useIcg),
+            rhs,
+            nextAst
+          });
         });
       }
     }
@@ -528,8 +535,9 @@ endmodule`
         counts.DFF += u.width;
         if (u.useIcg) counts.ICG += 1;
         if (u.hasFeedbackMux) counts.MUX2 += u.width;
+        if (u.hasAdd) counts.ADD += 1;
         countAstCells(u.nextAst, counts);
-        maxDepth = Math.max(maxDepth, astDepth(u.nextAst) + (u.hasFeedbackMux ? 1 : 0) + 1);
+        maxDepth = Math.max(maxDepth, astDepth(u.nextAst) + (u.hasFeedbackMux || u.hasAdd ? 2 : 1));
       }
     });
 
@@ -1192,6 +1200,59 @@ ${cellLines || "  (none)"}
       if (lastSyn) renderStageProgression(lastSyn.res, lastSyn.goal, lastSyn.targetClk);
     });
   });
+
+  const synSpecMount = document.getElementById("syn-spec-doc");
+  if (synSpecMount && window.VeltrixRenderSpecDoc) {
+    window.VeltrixRenderSpecDoc(synSpecMount, {
+      searchPlaceholder: "Search Elaborate, SDC, Tech Map, LEC...",
+      categories: [
+        {
+          title: "ASIC Synthesis Stages (Genus / Design Compiler)",
+          open: true,
+          items: [
+            {
+              id: "syn_st1",
+              badge: "Step 1 • Read & Elaborate",
+              title: "RTL Parsing, Parameter Resolution & GTECH",
+              summary: "Reads Verilog/SV files, resolves parameters, checks syntax/lint, and elaborates into unmapped generic boolean/register structures.",
+              sections: [
+                { heading: "1. Elaboration Flow & Common Pitfalls", open: true, html: `<p>Synthesis parses RTL, overrides top parameters, infers latches/flops, and constructs unmapped GTECH intermediate gates before library mapping.</p><pre class="vx-rtl-pre" data-lang="verilog">// Representative Tcl commands (Commercial EDA):
+read_hdl -sv rtl_filelist.f
+elaborate soc_top</pre>` }
+              ]
+            },
+            {
+              id: "syn_st2",
+              badge: "Step 2 • Constraints & Libs",
+              title: "SDC Timing Constraints & Liberty Loading",
+              summary: "Applies clock definitions, I/O delays, and exceptions from .sdc alongside standard-cell delay/power tables from .lib/.db.",
+              sections: [
+                { heading: "1. SDC & Liberty Setup", open: true, html: `<p>Provides Worst-Case Slow (<code>SS</code>) and Best-Case Fast (<code>FF</code>) Liberty timing tables plus physical LEF/CapTables before optimization.</p><div class="formula-box">create_clock -period 4.0 [get_ports clk]\nset_input_delay -max 1.2 -clock clk [all_inputs]</div>` }
+              ]
+            },
+            {
+              id: "syn_st3",
+              badge: "Step 3 • Tech Mapping",
+              title: "Generic -> Mapped Standard Cells & ICG",
+              summary: "Optimizes logic expressions, inserts clock gating (ICG), and maps generic gates/flops onto foundry standard cells (e.g., NAND2_X1, DFFQ_X2).",
+              sections: [
+                { heading: "1. Optimization Directives", open: true, html: `<p>Applies Boolean structuring, retiming, multi-Vt cell selection (LVT/RVT/HVT), and latch-based ICG insertion across multi-bit enabled registers.</p>` }
+              ]
+            },
+            {
+              id: "syn_st4",
+              badge: "Step 4 • Signoff Export",
+              title: "Gate-Level Netlist, Reports & LEC Handoff",
+              summary: "Writes the gate-level Verilog netlist, mapped SDC, SDF delays, and QoR/timing/area/power reports for P&R and formal equivalence (LEC/Formality).",
+              sections: [
+                { heading: "1. Synthesis Output Artifacts", open: true, html: `<p>Exports <code>mapped.v</code>, <code>mapped.sdc</code>, <code>design.svf</code> (formal guidance), and QoR area/timing/power reports.</p>` }
+              ]
+            }
+          ]
+        }
+      ]
+    });
+  }
 
   loadPreset("full_adder");
 })();

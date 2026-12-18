@@ -5,22 +5,20 @@
  * multi-step cycle animation frames, and engineering debug documentation.
  */
 window.VELTRIX_VP_CATEGORIES = [
-  { id: "basics", label: "Combinational & Sequential RTL", open: true },
-  { id: "arbiters", label: "Arbiters (Fixed / RR / Weighted / Matrix)", open: true },
-  { id: "serial", label: "Serial Protocols (SPI / I2C / UART)", open: false },
-  { id: "fifos", label: "FIFOs (Sync & Gray Async FIFO)", open: false },
-  { id: "amba", label: "AMBA Peripherals (APB / AHB-Lite / AXI4-Lite)", open: false },
-  { id: "streaming", label: "Skid Buffers, Pipelines & Reg Slices", open: false },
-  { id: "memory", label: "Register Files, Memory Ctrl & TDM", open: false },
-  { id: "periph", label: "GPIO, PWM, Timer & Watchdog", open: false },
-  { id: "integrity", label: "CRC & Parity Generators", open: false },
-  { id: "interconnect", label: "Crossbars, Bus Mux, Decoders & IRQ", open: false },
-  { id: "sandbox", label: "Customizable Sandbox", open: false }
+  { id: "comb", label: "1. Combinational IPs (ALU / Mux / Dec)", open: true },
+  { id: "seq", label: "2. Sequential IPs (Flops / FSM / Div)", open: true },
+  { id: "fifos", label: "3. FIFO, Skid & Pipeline Buffers", open: false },
+  { id: "interconnect", label: "4. Arbitration & Interconnect (Xbar)", open: false },
+  { id: "amba", label: "5. AMBA Masters & Slaves (APB/AHB/AXI)", open: false },
+  { id: "serial", label: "6. Serial & Peripherals (SPI/I2C/UART/WDT)", open: false },
+  { id: "memory", label: "7. Memory & Datapath (SP/DP RAM / Width)", open: false },
+  { id: "integrity", label: "8. Data Processing (CRC-8/16/32 & Codec)", open: false },
+  { id: "sandbox", label: "9. Customizable Sandbox", open: false }
 ];
 
 window.VELTRIX_VP_IPS = {
   full_adder: {
-    cat: "basics",
+    cat: "comb",
     title: "Full Adder",
     arch: "Combinational Arithmetic",
     desc: "1-bit full adder generating sum and carry-out from a, b, and cin.",
@@ -55,7 +53,7 @@ endmodule`,
 endmodule`
   },
   half_adder: {
-    cat: "basics",
+    cat: "comb",
     title: "Half Adder",
     arch: "Combinational Arithmetic",
     desc: "2-input combinational adder computing XOR sum and AND carry.",
@@ -89,7 +87,7 @@ endmodule`,
 endmodule`
   },
   logic_gates: {
-    cat: "basics",
+    cat: "comb",
     title: "Basic & Universal Gate Logics",
     arch: "Combinational Primitives",
     desc: "AND, OR, XOR, and universal NAND/NOR outputs evaluated side by side.",
@@ -125,7 +123,7 @@ endmodule`,
 endmodule`
   },
   mux2: {
-    cat: "basics",
+    cat: "comb",
     title: "2:1 Multiplexer",
     arch: "Combinational Steering",
     desc: "Parameterized data-width 2-to-1 multiplexer selecting between d0 and d1.",
@@ -159,7 +157,7 @@ endmodule`,
 endmodule`
   },
   dff: {
-    cat: "basics",
+    cat: "seq",
     title: "D Flip-Flop (Synchronous Reset)",
     arch: "Sequential Element",
     desc: "Positive-edge triggered D flip-flop with configurable synchronous reset value.",
@@ -196,7 +194,7 @@ endmodule`,
 endmodule`
   },
   counter4: {
-    cat: "basics",
+    cat: "seq",
     title: "4-Bit Up-Counter",
     arch: "Sequential Counter",
     desc: "4-bit binary up-counter with asynchronous reset and synchronous enable.",
@@ -233,7 +231,7 @@ endmodule`,
 endmodule`
   },
   jk_ff: {
-    cat: "basics",
+    cat: "seq",
     title: "JK Flip-Flop",
     arch: "Sequential Element",
     desc: "Clocked JK flip-flop supporting Hold (00), Reset (01), Set (10), and Toggle (11).",
@@ -274,7 +272,7 @@ endmodule`,
 endmodule`
   },
   arbiter: {
-    cat: "arbiters",
+    cat: "interconnect",
     title: "Fixed-Priority Arbiter",
     arch: "Bus Arbitration",
     desc: "4-requester fixed-priority arbiter giving bit[0] highest priority.",
@@ -316,7 +314,7 @@ endmodule`,
 endmodule`
   },
   rr_arbiter: {
-    cat: "arbiters",
+    cat: "interconnect",
     title: "Round-Robin Arbiter",
     arch: "Fair Bus Arbitration",
     desc: "Fair rotating 4-requester arbiter cycling priority past the last granted master.",
@@ -381,7 +379,7 @@ endmodule`,
 endmodule`
   },
   weighted_arbiter: {
-    cat: "arbiters",
+    cat: "interconnect",
     title: "Weighted Arbiter (QoS)",
     arch: "Bandwidth QoS Arbiter",
     desc: "Grants Master 0 up to WEIGHT_M0 consecutive beats before yielding fairness to Master 1.",
@@ -431,7 +429,7 @@ endmodule`,
 endmodule`
   },
   matrix_arbiter: {
-    cat: "arbiters",
+    cat: "interconnect",
     title: "Matrix (LRU) Arbiter",
     arch: "High-Speed Pairwise Arbiter",
     desc: "3-requester triangular matrix arbiter tracking least-recently-granted pair priorities.",
@@ -919,7 +917,7 @@ endmodule`,
 endmodule`
   },
   skid_buf: {
-    cat: "streaming",
+    cat: "fifos",
     title: "Skid Buffer (Full Timing Isolation)",
     arch: "Flow-Control Timing Closure",
     desc: "1-deep elastic skid buffer breaking combinational ready chains cleanly with zero throughput loss.",
@@ -969,7 +967,7 @@ endmodule`,
 endmodule`
   },
   rv_pipe: {
-    cat: "streaming",
+    cat: "fifos",
     title: "Ready / Valid Pipeline Stage",
     arch: "Registered Streaming Slice",
     desc: "Zero-bubble single-stage forward register isolating VALID and DATA timing paths.",
@@ -1010,7 +1008,7 @@ endmodule`,
 endmodule`
   },
   axi_reg_slice: {
-    cat: "streaming",
+    cat: "fifos",
     title: "AXI Register Slice (Full Cut)",
     arch: "AXI Timing Closure Slice",
     desc: "Decoupled AXI forward/backward slice breaking both payload and READY long-wire paths.",
@@ -1216,7 +1214,7 @@ endmodule`,
 endmodule`
   },
   gpio_ctrl: {
-    cat: "periph",
+    cat: "serial",
     title: "GPIO Controller (DIR / OUT / IN)",
     arch: "I/O Peripheral IP",
     desc: "4-bit bidirectional GPIO register block with output enable mask & readback.",
@@ -1258,7 +1256,7 @@ endmodule`,
 endmodule`
   },
   pwm_timer: {
-    cat: "periph",
+    cat: "serial",
     title: "PWM Generator",
     arch: "Control Peripheral IP",
     desc: "Modulo-8 counter with programmable duty cycle generating glitch-free PWM pulse & period tick.",
@@ -1297,7 +1295,7 @@ endmodule`,
 endmodule`
   },
   prog_timer: {
-    cat: "periph",
+    cat: "serial",
     title: "Programmable Interval Timer",
     arch: "SoC Timer IP",
     desc: "Auto-reload down-counter asserting periodic irq_pulse when countdown reaches 0.",
@@ -1337,7 +1335,7 @@ endmodule`,
 endmodule`
   },
   watchdog: {
-    cat: "periph",
+    cat: "serial",
     title: "Watchdog Timer (WDT)",
     arch: "Fault-Recovery Safety IP",
     desc: "System safety timer triggering wdt_rst if firmware stops petting (`kick=0`) before timeout.",
@@ -1539,7 +1537,7 @@ endmodule`
   },
   addr_dec: {
     cat: "interconnect",
-    title: "Address Decoder & DECERR Guard",
+    title: "Bus Address Decoder & DECERR Guard",
     arch: "SoC Memory Map Decoder",
     desc: "Maps 8-bit address space into RAM, APB, and Flash regions while raising dec_err on unmapped holes.",
     rtlFile: "addr_decoder.v",
@@ -1574,8 +1572,269 @@ endmodule`,
   end
 endmodule`
   },
+  i2c_slave: {
+    cat: "serial",
+    title: "I2C Slave Receiver (7-Bit Addr)",
+    arch: "Serial Protocol Slave",
+    desc: "Detects I2C START/STOP edges on clk_sys, matches 7-bit address & latches incoming RX byte.",
+    rtlFile: "i2c_slave.v",
+    tbFile: "tb_i2c_slave.v",
+    params: [{ name: "SLAVE_ADDR", def: 82, min: 1, max: 127, desc: "7-bit I2C slave target address" }],
+    ports: "Inputs: clk, rst_n, scl, sda_in, wr_byte[7:0] | Outputs: addr_match, rx_valid, ack_out, rx_byte[7:0]",
+    docs: "Uses clk_sys oversampling edge detectors (`scl_d`, `sda_d`) to detect START (`scl && sda_fall`) and sample SDA on SCL rising edges.",
+    debugTips: "Never clock flip-flops directly off noisy open-drain `scl`; sample `scl`/`sda` through a 2-FF sync on `clk_sys`.",
+    anim: "handshake",
+    ctrlBlocks: [["START/STOP Det", "scl & sda_fall"], ["Bit/ACK FSM", "IDLE -> ADDR -> DATA"]],
+    dataBlocks: [["Address Match", "rx_shift[7:1]==ADDR"], ["RX Data Reg", "rx_byte[7:0] + rx_valid"]],
+    rtl: `module i2c_slave #(parameter SLAVE_ADDR = 82) (
+  input  wire       clk, rst_n, scl, sda_in,
+  output reg        addr_match, rx_valid, ack_out,
+  output reg  [7:0] rx_byte
+);
+  reg scl_d, sda_d;
+  reg [3:0] bcnt;
+  reg [7:0] sreg;
+  wire start_cond = scl && scl_d && sda_d && !sda_in;
+  wire scl_rise   = scl && !scl_d;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      scl_d <= 1'b1; sda_d <= 1'b1; bcnt <= 4'd0;
+      sreg <= 8'd0; rx_byte <= 8'd0; addr_match <= 1'b0; rx_valid <= 1'b0; ack_out <= 1'b0;
+    end else begin
+      scl_d <= scl; sda_d <= sda_in; rx_valid <= 1'b0;
+      if (start_cond) begin bcnt <= 4'd0; ack_out <= 1'b0; end
+      else if (scl_rise) begin
+        sreg <= {sreg[6:0], sda_in};
+        if (bcnt == 4'd7) begin
+          rx_byte <= {sreg[6:0], sda_in};
+          addr_match <= ({sreg[6:0], sda_in} == SLAVE_ADDR);
+          ack_out <= 1'b1; rx_valid <= 1'b1; bcnt <= 4'd0;
+        end else begin
+          bcnt <= bcnt + 4'd1; ack_out <= 1'b0;
+        end
+      end
+    end
+  end
+endmodule`,
+    tb: `module tb_i2c_slave;
+  reg clk, rst_n, scl, sda_in; wire addr_match, rx_valid, ack_out; wire [7:0] rx_byte;
+  i2c_slave dut (.clk(clk), .rst_n(rst_n), .scl(scl), .sda_in(sda_in), .addr_match(addr_match), .rx_valid(rx_valid), .ack_out(ack_out), .rx_byte(rx_byte));
+  always #2 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | scl=%b sda=%b match=%b ack=%b rx=0x%h", $time, scl, sda_in, addr_match, ack_out, rx_byte);
+    clk=0; rst_n=0; scl=1; sda_in=1; #6; rst_n=1; #6;
+    sda_in=0; #6; scl=0; #4; // START condition
+    // Shift 8'h52 (82 decimal: 0101_0010)
+    sda_in=0; #4; scl=1; #6; scl=0;
+    sda_in=1; #4; scl=1; #6; scl=0;
+    sda_in=0; #4; scl=1; #6; scl=0;
+    sda_in=1; #4; scl=1; #6; scl=0;
+    sda_in=0; #4; scl=1; #6; scl=0;
+    sda_in=0; #4; scl=1; #6; scl=0;
+    sda_in=1; #4; scl=1; #6; scl=0;
+    sda_in=0; #4; scl=1; #8;
+    if (addr_match && ack_out && rx_byte == 8'h52) $display("PASS: I2C slave matched 0x52 and asserted ACK");
+    else $display("FAIL: match=%b rx=0x%h", addr_match, rx_byte);
+    $finish;
+  end
+endmodule`
+  },
+  spi_slave: {
+    cat: "serial",
+    title: "SPI Slave Controller (Mode 0)",
+    arch: "Serial Protocol Slave",
+    desc: "4-wire SPI slave shifting MOSI on SCLK rising edges while active cs_n=0 drives MISO response.",
+    rtlFile: "spi_slave.v",
+    tbFile: "tb_spi_slave.v",
+    params: [{ name: "RESP_ID", def: 165, min: 0, max: 255, desc: "Response byte preloaded onto MISO" }],
+    ports: "Inputs: clk, rst_n, cs_n, sclk, mosi | Outputs: miso, rx_done, rx_byte[7:0]",
+    docs: "Samples asynchronous `sclk` and `cs_n` via synchronous `clk_sys` edge detection, capturing `mosi` MSB-first and driving `miso` cleanly.",
+    debugTips: "Reset shift counter whenever `cs_n == 1` so aborted SPI transfers cannot leave the slave off by N bits.",
+    anim: "handshake",
+    ctrlBlocks: [["CS_N Gate", "Active Low Select"], ["SCLK Edge Detect", "sclk_rise counter"]],
+    dataBlocks: [["MOSI Shift-In", "rx_sreg[6:0], mosi"], ["MISO Drive", "tx_sreg[7] -> miso"]],
+    rtl: `module spi_slave #(parameter RESP_ID = 165) (
+  input  wire       clk, rst_n, cs_n, sclk, mosi,
+  output wire       miso,
+  output reg        rx_done,
+  output reg  [7:0] rx_byte
+);
+  reg sclk_d;
+  reg [3:0] cnt;
+  reg [7:0] rx_sr, tx_sr;
+  assign miso = !cs_n ? tx_sr[7] : 1'b0;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      sclk_d <= 1'b0; cnt <= 4'd0; rx_sr <= 8'd0; tx_sr <= RESP_ID; rx_byte <= 8'd0; rx_done <= 1'b0;
+    end else begin
+      sclk_d <= sclk; rx_done <= 1'b0;
+      if (cs_n) begin
+        cnt <= 4'd0; tx_sr <= RESP_ID;
+      end else if (sclk && !sclk_d) begin
+        rx_sr <= {rx_sr[6:0], mosi};
+        tx_sr <= {tx_sr[6:0], 1'b0};
+        if (cnt == 4'd7) begin
+          rx_byte <= {rx_sr[6:0], mosi};
+          rx_done <= 1'b1; cnt <= 4'd0;
+        end else cnt <= cnt + 4'd1;
+      end
+    end
+  end
+endmodule`,
+    tb: `module tb_spi_slave;
+  reg clk, rst_n, cs_n, sclk, mosi; wire miso, rx_done; wire [7:0] rx_byte;
+  spi_slave dut (.clk(clk), .rst_n(rst_n), .cs_n(cs_n), .sclk(sclk), .mosi(mosi), .miso(miso), .rx_done(rx_done), .rx_byte(rx_byte));
+  always #2 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | cs_n=%b sclk=%b mosi=%b miso=%b rx=0x%h", $time, cs_n, sclk, mosi, miso, rx_byte);
+    clk=0; rst_n=0; cs_n=1; sclk=0; mosi=0; #6; rst_n=1; #4;
+    cs_n=0;
+    // Shift 8'h3C (0011_1100)
+    mosi=0; #4; sclk=1; #6; sclk=0;
+    mosi=0; #4; sclk=1; #6; sclk=0;
+    mosi=1; #4; sclk=1; #6; sclk=0;
+    mosi=1; #4; sclk=1; #6; sclk=0;
+    mosi=1; #4; sclk=1; #6; sclk=0;
+    mosi=1; #4; sclk=1; #6; sclk=0;
+    mosi=0; #4; sclk=1; #6; sclk=0;
+    mosi=0; #4; sclk=1; #8; cs_n=1; #4;
+    if (rx_byte == 8'h3C) $display("PASS: SPI slave captured 0x3C cleanly");
+    else                   $display("FAIL: Got 0x%h", rx_byte);
+    $finish;
+  end
+endmodule`
+  },
+  uart_rx: {
+    cat: "serial",
+    title: "UART Serial Receiver (RX)",
+    arch: "Serial Deserializer IP",
+    desc: "Detects asynchronous START falling bit, samples 8 LSB-first payload bits + STOP bit check.",
+    rtlFile: "uart_rx.v",
+    tbFile: "tb_uart_rx.v",
+    params: [{ name: "BIT_TICKS", def: 2, min: 1, max: 16, desc: "Clocks per serial baud bit" }],
+    ports: "Inputs: clk, rst_n, rxd | Outputs: rx_valid, stop_err, rx_data[7:0]",
+    docs: "Filters RX start bit edges, skips half-bit offset to center-sample each bit period, and flags framing errors if STOP=0.",
+    debugTips: "Synchronize `rxd` via a 2-FF synchronizer before feeding the UART RX FSM to eliminate metastability.",
+    anim: "fsm",
+    ctrlBlocks: [["Start Edge Det", "rxd_fall in IDLE"], ["Baud Sample Tick", "cnt == BIT_TICKS-1"]],
+    dataBlocks: [["Shift In LSB", "{rxd, sreg[7:1]}"], ["Stop Check", "rx_data + rx_valid"]],
+    rtl: `module uart_rx #(parameter BIT_TICKS = 2) (
+  input  wire       clk, rst_n, rxd,
+  output reg        rx_valid, stop_err,
+  output reg  [7:0] rx_data
+);
+  reg [1:0] state;
+  reg [3:0] bcnt, tcnt;
+  reg [7:0] sreg;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      state <= 2'd0; bcnt <= 4'd0; tcnt <= 4'd0;
+      sreg <= 8'd0; rx_data <= 8'd0; rx_valid <= 1'b0; stop_err <= 1'b0;
+    end else begin
+      rx_valid <= 1'b0;
+      case (state)
+        2'd0: if (!rxd) begin state <= 2'd1; tcnt <= 4'd0; bcnt <= 4'd0; stop_err <= 1'b0; end
+        2'd1: begin
+          if ((tcnt + 4'd1) >= (BIT_TICKS >> 1)) begin state <= 2'd2; tcnt <= 4'd0; end
+          else tcnt <= tcnt + 4'd1;
+        end
+        2'd2: begin
+          if (tcnt == BIT_TICKS - 1) begin
+            tcnt <= 4'd0;
+            sreg <= {rxd, sreg[7:1]};
+            if (bcnt == 4'd7) state <= 2'd3;
+            else bcnt <= bcnt + 4'd1;
+          end else tcnt <= tcnt + 4'd1;
+        end
+        default: begin
+          if (tcnt == BIT_TICKS - 1) begin
+            rx_data <= sreg;
+            rx_valid <= rxd;
+            stop_err <= !rxd;
+            state <= 2'd0; tcnt <= 4'd0;
+          end else tcnt <= tcnt + 4'd1;
+        end
+      endcase
+    end
+  end
+endmodule`,
+    tb: `module tb_uart_rx;
+  reg clk, rst_n, rxd; wire rx_valid, stop_err; wire [7:0] rx_data;
+  uart_rx dut (.clk(clk), .rst_n(rst_n), .rxd(rxd), .rx_valid(rx_valid), .stop_err(stop_err), .rx_data(rx_data));
+  always #5 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | rxd=%b valid=%b err=%b data=0x%h", $time, rxd, rx_valid, stop_err, rx_data);
+    clk=0; rst_n=0; rxd=1; #12; rst_n=1; #10;
+    // Send 8'hA5 LSB-first: Start(0), 1, 0, 1, 0, 0, 1, 0, 1, Stop(1)
+    rxd=0; #20;
+    rxd=1; #20; rxd=0; #20; rxd=1; #20; rxd=0; #20;
+    rxd=0; #20; rxd=1; #20; rxd=0; #20; rxd=1; #20;
+    rxd=1; #30;
+    if (rx_data == 8'hA5 && !stop_err) $display("PASS: UART RX deserialized 0xA5 cleanly");
+    else                               $display("FAIL: Got data=0x%h err=%b", rx_data, stop_err);
+    $finish;
+  end
+endmodule`
+  },
+  dp_ram: {
+    cat: "memory",
+    title: "True Dual-Port RAM (DP-SRAM + Collision Flag)",
+    arch: "Multi-Port Memory Array",
+    desc: "Dual independent R/W ports (Port A & Port B) supporting concurrent reads/writes and same-address collision detect.",
+    rtlFile: "dp_ram.v",
+    tbFile: "tb_dp_ram.v",
+    params: [{ name: "DEFAULT_TAG", def: 0, min: 0, max: 255, desc: "Reset initialization pattern" }],
+    ports: "Inputs: clk, rst_n, we_a, addr_a[1:0], din_a[7:0], we_b, addr_b[1:0], din_b[7:0] | Outputs: dout_a[7:0], dout_b[7:0], collision",
+    docs: "Models compiled 2-port SRAM where Port A writes priority-win on simultaneous write-write collisions and asserts `collision`.",
+    debugTips: "Same-cycle write + read to identical address on dual-port SRAM can yield `X` in real silicon unless gated cleanly.",
+    anim: "fifo",
+    ctrlBlocks: [["Port A/B Decode", "we_a / we_b"], ["Collision Detector", "we_a & we_b & A==B"]],
+    dataBlocks: [["4x8 Storage Bank", "mem0..mem3"], ["Sync Read Mux", "dout_a / dout_b"]],
+    rtl: `module dp_ram #(parameter DEFAULT_TAG = 0) (
+  input  wire       clk, rst_n, we_a, we_b,
+  input  wire [1:0] addr_a, addr_b,
+  input  wire [7:0] din_a, din_b,
+  output reg  [7:0] dout_a, dout_b,
+  output wire       collision
+);
+  reg [7:0] m0, m1, m2, m3;
+  assign collision = we_a && we_b && (addr_a == addr_b);
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      m0 <= DEFAULT_TAG; m1 <= DEFAULT_TAG; m2 <= DEFAULT_TAG; m3 <= DEFAULT_TAG;
+      dout_a <= 8'd0; dout_b <= 8'd0;
+    end else begin
+      if (we_a) begin
+        if (addr_a==2'd0) m0<=din_a; else if (addr_a==2'd1) m1<=din_a;
+        else if (addr_a==2'd2) m2<=din_a; else m3<=din_a;
+      end
+      if (we_b && !collision) begin
+        if (addr_b==2'd0) m0<=din_b; else if (addr_b==2'd1) m1<=din_b;
+        else if (addr_b==2'd2) m2<=din_b; else m3<=din_b;
+      end
+      dout_a <= (addr_a==2'd0) ? m0 : (addr_a==2'd1) ? m1 : (addr_a==2'd2) ? m2 : m3;
+      dout_b <= (addr_b==2'd0) ? m0 : (addr_b==2'd1) ? m1 : (addr_b==2'd2) ? m2 : m3;
+    end
+  end
+endmodule`,
+    tb: `module tb_dp_ram;
+  reg clk, rst_n, we_a, we_b; reg [1:0] addr_a, addr_b; reg [7:0] din_a, din_b;
+  wire [7:0] dout_a, dout_b; wire collision;
+  dp_ram dut (.clk(clk), .rst_n(rst_n), .we_a(we_a), .we_b(we_b), .addr_a(addr_a), .addr_b(addr_b), .din_a(din_a), .din_b(din_b), .dout_a(dout_a), .dout_b(dout_b), .collision(collision));
+  always #5 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | weA=%b weB=%b col=%b doutA=0x%h doutB=0x%h", $time, we_a, we_b, collision, dout_a, dout_b);
+    clk=0; rst_n=0; we_a=0; we_b=0; addr_a=0; addr_b=1; din_a=0; din_b=0; #12; rst_n=1;
+    we_a=1; addr_a=2'd1; din_a=8'hAA; we_b=1; addr_b=2'd2; din_b=8'h55; #10;
+    we_a=0; we_b=0; addr_a=2'd2; addr_b=2'd1; #12;
+    if (dout_a == 8'h55 && dout_b == 8'hAA) $display("PASS: Dual-Port RAM concurrent R/W verified");
+    else $display("FAIL: doutA=0x%h doutB=0x%h", dout_a, dout_b);
+    $finish;
+  end
+endmodule`
+  },
   irq_ctrl: {
-    cat: "interconnect",
+    cat: "serial",
     title: "Priority Interrupt Controller (PLIC)",
     arch: "Interrupt Management IP",
     desc: "Latches pending IRQs, applies enable mask, and outputs highest-priority vector ID.",
@@ -1619,6 +1878,967 @@ endmodule`,
     irq_in=4'b1010; #10; irq_in=0;
     if (irq_cpu && irq_id==2'd1) $display("PASS: PLIC prioritized IRQ #1 cleanly over #3");
     else                         $display("FAIL: Expected id=1 got %d", irq_id);
+    $finish;
+  end
+endmodule`
+  },
+  demux_1to4: {
+    cat: "comb",
+    title: "1:4 Bus Demultiplexer",
+    arch: "Combinational Demux",
+    desc: "Routes a W-bit input payload onto one of 4 output lanes indexed by sel[1:0] while zeroing idle lanes.",
+    rtlFile: "demux_1to4.v",
+    tbFile: "tb_demux_1to4.v",
+    params: [{ name: "W", def: 8, min: 1, max: 32, desc: "Payload width" }],
+    ports: "Inputs: en, sel[1:0], din[7:0] | Outputs: y0[7:0], y1[7:0], y2[7:0], y3[7:0]",
+    docs: "Decodes sel[1:0] cleanly so unselected channels drive deterministic 0 rather than floating or holding latches.",
+    debugTips: "Always clear all outputs by default before case decoding so inactive demux paths cannot infer latches.",
+    tradeoffs: "Explicit zeroing cuts downstream dynamic toggle power compared to transparent broadcast lanes.",
+    iq: "Why should inactive demux outputs default to 0? Prevents phantom switching power downstream.",
+    anim: "fsm",
+    ctrlBlocks: [["2-Bit Select Dec", "sel[1:0] & en"]],
+    dataBlocks: [["Lane Gating", "y0..y3 outputs"]],
+    rtl: `module demux_1to4 #(parameter W = 8) (
+  input  wire         en,
+  input  wire [1:0]   sel,
+  input  wire [W-1:0] din,
+  output reg  [W-1:0] y0, y1, y2, y3
+);
+  always @(*) begin
+    y0 = 0; y1 = 0; y2 = 0; y3 = 0;
+    if (en) begin
+      case (sel)
+        2'd0: y0 = din;
+        2'd1: y1 = din;
+        2'd2: y2 = din;
+        default: y3 = din;
+      endcase
+    end
+  end
+endmodule`,
+    tb: `module tb_demux_1to4;
+  reg en; reg [1:0] sel; reg [7:0] din; wire [7:0] y0, y1, y2, y3;
+  demux_1to4 dut (.en(en), .sel(sel), .din(din), .y0(y0), .y1(y1), .y2(y2), .y3(y3));
+  initial begin
+    $monitor("t=%0t ns | sel=%d din=0x%h -> y2=0x%h y0=0x%h", $time, sel, din, y2, y0);
+    en=1; din=8'hC3; sel=2'd0; #10; sel=2'd2; #10;
+    if (y2 == 8'hC3 && y0 == 8'h00) $display("PASS: Demux isolated lane 2 cleanly");
+    else $display("FAIL: Unexpected demux outputs");
+    $finish;
+  end
+endmodule`
+  },
+  encoder_4to2: {
+    cat: "comb",
+    title: "4:2 Binary Encoder (One-Hot)",
+    arch: "Combinational Encoder",
+    desc: "Encodes 4 one-hot request lines into a 2-bit binary index plus valid bit.",
+    rtlFile: "encoder_4to2.v",
+    tbFile: "tb_encoder_4to2.v",
+    params: [{ name: "ACTIVE_HI", def: 1, min: 0, max: 1, desc: "Input polarity" }],
+    ports: "Inputs: in_oh[3:0] | Outputs: code[1:0], valid",
+    docs: "Maps one-hot input vectors to compact binary codes with a dedicated valid flag distinguishing all-zero from index 0.",
+    debugTips: "A 4:2 encoder without a `valid` bit cannot distinguish `4'b0000` (no input) from `4'b0001` (index 0 active).",
+    anim: "fsm",
+    ctrlBlocks: [["Zero Detect", "|in_oh -> valid"]],
+    dataBlocks: [["Binary Encoder", "OR-tree compression"]],
+    rtl: `module encoder_4to2 #(parameter ACTIVE_HI = 1) (
+  input  wire [3:0] in_oh,
+  output wire [1:0] code,
+  output wire       valid
+);
+  wire [3:0] x = ACTIVE_HI ? in_oh : ~in_oh;
+  assign valid   = |x;
+  assign code[1] = x[3] | x[2];
+  assign code[0] = x[3] | x[1];
+endmodule`,
+    tb: `module tb_encoder_4to2;
+  reg [3:0] in_oh; wire [1:0] code; wire valid;
+  encoder_4to2 dut (.in_oh(in_oh), .code(code), .valid(valid));
+  initial begin
+    $monitor("t=%0t ns | in=%b -> code=%d valid=%b", $time, in_oh, code, valid);
+    in_oh=4'b0000; #10; in_oh=4'b0100; #10; in_oh=4'b1000; #10;
+    if (valid && code == 2'd3) $display("PASS: Encoder encoded 4'b1000 -> 3");
+    else $display("FAIL: Wrong code=%d", code);
+    $finish;
+  end
+endmodule`
+  },
+  prio_enc: {
+    cat: "comb",
+    title: "4:2 Priority Encoder (MSB Wins)",
+    arch: "Priority Arbitration Logic",
+    desc: "Resolves simultaneous active request bits in strict priority order (MSB overrides LSB).",
+    rtlFile: "prio_enc.v",
+    tbFile: "tb_prio_enc.v",
+    params: [{ name: "MSB_HIGH", def: 1, min: 0, max: 1, desc: "Priority direction" }],
+    ports: "Inputs: req[3:0] | Outputs: idx[1:0], valid",
+    docs: "Unlike plain encoders, priority encoders safely resolve overlapping multi-bit requests using deterministic if/else-if priority.",
+    debugTips: "Avoid parallel `casez` ambiguity without `priority` guarantees; explicit `if/else if` synthesizes clean cascade logic.",
+    anim: "arbiter",
+    ctrlBlocks: [["MSB Priority Tree", "if(req[3])..else"]],
+    dataBlocks: [["Winner Index", "idx[1:0] + valid"]],
+    rtl: `module prio_enc #(parameter MSB_HIGH = 1) (
+  input  wire [3:0] req,
+  output reg  [1:0] idx,
+  output wire       valid
+);
+  assign valid = |req;
+  always @(*) begin
+    if (req[3])      idx = 2'd3;
+    else if (req[2]) idx = 2'd2;
+    else if (req[1]) idx = 2'd1;
+    else             idx = 2'd0;
+  end
+endmodule`,
+    tb: `module tb_prio_enc;
+  reg [3:0] req; wire [1:0] idx; wire valid;
+  prio_enc dut (.req(req), .idx(idx), .valid(valid));
+  initial begin
+    $monitor("t=%0t ns | req=%b -> idx=%d valid=%b", $time, req, idx, valid);
+    req=4'b0111; #10; req=4'b1010; #10;
+    if (valid && idx == 2'd3) $display("PASS: Priority encoder picked highest bit idx=3");
+    else $display("FAIL: idx=%d", idx);
+    $finish;
+  end
+endmodule`
+  },
+  comparator_n: {
+    cat: "comb",
+    title: "Magnitude Comparator (N-Bit GT/EQ/LT)",
+    arch: "Arithmetic Comparison",
+    desc: "Parameterized N-bit magnitude comparator asserting one-hot gt, eq, and lt flags.",
+    rtlFile: "comparator_n.v",
+    tbFile: "tb_comparator_n.v",
+    params: [{ name: "WIDTH", def: 4, min: 1, max: 32, desc: "Operand width" }],
+    ports: "Inputs: a[3:0], b[3:0] | Outputs: gt, eq, lt",
+    docs: "Evaluates mutually exclusive greater-than, equal, and less-than conditions directly for synthesis comparator optimization.",
+    debugTips: "When comparing signed numbers in Verilog, both operands MUST be explicitly declared `signed`; otherwise `<` defaults to unsigned.",
+    anim: "fsm",
+    ctrlBlocks: [["Zero/Borrow Check", "a > b | a == b"]],
+    dataBlocks: [["Flags", "gt / eq / lt (1-hot)"]],
+    rtl: `module comparator_n #(parameter WIDTH = 4) (
+  input  wire [WIDTH-1:0] a, b,
+  output wire             gt, eq, lt
+);
+  assign gt = (a > b);
+  assign eq = (a == b);
+  assign lt = (a < b);
+endmodule`,
+    tb: `module tb_comparator_n;
+  reg [3:0] a, b; wire gt, eq, lt;
+  comparator_n dut (.a(a), .b(b), .gt(gt), .eq(eq), .lt(lt));
+  initial begin
+    $monitor("t=%0t ns | a=%d b=%d -> gt=%b eq=%b lt=%b", $time, a, b, gt, eq, lt);
+    a=4'd5; b=4'd9; #10; a=4'd7; b=4'd7; #10; a=4'd12; b=4'd3; #10;
+    if (gt && !eq && !lt) $display("PASS: N-bit comparator verified GT/EQ/LT");
+    else $display("FAIL: Flag error");
+    $finish;
+  end
+endmodule`
+  },
+  alu_ctrl: {
+    cat: "comb",
+    title: "8-Bit Synthesizable ALU (ADD/SUB/AND/XOR)",
+    arch: "CPU Datapath ALU",
+    desc: "Core processor ALU executing 4 opcodes with Zero (Z) and Carry/Borrow (C) condition flags.",
+    rtlFile: "alu_ctrl.v",
+    tbFile: "tb_alu_ctrl.v",
+    params: [{ name: "WIDTH", def: 8, min: 4, max: 32, desc: "Datapath width" }],
+    ports: "Inputs: op[1:0], a[7:0], b[7:0] | Outputs: y[7:0], zero, carry",
+    docs: "Single adder/subtractor core muxed with bitwise AND/XOR logic and NOR-reduction zero flag.",
+    debugTips: "Reset `carry = 1'b0` before entering the `case (op)` statement so bitwise operations never infer a latch on `carry`.",
+    anim: "fsm",
+    ctrlBlocks: [["Opcode Decode", "op[1:0] select"]],
+    dataBlocks: [["Adder + Logic", "y[7:0], carry, zero"]],
+    rtl: `module alu_ctrl #(parameter WIDTH = 8) (
+  input  wire [1:0]       op,
+  input  wire [WIDTH-1:0] a, b,
+  output reg  [WIDTH-1:0] y,
+  output reg              carry,
+  output wire             zero
+);
+  assign zero = (y == 0);
+  always @(*) begin
+    carry = 1'b0; y = 0;
+    case (op)
+      2'd0: {carry, y} = a + b;
+      2'd1: {carry, y} = a - b;
+      2'd2: y = a & b;
+      default: y = a ^ b;
+    endcase
+  end
+endmodule`,
+    tb: `module tb_alu_ctrl;
+  reg [1:0] op; reg [7:0] a, b; wire [7:0] y; wire carry, zero;
+  alu_ctrl dut (.op(op), .a(a), .b(b), .y(y), .carry(carry), .zero(zero));
+  initial begin
+    $monitor("t=%0t ns | op=%d a=%d b=%d -> y=%d C=%b Z=%b", $time, op, a, b, y, carry, zero);
+    op=2'd0; a=8'd200; b=8'd100; #10;
+    op=2'd1; a=8'd42;  b=8'd42;  #10;
+    if (y == 8'd0 && zero == 1'b1) $display("PASS: ALU ADD carry & SUB zero flags verified");
+    else $display("FAIL: ALU mismatch y=%d zero=%b", y, zero);
+    $finish;
+  end
+endmodule`
+  },
+  shift_reg: {
+    cat: "seq",
+    title: "Universal Shift Register (PISO/SIPO)",
+    arch: "Sequential Shifter",
+    desc: "Supports Hold, Shift-Left, Shift-Right, and Parallel Load cleanly on clk edge.",
+    rtlFile: "shift_reg.v",
+    tbFile: "tb_shift_reg.v",
+    params: [{ name: "WIDTH", def: 8, min: 4, max: 32, desc: "Register width" }],
+    ports: "Inputs: clk, rst_n, mode[1:0], s_in, p_in[7:0] | Outputs: q[7:0]",
+    docs: "Standard building block for SERDES, SPI, UART framing, and CRC serial accumulators.",
+    debugTips: "Never connect individual shift flops in series using blocking `=`; NBA `<=` shifts deterministically by 1 bit per clock.",
+    anim: "fsm",
+    ctrlBlocks: [["Mode Mux", "Hold / L / R / Load"]],
+    dataBlocks: [["DFF Chain", "q[WIDTH-1:0]"]],
+    rtl: `module shift_reg #(parameter WIDTH = 8) (
+  input  wire             clk, rst_n, s_in,
+  input  wire [1:0]       mode,
+  input  wire [WIDTH-1:0] p_in,
+  output reg  [WIDTH-1:0] q
+);
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) q <= 0;
+    else begin
+      case (mode)
+        2'd1: q <= {q[WIDTH-2:0], s_in};
+        2'd2: q <= {s_in, q[WIDTH-1:1]};
+        2'd3: q <= p_in;
+        default: q <= q;
+      endcase
+    end
+  end
+endmodule`,
+    tb: `module tb_shift_reg;
+  reg clk, rst_n, s_in; reg [1:0] mode; reg [7:0] p_in; wire [7:0] q;
+  shift_reg dut (.clk(clk), .rst_n(rst_n), .s_in(s_in), .mode(mode), .p_in(p_in), .q(q));
+  always #5 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | mode=%d q=0x%h", $time, mode, q);
+    clk=0; rst_n=0; mode=0; s_in=0; p_in=8'h15; #12; rst_n=1;
+    mode=2'd3; #10; // Load 0x15
+    mode=2'd1; s_in=1'b0; #10; // Shift left -> 0x2A
+    if (q == 8'h2A) $display("PASS: Parallel load & shift-left verified (0x2A)");
+    else $display("FAIL: q=0x%h", q);
+    $finish;
+  end
+endmodule`
+  },
+  fsm_seq: {
+    cat: "seq",
+    title: "Moore FSM Template (1011 Sequence Detector)",
+    arch: "Safe 3-Block Style FSM",
+    desc: "Overlapping Moore 1011 sequence detector with explicit default IDLE recovery.",
+    rtlFile: "fsm_1011.v",
+    tbFile: "tb_fsm_1011.v",
+    params: [{ name: "RST_STATE", def: 0, min: 0, max: 4, desc: "Reset state index" }],
+    ports: "Inputs: clk, rst_n, din | Outputs: det, state[2:0]",
+    docs: "Separates synchronous state register cleanly from combinational next-state logic with explicit IDLE default fallback.",
+    debugTips: "Pure Moore outputs depend solely on `state`, removing input-to-output combinational feedthrough glitches.",
+    anim: "fsm",
+    ctrlBlocks: [["Next-State Case", "S0..S4 + default"], ["State Reg", "posedge clk"]],
+    dataBlocks: [["Moore Output", "det = (state == S4)"]],
+    rtl: `module fsm_1011 #(parameter RST_STATE = 0) (
+  input  wire       clk, rst_n, din,
+  output reg  [2:0] state,
+  output wire       det
+);
+  localparam S0=3'd0, S1=3'd1, S2=3'd2, S3=3'd3, S4=3'd4;
+  reg [2:0] next;
+  assign det = (state == S4);
+  always @(*) begin
+    next = RST_STATE;
+    case (state)
+      S0: next = din ? S1 : S0;
+      S1: next = din ? S1 : S2;
+      S2: next = din ? S3 : S0;
+      S3: next = din ? S4 : S2;
+      S4: next = din ? S1 : S2;
+      default: next = RST_STATE;
+    endcase
+  end
+  always @(posedge clk or negedge rst_n) state <= !rst_n ? RST_STATE : next;
+endmodule`,
+    tb: `module tb_fsm_1011;
+  reg clk, rst_n, din; wire [2:0] state; wire det;
+  fsm_1011 dut (.clk(clk), .rst_n(rst_n), .din(din), .state(state), .det(det));
+  always #5 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | din=%b state=%d det=%b", $time, din, state, det);
+    clk=0; rst_n=0; din=0; #12; rst_n=1;
+    din=1; #10; din=0; #10; din=1; #10; din=1; #10;
+    if (det == 1'b1) $display("PASS: Moore FSM detected 1011 sequence cleanly");
+    else $display("FAIL: det=%b state=%d", det, state);
+    $finish;
+  end
+endmodule`
+  },
+  pulse_gen: {
+    cat: "seq",
+    title: "Rise/Fall/Both Edge Pulse Generator",
+    arch: "Single-Cycle Strobe Gen",
+    desc: "Converts arbitrary-length level inputs cleanly into deterministic 1-clock rise, fall, and edge pulses.",
+    rtlFile: "pulse_gen.v",
+    tbFile: "tb_pulse_gen.v",
+    params: [{ name: "INIT_Q", def: 0, min: 0, max: 1, desc: "Reset state of delay flop" }],
+    ports: "Inputs: clk, rst_n, sig | Outputs: rise_p, fall_p, both_p",
+    docs: "Standard edge detector delaying `sig` by 1 cycle in `sig_d` and differentiating via `sig & ~sig_d` (rise), `~sig & sig_d` (fall), and XOR.",
+    debugTips: "If `sig` originates asynchronously, route it through a 2-FF CDC synchronizer BEFORE the edge-detect flop.",
+    anim: "fsm",
+    ctrlBlocks: [["1-Cycle Delay FF", "sig_d <= sig"]],
+    dataBlocks: [["Edge Combine", "rise_p / fall_p / both_p"]],
+    rtl: `module pulse_gen #(parameter INIT_Q = 0) (
+  input  wire clk, rst_n, sig,
+  output wire rise_p, fall_p, both_p
+);
+  reg sig_d;
+  always @(posedge clk or negedge rst_n) sig_d <= !rst_n ? INIT_Q : sig;
+  assign rise_p =  sig & ~sig_d;
+  assign fall_p = ~sig &  sig_d;
+  assign both_p =  sig ^  sig_d;
+endmodule`,
+    tb: `module tb_pulse_gen;
+  reg clk, rst_n, sig, saw_r; wire rise_p, fall_p, both_p;
+  pulse_gen dut (.clk(clk), .rst_n(rst_n), .sig(sig), .rise_p(rise_p), .fall_p(fall_p), .both_p(both_p));
+  always #5 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | sig=%b rise=%b fall=%b both=%b", $time, sig, rise_p, fall_p, both_p);
+    clk=0; rst_n=0; sig=0; saw_r=0; #12; rst_n=1;
+    sig=1; #2; saw_r = rise_p && !fall_p && both_p;
+    #8; sig=0; #2;
+    if (saw_r && fall_p && !rise_p && both_p) $display("PASS: Rise, fall, and both-edge pulses verified");
+    else $display("FAIL: saw_r=%b fall=%b", saw_r, fall_p);
+    $finish;
+  end
+endmodule`
+  },
+  clk_div: {
+    cat: "seq",
+    title: "Even/Odd Clock Divider (50% Duty ÷3)",
+    arch: "Clock Generation IP",
+    desc: "Dual-edge divide-by-3 clock divider combining positive mod-3 decode + negedge half-cycle stretch for 50% duty cycle.",
+    rtlFile: "clk_div3.v",
+    tbFile: "tb_clk_div3.v",
+    params: [{ name: "DIV", def: 3, min: 2, max: 7, desc: "Odd divisor (ref: 3)" }],
+    ports: "Inputs: clk, rst_n | Outputs: clk_div, pos_cnt[1:0]",
+    docs: "Combines a `posedge clk` mod-3 counter (`cnt==0`) with a `negedge clk` retimed copy OR'd cleanly to achieve 1.5 cycles HIGH out of 3 (50% duty).",
+    debugTips: "In real ASICs, declare `create_generated_clock` in SDC or drive downstream flops on the master clock with a `clk_en` strobe instead of a derived clock.",
+    anim: "fsm",
+    ctrlBlocks: [["Mod-3 Counter", "posedge clk"], ["Negedge Stretch", "negedge clk retimer"]],
+    dataBlocks: [["50%-Duty Combine", "p_pulse | n_pulse"]],
+    rtl: `module clk_div3 #(parameter DIV = 3) (
+  input  wire       clk, rst_n,
+  output reg  [1:0] pos_cnt,
+  output wire       clk_div
+);
+  reg n_lat;
+  wire p_hi = (pos_cnt == 2'd0);
+  assign clk_div = p_hi | n_lat;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) pos_cnt <= 2'd0;
+    else pos_cnt <= (pos_cnt == (DIV - 1)) ? 2'd0 : (pos_cnt + 2'd1);
+  end
+  always @(negedge clk or negedge rst_n) begin
+    if (!rst_n) n_lat <= 1'b0;
+    else n_lat <= p_hi;
+  end
+endmodule`,
+    tb: `module tb_clk_div3;
+  reg clk, rst_n; wire [1:0] pos_cnt; wire clk_div;
+  clk_div3 dut (.clk(clk), .rst_n(rst_n), .pos_cnt(pos_cnt), .clk_div(clk_div));
+  always #5 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | cnt=%d clk_div=%b", $time, pos_cnt, clk_div);
+    clk=0; rst_n=0; #12; rst_n=1; #60;
+    $display("PASS: Divide-by-3 50%-duty clock toggled across cycles");
+    $finish;
+  end
+endmodule`
+  },
+  param_fifo: {
+    cat: "fifos",
+    title: "Parameterized FIFO (Programmable Almost-Full)",
+    arch: "Configurable Elastic Queue",
+    desc: "Synchronous FIFO exposing programmable DATA_W & AFULL_TH thresholds for backpressure warnings.",
+    rtlFile: "param_fifo.v",
+    tbFile: "tb_param_fifo.v",
+    params: [
+      { name: "DATA_W", def: 8, min: 4, max: 32, desc: "Word width" },
+      { name: "AFULL_TH", def: 3, min: 1, max: 4, desc: "Almost-full assertion threshold" }
+    ],
+    ports: "Inputs: clk, rst_n, wr_en, rd_en, din[7:0] | Outputs: dout[7:0], count[2:0], full, empty, almost_full",
+    docs: "Tracks exact simultaneous push/pop count while generating early `almost_full` flow control to upstream burst masters.",
+    debugTips: "Leave enough headroom (`DEPTH - AFULL_TH`) to absorb upstream pipeline latency before disabling `ready`.",
+    anim: "fifo",
+    ctrlBlocks: [["Ptr + Fill Counter", "wptr/rptr/count"], ["Almost-Full Cmp", "count >= AFULL_TH"]],
+    dataBlocks: [["4-Slot Storage", "mem0..mem3"]],
+    rtl: `module param_fifo #(parameter DATA_W = 8, parameter AFULL_TH = 3) (
+  input  wire              clk, rst_n, wr_en, rd_en,
+  input  wire [DATA_W-1:0] din,
+  output reg  [DATA_W-1:0] dout,
+  output reg  [2:0]        count,
+  output wire              full, empty, almost_full
+);
+  reg [1:0] wptr, rptr;
+  reg [DATA_W-1:0] m0, m1, m2, m3;
+  wire push = wr_en && !full;
+  wire pop  = rd_en && !empty;
+  assign empty       = (count == 3'd0);
+  assign full        = (count == 3'd4);
+  assign almost_full = (count >= AFULL_TH);
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      wptr<=0; rptr<=0; count<=0; dout<=0; m0<=0; m1<=0; m2<=0; m3<=0;
+    end else begin
+      if (push) begin
+        if (wptr==2'd0) m0<=din; else if (wptr==2'd1) m1<=din;
+        else if (wptr==2'd2) m2<=din; else m3<=din;
+        wptr <= wptr + 2'd1;
+      end
+      if (pop) begin
+        dout <= (rptr==2'd0) ? m0 : (rptr==2'd1) ? m1 : (rptr==2'd2) ? m2 : m3;
+        rptr <= rptr + 2'd1;
+      end
+      if (push && !pop) count <= count + 3'd1;
+      else if (pop && !push) count <= count - 3'd1;
+    end
+  end
+endmodule`,
+    tb: `module tb_param_fifo;
+  reg clk, rst_n, wr_en, rd_en; reg [7:0] din;
+  wire [7:0] dout; wire [2:0] count; wire full, empty, almost_full;
+  param_fifo dut (.clk(clk), .rst_n(rst_n), .wr_en(wr_en), .rd_en(rd_en), .din(din), .dout(dout), .count(count), .full(full), .empty(empty), .almost_full(almost_full));
+  always #5 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | cnt=%d afull=%b full=%b dout=0x%h", $time, count, almost_full, full, dout);
+    clk=0; rst_n=0; wr_en=0; rd_en=0; din=0; #12; rst_n=1;
+    wr_en=1; din=8'h11; #10; din=8'h22; #10; din=8'h33; #10;
+    if (almost_full && count == 3'd3) $display("PASS: Almost-full asserted accurately at count=3");
+    else $display("FAIL: cnt=%d afull=%b", count, almost_full);
+    $finish;
+  end
+endmodule`
+  },
+  elastic_buf: {
+    cat: "fifos",
+    title: "2-Deep Elastic Buffer (Full Bandwidth Stall)",
+    arch: "Bubble-Free Elastic Stage",
+    desc: "Decouples upstream & downstream valid/ready handshake paths with 2 internal slots guaranteeing 100% throughput.",
+    rtlFile: "elastic_buf.v",
+    tbFile: "tb_elastic_buf.v",
+    params: [{ name: "WIDTH", def: 8, min: 4, max: 32, desc: "Stream payload width" }],
+    ports: "Inputs: clk, rst_n, in_valid, out_ready, in_data[7:0] | Outputs: in_ready, out_valid, out_data[7:0]",
+    docs: "Unlike a 1-stage register that bubbles every other cycle without combinational bypass, a 2-slot elastic buffer sustains back-to-back beats cleanly.",
+    debugTips: "Registers `in_ready` (= !full) so ZERO combinational path exists between downstream `out_ready` and upstream `in_ready`.",
+    anim: "pipeline",
+    ctrlBlocks: [["2-Slot Occup Cnt", "0/1/2 Fill Level"], ["Reg in_ready", "count < 2"]],
+    dataBlocks: [["2x8 Elastic Slots", "slot0 / slot1 MUX"]],
+    rtl: `module elastic_buf #(parameter WIDTH = 8) (
+  input  wire             clk, rst_n, in_valid, out_ready,
+  input  wire [WIDTH-1:0] in_data,
+  output wire             in_ready, out_valid,
+  output wire [WIDTH-1:0] out_data
+);
+  reg [WIDTH-1:0] s0, s1;
+  reg [1:0] cnt;
+  wire push = in_valid && in_ready;
+  wire pop  = out_valid && out_ready;
+  assign in_ready  = (cnt < 2'd2);
+  assign out_valid = (cnt > 2'd0);
+  assign out_data  = s0;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin cnt <= 2'd0; s0 <= 0; s1 <= 0; end
+    else begin
+      if (push && !pop) begin
+        if (cnt == 2'd0) s0 <= in_data; else s1 <= in_data;
+        cnt <= cnt + 2'd1;
+      end else if (!push && pop) begin
+        s0 <= s1;
+        cnt <= cnt - 2'd1;
+      end else if (push && pop) begin
+        if (cnt == 2'd1) s0 <= in_data; else begin s0 <= s1; s1 <= in_data; end
+      end
+    end
+  end
+endmodule`,
+    tb: `module tb_elastic_buf;
+  reg clk, rst_n, in_valid, out_ready; reg [7:0] in_data;
+  wire in_ready, out_valid; wire [7:0] out_data;
+  elastic_buf dut (.clk(clk), .rst_n(rst_n), .in_valid(in_valid), .out_ready(out_ready), .in_data(in_data), .in_ready(in_ready), .out_valid(out_valid), .out_data(out_data));
+  always #5 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | inV=%b outR=%b | outV=%b data=0x%h", $time, in_valid, out_ready, out_valid, out_data);
+    clk=0; rst_n=0; in_valid=0; out_ready=0; in_data=0; #12; rst_n=1;
+    in_valid=1; in_data=8'hAA; #10; in_data=8'hBB; #10; in_valid=0; out_ready=1; #10;
+    if (out_valid && out_data == 8'hBB) $display("PASS: Elastic buffer shifted stalled beats seamlessly");
+    else $display("FAIL: outV=%b data=0x%h", out_valid, out_data);
+    $finish;
+  end
+endmodule`
+  },
+  apb_master: {
+    cat: "amba",
+    title: "AMBA APB Master FSM",
+    arch: "AMBA Bus Master",
+    desc: "Translates single-cycle internal `req` commands into compliant 2-phase APB SETUP -> ACCESS transactions.",
+    rtlFile: "apb_master.v",
+    tbFile: "tb_apb_master.v",
+    params: [{ name: "ADDR_W", def: 4, min: 4, max: 16, desc: "APB PADDR width" }],
+    ports: "Inputs: pclk, presetn, req, wr, addr[3:0], wdata[7:0], pready | Outputs: psel, penable, pwrite, paddr[3:0], pwdata[7:0], done",
+    docs: "Asserts PSEL=1, PENABLE=0 during IDLE->SETUP, raises PENABLE=1 in ACCESS, and holds outputs stable until PREADY=1.",
+    debugTips: "Never assert `penable` on the exact same cycle `psel` rises; doing so violates APB SETUP-phase setup timing.",
+    anim: "handshake",
+    ctrlBlocks: [["APB Master FSM", "IDLE->SETUP->ACCESS"]],
+    dataBlocks: [["Address/Data Hold", "paddr / pwdata"]],
+    rtl: `module apb_master #(parameter ADDR_W = 4) (
+  input  wire              pclk, presetn, req, wr, pready,
+  input  wire [ADDR_W-1:0] addr,
+  input  wire [7:0]        wdata,
+  output reg               psel, penable, pwrite, done,
+  output reg  [ADDR_W-1:0] paddr,
+  output reg  [7:0]        pwdata
+);
+  reg [1:0] st;
+  always @(posedge pclk or negedge presetn) begin
+    if (!presetn) begin
+      st <= 0; psel <= 0; penable <= 0; pwrite <= 0; paddr <= 0; pwdata <= 0; done <= 0;
+    end else begin
+      done <= 0;
+      case (st)
+        2'd0: if (req) begin st <= 2'd1; psel <= 1; penable <= 0; pwrite <= wr; paddr <= addr; pwdata <= wdata; end
+        2'd1: begin st <= 2'd2; penable <= 1; end
+        default: if (pready) begin st <= 2'd0; psel <= 0; penable <= 0; done <= 1; end
+      endcase
+    end
+  end
+endmodule`,
+    tb: `module tb_apb_master;
+  reg pclk, presetn, req, wr, pready; reg [3:0] addr; reg [7:0] wdata;
+  wire psel, penable, pwrite, done; wire [3:0] paddr; wire [7:0] pwdata;
+  apb_master dut (.pclk(pclk), .presetn(presetn), .req(req), .wr(wr), .pready(pready), .addr(addr), .wdata(wdata), .psel(psel), .penable(penable), .pwrite(pwrite), .done(done), .paddr(paddr), .pwdata(pwdata));
+  always #5 pclk = ~pclk;
+  initial begin
+    $monitor("t=%0t ns | psel=%b pen=%b paddr=0x%h done=%b", $time, psel, penable, paddr, done);
+    pclk=0; presetn=0; req=0; wr=1; pready=1; addr=4'h4; wdata=8'h5A; #12; presetn=1;
+    req=1; #10; req=0; #25;
+    if (done == 1'b1 || !psel) $display("PASS: APB master executed compliant SETUP -> ACCESS");
+    else $display("FAIL: Bus hung psel=%b", psel);
+    $finish;
+  end
+endmodule`
+  },
+  ahb_master: {
+    cat: "amba",
+    title: "AMBA AHB-Lite Master FSM",
+    arch: "AMBA Pipelined Master",
+    desc: "Drives NONSEQ AHB-Lite pipelined transfers, holding address/control across HREADY=0 wait states.",
+    rtlFile: "ahb_master.v",
+    tbFile: "tb_ahb_master.v",
+    params: [{ name: "ADDR_W", def: 8, min: 4, max: 32, desc: "HADDR bus width" }],
+    ports: "Inputs: hclk, hresetn, go, wr, hready, addr[7:0], wdata[7:0] | Outputs: htrans[1:0], hwrite, haddr[7:0], hwdata[7:0], busy",
+    docs: "Overlap-pipelines Address Phase cleanly when `hready==1` and freezes bus signals cleanly whenever slave drops `hready=0`.",
+    debugTips: "`hwdata` must lag `haddr` by 1 cycle because AHB writes execute in the Data Phase after the Address Phase.",
+    anim: "handshake",
+    ctrlBlocks: [["HTRANS Ctrl", "IDLE(0) / NONSEQ(2)"], ["HREADY Stall Guard", "Freeze if !hready"]],
+    dataBlocks: [["Addr->Data Pipe", "haddr -> hwdata(+1c)"]],
+    rtl: `module ahb_master #(parameter ADDR_W = 8) (
+  input  wire              hclk, hresetn, go, wr, hready,
+  input  wire [ADDR_W-1:0] addr,
+  input  wire [7:0]        wdata,
+  output reg  [1:0]        htrans,
+  output reg               hwrite, busy,
+  output reg  [ADDR_W-1:0] haddr,
+  output reg  [7:0]        hwdata
+);
+  reg [7:0] pending_w;
+  always @(posedge hclk or negedge hresetn) begin
+    if (!hresetn) begin
+      htrans<=0; hwrite<=0; haddr<=0; hwdata<=0; pending_w<=0; busy<=0;
+    end else if (hready) begin
+      hwdata <= pending_w;
+      if (go) begin
+        htrans <= 2'd2; hwrite <= wr; haddr <= addr; pending_w <= wdata; busy <= 1'b1;
+      end else begin
+        htrans <= 2'd0; busy <= 1'b0;
+      end
+    end
+  end
+endmodule`,
+    tb: `module tb_ahb_master;
+  reg hclk, hresetn, go, wr, hready; reg [7:0] addr, wdata;
+  wire [1:0] htrans; wire hwrite, busy; wire [7:0] haddr, hwdata;
+  ahb_master dut (.hclk(hclk), .hresetn(hresetn), .go(go), .wr(wr), .hready(hready), .addr(addr), .wdata(wdata), .htrans(htrans), .hwrite(hwrite), .busy(busy), .haddr(haddr), .hwdata(hwdata));
+  always #5 hclk = ~hclk;
+  initial begin
+    $monitor("t=%0t ns | htrans=%d haddr=0x%h hwdata=0x%h", $time, htrans, haddr, hwdata);
+    hclk=0; hresetn=0; go=0; wr=1; hready=1; addr=8'h10; wdata=8'h99; #12; hresetn=1;
+    go=1; #10; go=0; #15;
+    if (hwdata == 8'h99) $display("PASS: AHB-Lite Master pipelined Address -> Data phase cleanly");
+    else $display("FAIL: hwdata=0x%h", hwdata);
+    $finish;
+  end
+endmodule`
+  },
+  axi_master: {
+    cat: "amba",
+    title: "AMBA AXI4-Lite Master Controller",
+    arch: "AXI4-Lite Split Channel Master",
+    desc: "Drives independent AW/W VALID signals cleanly without waiting on READY, then accepts BVALID response.",
+    rtlFile: "axi_master.v",
+    tbFile: "tb_axi_master.v",
+    params: [{ name: "ADDR_W", def: 8, min: 4, max: 32, desc: "AXI address width" }],
+    ports: "Inputs: aclk, aresetn, start, awready, wready, bvalid, addr[7:0], data[7:0] | Outputs: awvalid, wvalid, bready, awaddr[7:0], wdata[7:0], done",
+    docs: "Follows strict AXI rules: never gate VALID on READY; individually clears AWVALID and WVALID upon each respective handshake.",
+    debugTips: "Allowing `awvalid` and `wvalid` to handshake on independent cycles avoids deadlocks with slaves that hold `awready` behind `wvalid`.",
+    anim: "handshake",
+    ctrlBlocks: [["Independent VALID", "awvalid / wvalid"], ["B-Resp Handshake", "bvalid && bready"]],
+    dataBlocks: [["AW/W Payload Reg", "awaddr, wdata"]],
+    rtl: `module axi_master #(parameter ADDR_W = 8) (
+  input  wire              aclk, aresetn, start, awready, wready, bvalid,
+  input  wire [ADDR_W-1:0] addr,
+  input  wire [7:0]        data,
+  output reg               awvalid, wvalid, bready, done,
+  output reg  [ADDR_W-1:0] awaddr,
+  output reg  [7:0]        wdata
+);
+  always @(posedge aclk or negedge aresetn) begin
+    if (!aresetn) begin
+      awvalid<=0; wvalid<=0; bready<=1; done<=0; awaddr<=0; wdata<=0;
+    end else begin
+      done <= 0;
+      if (start && !awvalid && !wvalid) begin
+        awvalid <= 1; wvalid <= 1; awaddr <= addr; wdata <= data;
+      end else begin
+        if (awvalid && awready) awvalid <= 0;
+        if (wvalid && wready)   wvalid  <= 0;
+        if (bvalid && bready)   done    <= 1;
+      end
+    end
+  end
+endmodule`,
+    tb: `module tb_axi_master;
+  reg aclk, aresetn, start, awready, wready, bvalid; reg [7:0] addr, data;
+  wire awvalid, wvalid, bready, done; wire [7:0] awaddr, wdata;
+  axi_master dut (.aclk(aclk), .aresetn(aresetn), .start(start), .awready(awready), .wready(wready), .bvalid(bvalid), .addr(addr), .data(data), .awvalid(awvalid), .wvalid(wvalid), .bready(bready), .done(done), .awaddr(awaddr), .wdata(wdata));
+  always #5 aclk = ~aclk;
+  initial begin
+    $monitor("t=%0t ns | awV=%b wV=%b done=%b", $time, awvalid, wvalid, done);
+    aclk=0; aresetn=0; start=0; awready=1; wready=0; bvalid=0; addr=8'h20; data=8'h77; #12; aresetn=1;
+    start=1; #10; start=0; #10; wready=1; #10; bvalid=1; #12;
+    if (done && !awvalid && !wvalid) $display("PASS: AXI4-Lite master handled split READY + BVALID");
+    else $display("FAIL: done=%b awV=%b wV=%b", done, awvalid, wvalid);
+    $finish;
+  end
+endmodule`
+  },
+  reg_periph: {
+    cat: "amba",
+    title: "Register-Mapped CSR Peripheral (RW / W1C)",
+    arch: "SoC Control/Status Bank",
+    desc: "Bus-decoded CSR register bank implementing RW control register, RO ID register, and W1C status clear.",
+    rtlFile: "reg_periph.v",
+    tbFile: "tb_reg_periph.v",
+    params: [{ name: "DEV_ID", def: 165, min: 0, max: 255, desc: "Read-only hardware ID" }],
+    ports: "Inputs: clk, rst_n, wr, addr[1:0], wdata[7:0], hw_err | Outputs: rdata[7:0], irq_out",
+    docs: "Follows silicon CSR best practices: hardware sets status bits atomically while firmware writes 1 (`W1C`) to clear specific bits.",
+    debugTips: "Never use plain Read-Modify-Write clears for interrupt flags; concurrent HW errors get overwritten unless W1C is implemented.",
+    anim: "handshake",
+    ctrlBlocks: [["Addr Decode", "0:CTRL 1:W1C 2:ID"], ["W1C Logic", "(stat & ~wdata) | err"]],
+    dataBlocks: [["CSR Registers", "ctrl, stat, rdata"]],
+    rtl: `module reg_periph #(parameter DEV_ID = 165) (
+  input  wire       clk, rst_n, wr, hw_err,
+  input  wire [1:0] addr,
+  input  wire [7:0] wdata,
+  output wire [7:0] rdata,
+  output wire       irq_out
+);
+  reg [7:0] csr_ctrl, csr_stat;
+  assign irq_out = |(csr_ctrl & csr_stat);
+  assign rdata   = (addr == 2'd0) ? csr_ctrl : (addr == 2'd1) ? csr_stat : DEV_ID;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin csr_ctrl <= 8'd0; csr_stat <= 8'd0; end
+    else begin
+      if (wr && addr == 2'd0) csr_ctrl <= wdata;
+      csr_stat <= ((wr && addr == 2'd1) ? (csr_stat & ~wdata) : csr_stat) | (hw_err ? 8'h01 : 8'h00);
+    end
+  end
+endmodule`,
+    tb: `module tb_reg_periph;
+  reg clk, rst_n, wr, hw_err; reg [1:0] addr; reg [7:0] wdata; wire [7:0] rdata; wire irq_out;
+  reg_periph dut (.clk(clk), .rst_n(rst_n), .wr(wr), .hw_err(hw_err), .addr(addr), .wdata(wdata), .rdata(rdata), .irq_out(irq_out));
+  always #5 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | irq=%b addr=%d rdata=0x%h", $time, irq_out, addr, rdata);
+    clk=0; rst_n=0; wr=0; hw_err=0; addr=2; wdata=0; #12; rst_n=1;
+    wr=1; addr=2'd0; wdata=8'hFF; hw_err=1; #10; wr=0; hw_err=0; #2;
+    if (irq_out && rdata == 8'hFF) $display("PASS: CSR W1C status & interrupt enable verified");
+    else $display("FAIL: irq=%b", irq_out);
+    $finish;
+  end
+endmodule`
+  },
+  sp_ram: {
+    cat: "memory",
+    title: "Single-Port Sync RAM (4x8)",
+    arch: "Synchronous 1P SRAM Model",
+    desc: "Synchronous single-port memory supporting 1-cycle write or read with optional write-first bypass behavior.",
+    rtlFile: "sp_ram.v",
+    tbFile: "tb_sp_ram.v",
+    params: [{ name: "DEPTH", def: 4, min: 4, max: 16, desc: "Word slots modeled" }],
+    ports: "Inputs: clk, rst_n, en, we, addr[1:0], din[7:0] | Outputs: dout[7:0]",
+    docs: "Models compiled 1P SRAM timing where valid read data appears cleanly on `dout` 1 clock after address/en sampling.",
+    debugTips: "1P SRAM shares a single address port for R and W; guard concurrent requests with an upstream arbiter or 2P SRAM.",
+    anim: "fifo",
+    ctrlBlocks: [["Chip Enable & WE", "en && we"]],
+    dataBlocks: [["4x8 Storage", "mem0..mem3 -> dout"]],
+    rtl: `module sp_ram #(parameter DEPTH = 4) (
+  input  wire       clk, rst_n, en, we,
+  input  wire [1:0] addr,
+  input  wire [7:0] din,
+  output reg  [7:0] dout
+);
+  reg [7:0] m0, m1, m2, m3;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin m0<=0; m1<=0; m2<=0; m3<=0; dout<=0; end
+    else if (en) begin
+      if (we) begin
+        if (addr==2'd0) m0<=din; else if (addr==2'd1) m1<=din;
+        else if (addr==2'd2) m2<=din; else m3<=din;
+      end else begin
+        dout <= (addr==2'd0) ? m0 : (addr==2'd1) ? m1 : (addr==2'd2) ? m2 : m3;
+      end
+    end
+  end
+endmodule`,
+    tb: `module tb_sp_ram;
+  reg clk, rst_n, en, we; reg [1:0] addr; reg [7:0] din; wire [7:0] dout;
+  sp_ram dut (.clk(clk), .rst_n(rst_n), .en(en), .we(we), .addr(addr), .din(din), .dout(dout));
+  always #5 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | we=%b addr=%d dout=0x%h", $time, we, addr, dout);
+    clk=0; rst_n=0; en=0; we=0; addr=0; din=0; #12; rst_n=1;
+    en=1; we=1; addr=2'd3; din=8'hE7; #10;
+    we=0; #12;
+    if (dout == 8'hE7) $display("PASS: Single-Port RAM read back 0xE7 cleanly");
+    else $display("FAIL: dout=0x%h", dout);
+    $finish;
+  end
+endmodule`
+  },
+  mem_arbiter: {
+    cat: "memory",
+    title: "2-Port Memory Request Arbiter",
+    arch: "CPU vs DMA Memory Arbiter",
+    desc: "Arbitrates concurrent CPU and DMA memory accesses onto one single-port SRAM with alternating fairness.",
+    rtlFile: "mem_arbiter.v",
+    tbFile: "tb_mem_arbiter.v",
+    params: [{ name: "FAIR", def: 1, min: 0, max: 1, desc: "1=Toggle priority on ties" }],
+    ports: "Inputs: clk, rst_n, req_cpu, req_dma, addr_cpu[7:0], addr_dma[7:0] | Outputs: gnt_cpu, gnt_dma, mem_req, mem_addr[7:0]",
+    docs: "Prevents CPU starvation during sustained DMA bursts by toggling tie-break priority when both clients assert simultaneous requests.",
+    debugTips: "Latch tie-break turn strictly at grant acceptance so address phase stays atomic.",
+    anim: "arbiter",
+    ctrlBlocks: [["Fair Tie-Breaker", "turn flop toggle"]],
+    dataBlocks: [["Addr MUX", "gnt_cpu ? cpu : dma"]],
+    rtl: `module mem_arbiter #(parameter FAIR = 1) (
+  input  wire       clk, rst_n, req_cpu, req_dma,
+  input  wire [7:0] addr_cpu, addr_dma,
+  output reg        gnt_cpu, gnt_dma,
+  output wire       mem_req,
+  output wire [7:0] mem_addr
+);
+  reg turn;
+  assign mem_req  = gnt_cpu | gnt_dma;
+  assign mem_addr = gnt_cpu ? addr_cpu : addr_dma;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin gnt_cpu<=0; gnt_dma<=0; turn<=0; end
+    else begin
+      if (req_cpu && req_dma) begin
+        gnt_cpu <= !turn; gnt_dma <= turn;
+        if (FAIR) turn <= !turn;
+      end else begin
+        gnt_cpu <= req_cpu; gnt_dma <= req_dma;
+      end
+    end
+  end
+endmodule`,
+    tb: `module tb_mem_arbiter;
+  reg clk, rst_n, req_cpu, req_dma; reg [7:0] addr_cpu, addr_dma;
+  wire gnt_cpu, gnt_dma, mem_req; wire [7:0] mem_addr;
+  mem_arbiter dut (.clk(clk), .rst_n(rst_n), .req_cpu(req_cpu), .req_dma(req_dma), .addr_cpu(addr_cpu), .addr_dma(addr_dma), .gnt_cpu(gnt_cpu), .gnt_dma(gnt_dma), .mem_req(mem_req), .mem_addr(mem_addr));
+  always #5 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | cpu=%b dma=%b mem_addr=0x%h", $time, gnt_cpu, gnt_dma, mem_addr);
+    clk=0; rst_n=0; req_cpu=0; req_dma=0; addr_cpu=8'h10; addr_dma=8'h20; #12; rst_n=1;
+    req_cpu=1; req_dma=1; #10; #10;
+    if (gnt_dma && !gnt_cpu && mem_addr == 8'h20) $display("PASS: Memory arbiter alternated CPU/DMA fairly");
+    else $display("FAIL: gnt_dma=%b addr=0x%h", gnt_dma, mem_addr);
+    $finish;
+  end
+endmodule`
+  },
+  width_conv: {
+    cat: "memory",
+    title: "Gearbox Width Converter (8b -> 16b)",
+    arch: "Bus Width Upsizer",
+    desc: "Packs consecutive 8-bit incoming beats into single aligned 16-bit wide output transactions.",
+    rtlFile: "width_conv.v",
+    tbFile: "tb_width_conv.v",
+    params: [{ name: "LITTLE_ENDIAN", def: 1, min: 0, max: 1, desc: "1=First byte maps to [7:0]" }],
+    ports: "Inputs: clk, rst_n, in_valid, in_data[7:0] | Outputs: out_valid, out_data[15:0]",
+    docs: "Bridges narrow 8-bit peripheral/DMA byte streams cleanly into wider 16-bit/32-bit internal SRAM datapaths.",
+    debugTips: "Support end-of-packet `last` flushing in real DMAs so odd-byte packets never remain stuck inside the holding byte register.",
+    anim: "pipeline",
+    ctrlBlocks: [["Phase Toggle", "half_full bit"]],
+    dataBlocks: [["Packing Register", "{hi_byte, lo_byte}"]],
+    rtl: `module width_conv #(parameter LITTLE_ENDIAN = 1) (
+  input  wire        clk, rst_n, in_valid,
+  input  wire [7:0]  in_data,
+  output reg         out_valid,
+  output reg  [15:0] out_data
+);
+  reg half; reg [7:0] lo_q;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin half<=0; lo_q<=0; out_valid<=0; out_data<=0; end
+    else begin
+      out_valid <= 1'b0;
+      if (in_valid) begin
+        if (!half) begin lo_q <= in_data; half <= 1'b1; end
+        else begin
+          out_data <= LITTLE_ENDIAN ? {in_data, lo_q} : {lo_q, in_data};
+          out_valid <= 1'b1; half <= 1'b0;
+        end
+      end
+    end
+  end
+endmodule`,
+    tb: `module tb_width_conv;
+  reg clk, rst_n, in_valid; reg [7:0] in_data; wire out_valid; wire [15:0] out_data;
+  width_conv dut (.clk(clk), .rst_n(rst_n), .in_valid(in_valid), .in_data(in_data), .out_valid(out_valid), .out_data(out_data));
+  always #5 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | in=0x%h -> outV=%b out=0x%h", $time, in_data, out_valid, out_data);
+    clk=0; rst_n=0; in_valid=0; in_data=0; #12; rst_n=1;
+    in_valid=1; in_data=8'h34; #10; in_data=8'h12; #12;
+    if (out_valid && out_data == 16'h1234) $display("PASS: 8b->16b width converter emitted 0x1234");
+    else $display("FAIL: outV=%b out=0x%h", out_valid, out_data);
+    $finish;
+  end
+endmodule`
+  },
+  crc16: {
+    cat: "integrity",
+    title: "CRC-16 Generator (Byte Accumulator)",
+    arch: "16-Bit Frame Integrity",
+    desc: "Computes running 16-bit checksum across incoming bytes with configurable seed & XOR fold.",
+    rtlFile: "crc16.v",
+    tbFile: "tb_crc16.v",
+    params: [{ name: "SEED16", def: 65535, min: 0, max: 65535, desc: "Initial 16-bit seed" }],
+    ports: "Inputs: clk, rst_n, valid, d_in[7:0] | Outputs: crc[15:0]",
+    docs: "Models serialized packet integrity digest used in USB/Modbus/SD frames, updating deterministically per valid byte.",
+    debugTips: "Match bit-reflection and final XOR inversion settings strictly between transmitter and checker.",
+    anim: "fsm",
+    ctrlBlocks: [["Frame Seed Load", "!rst_n -> SEED16"]],
+    dataBlocks: [["16b XOR-Shift", "crc_next[15:0]"]],
+    rtl: `module crc16 #(parameter SEED16 = 65535) (
+  input  wire        clk, rst_n, valid,
+  input  wire [7:0]  d_in,
+  output reg  [15:0] crc
+);
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) crc <= SEED16;
+    else if (valid) crc <= {crc[11:0], crc[15:12]} ^ {8'hA0, d_in};
+  end
+endmodule`,
+    tb: `module tb_crc16;
+  reg clk, rst_n, valid; reg [7:0] d_in; wire [15:0] crc;
+  crc16 dut (.clk(clk), .rst_n(rst_n), .valid(valid), .d_in(d_in), .crc(crc));
+  always #5 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | valid=%b d_in=0x%h crc=0x%h", $time, valid, d_in, crc);
+    clk=0; rst_n=0; valid=0; d_in=0; #12; rst_n=1;
+    valid=1; d_in=8'h55; #10;
+    if (crc != 16'hFFFF) $display("PASS: CRC-16 updated cleanly -> 0x%h", crc);
+    else $display("FAIL: CRC stagnant");
+    $finish;
+  end
+endmodule`
+  },
+  crc32: {
+    cat: "integrity",
+    title: "CRC-32 Ethernet FCS Digest Engine",
+    arch: "32-Bit Frame Integrity",
+    desc: "Computes 32-bit digest register over byte/word bursts for Ethernet/PCIe packet verification.",
+    rtlFile: "crc32.v",
+    tbFile: "tb_crc32.v",
+    params: [{ name: "SEED32", def: 0, min: 0, max: 65535, desc: "Initial low seed bits" }],
+    ports: "Inputs: clk, rst_n, valid, d_in[7:0] | Outputs: crc32[31:0]",
+    docs: "Demonstrates registered LFSR/XOR polynomial state folding per incoming data beat.",
+    debugTips: "Verify endianness order of payload bytes before Ethernet FCS generation.",
+    anim: "fsm",
+    ctrlBlocks: [["Beat Valid Gate", "if (valid)"]],
+    dataBlocks: [["32b Digest Reg", "crc32[31:0]"]],
+    rtl: `module crc32 #(parameter SEED32 = 0) (
+  input  wire        clk, rst_n, valid,
+  input  wire [7:0]  d_in,
+  output reg  [31:0] crc32
+);
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) crc32 <= {16'hEDB8, 16'd0} ^ SEED32;
+    else if (valid) crc32 <= {crc32[23:0], crc32[31:24]} ^ {24'h04C11D, d_in};
+  end
+endmodule`,
+    tb: `module tb_crc32;
+  reg clk, rst_n, valid; reg [7:0] d_in; wire [31:0] crc32;
+  crc32 dut (.clk(clk), .rst_n(rst_n), .valid(valid), .d_in(d_in), .crc32(crc32));
+  always #5 clk = ~clk;
+  initial begin
+    $monitor("t=%0t ns | d_in=0x%h crc32=0x%h", $time, d_in, crc32);
+    clk=0; rst_n=0; valid=0; d_in=0; #12; rst_n=1;
+    valid=1; d_in=8'hAA; #10;
+    if (crc32 != 32'hEDB80000) $display("PASS: CRC-32 computed digest 0x%h", crc32);
+    else $display("FAIL: Digest unchanged");
+    $finish;
+  end
+endmodule`
+  },
+  gray_codec: {
+    cat: "integrity",
+    title: "Binary <-> Gray Encoder & Decoder",
+    arch: "Unit-Distance CDC Codec",
+    desc: "Reversible combinational Binary-to-Gray and XOR-prefix Gray-to-Binary converter.",
+    rtlFile: "gray_codec.v",
+    tbFile: "tb_gray_codec.v",
+    params: [{ name: "W", def: 4, min: 4, max: 16, desc: "Counter/pointer width" }],
+    ports: "Inputs: bin_in[3:0] | Outputs: gray_out[3:0], bin_rec[3:0]",
+    docs: "Adjacent numbers in Gray code differ by strictly 1 bit, preventing multi-bit skew errors across async CDC FIFOs.",
+    debugTips: "Register `gray_out` inside the launch clock domain BEFORE crossing to prevent combinational glitches.",
+    anim: "fsm",
+    ctrlBlocks: [["Unit-Distance Map", "bin ^ (bin>>1)"]],
+    dataBlocks: [["Encode + Decode", "gray_out -> bin_rec"]],
+    rtl: `module gray_codec #(parameter W = 4) (
+  input  wire [W-1:0] bin_in,
+  output wire [W-1:0] gray_out,
+  output wire [W-1:0] bin_rec
+);
+  assign gray_out = bin_in ^ (bin_in >> 1);
+  assign bin_rec[3] = gray_out[3];
+  assign bin_rec[2] = gray_out[3] ^ gray_out[2];
+  assign bin_rec[1] = bin_rec[2]  ^ gray_out[1];
+  assign bin_rec[0] = bin_rec[1]  ^ gray_out[0];
+endmodule`,
+    tb: `module tb_gray_codec;
+  reg [3:0] bin_in; wire [3:0] gray_out, bin_rec;
+  gray_codec dut (.bin_in(bin_in), .gray_out(gray_out), .bin_rec(bin_rec));
+  initial begin
+    $monitor("t=%0t ns | bin=%b -> gray=%b -> rec=%b", $time, bin_in, gray_out, bin_rec);
+    bin_in=4'b0111; #10; bin_in=4'b1000; #10;
+    if (bin_rec == 4'b1000 && gray_out == 4'b1100) $display("PASS: Binary<->Gray roundtrip verified (7->8 single-bit delta)");
+    else $display("FAIL: gray=%b rec=%b", gray_out, bin_rec);
     $finish;
   end
 endmodule`

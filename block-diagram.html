@@ -169,6 +169,14 @@
               <label>Parameters
                 <input type="text" id="bd-prop-params" class="text-input" placeholder="e.g. DEPTH=16" disabled />
               </label>
+              <div style="display:grid;grid-template-columns:1fr 68px;gap:0.35rem;">
+                <label>Base Addr (Hex)
+                  <input type="text" id="bd-prop-base" class="text-input" placeholder="0x40000000" disabled />
+                </label>
+                <label>Size (KB)
+                  <input type="number" id="bd-prop-size" class="text-input" value="64" min="1" max="65536" disabled />
+                </label>
+              </div>
               <label>Description
                 <textarea id="bd-prop-desc" class="text-input" rows="2" placeholder="IP functional description..." style="resize:vertical;min-height:44px;font-size:0.78rem;" disabled></textarea>
               </label>
@@ -225,6 +233,11 @@
               <span id="bd-count-chip" class="file-chip">0 Blocks &bull; 0 Links</span>
             </div>
             <div id="bd-audit-log" style="padding:0.95rem 1rem;font-size:0.86rem;line-height:1.6;"></div>
+            <div class="pane-bar" style="border-top:1px solid var(--border);">
+              <div class="pane-title"><span class="dot green"></span><strong>Address Map &amp; Interconnect Decode Table</strong></div>
+              <span class="file-chip" id="bd-addr-chip">Non-Overlapping</span>
+            </div>
+            <div id="bd-addr-map" style="padding:0.75rem 1rem;overflow-x:auto;"></div>
           </div>
 
           <div class="result-pane">

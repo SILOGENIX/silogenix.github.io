@@ -22,6 +22,8 @@
   const toggleInBtn = document.getElementById("cdc-toggle-in");
   const playAnimBtn = document.getElementById("cdc-play-btn");
   const pauseAnimBtn = document.getElementById("cdc-pause-btn");
+  const speedAnimSel = document.getElementById("cdc-anim-speed");
+  const waveEl = document.getElementById("cdc-wave");
   const srcFreqInput = document.getElementById("cdc-src-freq");
   const dstFreqInput = document.getElementById("cdc-dst-freq");
   const stepDstBtn = document.getElementById("cdc-step-dst");
@@ -322,7 +324,59 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
   let simDstVal = 0;
   let simHsPhase = 0;
   let simBinPtr = 0;
+  let simStepCount = 0;
+  let waveHistory = [];
   let animTimer = null;
+
+  function recordCdcWaveSample(activeSrcMHz, activeDstMHz) {
+    const tNs = simStepCount * 10;
+    const dstClk = simStepCount % 2;
+    const ratio = activeSrcMHz / Math.max(10, activeDstMHz);
+    const srcClk = (Math.floor(simStepCount * ratio) % 2);
+    const metaX = placedSync === "none" && simSrcVal !== simDstVal ? "X" : simStage1;
+    const vals = {
+      src_clk: srcClk,
+      dst_clk: dstClk,
+      src_in: simSrcVal,
+      ff1_meta: metaX,
+      ff2_sync: simStage2,
+      dst_out: simDstVal
+    };
+    if (placedSync === "fifo" || placedSync === "gray_enc") {
+      vals.w_gray = (simBinPtr >> 1) ^ simBinPtr;
+    }
+    waveHistory.push({ time: tNs, values: vals });
+    if (waveHistory.length > 14) waveHistory.shift();
+  }
+
+  function renderCdcWaveform(activeSrcMHz, activeDstMHz) {
+    if (!waveEl || !window.VeltrixWave) return;
+    if (!waveHistory.length) {
+      recordCdcWaveSample(activeSrcMHz, activeDstMHz);
+    }
+    const baseT = waveHistory[0].time;
+    const tl = waveHistory.map((pt) => ({ time: pt.time - baseT, values: pt.values }));
+    if (tl.length === 1) {
+      tl.push({ time: 10, values: { ...tl[0].values, dst_clk: tl[0].values.dst_clk ^ 1 } });
+    }
+    const endT = Math.max(10, tl[tl.length - 1].time + 10);
+    const sigs = [
+      { name: "src_clk", width: 1 },
+      { name: "dst_clk", width: 1 },
+      { name: "src_in", width: 1 },
+      { name: "ff1_meta", width: 1 },
+      { name: "ff2_sync", width: 1 },
+      { name: "dst_out", width: 1 }
+    ];
+    if (placedSync === "fifo" || placedSync === "gray_enc") {
+      sigs.push({ name: "w_gray", width: 3 });
+    }
+    window.VeltrixWave.render(waveEl, { signals: sigs, timeline: tl, endTime: endT }, {
+      illustrative: true,
+      maxSignals: 7,
+      cursorTime: tl[tl.length - 1].time
+    });
+  }
   const passedScenarios = new Set();
 
   const toGray3 = (b) => {
@@ -522,6 +576,7 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
     </svg>`;
 
     if (simStateEl) simStateEl.textContent = `SRC=${simSrcVal} | S1=${simStage1} | S2=${simStage2} -> DST=${simDstVal}`;
+    renderCdcWaveform(activeSrcMHz, activeDstMHz);
     scenarioBtns.forEach((b) => b.classList.toggle("active", b.dataset.cdc === currentScenario));
     syncBtns.forEach((b) => b.classList.toggle("active", b.dataset.placeSync === placedSync));
     updateMarksUi();
@@ -555,6 +610,9 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
     simDstVal = 0;
     simHsPhase = 0;
     simBinPtr = 0;
+    simStepCount = 0;
+    waveHistory = [];
+    recordCdcWaveSample(sc.srcMHz, sc.dstMHz);
     if (sc.validSyncs.includes(placedSync)) {
       passedScenarios.add(currentScenario);
     }
@@ -563,6 +621,7 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
   }
 
   function stepDstClock() {
+    simStepCount++;
     simHsPhase = (simHsPhase + 1) % 4;
     simBinPtr = (simBinPtr + 1) % 8;
     if (placedSync === "none") {
@@ -581,6 +640,9 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
       simStage1 = simSrcVal;
       simDstVal = simStage2;
     }
+    const activeSrcMHz = Math.max(10, Math.min(500, parseFloat(srcFreqInput ? srcFreqInput.value : 100) || 100));
+    const activeDstMHz = Math.max(10, Math.min(500, parseFloat(dstFreqInput ? dstFreqInput.value : 150) || 150));
+    recordCdcWaveSample(activeSrcMHz, activeDstMHz);
     renderAll();
   }
 
@@ -590,17 +652,32 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
     if (playAnimBtn) playAnimBtn.disabled = false;
     if (pauseAnimBtn) pauseAnimBtn.disabled = true;
   }
-  if (playAnimBtn) {
-    playAnimBtn.addEventListener("click", () => {
-      stopCdcAnim();
-      playAnimBtn.disabled = true;
-      if (pauseAnimBtn) pauseAnimBtn.disabled = false;
-      animTimer = setInterval(stepDstClock, 900);
+  function startCdcAnim() {
+    stopCdcAnim();
+    if (playAnimBtn) playAnimBtn.disabled = true;
+    if (pauseAnimBtn) pauseAnimBtn.disabled = false;
+    const ms = Math.max(250, parseInt(speedAnimSel ? speedAnimSel.value : "900", 10) || 900);
+    animTimer = setInterval(stepDstClock, ms);
+  }
+  if (playAnimBtn) playAnimBtn.addEventListener("click", startCdcAnim);
+  if (speedAnimSel) {
+    speedAnimSel.addEventListener("change", () => {
+      if (animTimer) startCdcAnim();
     });
   }
   if (pauseAnimBtn) pauseAnimBtn.addEventListener("click", stopCdcAnim);
-  if (srcFreqInput) srcFreqInput.addEventListener("input", renderAll);
-  if (dstFreqInput) dstFreqInput.addEventListener("input", renderAll);
+  if (srcFreqInput) srcFreqInput.addEventListener("input", () => {
+    const activeSrcMHz = Math.max(10, Math.min(500, parseFloat(srcFreqInput.value) || 100));
+    const activeDstMHz = Math.max(10, Math.min(500, parseFloat(dstFreqInput ? dstFreqInput.value : 150) || 150));
+    recordCdcWaveSample(activeSrcMHz, activeDstMHz);
+    renderAll();
+  });
+  if (dstFreqInput) dstFreqInput.addEventListener("input", () => {
+    const activeSrcMHz = Math.max(10, Math.min(500, parseFloat(srcFreqInput ? srcFreqInput.value : 100) || 100));
+    const activeDstMHz = Math.max(10, Math.min(500, parseFloat(dstFreqInput.value) || 150));
+    recordCdcWaveSample(activeSrcMHz, activeDstMHz);
+    renderAll();
+  });
 
   scenarioBtns.forEach((b) => b.addEventListener("click", () => loadScenario(b.dataset.cdc, "none")));
   syncBtns.forEach((b) => {
@@ -630,6 +707,9 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
   if (toggleInBtn) {
     toggleInBtn.addEventListener("click", () => {
       simSrcVal = simSrcVal ? 0 : 1;
+      const activeSrcMHz = Math.max(10, Math.min(500, parseFloat(srcFreqInput ? srcFreqInput.value : 100) || 100));
+      const activeDstMHz = Math.max(10, Math.min(500, parseFloat(dstFreqInput ? dstFreqInput.value : 150) || 150));
+      recordCdcWaveSample(activeSrcMHz, activeDstMHz);
       renderAll();
     });
   }

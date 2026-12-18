@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build Projects — Veltrix 5 Guided End-to-End Silicon Projects</title>
+  <meta name="description" content="5 milestone-driven ASIC engineering projects: Educational RISC-V Core, Memory Subsystem, AMBA APB Subsystem, Ready/Valid Datapath, and Clock/Reset Subsystem with live Verilog simulation." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#22C5E5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="nav-links" aria-label="Primary"></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Build Projects &bull; 5 Complete End-to-End Subsystems</div>
+        <h1>Guided <span class="accent">Silicon Projects</span></h1>
+        <p class="lead">
+          Progress from specification and block architecture through working synthesizable Verilog and self-checking verification across <strong>5 full subsystem projects</strong>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <span id="pj-badge" class="tag green">Project 1 &bull; Educational Processor</span>
+            <h2 id="pj-title" style="margin:0.25rem 0 0;">Loading Project...</h2>
+            <p id="pj-desc" style="margin-top:0.25rem;"></p>
+          </div>
+          <div class="lab-controls">
+            <button type="button" id="pj-run-btn" class="btn btn-primary btn-sm">Run Project Simulation</button>
+            <button type="button" id="pj-reset-btn" class="btn btn-ghost btn-sm">Reset Reference RTL</button>
+            <a href="portfolio.html" class="btn btn-ghost btn-sm">Add to Portfolio &rarr;</a>
+          </div>
+        </div>
+
+        <div class="lp-workspace">
+          <aside class="lp-palette" aria-label="Select Guided Project">
+            <div class="lp-group">
+              <h3>End-to-End Projects (1–5)</h3>
+              <button type="button" class="lp-add-btn vp-select-btn active" data-proj="riscv">1. Educational RISC-V CPU</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-proj="memsub">2. Memory Subsystem</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-proj="apbsub">3. AMBA APB Subsystem</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-proj="rvpath">4. Ready/Valid Datapath</button>
+              <button type="button" class="lp-add-btn vp-select-btn" data-proj="clkrst">5. Clock &amp; Reset Subsys</button>
+            </div>
+            <div class="lp-group">
+              <h3>Milestones (<span id="pj-ms-pct">0%</span>)</h3>
+              <div id="pj-milestones" style="display:flex;flex-direction:column;gap:0.4rem;font-size:0.8rem;"></div>
+            </div>
+          </aside>
+
+          <div class="vp-main-col">
+            <div id="pj-scope-banner" class="sim-status warn" style="margin-bottom:0.85rem;"></div>
+
+            <div class="result-pane" style="margin-bottom:0.85rem;">
+              <div class="pane-bar"><div class="pane-title"><span class="dot green"></span><strong>Subsystem Architecture &amp; Dataflow Diagram</strong></div></div>
+              <div id="pj-svg" class="diagram-container" style="min-height:145px;"></div>
+            </div>
+
+            <div class="editor-grid">
+              <div class="editor-pane">
+                <div class="pane-bar">
+                  <div class="pane-title"><span class="dot green"></span><strong>Subsystem Top RTL</strong><span class="file-chip" id="pj-rtl-file">riscv_edu_core.v</span></div>
+                  <span class="pane-hint">Editable Reference RTL</span>
+                </div>
+                <textarea id="pj-rtl-editor" class="code-editor" style="min-height:295px;" spellcheck="false" aria-label="Project subsystem RTL"></textarea>
+              </div>
+              <div class="editor-pane">
+                <div class="pane-bar">
+                  <div class="pane-title"><span class="dot amber"></span><strong>Verification Testbench</strong><span class="file-chip" id="pj-tb-file">tb_riscv_edu.v</span></div>
+                  <span class="pane-hint">Self-Checking Verification</span>
+                </div>
+                <textarea id="pj-tb-editor" class="code-editor" style="min-height:295px;" spellcheck="false" aria-label="Project verification testbench"></textarea>
+              </div>
+            </div>
+
+            <div id="pj-status" class="sim-status ok" style="margin-top:0.85rem;">Running reference simulation...</div>
+
+            <div class="results-grid">
+              <div class="result-pane">
+                <div class="pane-bar"><div class="pane-title"><strong>Project Waveform (GTKWave)</strong></div></div>
+                <div id="pj-wave" class="waveform-container"></div>
+              </div>
+              <div class="result-pane">
+                <div class="pane-bar"><div class="pane-title"><strong>Verification Log</strong></div><span class="pane-hint" id="pj-log-cnt">0 lines</span></div>
+                <pre id="pj-console" class="sim-console"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links"></div>
+    </div>
+  </footer>
+
+  <script src="verilog-sim.js"></script>
+  <script src="script.js"></script>
+  <script src="projects.js"></script>
+</body>
+</html>

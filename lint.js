@@ -637,18 +637,141 @@ endmodule`
   if (resetBtn) resetBtn.addEventListener("click", () => loadPreset(currentKey));
   presetBtns.forEach((btn) => btn.addEventListener("click", () => loadPreset(btn.dataset.lint)));
 
-  const sevBtns = document.querySelectorAll("[data-lint-sev]");
-  const ruleCards = document.querySelectorAll("[data-rule-sev]");
-  sevBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const sev = btn.dataset.lintSev;
-      sevBtns.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      ruleCards.forEach((card) => {
-        card.classList.toggle("hidden", sev !== "all" && card.dataset.ruleSev !== sev);
-      });
+  const lintSpecMount = document.getElementById("lint-spec-doc");
+  if (lintSpecMount && window.VeltrixRenderSpecDoc) {
+    const mkRule = (id, badge, title, summary, why, bugRtl, fixRtl, presetKey, notes, iq) => ({
+      id,
+      badge,
+      title,
+      summary,
+      sections: [
+        {
+          heading: "1. Root Cause & Hardware Consequence",
+          open: true,
+          html: `<p>${why}</p><div style="margin-top:0.65rem;"><button type="button" class="btn btn-sm btn-primary" data-lint-load="${presetKey}">Load Case into Interactive Lint Lab &uarr;</button></div>`
+        },
+        {
+          heading: "2. Buggy vs Compliant RTL Examples",
+          open: true,
+          html: `<div class="grid-2"><pre class="vx-rtl-pre" data-lang="verilog">${bugRtl}</pre><pre class="vx-rtl-pre" data-lang="verilog">${fixRtl}</pre></div>`
+        },
+        {
+          heading: "3. Design & Verification Considerations",
+          open: false,
+          html: `<p>${notes}</p><p style="margin-top:0.5rem;"><strong>Interview Focus:</strong> ${iq}</p>`
+        }
+      ]
     });
-  });
+
+    window.VeltrixRenderSpecDoc(lintSpecMount, {
+      searchPlaceholder: "Search LINT-001, SpyGlass, Latch...",
+      onRenderItem: (_it, contentEl) => {
+        contentEl.querySelectorAll("[data-lint-load]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            loadPreset(btn.dataset.lintLoad);
+            const h = document.getElementById("lint-heading");
+            if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+      },
+      categories: [
+        {
+          title: "RTL Errors & Structural Fatal Rules",
+          open: true,
+          items: [
+            mkRule("lint001", "ERR", "LINT-001 • Inferred Latch in Combinational Logic", "Unintentional transparent memory synthesized inside always @(*) blocks.", "When an <code>if</code> statement inside <code>always @(*)</code> omits an <code>else</code> branch without a pre-default assignment, synthesis builds a level-sensitive latch.", "// Buggy: missing else\nalways @(*) if (en) y = a;", "// Fixed: default or explicit else\nalways @(*) y = en ? a : 1'b0;", "latch", "Assign safe defaults at the very top of combinational blocks or use SystemVerilog <code>always_comb</code>.", "Why are unintentional latches dangerous in ASICs? They pass glitches, complicate DFT scan insertion, and skew STA hold windows."),
+            mkRule("lint002", "ERR", "LINT-002 • Blocking (=) in Sequential Flop", "Simulation race and collapsed pipeline stages inside always @(posedge clk).", "Inside <code>always @(posedge clk)</code>, blocking <code>=</code> updates immediately in source order, letting downstream chained flops capture the new value on the same clock edge.", "// Buggy: blocking assignment in flop\nalways @(posedge clk) q <= q; // vs q = d", "// Fixed: non-blocking assignment\nalways @(posedge clk) q <= d;", "blocking_seq", "Strictly separate combinational <code>=</code> from sequential <code>&lt;=</code>; enable SpyGlass <code>W123</code>/<code>SYNTH</code> checks.", "Explain Cummings' Golden Rules for blocking vs non-blocking assignments."),
+            mkRule("lint006", "ERR", "LINT-006 • Multi-Driven Signal Contention", "Multiple procedural or continuous drivers shorting one net.", "Driving the same wire/reg from two separate <code>assign</code> statements or two <code>always</code> blocks creates <code>X</code> contention during simulation and synthesis shorts.", "// Buggy: dual drivers on y\nassign y = a;\nassign y = b;", "// Fixed: explicit multiplexer\nassign y = sel ? a : b;", "multi_driver", "SystemVerilog <code>always_comb</code> and <code>always_ff</code> automatically emit compile-time errors on multi-driven variables.", "How do tools catch multiple drivers prior to gate-level X-contention?"),
+            mkRule("fat01", "FATAL", "LINT-FAT-01 • Combinational Zero-Delay Feedback", "Oscillating logic loops breaking event simulation and STA.", "Combinational cycles without a register oscillate infinitely in simulation and prevent STA/synthesis from computing finite path delays.", "// Fatal: ring loop\nassign a = b & en;\nassign b = a | sel;", "// Fixed: break cycle with register\nalways @(posedge clk) q <= a | sel;", "comb_loop", "Never waive a true combinational loop; inspect false loops around muxed reset/bus feedback cleanly.", "Can waiving a combinational loop in Lint cause synthesis failure? Yes!"),
+            mkRule("fat02", "FATAL", "LINT-FAT-02 • Unsynthesizable Constructs (#delay / initial)", "Simulation-only delays and tasks inside synthesizable RTL.", "<code>#delay</code> steps and <code>$display</code>/<code>$finish</code> are rejected or ignored by ASIC synthesis. Note: ASIC synthesis ignores <code>initial</code> blocks (flops start unknown X without reset), whereas FPGAs can initialize config registers.", "// Fatal in ASIC RTL:\nalways @(posedge clk) #5 q <= d;", "// Fixed: clean synchronous RTL\nalways @(posedge clk) q <= d;", "fatal_struct", "Wrap simulation monitors inside <code>// synopsys translate_off</code> or keep testbench code strictly in dedicated TB modules.", "How does initial block synthesis differ between ASIC and FPGA flows?"),
+            mkRule("fat03", "FATAL", "LINT-FAT-03 • Structural / Multi-Clock Elaboration Break", "Unbalanced blocks or multiple clock edges on a single flop.", "Missing <code>module</code>/<code>endmodule</code>, unbalanced <code>begin</code>/<code>end</code>, or mixing <code>posedge clk1 or posedge clk2</code> prevents valid netlist elaboration.", "// Fatal: dual-clock edge sensitivity\nalways @(posedge clk1 or posedge clk2) q <= d;", "// Fixed: single clock + async reset\nalways @(posedge clk1 or negedge rst_n) q <= d;", "fatal_struct", "Run clean Lint elaboration before synthesis; resolve all structural/elaboration fatals immediately.", "Name 3 lint violations that abort elaboration if waived blindly.")
+          ]
+        },
+        {
+          title: "RTL Warnings (Latches, Widths & Sensitivity)",
+          open: false,
+          items: [
+            mkRule("lint003", "WARN", "LINT-003 • Non-Blocking (<=) in Combinational Block", "Evaluates against stale delta-cycle values in always @(*).", "Using <code>&lt;=</code> in combinational blocks schedules RHS evaluation cleanly while delaying LHS updates, causing delta mismatches with downstream consumers.", "// Buggy:\nalways @(*) y <= a & b;", "// Fixed:\nalways @(*) y = a & b;", "nba_comb", "Keep combinational blocks strictly blocking (<code>=</code>).", "What happens in simulation when NBA is chained across combinational blocks?"),
+            mkRule("lint004", "WARN", "LINT-004 • Missing default Branch in case", "Uncovered selector encodings retain old state.", "Omitting <code>default:</code> without a pre-case assignment creates inferred latches or dangerous sim/synth mismatch (never hide with <code>full_case</code> pragmas).", "// Buggy: 2'b11 uncovered\ncase (op) 2'b00: y=a; 2'b01: y=b; endcase", "// Fixed: explicit default recovery\ncase (op) 2'b00: y=a; default: y=b; endcase", "width_mismatch", "Provide an explicit <code>default:</code> assignment returning FSMs to IDLE cleanly.", "Why are synthesis full_case pragmas discouraged compared to explicit default?"),
+            mkRule("lint005", "WARN", "LINT-005 • Bit-Width Mismatch / Truncation", "Silent MSB loss or unexpected zero-extension across assignments.", "Assigning <code>8'hFF</code> to a 4-bit signal silently discards upper bits unless intentionally sliced.", "// Buggy (y is 4-bit):\nassign y = 8'hFF;", "// Fixed: explicit sized slice\nassign y = raw_bus[3:0];", "width_mismatch", "Write explicit slice widths <code>[msb:lsb]</code> and parameter-derived widths <code>{W{1'b0}}</code>.", "How do you safely handle parameter width expansion without W116 warnings?"),
+            mkRule("lint007", "WARN", "LINT-007 • Incomplete Sensitivity List", "Combinational simulation ignores unlisted RHS operands.", "Writing <code>always @(a) y = a &amp; b;</code> misses transitions on <code>b</code> in RTL simulation while synthesis builds an AND gate sensitive to both.", "// Buggy: missing 'b'\nalways @(a) y = a & b;", "// Fixed: wildcard sensitivity\nalways @(*) y = a & b;", "sens_list", "Use <code>always @(*)</code> in Verilog-2001 or <code>always_comb</code> in SystemVerilog.", "Why is always_comb safer than always @(*) inside functions?")
+          ]
+        },
+        {
+          title: "Synopsys SpyGlass Flow & Reports",
+          open: true,
+          items: [
+            {
+              id: "sg_inputs",
+              badge: "SpyGlass Setup",
+              title: "SpyGlass Lint Input Files Required",
+              summary: "All source, constraint, library, and waiver files passed into SpyGlass before running lint goals.",
+              sections: [
+                {
+                  heading: "1. Complete Input File Specification",
+                  open: true,
+                  html: `<table class="mini-table" style="text-align:left;"><thead><tr><th>Input File</th><th>Purpose &amp; Contents</th></tr></thead><tbody>
+<tr><td><code>*.v / *.sv / *.vhd</code></td><td>Synthesizable RTL source files under check (top module and sub-blocks).</td></tr>
+<tr><td><code>flist.f / rtl.f</code></td><td>Ordered RTL filelist plus <code>+incdir+</code> header paths and <code>+define+</code> macros.</td></tr>
+<tr><td><code>project.prj</code></td><td>SpyGlass project Tcl setting top module, methodology, goals (<code>lint/lint_rtl</code>), and compile flags.</td></tr>
+<tr><td><code>design.sgdc</code></td><td>SpyGlass Design Constraints: clocks, resets, constants (<code>set_case_analysis</code>), and blackbox attributes.</td></tr>
+<tr><td><code>waivers.awl / .swl</code></td><td>Approved violation waiver file suppressing reviewed false positives with justification tags.</td></tr>
+<tr><td><code>stdcell.lib / macro.db</code></td><td>Liberty/blackbox timing &amp; pin-direction models for instantiated SRAMs, PLLs, or hard IPs.</td></tr>
+</tbody></table>`
+                },
+                {
+                  heading: "2. Example SGDC & Project Constraint Snippet",
+                  open: false,
+                  html: `<pre class="formula-box"># project.prj / design.sgdc excerpt
+current_design soc_top
+clock -name clk_sys -period 10
+reset -name rst_n -value 0</pre>`
+                }
+              ]
+            },
+            {
+              id: "sg_outputs",
+              badge: "SpyGlass Artifacts",
+              title: "SpyGlass Lint Output Files Generated",
+              summary: "Generated signoff reports audited before synthesis and tape-out handoff.",
+              sections: [
+                {
+                  heading: "1. Generated Reports & Logs",
+                  open: true,
+                  html: `<table class="mini-table" style="text-align:left;"><thead><tr><th>Output File</th><th>Contents &amp; Signoff Use</th></tr></thead><tbody>
+<tr><td><code>moresimple.rpt</code></td><td>Master violation report listing Rule ID, Severity, File:Line, and message for every hit.</td></tr>
+<tr><td><code>dashboard.rpt</code></td><td>Goal-level pass/fail scorecard with total counts per severity and waiver percentage.</td></tr>
+<tr><td><code>SignalUsageReport.rpt</code></td><td>Full audit of undriven inputs, unused wires/regs, floating pins, and tied constants.</td></tr>
+<tr><td><code>WaiverReport.rpt</code></td><td>Tracks every waived violation, author/reason comment, and unused/stale waivers.</td></tr>
+<tr><td><code>elab_summary.rpt</code></td><td>Elaborated module hierarchy, parameter overrides, and blackbox/unresolved instances.</td></tr>
+<tr><td><code>spyglass.log</code></td><td>Complete batch execution transcript covering RTL read, compilation, goal runs, and fatal aborts.</td></tr>
+</tbody></table>`
+                }
+              ]
+            },
+            {
+              id: "sg_cats",
+              badge: "Severity Breakdown",
+              title: "SpyGlass Report & Severity Categories",
+              summary: "How Fatal, Error, Warning, and Waived categories gate ASIC RTL signoff.",
+              sections: [
+                {
+                  heading: "1. Severity Signoff Matrix",
+                  open: true,
+                  html: `<table class="mini-table" style="text-align:left;"><thead><tr><th>Category</th><th>Example Rules / Checks</th><th>Primary Report File</th><th>Signoff Action &amp; Hardware Impact</th></tr></thead><tbody>
+<tr><td><span class="sev-badge fatal">FATAL</span></td><td>Syntax/parse breaks, elaboration failures, unresolved port mismatch, comb loops, duplicate module defs</td><td><code>elab_summary.rpt</code>, <code>spyglass.log</code></td><td>Halts/invalidates lint run immediately; must fix before any downstream lint or synthesis checks are trusted.</td></tr>
+<tr><td><span class="sev-badge err">ERROR</span></td><td>Blocking <code>=</code> in flops, inferred latches (<code>InferLatch</code>), multi-drivers (<code>W415</code>), synthesis blockers (<code>SYNTH_*</code>)</td><td><code>moresimple.rpt</code>, <code>dashboard.rpt</code></td><td>Blocks RTL freeze/handoff; causes hardware races, unwanted latches, or bus contention in silicon.</td></tr>
+<tr><td><span class="sev-badge warn">WARNING</span></td><td>Width mismatches (<code>W116</code>), missing <code>case default</code> (<code>W71</code>), unused signals (<code>W240</code>), incomplete sensitivity (<code>W120</code>)</td><td><code>moresimple.rpt</code>, <code>SignalUsageReport.rpt</code></td><td>Must either fix in RTL or document a peer-reviewed waiver before tape-out / milestone signoff.</td></tr>
+<tr><td><span class="sev-badge pass">INFO / WAIVED</span></td><td>Coding style conventions, dead-code notes, and approved <code>waive -rule</code> exceptions</td><td><code>WaiverReport.rpt</code>, <code>moresimple_turbo.rpt</code></td><td>Informational guidance and audited waivers reviewed during RTL quality checklists.</td></tr>
+</tbody></table>`
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    });
+  }
 
   document.querySelectorAll("[data-lint-load]").forEach((el) => {
     el.addEventListener("click", () => loadPreset(el.dataset.lintLoad));

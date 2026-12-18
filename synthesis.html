@@ -146,35 +146,10 @@
     <section class="section" id="syn-flow">
       <div class="container">
         <div class="section-head">
-          <h2>1. Complete ASIC Synthesis Flow</h2>
-          <p>How Cadence Genus and Synopsys Design Compiler (DC) transform RTL into a timing-clean gate-level netlist.</p>
+          <h2>1. Complete ASIC Synthesis Flow Specification</h2>
+          <p>How Cadence Genus and Synopsys Design Compiler (DC) transform RTL into a timing-clean gate-level netlist across Read/Elaborate, Constraints, Tech Mapping &amp; Signoff Handoff.</p>
         </div>
-
-        <div class="grid-4">
-          <article class="card">
-            <span class="tag">Step 1 &bull; Read &amp; Elaborate</span>
-            <h3>RTL Parsing &amp; GTECH</h3>
-            <p>Reads Verilog/SV files, resolves parameters, checks syntax/lint, and elaborates into unmapped generic boolean/register structures.</p>
-          </article>
-
-          <article class="card">
-            <span class="tag green">Step 2 &bull; Constraints &amp; Libs</span>
-            <h3>SDC &amp; Liberty Loading</h3>
-            <p>Applies clock definitions, I/O delays, and exceptions from <code>.sdc</code> alongside standard-cell delay/power tables from <code>.lib</code>/<code>.db</code>.</p>
-          </article>
-
-          <article class="card">
-            <span class="tag amber">Step 3 &bull; Tech Mapping</span>
-            <h3>Generic &rarr; Mapped Cells</h3>
-            <p>Optimizes logic expressions, inserts clock gating (ICG), and maps generic gates/flops onto foundry standard cells (e.g., <code>NAND2_X1</code>, <code>DFFQ_X2</code>).</p>
-          </article>
-
-          <article class="card">
-            <span class="tag violet">Step 4 &bull; Sign-Off Export</span>
-            <h3>Netlist, Reports &amp; Handoff</h3>
-            <p>Writes the gate-level Verilog netlist, mapped SDC, SDF delays, and QoR/timing/area/power reports for P&amp;R and formal equivalence (LEC/Formality).</p>
-          </article>
-        </div>
+        <div id="syn-spec-doc"></div>
       </div>
     </section>
 

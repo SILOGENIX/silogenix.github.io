@@ -288,6 +288,126 @@
     });
   }
 
+  const pwrSpecMount = document.getElementById("pwr-spec-doc");
+  if (pwrSpecMount && window.VeltrixRenderSpecDoc) {
+    window.VeltrixRenderSpecDoc(pwrSpecMount, {
+      searchPlaceholder: "Search ICG, Multi-Vt, DVFS, UPF, PrimeTime...",
+      categories: [
+        {
+          title: "1. Low-Power VLSI Design Techniques",
+          open: true,
+          items: [
+            {
+              id: "pwr_icg",
+              badge: "Dynamic Power",
+              title: "Integrated Clock Gating (ICG)",
+              summary: "Stops unnecessary toggling on clock trees and idle register banks using a negative-level latch + AND cell.",
+              sections: [
+                {
+                  heading: "1. Architecture & Inference Rules",
+                  open: true,
+                  html: `<p>Uses a negative-level latch + AND gate so gated clocks stay glitch-free. <strong>Important:</strong> An enable flip-flop does <em>not</em> automatically infer an ICG cell—inference requires synthesis clock-gating directives (<code>-gate_clock</code> / <code>set_clock_gating_style</code>), a register bank width meeting tool minimum bit thresholds (e.g. &ge;4&ndash;8 bits), and positive enable setup slack.</p><pre class="vx-rtl-pre" data-lang="verilog">// Conditional FF enable (candidate ONLY—not guaranteed single-bit ICG!):
+always @(posedge clk)
+  if (en) q <= d; // Maps to plain MUX+DFF unless gated by synthesispolicy</pre>`
+                },
+                {
+                  heading: "2. Verification & Common Bugs",
+                  open: false,
+                  html: `<p><strong>DFT Scan Bypass:</strong> Always OR <code>scan_en</code> into ICG enable so ATPG vectors clock all scan chains cleanly. Avoid raw <code>clk &amp; en</code> gates which produce runt clock glitches.</p>`
+                }
+              ]
+            },
+            {
+              id: "pwr_vt",
+              badge: "Leakage",
+              title: "Multi-Threshold (Multi-Vt) Optimization",
+              summary: "Mixes LVT on critical setup paths with RVT and low-leakage HVT where timing slack allows.",
+              sections: [
+                {
+                  heading: "1. Threshold Voltage Trade-Offs",
+                  open: true,
+                  html: `<p>Combines fast, leaky <code>LVT</code> cells strictly on setup-critical paths with <code>RVT</code> balanced cells and low-leakage <code>HVT</code> cells wherever timing slack allows (nominal 10x/3x/1x leakage ratios vary strongly with PVT &amp; channel length).</p><div class="formula-box">Speed:   LVT &gt; RVT &gt; HVT\nLeakage: LVT (~10x) &gt; RVT (~3x) &gt; HVT (1x) [process-dependent]</div>`
+                }
+              ]
+            },
+            {
+              id: "pwr_dvfs",
+              badge: "Vdd²·f Scaling",
+              title: "Dynamic Voltage & Frequency Scaling (DVFS)",
+              summary: "Scales operating supply voltage and frequency dynamically by workload OPP.",
+              sections: [
+                {
+                  heading: "1. Operating Performance Points (OPP)",
+                  open: true,
+                  html: `<p>Scaling from <code>1.10V@1GHz</code> to <code>0.90V@500MHz</code> reduces pure ideal switching power (<code>V&sup2;&middot;f</code>, constant <code>&alpha;&middot;C</code>) by ~67%; total chip savings depend on active leakage ratio.</p><div class="formula-box">OPP_Turbo:   1.10 V @ 1000 MHz\nOPP_Nominal: 0.90 V @  500 MHz (~67% lower P_switch)\nOPP_Sleep:   0.72 V @  200 MHz (~91% lower P_switch)</div>`
+                }
+              ]
+            },
+            {
+              id: "pwr_upf",
+              badge: "Standby Cut",
+              title: "MTCMOS Power Gating & IEEE 1801 UPF",
+              summary: "Powers down idle blocks using sleep headers/footers, isolation clamps, retention flops & level shifters.",
+              sections: [
+                {
+                  heading: "1. UPF Domain Architecture",
+                  open: true,
+                  html: `<p>Shuts off entire idle blocks via header/footer sleep switches defined in <code>design.upf</code>, guarded by <strong>Isolation (ISO)</strong>, <strong>Level Shifters (LS)</strong>, and <strong>Retention (RET)</strong> flops (trades standby leakage reduction for sleep wake-up latency &amp; switch IR drop).</p><div class="formula-box">create_power_domain PD_DSP\nset_isolation iso_dsp -clamp_value 0\nset_retention ret_dsp -retention_supply AON</div>`
+                }
+              ]
+            },
+            {
+              id: "pwr_opiso",
+              badge: "Datapath & Glitch",
+              title: "Operand Isolation, Memory Banking & Slew Control",
+              summary: "Eliminates wasted switching inside idle arithmetic cones and sub-banks large SRAMs.",
+              sections: [
+                {
+                  heading: "1. Datapath Gating & Glitch Suppression",
+                  open: true,
+                  html: `<p>Operand isolation gates idle multipliers/adders and balances reconverging paths + slew limits to suppress short-circuit crowbar current <code>I_sc</code>.</p><pre class="vx-rtl-pre" data-lang="verilog">// Guard idle multiplier cone:
+assign op_a = mul_valid ? raw_a : 16'd0;</pre>`
+                }
+              ]
+            }
+          ]
+        },
+        {
+          title: "2. CMOS Power Equations & Signoff Reports",
+          open: false,
+          items: [
+            {
+              id: "pwr_eqs",
+              badge: "Physics",
+              title: "Switching, Internal (Short-Circuit) & Leakage Formulas",
+              summary: "Capacitive charging, crowbar I_sc transitions, and subthreshold leakage equations.",
+              sections: [
+                {
+                  heading: "1. Core Power Dissipation Formulas",
+                  open: true,
+                  html: `<div class="formula-box">P_switch = alpha * C_load * Vdd^2 * F_clk\nP_internal = I_sc * Vdd * tau_slew * F_clk  (~10-15% dyn power)\nP_leak = Vdd * I_leak(T, Vt)\nP_total = P_switch + P_internal + P_leak</div>`
+                }
+              ]
+            },
+            {
+              id: "pwr_ptpx",
+              badge: "Signoff Matrix",
+              title: "Trade-Off Matrix & PrimeTime PX / Voltus Files",
+              summary: "Quantitative comparison table and required SAIF/VCD/UPF signoff files.",
+              sections: [
+                {
+                  heading: "1. Technique Comparison & Signoff File Matrix",
+                  open: true,
+                  html: `<table class="mini-table" style="text-align:left;margin-bottom:0.85rem;"><thead><tr><th>Technique</th><th>Target</th><th>Illustrative Savings*</th><th>Area / Timing Impact</th></tr></thead><tbody><tr><td><strong>Clock Gating (ICG)</strong></td><td>Dynamic</td><td>~20–40%</td><td>Tiny (+ICG cell); enable setup check</td></tr><tr><td><strong>Multi-Vt Swapping</strong></td><td>Leakage</td><td>~35–65% leak</td><td>Zero area impact; preserves slack</td></tr><tr><td><strong>DVFS</strong></td><td>Dyn + Leak</td><td>~30–60%</td><td>Needs PMIC / Level Shifters across islands</td></tr><tr><td><strong>Power Gating (UPF)</strong></td><td>Standby</td><td>~85–95% standby</td><td>+5–10% switches/ISO/RET + wake latency</td></tr><tr><td><strong>Operand Isolation</strong></td><td>Combo Dyn</td><td>~10–25%</td><td>Small AND/MUX gate in datapath</td></tr></tbody></table><table class="mini-table" style="text-align:left;"><thead><tr><th>Artifact</th><th>Type</th><th>Contents &amp; Signoff Role</th></tr></thead><tbody><tr><td><code>activity.saif / .vcd</code></td><td>Input</td><td>Real RTL/GLS toggle counts &amp; static probabilities</td></tr><tr><td><code>stdcell.lib</code></td><td>Input</td><td>NLDM/ECSM internal energy &amp; leakage tables</td></tr><tr><td><code>design.upf / .cpf</code></td><td>Input</td><td>Power domains, supply nets, ISO &amp; RET rules</td></tr><tr><td><code>power.rpt / ir_drop.rpt</code></td><td>Output</td><td>Switching/Internal/Leakage breakdown &amp; IR drop hotspots</td></tr></tbody></table>`
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    });
+  }
+
   loadPreset("nominal");
   renderUpfSuite();
 })();

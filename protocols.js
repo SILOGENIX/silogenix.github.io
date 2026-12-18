@@ -480,6 +480,82 @@
     });
   });
 
+  const protoSpecMount = document.getElementById("proto-spec-doc");
+  if (protoSpecMount && window.VeltrixRenderSpecDoc) {
+    window.VeltrixRenderSpecDoc(protoSpecMount, {
+      searchPlaceholder: "Search AXI, AHB, APB, PCIe, JTAG...",
+      categories: [
+        {
+          title: "On-Chip AMBA Buses & Bridges",
+          open: true,
+          items: [
+            {
+              id: "pr_ahb",
+              badge: "AMBA • AHB & AHB-Lite",
+              title: "AHB Pipelined Shared Bus Specification",
+              summary: "Single-cycle Address Phase overlapped with previous Data Phase across HTRANS/HBURST/HREADY/HRESP.",
+              sections: [
+                { heading: "1. Protocol Architecture & Signaling", open: true, html: `<p>Splits transfers into 1-cycle <strong>Address Phase</strong> overlapped with previous <strong>Data Phase</strong>. Uses <code>HTRANS</code> (IDLE, BUSY, NONSEQ, SEQ), <code>HBURST</code> (SINGLE, INCR, WRAP4/8/16), <code>HREADY</code> wait states, <code>HRESP</code> (2-cycle ERROR/SPLIT/RETRY in Full AHB; 1-bit OKAY/ERROR in AHB-Lite), 1KB boundary limit, and Dummy Master 0 for locked splits.</p>` },
+                { heading: "2. Verification & Common Traps", open: false, html: `<p>When extending a wait state with <code>HREADY=0</code>, the master must hold address/control constant cleanly until <code>HREADY=1</code>.</p>` }
+              ]
+            },
+            {
+              id: "pr_apb",
+              badge: "AMBA • APB3 / APB4 & Bridges",
+              title: "APB Bus, AHB-to-APB & AXI-to-APB Bridges",
+              summary: "Non-pipelined SETUP -> ACCESS register protocol and protocol adapter bridges.",
+              sections: [
+                { heading: "1. Phase Behavior & Bridge Rules", open: true, html: `<p>APB uses 2 non-pipelined phases: <strong>SETUP</strong> (<code>PSEL=1, PENABLE=0</code>) &rarr; <strong>ACCESS</strong> (<code>PENABLE=1</code>, wait via <code>PREADY</code>; fault via <code>PSLVERR</code>). <strong>AHB2APB Bridge</strong> stalls AHB with <code>HREADY=0</code> while executing SETUP+ACCESS on slow PCLK. <strong>AXI2APB Bridge</strong> decodes single-beat AW/AR transactions into sequential APB accesses and returns SLVERR on invalid lengths (&gt;1 beat).</p>` }
+              ]
+            },
+            {
+              id: "pr_ace_chi",
+              badge: "Coherency",
+              title: "ACE & CHI Cache-Coherent Interconnects",
+              summary: "Hardware snoop channels (ACE) and packetized layered directory fabrics (CHI).",
+              sections: [
+                { heading: "1. Coherency Architecture", open: true, html: `<p><strong>ACE (AXI Coherency Extensions)</strong> adds 3 snoop channels (<code>AC, CR, CD</code>) atop AXI4 for hardware cache coherency across CPU clusters. <strong>CHI (Coherent Hub Interface)</strong> moves from bus channels to packetized layered RN/HN/SN directory nodes powering modern server Mesh NoCs.</p>` }
+              ]
+            }
+          ]
+        },
+        {
+          title: "Off-Chip, Serial & Debug Interfaces",
+          open: false,
+          items: [
+            {
+              id: "pr_pcie",
+              badge: "PCIe Gen5 / Gen6",
+              title: "PCIe Transaction / Data Link / PHY Layers",
+              summary: "TLP routing, LCRC Ack/Nak replay DLLPs, and PAM4 FLIT / LTSSM link training.",
+              sections: [
+                { heading: "1. Layered Stack Specification", open: true, html: `<p><strong>Transaction Layer</strong> builds TLPs (MemRd/Wr, Cfg, Msg, Tags); <strong>Data Link Layer</strong> adds LCRC, Seq ID &amp; Ack/Nak Replay DLLPs; <strong>Physical Layer</strong> handles 8b/10b, 128b/130b or PAM4 FLIT mode, scrambling, and LTSSM Detect &rarr; Polling &rarr; Config &rarr; L0.</p>` }
+              ]
+            },
+            {
+              id: "pr_serial",
+              badge: "Peripherals",
+              title: "Serial Interface Protocols (SPI, I2C, UART)",
+              summary: "Full-duplex 4-wire SPI, open-drain 2-wire I2C/PMBus, and async 16x-oversampled UART.",
+              sections: [
+                { heading: "1. Physical Framing & Modes", open: true, html: `<p><strong>SPI:</strong> Full-duplex 4-wire (<code>SCLK, MOSI, MISO, CS_N</code>) with CPOL/CPHA modes. <strong>I2C / PMBus:</strong> Open-drain 2-wire (<code>SCL, SDA</code>) with START/STOP edge detectors &amp; clock stretching. <strong>UART:</strong> Async NRZ framing (Start + 8b + Parity + Stop) oversampled at 16&times; baud.</p>` }
+              ]
+            },
+            {
+              id: "pr_jtag",
+              badge: "IEEE 1149.1",
+              title: "JTAG TAP Controller FSM & Boundary Scan",
+              summary: "5-pin test access port driving EXTEST, SAMPLE, BYPASS, IDCODE, MBIST, and ATPG.",
+              sections: [
+                { heading: "1. TAP Architecture", open: true, html: `<p>5-pin test interface (<code>TCK, TMS, TDI, TDO, TRST_N</code>) driving the 16-state <strong>TAP FSM</strong> for Boundary Scan (<code>EXTEST, SAMPLE</code>), <code>BYPASS</code>, <code>IDCODE</code>, and internal MBIST/ATPG debug register access.</p>` }
+              ]
+            }
+          ]
+        }
+      ]
+    });
+  }
+
   renderAmbaDebugger();
   if (cmpInfo) cmpInfo.innerHTML = CMP_MAP.ahb_diff;
 })();

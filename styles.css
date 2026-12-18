@@ -1631,14 +1631,36 @@ pre {
   color: transparent;
 }
 
-/* GVim Dark Verilog Syntax Palette */
-.gv-kw  { color: #569CD6; font-weight: 600; }
-.gv-ty  { color: #4EC9B0; font-weight: 600; }
-.gv-num { color: #F5B942; }
-.gv-cmt { color: #6A9955; font-style: italic; }
-.gv-str { color: #CE9178; }
-.gv-dir { color: #C586C0; font-weight: 600; }
-.gv-sys { color: #DCDCAA; }
+/* GVim / Monokai-Inspired Dark Verilog Syntax Palette */
+.code-stage { background: #0D1117; }
+.code-hl {
+  background: #0D1117;
+  color: #F8F8F2;
+}
+.code-gutter {
+  background: #090D12;
+  color: #64748B;
+}
+.gv-kw  { color: #F92672; font-weight: 600; }
+.gv-ty  { color: #66D9EF; font-weight: 600; }
+.gv-num { color: #AE81FF; }
+.gv-cmt { color: #75715E; font-style: italic; }
+.gv-str { color: #E6DB74; }
+.gv-dir { color: #A6E22E; font-weight: 600; }
+.gv-sys { color: #FD971F; font-weight: 600; }
+pre.vx-rtl-pre {
+  background: #0D1117;
+  color: #F8F8F2;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 20px;
+  padding: 14px 16px;
+  margin: 0;
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  white-space: pre;
+}
 
 .code-editor:focus {
   box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
@@ -3207,4 +3229,129 @@ html[data-theme="light"] .asic-flow-strip {
 
 html[data-theme="light"] .asic-stage-pill {
   background: #FFFFFF;
+}
+
+/* Light Theme: GVim-Inspired White-Background Verilog Syntax Palette & Waveforms Protected */
+html[data-theme="light"] .code-stage,
+html[data-theme="light"] .code-hl,
+html[data-theme="light"] pre.vx-rtl-pre,
+html[data-theme="light"] pre.code-block,
+html[data-theme="light"] #doc-rtl-pre,
+html[data-theme="light"] #doc-verif-pre,
+html[data-theme="light"] #cdc-rtl,
+html[data-theme="light"] #daily-sol {
+  background: #FFFFFF;
+  color: #1E293B;
+}
+
+html[data-theme="light"] .code-gutter {
+  background: #F1F5F9;
+  color: #64748B;
+  border-right-color: rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme="light"] .code-editor.has-gvim-hl {
+  caret-color: #0F172A;
+}
+
+html[data-theme="light"] .code-editor.has-gvim-hl::selection {
+  background: rgba(2, 132, 199, 0.22);
+}
+
+html[data-theme="light"] .gv-kw  { color: #8B008B; font-weight: 600; }
+html[data-theme="light"] .gv-ty  { color: #007777; font-weight: 600; }
+html[data-theme="light"] .gv-num { color: #C2410C; }
+html[data-theme="light"] .gv-cmt { color: #007A22; font-style: italic; }
+html[data-theme="light"] .gv-str { color: #B91C1C; }
+html[data-theme="light"] .gv-dir { color: #6D28D9; font-weight: 600; }
+html[data-theme="light"] .gv-sys { color: #0369A1; font-weight: 600; }
+
+/* Keep GTKWave / Waveform Displays Pure Dark & Theme-Independent */
+html[data-theme="light"] .gtkw-panel,
+html[data-theme="light"] .gtkw-scroll,
+html[data-theme="light"] .gtkw-toolbar,
+html[data-theme="light"] .gtkw-footer,
+html[data-theme="light"] .waveform-container,
+html[data-theme="light"] #lp-wave-svg {
+  background: #000000 !important;
+  color: #F1F5F9;
+}
+
+/* Shared Engineering Specification Document Layout */
+.spec-doc-shell {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+
+@media (max-width: 920px) {
+  .spec-doc-shell {
+    grid-template-columns: 1fr;
+  }
+}
+
+.spec-nav {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem;
+  position: sticky;
+  top: 78px;
+  max-height: 78vh;
+  overflow-y: auto;
+}
+
+.spec-body {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.4rem;
+  min-width: 0;
+}
+
+.spec-subsec {
+  margin-top: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+}
+
+html[data-theme="light"] .spec-subsec {
+  background: rgba(248, 250, 252, 0.9);
+}
+
+.spec-subsec > summary {
+  cursor: pointer;
+  padding: 0.65rem 0.95rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--accent);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid transparent;
+}
+
+.spec-subsec[open] > summary {
+  border-bottom-color: var(--border);
+}
+
+.spec-subsec > summary::after {
+  content: "+";
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.spec-subsec[open] > summary::after {
+  content: "−";
+}
+
+.spec-subsec-inner {
+  padding: 0.85rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.62;
 }

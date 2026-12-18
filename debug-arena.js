@@ -40,7 +40,8 @@
 
   const solvedSet = new Set();
   try {
-    JSON.parse(localStorage.getItem("veltrix_debug_solved") || "[]").forEach((id) => solvedSet.add(id));
+    const parsedSolved = JSON.parse(localStorage.getItem("veltrix_debug_solved") || "[]");
+    if (Array.isArray(parsedSolved)) parsedSolved.forEach((id) => solvedSet.add(id));
   } catch (_) {}
 
   const SCENARIOS = [
@@ -827,10 +828,133 @@ endmodule`,
       lesson: "Always use `<=` in clocked blocks, `=` with explicit `default`/`else` in combinational blocks, and hardware `rst_n` instead of `initial` values.",
       iqHref: "lint.html",
       iqText: "RTL Lint Studio & GLS/LEC Verification"
+    },
+    {
+      id: "s11_cntr_wrap",
+      num: "11",
+      title: "Counter Equality Misses Loaded Top Boundary (>= vs ==)",
+      cat: "Counter Boundary",
+      diff: "Intermediate",
+      simMode: "verilog",
+      problem: "A programmable timer reloads a new shorter limit (`max_cnt=3`) mid-count while `cnt` already sits at `5` — causing `cnt == max_cnt` never to fire until wrapping past `15`!",
+      expAct: "Expected: Counter resets to 0 whenever `cnt >= max_cnt`.\nActual: Equality check `(cnt == max_cnt)` misses `cnt > max_cnt` after dynamic limit shrinks -> 11 extra latency cycles!",
+      arch: "Dynamic Limit Register -> cnt == max_cnt [Overshoot Bug]",
+      bugFile: "buggy_timer_wrap.v",
+      tbFile: "tb_timer_wrap.v",
+      bugRtl: `module timer_wrap (input wire clk, rst_n, input wire [3:0] max_cnt, output reg [3:0] cnt, output reg tick);\n  always @(posedge clk or negedge rst_n) begin\n    if (!rst_n) begin cnt<=0; tick<=0; end\n    else if (cnt == max_cnt) begin cnt<=0; tick<=1; end // BUG: Misses cnt > max_cnt!\n    else begin cnt <= cnt + 4'd1; tick <= 0; end\n  end\nendmodule`,
+      tbRtl: `module tb_timer_wrap; reg clk,rn; reg [3:0] mx; wire [3:0] c; wire tk; timer_wrap dut(.clk(clk),.rst_n(rn),.max_cnt(mx),.cnt(c),.tick(tk)); always #5 clk=~clk;\ninitial begin $monitor("t=%0t c=%d max=%d tick=%b",$time,c,mx,tk); clk=0;rn=0;mx=10;#12;rn=1; #50; // cnt=5 now\nmx=3; #10; // Dynamic max shrinks below cnt!\nif(tk && c==0) $display("PASS: Protected against boundary overshoot"); else $display("FAIL: Overshot boundary c=%d tick=%b!",c,tk); $finish; end endmodule`,
+      waveFail: "When max_cnt shrinks from 10 to 3 while cnt=5, cnt keeps counting to 6 instead of clamping/wrapping cleanly!",
+      question: "How should programmable terminal-count comparators defend against dynamic threshold changes?",
+      options: [
+        ["Replace strict equality (== max_cnt) with >= max_cnt", true],
+        ["Use blocking = for cnt updates", false],
+        ["Remove reset from tick", false]
+      ],
+      fixFile: "fixed_timer_wrap.v",
+      fixRtl: `module timer_wrap (input wire clk, rst_n, input wire [3:0] max_cnt, output reg [3:0] cnt, output reg tick);\n  always @(posedge clk or negedge rst_n) begin\n    if (!rst_n) begin cnt<=0; tick<=0; end\n    else if (cnt >= max_cnt) begin cnt<=0; tick<=1; end // FIXED: Defensive >= boundary check\n    else begin cnt <= cnt + 4'd1; tick <= 0; end\n  end\nendmodule`,
+      rootCause: "Strict `==` assumes `cnt` only steps across bounds deterministically. Dynamic register writes lowering `max_cnt` below live `cnt` cause a full 2^N rollover wait unless defensive `>=` is coded.",
+      verif: "Randomized CSR max_cnt stress checking bounded rollover ticks.",
+      lesson: "Always write `cnt >= max_val` for dynamic programmable limits.",
+      iqHref: "verilog-play.html?ex=prog_timer",
+      iqText: "Programmable Timer Reference"
+    },
+    {
+      id: "s12_width_trunc",
+      num: "12",
+      title: "Unsigned Width Truncation Drops Carry MSB",
+      cat: "Width & Signedness",
+      diff: "Beginner",
+      simMode: "verilog",
+      problem: "Summing two 4-bit unsigned numbers (`12 + 7 = 19`) into a 4-bit target silently drops bit [4] carry, causing downstream threshold checks (`full_sum > 15`) to stay permanently `0`!",
+      expAct: "Expected: Carry bit [4] preserved in 5-bit `full_sum` (`19 > 15` -> `gt15=1`).\nActual: `assign full_sum = a + b` on 4-bit operands keeps result 4-bit (`3`), silently losing overflow!",
+      arch: "4-bit a + 4-bit b -> 4-bit Truncation -> Lost Carry MSB",
+      bugFile: "buggy_width_add.v",
+      tbFile: "tb_width_add.v",
+      bugRtl: `module width_add (input wire [3:0] a, b, output wire [4:0] sum_5b, output wire ovf);\n  wire [3:0] narrow = a + b; // BUG: 4-bit intermediate truncates carry!\n  assign sum_5b = {1'b0, narrow};\n  assign ovf    = (sum_5b > 5'd15);\nendmodule`,
+      tbRtl: `module tb_width_add; reg [3:0] a,b; wire [4:0] s; wire ov; width_add dut(.a(a),.b(b),.sum_5b(s),.ovf(ov));\ninitial begin a=4'd12; b=4'd7; #10; if(s==5'd19 && ov) $display("PASS: sum=19, ovf=1"); else $display("FAIL: truncated s=%d ovf=%b",s,ov); $finish; end endmodule`,
+      waveFail: "sum_5b evaluates to 3 (0x03) instead of 19 (0x13), dropping ovf=0!",
+      question: "Why is `wire [4:0] x = {1'b0, narrow};` buggy when adding `a[3:0] + b[3:0]`?",
+      options: [
+        ["The addition evaluates at 4-bit LHS precision before zero extension; assign directly to [4:0] sum_5b = a + b", true],
+        ["Verilog always evaluates '+' at 32-bit width", false],
+        ["Inputs must use reg instead of wire", false]
+      ],
+      fixFile: "fixed_width_add.v",
+      fixRtl: `module width_add (input wire [3:0] a, b, output wire [4:0] sum_5b, output wire ovf);\n  assign sum_5b = {1'b0, a} + {1'b0, b}; // FIXED: Explicit 5-bit operand sizing!\n  assign ovf    = sum_5b[4];\nendmodule`,
+      rootCause: "Verilog expression bit-width comes from max(LHS, RHS) operands. Computing `a + b` on a 4-bit intermediate truncates carry before later widening.",
+      verif: "SpyGlass Lint `W164a/W116` width check + exhaustive 4-bit addition TB.",
+      lesson: "Explicitly extend operands `{1'b0, a}` on the RHS so carries never truncate across synthesis or simulation.",
+      iqHref: "lint.html",
+      iqText: "RTL Lint Width Rules"
+    },
+    {
+      id: "s13_param_bug",
+      num: "13",
+      title: "Hardcoded Mask Breaks Parameterized Bit-Width Scaling",
+      cat: "Parameterization",
+      diff: "Intermediate",
+      simMode: "verilog",
+      problem: "When `W` is scaled from default `4` up to `8`, hardcoded `4'hF` comparator limits saturate at `15`, freezing rollover at `15` instead of `255`!",
+      expAct: "Expected: Counter wraps strictly at `(1<<W)-1` (or `TOP_VAL`).\nActual: Hardcoded `4'hF` mask/limit locks `W=8` counter prematurely!",
+      arch: "parameter W=8 -> Hardcoded 4'hF Limit -> Early Wrap Bug",
+      bugFile: "buggy_param_cntr.v",
+      tbFile: "tb_param_cntr.v",
+      bugRtl: `module param_cntr #(parameter W = 8) (input wire clk, rst_n, output reg [W-1:0] cnt, output wire max_hit);\n  assign max_hit = (cnt == 4'hF); // BUG: Hardcoded 4'hF ignores W=8!\n  always @(posedge clk or negedge rst_n) cnt <= !rst_n ? 0 : (cnt + 1);\nendmodule`,
+      tbRtl: `module tb_param_cntr; reg clk,rn; wire [7:0] cnt; wire hit; param_cntr #(.W(8)) dut(.clk(clk),.rst_n(rn),.cnt(cnt),.max_hit(hit)); always #2 clk=~clk;\ninitial begin clk=0;rn=0;#6;rn=1; #60; // cnt = 15 now; only 4'hF hits here\nif(!hit && cnt == 8'd15) $display("PASS: W=8 held max_hit=0 cleanly at cnt=15"); else $display("FAIL: Premature hit=%b at cnt=%d",hit,cnt); $finish; end endmodule`,
+      waveFail: "False max_hit pulsed early at cnt=15 despite parameter W=8!",
+      question: "How should terminal masks/all-ones comparators be written cleanly inside parameterized Verilog?",
+      options: [
+        ["Use replication `{W{1'b1}}` or `&cnt` reduction AND", true],
+        ["Hardcode 32'hFFFF_FFFF for all widths", false],
+        ["Change parameter W to localparam", false]
+      ],
+      fixFile: "fixed_param_cntr.v",
+      fixRtl: `module param_cntr #(parameter W = 8) (input wire clk, rst_n, output reg [W-1:0] cnt, output wire max_hit);\n  assign max_hit = &cnt; // FIXED: Reduction AND scales automatically for ANY parameter W!\n  always @(posedge clk or negedge rst_n) cnt <= !rst_n ? 0 : (cnt + 1);\nendmodule`,
+      rootCause: "Hardcoded bit-sized literals (`4'hF`) break parameter reuse silently when `W != 4`. Reduction `&cnt` or `{W{1'b1}}` scales for all widths with zero Lint warnings.",
+      verif: "Multi-parameter elaboration sweep (`W = 4, 8, 16, 32`).",
+      lesson: "Always derive masks and comparators from `W` (`{W{1'b1}}` / `&sig`).",
+      iqHref: "verilog-play.html?ex=param_fifo",
+      iqText: "Parameterized IP Design"
+    },
+    {
+      id: "s14_apb_rst",
+      num: "14",
+      title: "APB Slave Mutates Register During SETUP Phase (!penable)",
+      cat: "Reset & Bus Protocol",
+      diff: "Advanced",
+      simMode: "verilog",
+      problem: "A peripheral writes `pwdata` whenever `psel && pwrite` without gating `penable`, causing transient SETUP-cycle `pwdata` updates to corrupt CSRs before ACCESS!",
+      expAct: "Expected: CSR writes commit ONLY when `psel && penable && pwrite` (ACCESS cycle).\nActual: CSR latched premature `0xAA` during SETUP (`penable=0`) before final ACCESS value!",
+      arch: "PSEL=1, PENABLE=0 (SETUP) -> Premature Reg Commit Bug",
+      bugFile: "buggy_apb_setup.v",
+      tbFile: "tb_apb_setup.v",
+      bugRtl: `module apb_bug (input wire pclk, presetn, psel, penable, pwrite, input wire [7:0] pwdata, output reg [7:0] csr_q);\n  always @(posedge pclk or negedge presetn) begin\n    if (!presetn) csr_q <= 8'h00;\n    else if (psel && pwrite) csr_q <= pwdata; // BUG: Missing && penable!\n  end\nendmodule`,
+      tbRtl: `module tb_apb_setup; reg clk,rn,ps,pe,pw; reg [7:0] pwd; wire [7:0] cq; apb_bug dut(.pclk(clk),.presetn(rn),.psel(ps),.penable(pe),.pwrite(pw),.pwdata(pwd),.csr_q(cq)); always #5 clk=~clk;\ninitial begin clk=0;rn=0;ps=0;pe=0;pw=1;pwd=8'hAA;#12;rn=1; ps=1;pe=0;pwd=8'hAA;#10; // SETUP phase -> csr_q MUST remain 0!\nif(cq == 8'h00) $display("PASS: CSR held clean during SETUP phase (penable=0)"); else $display("FAIL: Prematurely latched 0x%h during SETUP!", cq); $finish; end endmodule`,
+      waveFail: "During SETUP cycle (psel=1, penable=0), csr_q prematurely latched 0xAA!",
+      question: "Which APB signal combination authorizes an actual slave read/write commit?",
+      options: [
+        ["psel && penable (ACCESS phase)", true],
+        ["psel && !penable (SETUP phase)", false],
+        ["pwrite alone regardless of psel", false]
+      ],
+      fixFile: "fixed_apb_setup.v",
+      fixRtl: `module apb_bug (input wire pclk, presetn, psel, penable, pwrite, input wire [7:0] pwdata, output reg [7:0] csr_q);\n  always @(posedge pclk or negedge presetn) begin\n    if (!presetn) csr_q <= 8'h00;\n    else if (psel && penable && pwrite) csr_q <= pwdata; // FIXED: Strictly ACCESS phase!\n  end\nendmodule`,
+      rootCause: "APB separates address/data setup (`PSEL=1, PENABLE=0`) from active access (`PENABLE=1`) so address decoders settle across slow buses.",
+      verif: "AMBA APB protocol SVA checker asserting `stable(csr_q)` while `!penable`.",
+      lesson: "Always qualify APB slave commits cleanly with `psel && penable`.",
+      iqHref: "protocols.html",
+      iqText: "AMBA Protocol Studio"
     }
   ];
 
   let activeIdx = 0;
+  try {
+    const qSc = new URLSearchParams(window.location.search).get("scenario") || window.location.hash.replace("#", "");
+    if (qSc) {
+      const mIdx = SCENARIOS.findIndex((s) => s.id === qSc || `s${s.num}` === qSc || s.num === qSc);
+      if (mIdx >= 0) activeIdx = mIdx;
+    }
+  } catch (_) {}
 
   function renderSelector() {
     progLabel.textContent = `Diagnosed: ${solvedSet.size} / ${SCENARIOS.length} Scenarios`;
@@ -1047,7 +1171,10 @@ endmodule`,
     });
   }
   if (revealBtn) revealBtn.addEventListener("click", revealFix);
-  if (resetBtn) resetBtn.addEventListener("click", loadScenario);
+  if (resetBtn) resetBtn.addEventListener("click", () => {
+    if (regressSummaryEl) regressSummaryEl.classList.add("hidden");
+    loadScenario();
+  });
   if (regressBtn) {
     regressBtn.addEventListener("click", () => {
       if (!window.VeltrixVerilog || !regressSummaryEl) return;

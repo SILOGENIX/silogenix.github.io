@@ -16,11 +16,15 @@
     const done = window.VeltrixProgress.getCompleted();
     const bm = window.VeltrixProgress.getBookmarks();
     let dbgCount = 0;
+    let chCount = 0;
     try {
-      dbgCount = JSON.parse(localStorage.getItem("veltrix_debug_solved") || "[]").length;
+      const ds = JSON.parse(localStorage.getItem("veltrix_debug_solved") || "[]");
+      if (Array.isArray(ds)) dbgCount = ds.length;
+      const cs = JSON.parse(localStorage.getItem("veltrix_rtl_challenges_solved_v3") || "[]");
+      if (Array.isArray(cs)) chCount = cs.length;
     } catch (_) {}
 
-    sumEl.innerHTML = `Completed Modules: <strong>${done.length}</strong> | Bookmarked Topics: <strong>${bm.length}</strong> | Silicon Debug Arena Solved: <strong>${dbgCount} / 10</strong>`;
+    sumEl.innerHTML = `Completed Modules: <strong>${done.length}</strong> | Bookmarks: <strong>${bm.length}</strong> | RTL Challenges Solved: <strong>${chCount} / 20</strong> | Debug Arena: <strong>${dbgCount} / 14</strong>`;
     bmEl.textContent =
       `Completed Pages: ${done.length ? done.join(", ") : "None yet (click 'Mark Topic Complete' on any page)"}\n` +
       `Bookmarks:       ${bm.length ? bm.join(", ") : "None yet (click 'Bookmark Page' on any topic)"}`;
@@ -243,7 +247,12 @@ endmodule`
       dailyEditor.dispatchEvent(new Event("input", { bubbles: true }));
     }
     if (dailySol) {
-      dailySol.textContent = c.sol;
+      if (window.VeltrixHighlightVerilog) {
+        dailySol.innerHTML = window.VeltrixHighlightVerilog(c.sol);
+        dailySol.classList.add("vx-rtl-pre");
+      } else {
+        dailySol.textContent = c.sol;
+      }
       dailySol.classList.add("hidden");
     }
     if (dailyStatus) {
@@ -252,6 +261,52 @@ endmodule`
     }
     if (dailyBtn) dailyBtn.textContent = "Reveal Reference";
     resetTimer();
+  }
+
+  const rmSpecMount = document.getElementById("rm-spec-doc");
+  if (rmSpecMount && window.VeltrixRenderSpecDoc) {
+    const mkTrack = (id, badge, title, prereq, obj, summary, modules, ctaHref, ctaTxt) => ({
+      id, badge, title, summary,
+      sections: [
+        {
+          heading: "1. Prerequisites & Learning Objectives",
+          open: true,
+          html: `<p><strong>Prerequisites:</strong> ${prereq}</p><p style="margin-top:0.45rem;"><strong>Objectives:</strong> ${obj}</p>`
+        },
+        {
+          heading: "2. Ordered Track Modules & Lab Action",
+          open: true,
+          html: `<ol style="margin:0 0 0.75rem 1.2rem;">${modules.map((m) => `<li>${m}</li>`).join("")}</ol><a href="${ctaHref}" class="btn btn-sm btn-primary">${ctaTxt} &rarr;</a>`
+        }
+      ]
+    });
+
+    window.VeltrixRenderSpecDoc(rmSpecMount, {
+      searchPlaceholder: "Search 9 V3 Learning Tracks...",
+      categories: [
+        {
+          title: "Tracks 1–5: Foundations, RTL, SV, CDC & STA",
+          open: true,
+          items: [
+            mkTrack("t1_dig", "Track 01 • Beginner", "1. Digital Design Foundations", "None (entry track).", "Master Boolean algebra, universal gates, arithmetic, sequential flops & basic timing.", "Core hardware logic and CMOS gate behavior before RTL.", ["Number Systems & Two's Complement", "Boolean Algebra & Universal NAND/NOR", "Combinational Mux, Encoder & Adders", "Latches, D/JK Flops & Moore/Mealy FSMs"], "logic-play.html", "Launch Logic Simulator"),
+            mkTrack("t2_rtl", "Track 02 • Core RTL", "2. RTL Design Engineer", "Track 01 Digital Foundations.", "Write glitch-free, latch-free synthesizable Verilog matching simulation & synthesis.", "Master coding idioms, resets, sensitivity & RTL lint cleanliness.", ["Blocking (=) vs Non-Blocking (<=)", "Synchronous vs AASD Resets", "Clock Enables & FSM Recovery", "RTL Lint & Level 1–2 Challenges"], "challenges.html", "Open RTL Challenge Arena"),
+            mkTrack("t3_uarch", "Track 03 • Intermediate/Adv", "3. Advanced RTL & Microarchitecture", "Track 02 RTL Design.", "Design high-throughput FIFOs, fair arbiters, skid buffers & parameterized IP blocks.", "Transition from module coding to full subsystem microarchitecture.", ["Ready/Valid Handshaking & Skid Buffers", "Fixed / Round-Robin / Weighted / Matrix Arbiters", "Sync & Gray-Coded Async FIFOs", "Resource Sharing, Crossbars & Projects"], "verilog-play.html", "Explore Workbench IPs"),
+            mkTrack("t4_sv", "Track 04 • Verification", "4. SystemVerilog & Verification", "Track 02 RTL Design.", "Architect self-checking testbenches, interfaces, constrained random UVM & formal assertions.", "Achieve coverage-driven functional verification closure.", ["SV Types, Interfaces & Modports", "Classes, OOP & Constrained Random", "SVA Assertions & Functional Covergroups", "UVM Phases & Formal Proofs"], "verification.html", "Open SV & UVM Studio"),
+            mkTrack("t5_cdc_sta", "Track 05 • Timing & Multi-Clk", "5. CDC, RDC & Static Timing Analysis", "Track 01 & Track 02.", "Close multi-corner setup/hold timing and build zero-metastability clock/reset crossings.", "Signoff-grade CDC/RDC and MMMC timing closure expertise.", ["Setup / Hold Formulas & PVT Corners", "SDC Exceptions (False/Multicycle/GenClk)", "OCV / AOCV / POCV & CRPR", "2-FF, Pulse, Toggle, Handshake & Async FIFO"], "cdc.html", "Open CDC & Timing Studios")
+          ]
+        },
+        {
+          title: "Tracks 6–9: Synthesis, Physical, DFT & SoC",
+          open: true,
+          items: [
+            mkTrack("t6_syn", "Track 06 • Synthesis", "6. Synthesis & RTL Optimization", "Track 02 RTL Design.", "Optimize area, speed, and power from elaboration & GTECH mapping through mapped netlists.", "Translate RTL cleanly into Liberty standard cells.", ["Elaboration, Constants & Dead-Code", "Pipelining, Retiming & Resource Sharing", "ICG Clock Gating Inference & Multi-Vt", "Genus / DC Tcl Flows & Formal LEC (.svf)"], "synthesis.html", "Open Synthesis Studio"),
+            mkTrack("t7_pd", "Track 07 • Back-End PD", "7. Physical Design Fundamentals", "Track 05 & Track 06.", "Analyze how RTL choices impact floorplanning, placement congestion, CTS, IR drop & EM.", "Bridge front-end RTL with back-end physical closure.", ["Floorplanning, Macros & Power Grids", "Placement Congestion & CTS Skew Balancing", "Routing, Parasitic SPEF & SI Crosstalk", "DRC / LVS & Post-Route Metal/Base ECO"], "asic-flow.html", "Open 16-Stage ASIC Flow"),
+            mkTrack("t8_dft", "Track 08 • Silicon Test", "8. DFT Engineering (Scan, ATPG & MBIST)", "Track 01 & Track 06.", "Verify testability using muxed scan chains, stuck-at/transition fault models & JTAG.", "Ensure manufactured silicon fault observability & yield.", ["Controllability / Observability & SDFF", "Scan Shift, At-Speed OCC Capture & Compression", "Stuck-At (SA0/SA1) & Transition Fault ATPG", "Memory BIST (March-C) & IEEE 1149.1 JTAG"], "labs.html", "Launch DFT Scan Lab"),
+            mkTrack("t9_soc", "Track 09 • Senior Architecture", "9. SoC Architecture & Projects", "Tracks 03, 05, 07.", "Assemble multi-master AMBA fabrics, memory maps, UPF domains & guided silicon subsystems.", "End-to-end SoC integration and signoff leadership.", ["AXI4 / AHB / APB Protocol Bridges", "Address Map Decoding & DECERR Guards", "IEEE 1801 UPF Power Domains & Sequencing", "Complete 5 Guided Projects & Block Builder"], "projects.html", "Open 5 Guided Projects")
+          ]
+        }
+      ]
+    });
   }
 
   if (dailySel) {

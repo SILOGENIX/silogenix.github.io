@@ -76,35 +76,66 @@
               </div>
 
               <p id="doc-lead" style="margin:0.75rem 0;color:var(--text);font-weight:500;"></p>
-              <div id="doc-body" class="doc-body"></div>
 
-              <div class="pd-topic-svg-wrap" style="margin-top:0.9rem;">
-                <div style="font-family:var(--mono);font-size:0.7rem;color:#22C5E5;padding:0.2rem 0.4rem 0;">ARCHITECTURE &amp; SIGNAL FLOW DIAGRAM</div>
-                <div id="doc-svg"></div>
-              </div>
-
-              <div class="editor-pane" style="margin-top:0.9rem;">
-                <div class="pane-bar">
-                  <div class="pane-title">
-                    <span class="dot green"></span>
-                    <strong>Synthesizable Reference RTL</strong>
-                    <span class="file-chip" id="doc-rtl-file">universal_nand.v</span>
+              <details class="spec-subsec" open>
+                <summary>1. Architecture Specification &amp; Signal Diagram</summary>
+                <div class="spec-subsec-inner">
+                  <div id="doc-body" class="doc-body"></div>
+                  <div class="pd-topic-svg-wrap" style="margin-top:0.85rem;">
+                    <div style="font-family:var(--mono);font-size:0.7rem;color:#22C5E5;padding:0.2rem 0.4rem 0;">ARCHITECTURE &amp; SIGNAL FLOW DIAGRAM</div>
+                    <div id="doc-svg"></div>
                   </div>
-                  <button type="button" id="doc-copy-rtl" class="btn btn-sm btn-ghost">Copy RTL</button>
                 </div>
-                <pre id="doc-rtl-pre" class="code-hl" style="position:relative;overflow:auto;padding:14px 16px;margin:0;"></pre>
-              </div>
+              </details>
 
-              <div class="result-pane" style="margin-top:0.9rem;">
-                <div class="pane-bar">
-                  <div class="pane-title">
-                    <span class="dot amber"></span>
-                    <strong>Interactive Waveform Trace (GTKWave)</strong>
+              <details class="spec-subsec" open>
+                <summary>2. Synthesizable Reference RTL (<span id="doc-rtl-file" style="font-family:var(--mono);">universal_nand.v</span>)</summary>
+                <div class="spec-subsec-inner">
+                  <div class="editor-pane" style="margin:0;">
+                    <div class="pane-bar">
+                      <div class="pane-title">
+                        <span class="dot green"></span>
+                        <strong>RTL Source (GVim Light/Dark Highlight)</strong>
+                      </div>
+                      <button type="button" id="doc-copy-rtl" class="btn btn-sm btn-ghost">Copy RTL</button>
+                    </div>
+                    <pre id="doc-rtl-pre" class="code-hl vx-rtl-pre" style="position:relative;overflow:auto;padding:14px 16px;margin:0;border:0;border-radius:0;"></pre>
                   </div>
-                  <span class="pane-hint">Click signal row or hover to inspect</span>
                 </div>
-                <div id="doc-wave" class="waveform-container"></div>
-              </div>
+              </details>
+
+              <details class="spec-subsec" id="doc-wave-sec" open>
+                <summary>3. Timing Waveform &amp; Cycle Trace (GTKWave)</summary>
+                <div class="spec-subsec-inner">
+                  <div class="result-pane" style="margin:0;">
+                    <div class="pane-bar">
+                      <div class="pane-title">
+                        <span class="dot amber"></span>
+                        <strong>Interactive Waveform Trace (GTKWave)</strong>
+                      </div>
+                      <span class="pane-hint">Theme-independent pure dark trace &bull; click signal or hover</span>
+                    </div>
+                    <div id="doc-wave" class="waveform-container"></div>
+                  </div>
+                </div>
+              </details>
+
+              <details class="spec-subsec" open>
+                <summary>4. Design Considerations &amp; Architectural Trade-offs</summary>
+                <div class="spec-subsec-inner" id="doc-design-notes"></div>
+              </details>
+
+              <details class="spec-subsec">
+                <summary>5. Verification Example (<span id="doc-verif-file" style="font-family:var(--mono);">tb_verify.sv</span>)</summary>
+                <div class="spec-subsec-inner">
+                  <pre id="doc-verif-pre" class="vx-rtl-pre" style="margin:0;"></pre>
+                </div>
+              </details>
+
+              <details class="spec-subsec">
+                <summary>6. Common Silicon Bugs &amp; Interview Questions</summary>
+                <div class="spec-subsec-inner" id="doc-bugs-iq"></div>
+              </details>
 
               <div class="doc-pager">
                 <button type="button" id="doc-prev-bot" class="btn btn-sm btn-ghost">&larr; Prev Topic</button>

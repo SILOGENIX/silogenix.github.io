@@ -132,6 +132,14 @@
                   <strong id="diagram-label">Microarchitecture Diagram (Control vs. Datapath)</strong>
                 </div>
                 <div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
+                  <label class="select-wrap" for="vp-anim-speed" title="Animation playback speed">
+                    <span>Speed:</span>
+                    <select id="vp-anim-speed">
+                      <option value="2000">0.5&times;</option>
+                      <option value="1200" selected>1&times;</option>
+                      <option value="550">2&times;</option>
+                    </select>
+                  </label>
                   <button type="button" id="vp-anim-play" class="btn btn-sm btn-primary">Play</button>
                   <button type="button" id="vp-anim-pause" class="btn btn-sm btn-ghost" disabled>Pause</button>
                   <button type="button" id="vp-anim-step" class="btn btn-sm btn-ghost">Step</button>

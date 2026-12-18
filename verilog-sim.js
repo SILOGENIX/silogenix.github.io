@@ -536,7 +536,16 @@
               ? parseWidth(ts, mod.params)
               : { msb: 0, lsb: 0, width: 1 };
         do {
-          ensureSignal(ts.next().value, { kind, ...range });
+          const sigName = ts.next().value;
+          ensureSignal(sigName, { kind, ...range });
+          if (ts.eat("=")) {
+            const initExpr = parseExpression(ts);
+            if (kind === "wire" || kind === "logic") {
+              mod.assigns.push({ lhs: { type: "var_lhs", name: sigName }, expr: initExpr });
+            } else {
+              mod.initials.push({ type: "assign", op: "=", lhs: { type: "var_lhs", name: sigName }, expr: initExpr });
+            }
+          }
         } while (ts.eat(","));
         ts.expect(";");
       } else if (ts.is("parameter") || ts.is("localparam")) {
@@ -566,8 +575,12 @@
         const modType = ts.next().value;
         if (ts.eat("#")) {
           ts.expect("(");
-          while (ts.peek() && !ts.is(")")) ts.next();
-          ts.expect(")");
+          let parenDepth = 1;
+          while (ts.peek() && parenDepth > 0) {
+            if (ts.is("(")) parenDepth++;
+            else if (ts.is(")")) parenDepth--;
+            ts.next();
+          }
         }
         const instName = ts.next().value;
         ts.expect("(");
@@ -1076,6 +1089,7 @@
         eventCount++;
       }
 
+      settleCombinational(currentTime);
       evalSequential(prevState, currentTime);
       settleCombinational(currentTime);
       recordSnapshot(currentTime);
