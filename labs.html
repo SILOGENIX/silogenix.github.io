@@ -73,9 +73,23 @@
                   <option value="3.5">3.5 (PMOS-Strong / High Vth)</option>
                 </select>
               </label>
+              <label class="select-wrap" for="cmos-tech">
+                <span>Architecture:</span>
+                <select id="cmos-tech">
+                  <option value="planar">Planar Bulk (28nm)</option>
+                  <option value="finfet" selected>FinFET Tri-Gate (5nm)</option>
+                  <option value="gaafet">GAAFET Nanosheet (2nm)</option>
+                </select>
+              </label>
+              <label class="select-wrap" for="cmos-alpha">
+                <span>Activity (&alpha;):</span>
+                <input type="range" id="cmos-alpha" min="0.10" max="1.00" step="0.05" value="0.35" style="width:78px;" />
+                <strong id="cmos-alpha-val" style="color:var(--accent);">0.35</strong>
+              </label>
             </div>
           </div>
-          <div id="cmos-status" class="sim-status ok" style="margin-bottom:0.85rem;">Evaluating CMOS switching state...</div>
+          <div id="cmos-status" class="sim-status ok" style="margin-bottom:0.65rem;">Evaluating CMOS switching state...</div>
+          <div id="cmos-metrics" class="formula-box" style="margin-bottom:0.85rem;"></div>
           <div class="grid-2">
             <div class="result-pane">
               <div class="pane-bar"><div class="pane-title"><strong>Transistor Cross-Section &amp; Pull-Up/Down State</strong></div></div>
@@ -85,6 +99,10 @@
               <div class="pane-bar"><div class="pane-title"><strong>CMOS Voltage Transfer Curve (V<sub>out</sub> vs V<sub>in</sub>) &amp; Noise Margins</strong></div></div>
               <div id="cmos-vtc-svg" class="diagram-container" style="min-height:245px;"></div>
             </div>
+          </div>
+          <div class="result-pane" style="margin-top:0.85rem;">
+            <div class="pane-bar"><div class="pane-title"><strong>Planar vs. FinFET Tri-Gate vs. GAAFET Nanosheet Gate Electrostatics</strong></div><span class="file-chip">Conceptual Device Scaling</span></div>
+            <div id="cmos-fin-svg" class="diagram-container" style="min-height:145px;"></div>
           </div>
         </div>
 

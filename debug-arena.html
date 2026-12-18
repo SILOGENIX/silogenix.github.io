@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Silicon Debug Arena — Veltrix 10 Real-World RTL &amp; Silicon Failure Cases</title>
-  <meta name="description" content="Flagship Veltrix V2.1 interactive debugging studio: edit buggy Verilog, run reproducible testbenches, inspect simulated waveforms, and verify fixes across 10 real-world ASIC &amp; RTL failures." />
+  <title>Silicon Debug Arena — Veltrix 14 Real-World RTL &amp; Silicon Failure Cases</title>
+  <meta name="description" content="Flagship Veltrix interactive debugging studio: edit buggy Verilog, run reproducible testbenches, inspect simulated waveforms, and verify fixes across 14 real-world ASIC &amp; RTL failures." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -56,14 +56,14 @@
 
         <div id="dbg-selector" class="grid-5" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:0.6rem;margin-bottom:1.25rem;"></div>
 
-        <div id="dbg-sim-status" class="sim-status warn" style="margin-bottom:1rem;">Loading scenario workspace...</div>
+        <div id="dbg-sim-status" class="sim-status warn" style="margin-bottom:1rem;">Initializing Scenario #01 simulation workspace...</div>
 
         <div class="card" style="margin-bottom:1.15rem;">
           <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;align-items:center;">
             <span id="dbg-cat-badge" class="tag amber">Scenario 01 &bull; RTL &amp; Storage</span>
             <span id="dbg-diff-badge" class="file-chip">Intermediate</span>
           </div>
-          <h2 id="dbg-title" style="margin:0.35rem 0;">Loading...</h2>
+          <h2 id="dbg-title" style="margin:0.35rem 0;">Scenario #01 Workspace</h2>
           <p id="dbg-problem"></p>
           <div class="grid-2" style="margin-top:0.85rem;">
             <div class="formula-box" id="dbg-exp-act"></div>
@@ -101,7 +101,7 @@
 
         <div class="card" style="margin-bottom:1.15rem;">
           <span class="tag">Diagnostic Check</span>
-          <h3 id="dbg-question">Loading diagnostic check...</h3>
+          <h3 id="dbg-question">Select the root cause after inspecting the failing waveform</h3>
           <div id="dbg-options" class="quiz-options" style="margin-top:0.55rem;"></div>
           <p id="dbg-q-feedback" class="quiz-explain hidden"></p>
         </div>

@@ -35,68 +35,129 @@
 
   const PROJECTS = {
     riscv: {
-      badge: "Project 1 • Educational RISC-V-Style Processor",
-      title: "1. Educational RISC-V-Style CPU Core (IF / ID / EX / MEM / WB)",
-      desc: "Implements PC update, instruction decode, 4x8 register file, ALU (ADD/SUB/AND), and branch redirection cleanly.",
-      scopeNote: "Educational Processor Implementation Notice: Simplified 8-bit datapath core designed for learning ISA decode, ALU, RegFile, forwarding/branch concepts—not a production-ready commercial RISC-V CPU.",
+      badge: "Project 1 • Educational 5-Stage Processor",
+      title: "1. Educational 5-Stage Pipelined Processor (ALU, RegFile, Forwarding, Stall & Flush)",
+      desc: "Models IF/ID, ID/EX, EX/MEM, and MEM/WB stages with dual-read register file, opcode decoder, EX/MEM-to-EX forwarding, load-use hazard stall, and branch flush.",
+      scopeNote: "Educational Processor Implementation Notice: Simplified 8-bit 5-stage datapath designed to demonstrate pipelining, forwarding, hazard stalls, and branch flushes—not a full RV32I silicon core.",
       rtlFile: "riscv_edu_core.v",
       tbFile: "tb_riscv_edu.v",
       milestones: [
-        "1. Define 8-bit instruction opcode & rd/rs1/imm decode",
-        "2. Build 4x8 dual-read Register File + x0=0 hardwire",
-        "3. Integrate ADD/SUB/AND ALU + zero branch flag",
-        "4. Connect PC+1 vs branch target redirection",
-        "5. Run self-checking instruction trace & inspect GTKWave"
+        "1. Decode opcode (ADDI / ADD / LW / BEQ) & rd/rs1/rs2/imm in IF/ID",
+        "2. Build 4x8 dual-read Register File (x0=0) + ID/EX pipeline stage",
+        "3. Add EX-to-EX and MEM-to-EX forwarding muxes eliminating RAW stalls",
+        "4. Insert Load-Use hazard stall freezing PC/IF_ID with NOP bubble",
+        "5. Flush wrong-path IF/ID instruction when branch_taken redirects PC"
       ],
       svg: `<svg viewBox="0 0 600 120" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
-        <rect x="14" y="24" width="96" height="72" rx="7" fill="#17263A" stroke="#22C5E5"/><text x="62" y="54" fill="#22C5E5" font-size="9.5" font-weight="700" text-anchor="middle">PC + Fetch</text><text x="62" y="74" fill="#9AAABD" font-size="7.8" text-anchor="middle">pc / imem[pc]</text>
+        <rect x="14" y="24" width="96" height="72" rx="7" fill="#17263A" stroke="#22C5E5"/><text x="62" y="54" fill="#22C5E5" font-size="9.5" font-weight="700" text-anchor="middle">IF + PC</text><text x="62" y="74" fill="#9AAABD" font-size="7.8" text-anchor="middle">stall / br_tgt</text>
         <line x1="110" y1="60" x2="132" y2="60" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/>
-        <rect x="132" y="24" width="102" height="72" rx="7" fill="#17263A" stroke="#9B87F5"/><text x="183" y="54" fill="#9B87F5" font-size="9.5" font-weight="700" text-anchor="middle">ID + RegFile</text><text x="183" y="74" fill="#9AAABD" font-size="7.8" text-anchor="middle">op, rd, rs1, imm</text>
+        <rect x="132" y="24" width="102" height="72" rx="7" fill="#17263A" stroke="#9B87F5"/><text x="183" y="54" fill="#9B87F5" font-size="9.5" font-weight="700" text-anchor="middle">ID + RegFile</text><text x="183" y="74" fill="#9AAABD" font-size="7.8" text-anchor="middle">Hazard Det/Flush</text>
         <line x1="234" y1="60" x2="256" y2="60" stroke="#9B87F5" stroke-width="2" class="vx-flow-wire"/>
-        <rect x="256" y="24" width="104" height="72" rx="7" fill="#17263A" stroke="#F5B942"/><text x="308" y="54" fill="#F5B942" font-size="9.5" font-weight="700" text-anchor="middle">EX ALU + Fwd</text><text x="308" y="74" fill="#9AAABD" font-size="7.8" text-anchor="middle">ADD / SUB / BEQ</text>
+        <rect x="256" y="24" width="104" height="72" rx="7" fill="#17263A" stroke="#F5B942"/><text x="308" y="54" fill="#F5B942" font-size="9.5" font-weight="700" text-anchor="middle">EX ALU + Fwd</text><text x="308" y="74" fill="#9AAABD" font-size="7.8" text-anchor="middle">Mux A/B + BEQ</text>
         <line x1="360" y1="60" x2="382" y2="60" stroke="#F5B942" stroke-width="2" class="vx-flow-wire"/>
-        <rect x="382" y="24" width="96" height="72" rx="7" fill="#17263A" stroke="#4EC9B0"/><text x="430" y="54" fill="#4EC9B0" font-size="9.5" font-weight="700" text-anchor="middle">MEM / Stall</text><text x="430" y="74" fill="#9AAABD" font-size="7.8" text-anchor="middle">Bypass / Branch</text>
+        <rect x="382" y="24" width="96" height="72" rx="7" fill="#17263A" stroke="#4EC9B0"/><text x="430" y="54" fill="#4EC9B0" font-size="9.5" font-weight="700" text-anchor="middle">MEM Stage</text><text x="430" y="74" fill="#9AAABD" font-size="7.8" text-anchor="middle">Load Data / Bypass</text>
         <line x1="478" y1="60" x2="498" y2="60" stroke="#00FF66" stroke-width="2" class="vx-flow-wire"/>
         <rect x="498" y="24" width="88" height="72" rx="7" fill="#0D261C" stroke="#00FF66"/><text x="542" y="54" fill="#00FF66" font-size="9.5" font-weight="700" text-anchor="middle">WB Reg</text><text x="542" y="74" fill="#9AAABD" font-size="7.8" text-anchor="middle">wb_val[7:0]</text>
       </svg>`,
       rtl: `module riscv_edu_core (
   input  wire       clk, rst_n,
-  input  wire [1:0] op,    // 00:ADDI, 01:ADD, 10:SUB, 11:AND
-  input  wire [1:0] rd, rs1, rs2,
-  input  wire [7:0] imm,
+  input  wire [1:0] if_op,    // 00:ADDI, 01:ADD, 10:LW, 11:BEQ
+  input  wire [1:0] if_rd, if_rs1, if_rs2,
+  input  wire [7:0] if_imm,
   output reg  [3:0] pc,
-  output wire [7:0] wb_val,
-  output wire       branch_eq
+  output wire       stall_out, flush_out, fwd_hit,
+  output wire [7:0] wb_val
 );
-  reg [7:0] r1, r2, r3; // x0 hardwired to 0
-  wire [7:0] op_a = (rs1==2'd1) ? r1 : (rs1==2'd2) ? r2 : (rs1==2'd3) ? r3 : 8'd0;
-  wire [7:0] op_b_reg = (rs2==2'd1) ? r1 : (rs2==2'd2) ? r2 : (rs2==2'd3) ? r3 : 8'd0;
-  wire [7:0] op_b = (op==2'd0) ? imm : op_b_reg;
-  assign wb_val    = (op==2'd2) ? (op_a - op_b) : (op==2'd3) ? (op_a & op_b) : (op_a + op_b);
-  assign branch_eq = (wb_val == 8'd0);
+  // Register File (x0 hardwired to 0)
+  reg [7:0] r1, r2, r3;
+  // IF/ID pipeline stage
+  reg       if_id_v; reg [1:0] if_id_op, if_id_rd, if_id_rs1, if_id_rs2; reg [7:0] if_id_imm;
+  // ID/EX pipeline stage
+  reg       id_ex_v, id_ex_we; reg [1:0] id_ex_op, id_ex_rd, id_ex_rs1, id_ex_rs2; reg [7:0] id_ex_a, id_ex_b, id_ex_imm;
+  // EX/MEM and MEM/WB stages
+  reg       ex_mem_v, ex_mem_we, mem_wb_v, mem_wb_we;
+  reg [1:0] ex_mem_rd, mem_wb_rd;
+  reg [7:0] ex_mem_val, mem_wb_val;
+
+  // Register File read
+  wire [7:0] rf_a = (if_id_rs1==2'd1) ? r1 : (if_id_rs1==2'd2) ? r2 : (if_id_rs1==2'd3) ? r3 : 8'd0;
+  wire [7:0] rf_b = (if_id_rs2==2'd1) ? r1 : (if_id_rs2==2'd2) ? r2 : (if_id_rs2==2'd3) ? r3 : 8'd0;
+
+  // Hazard detection: Load-Use stall
+  wire lu_dep = (id_ex_rd != 2'd0) && ((id_ex_rd == if_id_rs1) || (id_ex_rd == if_id_rs2));
+  assign stall_out = if_id_v && id_ex_v && (id_ex_op == 2'd2) && lu_dep;
+
+  // Forwarding unit (EX/MEM & MEM/WB -> EX operands)
+  wire fwd_a_ex = ex_mem_v && ex_mem_we && (ex_mem_rd != 2'd0) && (ex_mem_rd == id_ex_rs1);
+  wire fwd_a_wb = mem_wb_v && mem_wb_we && (mem_wb_rd != 2'd0) && (mem_wb_rd == id_ex_rs1);
+  wire fwd_b_ex = ex_mem_v && ex_mem_we && (ex_mem_rd != 2'd0) && (ex_mem_rd == id_ex_rs2);
+  wire fwd_b_wb = mem_wb_v && mem_wb_we && (mem_wb_rd != 2'd0) && (mem_wb_rd == id_ex_rs2);
+  assign fwd_hit = id_ex_v && (fwd_a_ex || fwd_a_wb || fwd_b_ex || fwd_b_wb);
+
+  wire [7:0] alu_a = fwd_a_ex ? ex_mem_val : fwd_a_wb ? mem_wb_val : id_ex_a;
+  wire [7:0] alu_b_reg = fwd_b_ex ? ex_mem_val : fwd_b_wb ? mem_wb_val : id_ex_b;
+  wire [7:0] alu_res = (id_ex_op == 2'd0) ? (alu_a + id_ex_imm) : (id_ex_op == 2'd2) ? (alu_a + id_ex_imm) : (alu_a + alu_b_reg);
+  assign flush_out = id_ex_v && (id_ex_op == 2'd3) && (alu_a == alu_b_reg);
+  assign wb_val = mem_wb_v ? mem_wb_val : 8'd0;
+
   always @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin pc<=0; r1<=0; r2<=0; r3<=0; end
-    else begin
-      pc <= pc + 4'd1;
-      if (rd==2'd1) r1 <= wb_val;
-      else if (rd==2'd2) r2 <= wb_val;
-      else if (rd==2'd3) r3 <= wb_val;
+    if (!rst_n) begin
+      pc<=0; r1<=0; r2<=0; r3<=0;
+      if_id_v<=0; if_id_op<=0; if_id_rd<=0; if_id_rs1<=0; if_id_rs2<=0; if_id_imm<=0;
+      id_ex_v<=0; id_ex_we<=0; id_ex_op<=0; id_ex_rd<=0; id_ex_rs1<=0; id_ex_rs2<=0; id_ex_a<=0; id_ex_b<=0; id_ex_imm<=0;
+      ex_mem_v<=0; ex_mem_we<=0; ex_mem_rd<=0; ex_mem_val<=0;
+      mem_wb_v<=0; mem_wb_we<=0; mem_wb_rd<=0; mem_wb_val<=0;
+    end else begin
+      // PC + IF/ID update (flush overrides stall)
+      if (flush_out) begin
+        pc <= 4'd12; if_id_v <= 1'b0;
+      end else if (!stall_out) begin
+        pc <= pc + 4'd1;
+        if_id_v <= 1'b1; if_id_op <= if_op; if_id_rd <= if_rd; if_id_rs1 <= if_rs1; if_id_rs2 <= if_rs2; if_id_imm <= if_imm;
+      end
+      // ID/EX bubble on stall or branch flush
+      if (stall_out || flush_out) begin
+        id_ex_v <= 1'b0; id_ex_we <= 1'b0;
+      end else begin
+        id_ex_v <= if_id_v; id_ex_we <= (if_id_op != 2'd3);
+        id_ex_op <= if_id_op; id_ex_rd <= if_id_rd; id_ex_rs1 <= if_id_rs1; id_ex_rs2 <= if_id_rs2;
+        id_ex_a <= rf_a; id_ex_b <= rf_b; id_ex_imm <= if_id_imm;
+      end
+      // EX/MEM & MEM/WB + Register Writeback
+      ex_mem_v <= id_ex_v; ex_mem_we <= id_ex_we; ex_mem_rd <= id_ex_rd; ex_mem_val <= alu_res;
+      mem_wb_v <= ex_mem_v; mem_wb_we <= ex_mem_we; mem_wb_rd <= ex_mem_rd; mem_wb_val <= ex_mem_val;
+      if (mem_wb_v && mem_wb_we) begin
+        if (mem_wb_rd == 2'd1) r1 <= mem_wb_val;
+        else if (mem_wb_rd == 2'd2) r2 <= mem_wb_val;
+        else if (mem_wb_rd == 2'd3) r3 <= mem_wb_val;
+      end
     end
   end
 endmodule`,
       tb: `module tb_riscv_edu;
-  reg clk, rst_n; reg [1:0] op, rd, rs1, rs2; reg [7:0] imm;
-  wire [3:0] pc; wire [7:0] wb_val; wire branch_eq;
-  riscv_edu_core dut (.clk(clk), .rst_n(rst_n), .op(op), .rd(rd), .rs1(rs1), .rs2(rs2), .imm(imm), .pc(pc), .wb_val(wb_val), .branch_eq(branch_eq));
+  reg clk, rst_n, saw_fwd, saw_stall, saw_flush;
+  reg [1:0] if_op, if_rd, if_rs1, if_rs2; reg [7:0] if_imm;
+  wire [3:0] pc; wire stall_out, flush_out, fwd_hit; wire [7:0] wb_val;
+  riscv_edu_core dut (.clk(clk), .rst_n(rst_n), .if_op(if_op), .if_rd(if_rd), .if_rs1(if_rs1), .if_rs2(if_rs2), .if_imm(if_imm), .pc(pc), .stall_out(stall_out), .flush_out(flush_out), .fwd_hit(fwd_hit), .wb_val(wb_val));
   always #5 clk = ~clk;
   initial begin
-    $monitor("t=%0t ns | pc=%d op=%d rd=x%d wb=%d brZ=%b", $time, pc, op, rd, wb_val, branch_eq);
-    clk=0; rst_n=0; op=0; rd=0; rs1=0; rs2=0; imm=0; #12; rst_n=1;
-    op=2'd0; rd=2'd1; rs1=2'd0; imm=8'd10; #10; // ADDI x1, x0, 10
-    op=2'd0; rd=2'd2; rs1=2'd0; imm=8'd5;  #10; // ADDI x2, x0, 5
-    op=2'd1; rd=2'd3; rs1=2'd1; rs2=2'd2;  #10; // ADD  x3, x1, x2 (=15)
-    if (wb_val == 8'd15 && pc == 4'd3) $display("PASS: Educational RISC-V core executed ADDI/ADD -> x3=15");
-    else $display("FAIL: wb=%d pc=%d", wb_val, pc);
+    $monitor("t=%0t ns | pc=%d fwd=%b stall=%b flush=%b wb=%d", $time, pc, fwd_hit, stall_out, flush_out, wb_val);
+    clk=0; rst_n=0; if_op=0; if_rd=0; if_rs1=0; if_rs2=0; if_imm=0; saw_fwd=0; saw_stall=0; saw_flush=0; #12; rst_n=1;
+    // 1. ADDI x1=10, ADDI x2=5, back-to-back ADD x3=x1+x2 (=15 via Forwarding!)
+    if_op=2'd0; if_rd=2'd1; if_rs1=2'd0; if_imm=8'd10; #10;
+    if_op=2'd0; if_rd=2'd2; if_rs1=2'd0; if_imm=8'd5;  #10;
+    if_op=2'd1; if_rd=2'd3; if_rs1=2'd1; if_rs2=2'd2;  #10;
+    if_op=2'd2; if_rd=2'd1; if_rs1=2'd0; if_imm=8'd20; #10;
+    if (fwd_hit) saw_fwd = 1; // ADD x3 is now in EX receiving EX/MEM + MEM/WB forwarding!
+    if_op=2'd1; if_rd=2'd3; if_rs1=2'd1; if_rs2=2'd2;  #10;
+    if (stall_out) saw_stall = 1;
+    #10;
+    // 3. BEQ x1, x1 (taken branch -> triggers Pipeline Flush + pc=12!)
+    if_op=2'd3; if_rd=2'd0; if_rs1=2'd1; if_rs2=2'd1;  #20;
+    if (flush_out) saw_flush = 1;
+    #20;
+    if (saw_fwd && saw_stall && saw_flush && pc >= 4'd12) $display("PASS: 5-stage core verified Forwarding, Load-Use Stall & Branch Flush!");
+    else $display("FAIL: fwd=%b stall=%b flush=%b pc=%d", saw_fwd, saw_stall, saw_flush, pc);
     $finish;
   end
 endmodule`

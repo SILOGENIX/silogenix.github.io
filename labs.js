@@ -30,9 +30,20 @@
   const vinSlider = document.getElementById("cmos-vin");
   const vinValEl = document.getElementById("cmos-vin-val");
   const ratioSel = document.getElementById("cmos-ratio");
+  const techSel = document.getElementById("cmos-tech");
+  const alphaSlider = document.getElementById("cmos-alpha");
+  const alphaValEl = document.getElementById("cmos-alpha-val");
   const cmosStatus = document.getElementById("cmos-status");
+  const cmosMetrics = document.getElementById("cmos-metrics");
   const cmosTransSvg = document.getElementById("cmos-trans-svg");
   const cmosVtcSvg = document.getElementById("cmos-vtc-svg");
+  const cmosFinSvg = document.getElementById("cmos-fin-svg");
+
+  const TECH_PROFILES = {
+    planar: { name: "Planar Bulk CMOS (28nm)", vdd: 1.0, capPf: 1.0, freqGhz: 1.2, leakUw: 28, sides: 1, dibl: "High DIBL / Subthreshold Tail" },
+    finfet: { name: "FinFET Tri-Gate (5nm)", vdd: 0.75, capPf: 0.62, freqGhz: 2.4, leakUw: 9, sides: 3, dibl: "3-Sided Gate Control (Low Leakage)" },
+    gaafet: { name: "GAAFET Nanosheet (2nm)", vdd: 0.65, capPf: 0.48, freqGhz: 3.1, leakUw: 4, sides: 4, dibl: "4-Sided All-Around Electrostatic Wrap" }
+  };
 
   function evalCmosVout(vin, betaRatio) {
     // Smooth tanh conceptual CMOS inverter transfer curve centered around Vth_inv
@@ -46,7 +57,11 @@
     if (!vinSlider || !cmosTransSvg || !cmosVtcSvg) return;
     const vin = parseFloat(vinSlider.value) || 0;
     const ratio = parseFloat(ratioSel ? ratioSel.value : "2.2") || 2.2;
+    const techKey = techSel ? techSel.value : "finfet";
+    const tech = TECH_PROFILES[techKey] || TECH_PROFILES.finfet;
+    const alpha = parseFloat(alphaSlider ? alphaSlider.value : "0.35") || 0.35;
     if (vinValEl) vinValEl.textContent = `${vin.toFixed(2)} V`;
+    if (alphaValEl) alphaValEl.textContent = alpha.toFixed(2);
 
     const vdd = 1.0;
     const vthN = 0.28;
@@ -56,11 +71,27 @@
     const pmosState = (vdd - vin) < vthP ? "CUTOFF (OFF)" : ((vdd - vout) < (vdd - vin - vthP) ? "LINEAR" : "SATURATION");
     const isCrowbar = vin >= vthN && vin <= (vdd - vthP);
 
+    // Conceptual Noise Margins (|dVout/dVin| = 1 thresholds) & Dynamic/Leakage Power Model
+    const vthInv = 0.42 + (ratio - 1.0) * 0.04;
+    const vil = Math.max(0.15, vthInv - 0.14);
+    const vih = Math.min(0.88, vthInv + 0.14);
+    const nmL = vil;
+    const nmH = vdd - vih;
+    const pDynMw = alpha * tech.capPf * tech.vdd * tech.vdd * tech.freqGhz * 1.0;
+    const pLeakMw = (tech.leakUw * tech.vdd) / 1000;
+
     if (cmosStatus) {
       cmosStatus.className = isCrowbar ? "sim-status warn" : "sim-status ok";
       cmosStatus.textContent = isCrowbar
         ? `Transition Region (Vin=${vin.toFixed(2)}V): BOTH NMOS (${nmosState}) & PMOS (${pmosState}) conduct momentarily -> Vout=${vout.toFixed(2)}V (short-circuit current I_sc!).`
         : `Static CMOS Logic State: NMOS=${nmosState}, PMOS=${pmosState} -> Zero steady current -> Vout=${vout.toFixed(2)}V (${vout > 0.5 ? "LOGIC 1" : "LOGIC 0"}).`;
+    }
+    if (cmosMetrics) {
+      cmosMetrics.innerHTML = `<strong>Noise Margins &amp; Power Breakdown (${tech.name}, Conceptual Model):</strong> `
+        + `<code>V_IL=${vil.toFixed(2)}V</code> | <code>V_IH=${vih.toFixed(2)}V</code> | `
+        + `<code>NM_L=${nmL.toFixed(2)}V</code> | <code>NM_H=${nmH.toFixed(2)}V</code> &bull; `
+        + `<code>P_dyn = &alpha;&middot;C&middot;V_DD&sup2;&middot;f = ${pDynMw.toFixed(3)} mW/gate</code> | `
+        + `<code>P_leak = I_off&middot;V_DD = ${(pLeakMw * 1000).toFixed(1)} &mu;W/block</code>`;
     }
 
     const pCol = pmosState === "CUTOFF (OFF)" ? "#64748B" : "#9B87F5";
@@ -101,18 +132,44 @@
     cmosVtcSvg.innerHTML = `<svg viewBox="0 0 380 230" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
       <line x1="46" y1="30" x2="46" y2="195" stroke="#475569" stroke-width="1.5"/>
       <line x1="46" y1="195" x2="346" y2="195" stroke="#475569" stroke-width="1.5"/>
-      <rect x="46" y="35" width="95" height="160" fill="rgba(0,255,102,0.06)"/>
-      <text x="93" y="26" fill="#00FF66" font-size="7.8" text-anchor="middle">NM_L Region</text>
-      <rect x="235" y="35" width="101" height="160" fill="rgba(155,135,245,0.06)"/>
-      <text x="285" y="26" fill="#9B87F5" font-size="7.8" text-anchor="middle">NM_H Region</text>
+      <rect x="46" y="35" width="${(vil * 290).toFixed(1)}" height="160" fill="rgba(0,255,102,0.06)"/>
+      <text x="${(46 + vil * 145).toFixed(1)}" y="26" fill="#00FF66" font-size="7.5" text-anchor="middle">NM_L=${nmL.toFixed(2)}V</text>
+      <rect x="${(46 + vih * 290).toFixed(1)}" y="35" width="${((1 - vih) * 290).toFixed(1)}" height="160" fill="rgba(155,135,245,0.06)"/>
+      <text x="${(46 + (vih + 1) * 145).toFixed(1)}" y="26" fill="#9B87F5" font-size="7.5" text-anchor="middle">NM_H=${nmH.toFixed(2)}V</text>
       <polyline points="${pts.join(" ")}" fill="none" stroke="#22C5E5" stroke-width="2.5"/>
       <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.5" fill="#FACC15" stroke="#000" stroke-width="1.2"/>
       <text x="190" y="216" fill="#9AAABD" font-size="8.5" text-anchor="middle">Vin (0 &rarr; 1.0 V)  |  Live Op Point: (${vin.toFixed(2)}V, ${vout.toFixed(2)}V)</text>
     </svg>`;
+
+    if (cmosFinSvg) {
+      cmosFinSvg.innerHTML = `<svg viewBox="0 0 680 140" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
+        <rect x="14" y="16" width="196" height="108" rx="7" fill="${techKey === "planar" ? "rgba(34,197,229,0.12)" : "#111D2E"}" stroke="${techKey === "planar" ? "#22C5E5" : "#28384C"}" stroke-width="${techKey === "planar" ? "2" : "1"}"/>
+        <text x="112" y="34" fill="#22C5E5" font-size="9" font-weight="700" text-anchor="middle">Planar Bulk (28nm)</text>
+        <rect x="64" y="54" width="96" height="14" rx="2" fill="#F5B942"/><text x="112" y="64" fill="#0B1220" font-size="7.5" font-weight="700" text-anchor="middle">TOP GATE (1-SIDE)</text>
+        <rect x="64" y="70" width="96" height="22" rx="2" fill="#17263A" stroke="#64748B"/><text x="112" y="84" fill="#9AAABD" font-size="7.5" text-anchor="middle">Si Channel</text>
+        <text x="112" y="112" fill="#F87171" font-size="7.5" text-anchor="middle">Higher I_off / DIBL below 20nm</text>
+
+        <rect x="242" y="16" width="196" height="108" rx="7" fill="${techKey === "finfet" ? "rgba(34,197,229,0.12)" : "#111D2E"}" stroke="${techKey === "finfet" ? "#22C5E5" : "#28384C"}" stroke-width="${techKey === "finfet" ? "2" : "1"}"/>
+        <text x="340" y="34" fill="#9B87F5" font-size="9" font-weight="700" text-anchor="middle">FinFET Tri-Gate (5nm)</text>
+        <path d="M 304 94 V 50 H 376 V 94" fill="none" stroke="#F5B942" stroke-width="8"/>
+        <rect x="322" y="58" width="36" height="36" rx="2" fill="#17263A" stroke="#22C5E5"/><text x="340" y="79" fill="#F1F5F9" font-size="7.5" text-anchor="middle">FIN</text>
+        <text x="340" y="112" fill="#00FF66" font-size="7.5" text-anchor="middle">3-Sided Gate Control (Quantized W)</text>
+
+        <rect x="470" y="16" width="196" height="108" rx="7" fill="${techKey === "gaafet" ? "rgba(34,197,229,0.12)" : "#111D2E"}" stroke="${techKey === "gaafet" ? "#22C5E5" : "#28384C"}" stroke-width="${techKey === "gaafet" ? "2" : "1"}"/>
+        <text x="568" y="34" fill="#00FF66" font-size="9" font-weight="700" text-anchor="middle">GAAFET Nanosheet (2nm)</text>
+        <rect x="520" y="48" width="96" height="48" rx="6" fill="rgba(245,185,66,0.22)" stroke="#F5B942" stroke-width="1.6"/>
+        <rect x="534" y="54" width="68" height="10" rx="2" fill="#22C5E5"/>
+        <rect x="534" y="69" width="68" height="10" rx="2" fill="#22C5E5"/>
+        <rect x="534" y="82" width="68" height="10" rx="2" fill="#22C5E5"/>
+        <text x="568" y="112" fill="#00FF66" font-size="7.5" text-anchor="middle">4-Sided Wrap &amp; Tunable Sheet Width</text>
+      </svg>`;
+    }
   }
 
   if (vinSlider) vinSlider.addEventListener("input", renderCmosLab);
   if (ratioSel) ratioSel.addEventListener("change", renderCmosLab);
+  if (techSel) techSel.addEventListener("change", renderCmosLab);
+  if (alphaSlider) alphaSlider.addEventListener("input", renderCmosLab);
   renderCmosLab();
 
   // =========================================================================

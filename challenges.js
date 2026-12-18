@@ -31,12 +31,38 @@
   const submitBtn = document.getElementById("ch-submit-grade");
   const resetBtn = document.getElementById("ch-reset-btn");
 
+  const WEEKLY_IDS = ["c5_dff_cntr", "c10_rr_arb", "c13_skid", "c17_axi_lite"];
   const SOLVED_KEY = "veltrix_rtl_challenges_solved_v3";
   const solvedSet = new Set();
   try {
     const arr = JSON.parse(localStorage.getItem(SOLVED_KEY) || "[]");
     if (Array.isArray(arr)) arr.forEach((id) => solvedSet.add(id));
   } catch (_) {}
+
+  const isoWeekSlot = Math.floor(Date.now() / (7 * 86400 * 1000)) % WEEKLY_IDS.length;
+  function renderWeeklyBar() {
+    const titleW = document.getElementById("ch-weekly-title");
+    const progW = document.getElementById("ch-weekly-progress");
+    const btnsW = document.getElementById("ch-weekly-btns");
+    if (!btnsW) return;
+    const weeklyDone = WEEKLY_IDS.filter((id) => solvedSet.has(id)).length;
+    if (progW) progW.textContent = `Weekly Clears: ${weeklyDone} / ${WEEKLY_IDS.length}`;
+    const featId = WEEKLY_IDS[isoWeekSlot];
+    const featC = CHALLENGES.find((c) => c.id === featId) || CHALLENGES[0];
+    if (titleW && featC) titleW.textContent = `This Week's Pick: ${featC.title}`;
+    btnsW.innerHTML = WEEKLY_IDS.map((id, i) => {
+      const ch = CHALLENGES.find((x) => x.id === id);
+      const isCur = i === isoWeekSlot;
+      const done = solvedSet.has(id) ? " ✓" : "";
+      return `<button type="button" class="btn btn-sm ${isCur ? "btn-primary" : "btn-ghost"}" data-weekly-id="${id}">Week ${i + 1}${isCur ? " (Active)" : ""}${done}</button>`;
+    }).join("");
+    btnsW.querySelectorAll("[data-weekly-id]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const idx = CHALLENGES.findIndex((x) => x.id === b.dataset.weeklyId);
+        if (idx >= 0) loadChallenge(idx);
+      });
+    });
+  }
 
   const LEVELS = [
     { id: "L1", title: "Level 1 — Beginner (Gates / Mux / Add / Flop)", tag: "green", open: true },
@@ -348,6 +374,7 @@
         try { localStorage.setItem(SOLVED_KEY, JSON.stringify(Array.from(solvedSet))); } catch (_) {}
         if (progLabelEl) progLabelEl.textContent = `Solved: ${solvedSet.size} / ${CHALLENGES.length} Challenges (Saved locally in browser storage)`;
         renderTree(searchEl ? searchEl.value : "");
+        renderWeeklyBar();
         statusEl.className = "sim-status ok";
         statusEl.textContent = `CHALLENGE SOLVED ✓ Hidden grader passed — Reference Solution & Trade-Offs unlocked below!`;
         if (solPanel) {
@@ -399,6 +426,7 @@
       }
     }
     renderTree(searchEl ? searchEl.value : "");
+    renderWeeklyBar();
     executeSuite(false);
   }
 
@@ -407,5 +435,16 @@
   if (resetBtn) resetBtn.addEventListener("click", () => loadChallenge(activeIdx));
   if (searchEl) searchEl.addEventListener("input", () => renderTree(searchEl.value));
 
-  loadChallenge(0);
+  let initIdx = 0;
+  try {
+    const qp = new URLSearchParams(window.location.search);
+    if (qp.get("weekly")) {
+      const wi = CHALLENGES.findIndex((c) => c.id === WEEKLY_IDS[isoWeekSlot]);
+      if (wi >= 0) initIdx = wi;
+    } else if (qp.get("ch")) {
+      const ci = CHALLENGES.findIndex((c) => c.id === qp.get("ch"));
+      if (ci >= 0) initIdx = ci;
+    }
+  } catch (_) {}
+  loadChallenge(initIdx);
 })();
