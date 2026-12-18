@@ -2788,6 +2788,42 @@ textarea:focus-visible {
   cursor: help;
 }
 
+button {
+  color: inherit;
+  font-family: inherit;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  background: var(--code-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+}
+
+.tier-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+html[data-theme="light"] .vp-select-btn {
+  background: #FFFFFF;
+  color: #0F172A;
+}
+
+html[data-theme="light"] .vp-select-btn.active {
+  background: rgba(2, 132, 199, 0.12);
+  color: var(--accent);
+}
+
+html[data-theme="light"] .asic-stage-phase {
+  background: rgba(2, 132, 199, 0.1);
+  color: #0369A1;
+}
+
 html[data-theme="light"] .gtkw-panel,
 html[data-theme="light"] .gtkw-scroll {
   background: #080D14;
