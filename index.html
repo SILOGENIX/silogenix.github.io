@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Veltrix — Logic Cells, Verilog Play, Lint, CDC &amp; Synthesis</title>
-  <meta name="description" content="Veltrix: Open-access VLSI engineering hub featuring Simulate Logic Cells, Verilog Play, Lint, CDC, Synthesis, and Interview Prep." />
+  <title>Veltrix — Dark Silicon Lab &amp; Interactive ASIC Engineering Platform</title>
+  <meta name="description" content="An interactive engineering workspace for RTL design, verification, timing analysis, semiconductor architecture and practical ASIC learning." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,7 +15,7 @@
       <a href="index.html" class="brand" aria-label="Veltrix home">
         <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
-          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M12 13L18 24L24 13" stroke="#22C5E5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
         </svg>
         <span class="brand-name">Vel<span>trix</span></span>
@@ -25,21 +25,7 @@
         <span></span><span></span><span></span>
       </button>
 
-      <nav class="nav-links" aria-label="Primary">
-        <a href="index.html" class="active">Home</a>
-        <a href="logic-play.html">Simulate Logic Cells</a>
-        <a href="verilog-play.html">Verilog Play</a>
-        <a href="lint.html">Lint</a>
-        <a href="cdc.html">CDC</a>
-        <a href="synthesis.html">Synthesis</a>
-        <a href="timing.html">Timing</a>
-        <a href="power.html">Power</a>
-        <a href="basic-ips.html">Basic IPs</a>
-        <a href="block-diagram.html">Block Diagrams</a>
-        <a href="verification.html">Verification Hub</a>
-        <a href="portfolio.html">IP Portfolio</a>
-        <a href="interview.html">Interview Prep</a>
-      </nav>
+      <nav class="nav-links" aria-label="Primary"></nav>
     </div>
   </header>
 
@@ -47,54 +33,65 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="pill">Veltrix V2 &bull; Interactive ASIC Engineering Platform</div>
+          <div class="pill">Veltrix EDA Workstation &bull; Interactive ASIC Engineering</div>
           <h1>Design. Debug. Verify. <span class="accent">Deliver Silicon.</span></h1>
           <p class="lead">
-            An interactive engineering workspace to master RTL design, verification, timing closure, low-power engineering, and semiconductor architecture—from schematic logic cells through <strong>AXI4 / UCIe</strong> and real failure debugging.
+            An interactive engineering workspace for RTL design, verification, timing analysis, semiconductor architecture and practical ASIC learning.
           </p>
           <div class="v2-hero-ctas">
-            <a href="#engineering-studios" class="btn btn-primary">Explore Engineering Labs</a>
-            <a href="topics.html" class="btn btn-ghost">Start Learning</a>
-            <a href="debug-arena.html" class="btn btn-ghost">Silicon Debug Arena &rarr;</a>
+            <a href="#engineering-studios" class="btn btn-primary">Explore Design Studios</a>
+            <a href="debug-arena.html" class="btn btn-ghost">Enter Debug Arena &rarr;</a>
           </div>
 
-          <div class="tapeout-wrap" aria-label="Interactive RTL to Tapeout Flow">
-            <div class="tapeout-track" id="tapeout-track">
-              <a href="logic-play.html" class="tapeout-node active" data-stage="Schematic gates, flip-flops &amp; truth tables &rarr; instant Verilog netlist">01 Logic</a>
-              <span class="tapeout-wire" aria-hidden="true"></span>
-              <a href="verilog-play.html" class="tapeout-node" data-stage="Editable RTL &amp; $monitor testbenches &rarr; multi-bit waveforms">02 Verilog</a>
-              <span class="tapeout-wire" aria-hidden="true"></span>
-              <a href="lint.html" class="tapeout-node" data-stage="Detect latches, blocking hazards, combo loops &amp; SpyGlass rules live">03 Lint</a>
-              <span class="tapeout-wire" aria-hidden="true"></span>
-              <a href="cdc.html" class="tapeout-node" data-stage="Verify 2-FF, Toggle, Mux &amp; Gray FIFO synchronizers across async clocks">04 CDC</a>
-              <span class="tapeout-wire" aria-hidden="true"></span>
-              <a href="synthesis.html" class="tapeout-node" data-stage="RTL-to-gate replication, Genus/DC reports &amp; SDC Tcl generator">05 Synth</a>
-              <span class="tapeout-wire" aria-hidden="true"></span>
-              <a href="timing.html" class="tapeout-node" data-stage="Setup &amp; Hold slack math, skew waterfalls &amp; T_c2q timing budgets">06 Timing</a>
-              <span class="tapeout-wire" aria-hidden="true"></span>
-              <a href="power.html" class="tapeout-node" data-stage="Dynamic V&sup2;fC switching, Clock Gating, Multi-Vt &amp; UPF domains">07 Power</a>
-              <span class="tapeout-wire" aria-hidden="true"></span>
-              <a href="verification.html" class="tapeout-node" data-stage="UVM agent/scoreboard templates, SVA assertions &amp; functional coverage">08 UVM</a>
-            </div>
-            <p id="tapeout-caption" class="tapeout-caption"><strong>Flow Active:</strong> Schematic gates, flip-flops &amp; truth tables &rarr; instant Verilog netlist</p>
+          <div class="asic-flow-strip" aria-label="ASIC Design Flow Pipeline">
+            <a href="verilog-play.html" class="asic-stage-pill" title="Interactive RTL Design &amp; Testbenches">RTL</a>
+            <span class="asic-stage-arrow" aria-hidden="true">&rarr;</span>
+            <a href="lint.html" class="asic-stage-pill" title="Static RTL Quality &amp; Latch Checks">Lint</a>
+            <span class="asic-stage-arrow" aria-hidden="true">&rarr;</span>
+            <a href="cdc.html" class="asic-stage-pill" title="Clock Domain Crossing Verification">CDC</a>
+            <span class="asic-stage-arrow" aria-hidden="true">&rarr;</span>
+            <a href="synthesis.html" class="asic-stage-pill" title="RTL-to-Gate Synthesis &amp; Constraints">Synthesis</a>
+            <span class="asic-stage-arrow" aria-hidden="true">&rarr;</span>
+            <a href="timing.html" class="asic-stage-pill" title="Static Timing Analysis (Setup / Hold)">STA</a>
+            <span class="asic-stage-arrow" aria-hidden="true">&rarr;</span>
+            <a href="asic-flow.html" class="asic-stage-pill" title="Floorplan, CTS, Routing &amp; DFT">Physical Design</a>
           </div>
         </div>
 
-        <div class="code-preview-card" aria-label="Full Adder RTL preview">
+        <div class="code-preview-card" aria-label="Live Workstation Preview">
           <div class="pane-bar">
             <div class="pane-title">
               <span class="dot green"></span>
-              <strong>Verilog Play &bull; full_adder.v</strong>
+              <strong>sync_fifo_cnt.v &amp; GTKWave Trace</strong>
             </div>
-            <a href="verilog-play.html" class="file-chip" style="text-decoration:none;">Open Lab &rarr;</a>
+            <a href="verilog-play.html" class="file-chip" style="text-decoration:none;">Open IDE &rarr;</a>
           </div>
-          <pre class="code-block"><code><span class="kw">module</span> full_adder (
-  <span class="kw">input  wire</span> a, b, cin,
-  <span class="kw">output wire</span> sum, cout
-);
-  <span class="kw">assign</span> sum  = a ^ b ^ cin;
-  <span class="kw">assign</span> cout = (a &amp; b) | (b &amp; cin) | (a &amp; cin);
-<span class="kw">endmodule</span></code></pre>
+          <pre class="code-block" style="padding:0.9rem 1.05rem;"><code><span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or negedge</span> rst_n) <span class="kw">begin</span>
+  <span class="kw">if</span> (!rst_n) cnt &lt;= 4'd0;
+  <span class="kw">else case</span> ({wr_en &amp;&amp; !full, rd_en &amp;&amp; !empty})
+    2'b10:   cnt &lt;= cnt + 4'd1;
+    2'b01:   cnt &lt;= cnt - 4'd1;
+    <span class="kw">default</span>: cnt &lt;= cnt; <span class="cm">// Simultaneous RW invariant</span>
+  <span class="kw">endcase</span>
+<span class="kw">end</span></code></pre>
+          <div style="background:#080D14;border-top:1px solid #28384C;padding:0.65rem 0.9rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;font-family:var(--mono);font-size:0.68rem;">
+              <span style="color:#00FF66;font-weight:700;">GTKWAVE PREVIEW &bull; 0–60 ns</span>
+              <span style="color:#9AAABD;">#00FF66 HIGH / #087A42 LOW</span>
+            </div>
+            <svg viewBox="0 0 360 66" width="100%" style="display:block;font-family:var(--mono);" aria-hidden="true">
+              <line x1="72" y1="0" x2="72" y2="66" stroke="#28384C" stroke-width="1"/>
+              <text x="6" y="16" fill="#FACC15" font-size="8.5" font-weight="700">clk</text>
+              <path d="M 78 19 V 8 H 104 V 19 H 130 V 8 H 156 V 19 H 182 V 8 H 208 V 19 H 234 V 8 H 260 V 19 H 286 V 8 H 312 V 19 H 352" fill="none" stroke="#FACC15" stroke-width="1.5"/>
+              <text x="6" y="38" fill="#F1F5F9" font-size="8.5">wr_en</text>
+              <path d="M 78 40 H 104 V 28 H 208 V 40 H 352" fill="none" stroke="#087A42" stroke-width="1.6"/>
+              <path d="M 104 28 H 208" fill="none" stroke="#00FF66" stroke-width="2"/>
+              <text x="6" y="58" fill="#F1F5F9" font-size="8.5">cnt[3:0]</text>
+              <rect x="78" y="46" width="52" height="14" rx="2" fill="rgba(8,122,66,0.34)" stroke="#00FF66"/><text x="104" y="56" fill="#F1F5F9" font-size="7.5" text-anchor="middle">0x0</text>
+              <rect x="132" y="46" width="52" height="14" rx="2" fill="rgba(8,122,66,0.34)" stroke="#00FF66"/><text x="158" y="56" fill="#F1F5F9" font-size="7.5" text-anchor="middle">0x1</text>
+              <rect x="186" y="46" width="164" height="14" rx="2" fill="rgba(8,122,66,0.34)" stroke="#00FF66"/><text x="268" y="56" fill="#F1F5F9" font-size="7.5" text-anchor="middle">0x2 (HOLD)</text>
+            </svg>
+          </div>
         </div>
       </div>
     </section>
@@ -102,224 +99,117 @@
     <section class="section section-alt" id="engineering-studios">
       <div class="container">
         <div class="section-head">
-          <h2>Six Engineering Studios</h2>
-          <p>Core domains of modern ASIC &amp; SoC engineering—combining architectural depth, live interactive labs, and physical implementation awareness.</p>
+          <h2>Engineering Workspaces</h2>
+          <p>Modular semiconductor workspaces covering front-end RTL design, functional verification, timing/power closure, bus protocols, and failure debugging.</p>
         </div>
 
-        <div class="grid-3" style="margin-bottom: 2.25rem;">
+        <div class="grid-3">
           <a class="card card-link" href="verilog-play.html">
-            <span class="tag green">Studio 01 &bull; RTL Design</span>
-            <h3>RTL Design Studio</h3>
-            <p>Digital fundamentals, behavioral Verilog, SystemVerilog constructs, parameterized FIFO/FSM/Arbiter labs, and live waveform verification.</p>
-            <span class="card-cta">Open RTL Labs &rarr;</span>
+            <div class="ws-card-top">
+              <div class="ws-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </div>
+              <span class="tag green" style="margin:0;">RTL IDE</span>
+            </div>
+            <h3>RTL Design</h3>
+            <p>Interactive Verilog editor, parallel testbenches, GTKWave traces, logic cell schematics, and parameterized microarchitecture IPs.</p>
+            <span class="card-cta">Open Verilog &amp; RTL Labs &rarr;</span>
+          </a>
+
+          <a class="card card-link" href="verification.html">
+            <div class="ws-card-top">
+              <div class="ws-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <span class="tag" style="margin:0;">DV &amp; Lint</span>
+            </div>
+            <h3>Verification</h3>
+            <p>SystemVerilog types, OOP, randomization, SVA assertions, UVM testbench generators, coverage plans, and live RTL Lint checking.</p>
+            <span class="card-cta">Open Verification &amp; Lint &rarr;</span>
           </a>
 
           <a class="card card-link" href="cdc.html">
-            <span class="tag violet">Studio 02 &bull; CDC &amp; RDC</span>
-            <h3>CDC &amp; RDC Studio</h3>
-            <p>Metastability physics, MTBF, pulse/toggle/handshake syncs, Gray FIFOs, reset domain crossings, and interactive multi-clock checks.</p>
-            <span class="card-cta">Open CDC &amp; RDC &rarr;</span>
-          </a>
-
-          <a class="card card-link" href="synthesis.html">
-            <span class="tag green">Studio 03 &bull; Synthesis &amp; PD</span>
-            <h3>Synthesis &amp; Physical Flow</h3>
-            <p>16-stage RTL-to-GDSII flow, retiming, Multi-Vt mapping, Floorplan/CTS/Routing awareness, IR drop, and Genus/DC script templates.</p>
-            <span class="card-cta">Open Synthesis &amp; Flow &rarr;</span>
+            <div class="ws-card-top">
+              <div class="ws-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6"/><path d="M12 5v14"/></svg>
+              </div>
+              <span class="tag violet" style="margin:0;">Multi-Clock</span>
+            </div>
+            <h3>CDC Analysis</h3>
+            <p>Single-bit &amp; multi-bit synchronizer placement lab, MTBF equations, Gray-coded async FIFO assumptions, and pulse-loss wave checks.</p>
+            <span class="card-cta">Open CDC &amp; RDC Studio &rarr;</span>
           </a>
 
           <a class="card card-link" href="timing.html">
-            <span class="tag amber">Studio 04 &bull; STA &amp; Timing</span>
-            <h3>STA &amp; Timing Closure</h3>
-            <p>Setup/Hold calculators, Recovery/Removal, MCP/False Paths, MMMC/OCV/AOCV/POCV, CRPR, crosstalk, and sample STA report analysis.</p>
-            <span class="card-cta">Open STA Studio &rarr;</span>
+            <div class="ws-card-top">
+              <div class="ws-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+              </div>
+              <span class="tag amber" style="margin:0;">STA Closure</span>
+            </div>
+            <h3>Timing Analysis</h3>
+            <p>Live Setup/Hold slack calculators, launch-to-capture diagrams, SDC constraint debugging exercises, and OCV/AOCV/POCV/CRPR analysis.</p>
+            <span class="card-cta">Open Timing Studio &rarr;</span>
           </a>
 
           <a class="card card-link" href="power.html">
-            <span class="tag violet">Studio 05 &bull; Low Power</span>
-            <h3>Low Power &amp; UPF</h3>
-            <p>Dynamic V&sup2;fC switching, leakage/short-circuit currents, ICG clock gating, MTCMOS power domains, retention cells, and UPF verification.</p>
-            <span class="card-cta">Open Power Studio &rarr;</span>
+            <div class="ws-card-top">
+              <div class="ws-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+              <span class="tag violet" style="margin:0;">Low Power</span>
+            </div>
+            <h3>Low Power</h3>
+            <p>Dynamic switching &amp; leakage calculators, ICG clock gating, Multi-Vt optimization, DVFS scaling, and UPF power domain syntax tools.</p>
+            <span class="card-cta">Open Power &amp; UPF Studio &rarr;</span>
           </a>
 
           <a class="card card-link" href="protocols.html">
-            <span class="tag">Studio 06 &bull; Protocols</span>
-            <h3>Protocol Architecture</h3>
-            <p>AMBA AXI4 / AHB / APB, ACE/CHI, PCIe, SPI/I2C/UART/JTAG, plus a dedicated interactive <strong>UCIe Die-to-Die &amp; AXI4 Visualizer</strong>.</p>
-            <span class="card-cta">Open Protocol Studio &rarr;</span>
+            <div class="ws-card-top">
+              <div class="ws-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="5" rx="1"/><rect x="3" y="15" width="18" height="5" rx="1"/><line x1="8" y1="9" x2="8" y2="15"/><line x1="16" y1="9" x2="16" y2="15"/></svg>
+              </div>
+              <span class="tag" style="margin:0;">On-Chip Bus</span>
+            </div>
+            <h3>AMBA Protocols</h3>
+            <p>AXI4 5-channel burst &amp; backpressure timelines, 4KB guard checks, AXI4-Lite/Stream, Full AHB vs. AHB-Lite SPLIT/RETRY, and APB bridges.</p>
+            <span class="card-cta">Open AMBA Studio &rarr;</span>
           </a>
-        </div>
 
-        <div class="section-head">
-          <h2>Interactive Design Labs &amp; Silicon Debug Arena</h2>
-          <p>Explore Veltrix's Silicon Bento workspace—schematic builders, UVM/SVA generators, and 10 real-world hardware failure investigations.</p>
-        </div>
-
-        <div class="bento-grid">
-          <a class="card card-link bento-span-7 bento-featured" href="debug-arena.html">
-            <span class="tag amber">Flagship &bull; 10 Real-World Failure Cases</span>
+          <a class="card card-link" href="debug-arena.html">
+            <div class="ws-card-top">
+              <div class="ws-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <span class="tag amber" style="margin:0;">10 Bug Labs</span>
+            </div>
             <h3>Silicon Debug Arena</h3>
-            <p>
-              Investigate real hardware bugs: FIFO pointer corruption, AXI4 backpressure deadlocks, fast-to-slow CDC drops, FSM stuck states, Setup/Hold violations, duplicate flits, CRC reflection mismatches, Reset release hazards, and Sim-vs-Synth mismatches.
-            </p>
-            <svg class="bento-preview-svg" viewBox="0 0 360 66" width="100%" aria-hidden="true">
-              <rect x="8" y="10" width="94" height="46" rx="6" fill="#0b1220" stroke="#f87171"/><text x="55" y="30" fill="#fca5a5" font-size="8.5" text-anchor="middle" font-weight="700">BUGGY RTL</text><text x="55" y="45" fill="#94a3b8" font-size="7.5" text-anchor="middle">Deadlock / Drift</text>
-              <path d="M 102 33 H 142" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 2"/>
-              <rect x="142" y="10" width="84" height="46" rx="6" fill="#0b1220" stroke="#f59e0b"/><text x="184" y="30" fill="#fde68a" font-size="8.5" text-anchor="middle" font-weight="700">WAVEFORM</text><text x="184" y="45" fill="#94a3b8" font-size="7.5" text-anchor="middle">Root Cause</text>
-              <path d="M 226 33 H 264" stroke="#4ade80" stroke-width="1.6"/>
-              <rect x="264" y="10" width="88" height="46" rx="6" fill="#0b1220" stroke="#4ade80"/><text x="308" y="30" fill="#86efac" font-size="8.5" text-anchor="middle" font-weight="700">FIXED RTL</text><text x="308" y="45" fill="#4ade80" font-size="7.5" text-anchor="middle">SVA Verified</text>
-            </svg>
-            <span class="card-cta">Enter Silicon Debug Arena &rarr;</span>
+            <p>Edit buggy RTL directly, execute testbenches to reproduce FIFO, AXI, CDC, FSM, and rollover bugs, inspect waveforms, and verify fixes.</p>
+            <span class="card-cta">Enter Debug Arena &rarr;</span>
           </a>
 
-          <a class="card card-link bento-span-5 bento-featured" href="asic-flow.html">
-            <span class="tag green">RTL-to-Silicon &bull; 16 Stages</span>
-            <h3>ASIC Design Flow Explorer</h3>
-            <p>
-              Interactive click-through map covering RTL, Elaboration, Lint, CDC/RDC, Synthesis, STA, UPF, DFT, Floorplanning, Placement, CTS, Routing, Extraction, Physical Verif, Signoff &amp; ECO.
-            </p>
-            <div class="chip-row" style="margin-top:0.35rem;">
-              <span class="mini-chip">RTL &rarr; Synth</span>
-              <span class="mini-chip">STA &rarr; CTS</span>
-              <span class="mini-chip">DRC / ECO</span>
+          <a class="card card-link" href="asic-flow.html">
+            <div class="ws-card-top">
+              <div class="ws-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+              </div>
+              <span class="tag green" style="margin:0;">RTL-to-GDSII</span>
             </div>
-            <span class="card-cta">Explore 16-Stage Flow &rarr;</span>
+            <h3>ASIC Design Flow</h3>
+            <p>16-stage interactive chip design pipeline from synthesis and floorplanning to CTS, routing, Scan/ATPG/MBIST DFT, and signoff closure.</p>
+            <span class="card-cta">Explore ASIC Flow &amp; PD &rarr;</span>
           </a>
 
-          <a class="card card-link bento-span-6 bento-featured" href="logic-play.html">
-            <span class="tag green">01 &bull; Visual Schematic</span>
-            <h3>Simulate Logic Cells</h3>
-            <p>
-              Place standard gate symbols, universal gates (NAND/NOR), XOR/XNOR, and flip-flops (D-FF, JK-FF, T-FF), wire pins live, toggle truth tables, and export SVG or Verilog.
-            </p>
-            <svg class="bento-preview-svg" viewBox="0 0 360 72" width="100%" aria-hidden="true">
-              <rect x="8" y="14" width="44" height="22" rx="5" fill="#0b1220" stroke="#4ade80"/><text x="30" y="29" fill="#4ade80" font-size="9" text-anchor="middle">IN A=1</text>
-              <rect x="8" y="42" width="44" height="22" rx="5" fill="#0b1220" stroke="#38bdf8"/><text x="30" y="57" fill="#38bdf8" font-size="9" text-anchor="middle">IN B=0</text>
-              <path d="M 52 25 H 104 M 52 53 H 104" stroke="#4ade80" stroke-width="1.6"/>
-              <path d="M 104 16 Q 124 39 104 62 Q 146 58 164 39 Q 146 20 104 16 Z" fill="#0b1220" stroke="#a78bfa" stroke-width="1.6"/>
-              <text x="132" y="42" fill="#c4b5fd" font-size="8.5" text-anchor="middle">XOR</text>
-              <path d="M 164 39 H 214" stroke="#4ade80" stroke-width="1.8"/>
-              <rect x="214" y="16" width="56" height="46" rx="6" fill="#0b1220" stroke="#38bdf8" stroke-width="1.6"/>
-              <text x="242" y="37" fill="#e2e8f0" font-size="9" text-anchor="middle" font-weight="700">D-FF</text>
-              <text x="242" y="51" fill="#38bdf8" font-size="7.5" text-anchor="middle">CLK &uarr;</text>
-              <path d="M 270 39 H 314" stroke="#4ade80" stroke-width="1.8"/>
-              <circle cx="328" cy="39" r="12" fill="rgba(74,222,128,0.18)" stroke="#4ade80" stroke-width="1.8"/>
-              <text x="328" y="42" fill="#4ade80" font-size="9" text-anchor="middle" font-weight="700">Q=1</text>
-            </svg>
-            <span class="card-cta">Open Simulate Logic Cells &rarr;</span>
-          </a>
-
-          <a class="card card-link bento-span-6 bento-featured" href="verilog-play.html">
-            <span class="tag">02 &bull; Interactive RTL</span>
-            <h3>Verilog Play</h3>
-            <p>
-              Edit RTL &amp; parallel testbenches across combinational, sequential, and custom modules with live waveforms and <code>$monitor</code> logs.
-            </p>
-            <svg class="bento-preview-svg" viewBox="0 0 280 72" width="100%" aria-hidden="true">
-              <text x="6" y="20" fill="#38bdf8" font-size="8.5" font-weight="700">clk</text>
-              <path d="M 40 24 V 10 H 70 V 24 H 100 V 10 H 130 V 24 H 160 V 10 H 190 V 24 H 220 V 10 H 250 V 24 H 274" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
-              <text x="6" y="44" fill="#4ade80" font-size="8.5" font-weight="700">sum</text>
-              <path d="M 40 48 H 70 V 34 H 130 V 48 H 190 V 34 H 274" fill="none" stroke="#4ade80" stroke-width="1.6"/>
-              <text x="6" y="65" fill="#f59e0b" font-size="8.5" font-weight="700">cout</text>
-              <path d="M 40 67 H 130 V 54 H 220 V 67 H 274" fill="none" stroke="#f59e0b" stroke-width="1.6"/>
-            </svg>
-            <span class="card-cta">Open Verilog Play &rarr;</span>
-          </a>
-
-          <a class="card card-link bento-span-4" href="lint.html">
-            <span class="tag amber">03 &bull; Static RTL Check</span>
-            <h3>Lint</h3>
-            <p>Auto-detect inferred latches, blocking hazards, combo loops, fatal rules &amp; SpyGlass reports live.</p>
-            <span class="card-cta">Open Lint &rarr;</span>
-          </a>
-
-          <a class="card card-link bento-span-4" href="cdc.html">
-            <span class="tag violet">04 &bull; Clock Domains</span>
-            <h3>CDC</h3>
-            <p>Interactive synchronizer placement across single-bit &amp; multi-bit crossings with pass verification.</p>
-            <span class="card-cta">Open CDC &rarr;</span>
-          </a>
-
-          <a class="card card-link bento-span-4" href="synthesis.html">
-            <span class="tag green">05 &bull; RTL-to-Gates</span>
-            <h3>Synthesis</h3>
-            <p>Real-time RTL-to-hardware replication, Genus/DC flow files &amp; Tcl script generator.</p>
-            <span class="card-cta">Open Synthesis &rarr;</span>
-          </a>
-
-          <a class="card card-link bento-span-4" href="timing.html">
-            <span class="tag amber">06 &bull; Setup, Hold &amp; STA</span>
-            <h3>Timing</h3>
-            <p>Calculate setup/hold slacks live, inspect waveforms &amp; compare cell <code>T_c2q</code> budgets.</p>
-            <span class="card-cta">Open Timing &rarr;</span>
-          </a>
-
-          <a class="card card-link bento-span-4" href="power.html">
-            <span class="tag violet">07 &bull; Dynamic &amp; Leakage</span>
-            <h3>Power</h3>
-            <p>CMOS switching &amp; leakage calculators, Low-Power ICG/Multi-Vt/DVFS, UPF &amp; Voltus reports.</p>
-            <span class="card-cta">Open Power &rarr;</span>
-          </a>
-
-          <a class="card card-link bento-span-4" href="basic-ips.html">
-            <span class="tag">08 &bull; Testable RTL</span>
-            <h3>Basic IPs</h3>
-            <p>Editable FIFO, SPI, UART, I2C, APB, AHB &amp; AXI4 RTL modules with self-checking testbenches.</p>
-            <span class="card-cta">Open Basic IPs &rarr;</span>
-          </a>
-
-          <a class="card card-link bento-span-6 bento-featured" href="block-diagram.html">
-            <span class="tag">Architecture CAD</span>
-            <h3>Block Diagram Builder</h3>
-            <p>Drag SoC subsystems, route <code>AXI</code>/<code>AHB</code>/<code>APB</code>/<code>PMBus</code> buses across clock domains, auto-flag CDC crossings, and export SVG or <code>soc_top.v</code>.</p>
-            <svg class="bento-preview-svg" viewBox="0 0 320 60" width="100%" aria-hidden="true">
-              <rect x="8" y="12" width="66" height="36" rx="6" fill="#0b1220" stroke="#38bdf8"/><text x="41" y="33" fill="#e2e8f0" font-size="8.5" text-anchor="middle">CPUSS</text>
-              <line x1="74" y1="30" x2="122" y2="30" stroke="#38bdf8" stroke-width="1.6"/>
-              <rect x="122" y="12" width="76" height="36" rx="6" fill="#0b1220" stroke="#a78bfa"/><text x="160" y="33" fill="#c4b5fd" font-size="8.5" text-anchor="middle">AHB2APB</text>
-              <line x1="198" y1="30" x2="246" y2="30" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3"/>
-              <rect x="246" y="12" width="66" height="36" rx="6" fill="#0b1220" stroke="#4ade80"/><text x="279" y="33" fill="#86efac" font-size="8.5" text-anchor="middle">PMBus</text>
-            </svg>
-            <span class="card-cta">Open Block Diagram Builder &rarr;</span>
-          </a>
-
-          <a class="card card-link bento-span-6 bento-featured" href="verification.html">
-            <span class="tag green">DV &amp; UVM Hub</span>
-            <h3>Verification Hub</h3>
-            <p>Generate line-numbered UVM testbenches, SVA concurrent assertions, and functional covergroups across 6 bus protocols plus sign-off links.</p>
-            <div class="chip-row" style="margin-top:0.35rem;">
-              <span class="mini-chip">UVM Agent + Env</span>
-              <span class="mini-chip">AXI4 / AHB / APB SVA</span>
-              <span class="mini-chip">Scoreboard + Coverage</span>
+          <a class="card card-link" href="interview.html">
+            <div class="ws-card-top">
+              <div class="ws-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+              </div>
+              <span class="tag amber" style="margin:0;">101+ Q&amp;As</span>
             </div>
-            <span class="card-cta">Open Verification Hub &rarr;</span>
-          </a>
-
-          <a class="card card-link bento-span-3" href="interview.html">
-            <span class="tag amber">101+ Q&amp;As + Mock Sim</span>
-            <h3>Interview Prep</h3>
-            <p>Experience-based tracks (0–2 to 9+ yrs), 31 SVG diagrams &amp; scored Mock Simulator.</p>
-            <span class="card-cta">Open Prep &rarr;</span>
-          </a>
-
-          <a class="card card-link bento-span-3" href="portfolio.html">
-            <span class="tag violet">IP Showcase</span>
-            <h3>IP Portfolio</h3>
-            <p>Document SoC/RTL/UVM projects with Markdown, JSON &amp; print-ready PDF export.</p>
-            <span class="card-cta">Open Portfolio &rarr;</span>
-          </a>
-
-          <a class="card card-link bento-span-3" href="topics.html">
-            <span class="tag">Learn Hub + Glossary</span>
-            <h3>Learn &amp; Topics</h3>
-            <p>Digital, CMOS, Verilog &amp; SV core curriculum + A&ndash;Z terminology reference.</p>
-            <span class="card-cta">Start Learning &rarr;</span>
-          </a>
-
-          <a class="card card-link bento-span-3" href="roadmaps.html">
-            <span class="tag green">Roadmaps A&ndash;F + Challenge</span>
-            <h3>Roadmaps &amp; Progress</h3>
-            <p>6 structured VLSI paths, Daily RTL Challenge, Bookmarks &amp; Progress tracker.</p>
-            <span class="card-cta">View Roadmaps &rarr;</span>
+            <h3>Interview Preparation</h3>
+            <p>Categorized questions with SVG diagrams, experience-based mock interview rounds (0–3 to 8+ yrs), and timed simulation-graded challenges.</p>
+            <span class="card-cta">Open Interview Prep &rarr;</span>
           </a>
         </div>
       </div>
@@ -328,29 +218,29 @@
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <h2>Latest Veltrix V2 Additions</h2>
-          <p>Newest modules rolled out cleanly alongside all existing backward-compatible V1 labs.</p>
+          <h2>Supporting Engineering Tools &amp; Curriculum</h2>
+          <p>Direct access to schematic builders, parameterized IP labs, SoC topology CAD, learning roadmaps, and project documentation.</p>
         </div>
         <div class="grid-4">
-          <a class="card card-link" href="debug-arena.html">
-            <span class="tag amber">New &bull; Debug</span>
-            <h3>10 Failure Scenarios</h3>
-            <p>Buggy RTL, failure waveforms, diagnostic Q&amp;As &amp; corrected code.</p>
+          <a class="card card-link" href="logic-play.html">
+            <span class="tag green">Schematic</span>
+            <h3>Logic Simulator</h3>
+            <p>Wire gates, D/JK/T flip-flops, truth tables &amp; export synthesizable Verilog.</p>
           </a>
-          <a class="card card-link" href="protocols.html">
-            <span class="tag">New &bull; Protocols</span>
-            <h3>AXI4 &amp; UCIe Studio</h3>
-            <p>Live burst/backpressure, flit CRC, retry/replay &amp; LTSSM states.</p>
+          <a class="card card-link" href="basic-ips.html">
+            <span class="tag">Microarchitecture</span>
+            <h3>Basic IPs &amp; Trade-Offs</h3>
+            <p>Sync/Async FIFO, Skid Buffer, Round-Robin Arbiter, TDM Mult &amp; testbenches.</p>
           </a>
-          <a class="card card-link" href="asic-flow.html">
-            <span class="tag green">New &bull; Signoff</span>
-            <h3>16-Stage ASIC Map</h3>
-            <p>Interactive inputs, outputs, reports &amp; ECO dependencies.</p>
+          <a class="card card-link" href="block-diagram.html">
+            <span class="tag violet">SoC CAD</span>
+            <h3>Block Diagram Builder</h3>
+            <p>Assemble CPU/bus blocks, flag CDC crossings &amp; export <code>soc_top.v</code>.</p>
           </a>
-          <a class="card card-link" href="interview.html#mock-sim">
-            <span class="tag violet">New &bull; Career</span>
-            <h3>Mock Interview + Daily RTL</h3>
-            <p>Filter by years of experience &amp; test RTL timing/debug depth.</p>
+          <a class="card card-link" href="roadmaps.html">
+            <span class="tag amber">Curriculum</span>
+            <h3>Roadmaps, Topics &amp; Portfolio</h3>
+            <p>Structured tracks, glossary, timed RTL challenges &amp; IP portfolio builder.</p>
           </a>
         </div>
       </div>
@@ -361,18 +251,15 @@
     <div class="container footer-inner">
       <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
       <div class="footer-links">
-        <a href="logic-play.html">Simulate Logic Cells</a>
         <a href="verilog-play.html">Verilog Play</a>
-        <a href="lint.html">Lint</a>
+        <a href="debug-arena.html">Debug Arena</a>
+        <a href="protocols.html">AMBA Protocols</a>
         <a href="cdc.html">CDC</a>
-        <a href="synthesis.html">Synthesis</a>
         <a href="timing.html">Timing</a>
         <a href="power.html">Power</a>
-        <a href="basic-ips.html">Basic IPs</a>
-        <a href="block-diagram.html">Block Diagrams</a>
-        <a href="verification.html">Verification Hub</a>
-        <a href="portfolio.html">IP Portfolio</a>
+        <a href="asic-flow.html">ASIC Flow</a>
         <a href="interview.html">Interview Prep</a>
+        <a href="portfolio.html">IP Portfolio</a>
       </div>
     </div>
   </footer>

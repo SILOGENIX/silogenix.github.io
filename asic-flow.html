@@ -107,6 +107,27 @@
             <p><strong>MBIST</strong> executes March-C/Checkerboard memory algorithms around internal SRAMs; <strong>LBIST</strong> drives PRPG pseudo-random vectors and MISR signatures for safety-critical automotive/ISO-26262 chips.</p>
           </article>
         </div>
+
+        <div class="grid-2" style="margin-top:1.25rem;">
+          <div class="card">
+            <span class="tag">PD Closure Trade-Off Matrix</span>
+            <h3>Timing vs. Area vs. Congestion &amp; Power</h3>
+            <div class="formula-box" style="margin:0;">Setup Boost (LVT swap / Upsize)   -> Hurts Leakage Power &amp; Pin Cap
+Hold Fix (DELBUF / HVT swap)      -> Adds Area &amp; Routing Congestion
+Useful Skew Borrowing             -> Gains WNS; reduces downstream Hold margin
+Higher Utilization (&gt;75%)        -> Shrinks Die Area; explodes Metal Detour / IR Drop
+Multi-Bit Flip-Flop (MBFF) Banking-> Cuts Clock Tree Dynamic Power; limits per-FF spread</div>
+          </div>
+          <div class="card">
+            <span class="tag green">PD &amp; DFT Interview Focus</span>
+            <h3>Key Physical Design &amp; Test Questions</h3>
+            <ul style="margin:0.25rem 0 0 1.15rem;font-size:0.85rem;color:var(--muted);line-height:1.58;">
+              <li><strong>Scan Shift vs. Mission Hold:</strong> Why must Scan Chains close Hold strictly across slow-to-fast corners even before PLL locks? <em>(Shift registers run back-to-back with zero combinational logic!)</em></li>
+              <li><strong>Dynamic IR Drop vs. Clock Skew:</strong> Why does localized switching voltage droop slow down CTS buffers and cause sudden late setup failures?</li>
+              <li><strong>Congestion Hotspots:</strong> How do soft/partial placement blockages &amp; halo spacing around SRAM macros stop routing shorts and crosstalk?</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
   </main>

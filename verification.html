@@ -198,26 +198,29 @@
           <article class="card">
             <span class="tag violet">OOP &amp; Synchronization</span>
             <h3>Classes, Randomization, Mailbox &amp; Semaphore</h3>
-            <p>Encapsulate transactions in <code>class</code> objects with <code>inheritance</code> &amp; <code>virtual</code> polymorphism; drive corners via <code>rand</code> / <code>constraint</code> solvers; pass items safely across threads with <code>mailbox</code> queues and arbitrate shared resources using <code>semaphore</code> keys.</p>
+            <p>Encapsulate transactions in <code>class</code> objects with <code>static</code> props, <code>inheritance</code> &amp; <code>virtual</code> polymorphism; drive unique values via <code>rand / randc / constraint</code>; synchronize threads using <code>event</code>, <code>mailbox</code>, <code>semaphore</code>, <code>function</code> (0-time) vs <code>task</code> (time-consuming).</p>
           </article>
           <article class="card">
-            <span class="tag green">SVA, Formal &amp; DFT</span>
+            <span class="tag green">SVA, Generate, Formal &amp; DFT</span>
             <h3><code>|-></code> vs <code>|=></code>, <code>$past/$rose/$fell</code> &amp; Formal</h3>
-            <p>Overlapping implication (<code>|-></code> same cycle) vs non-overlapping (<code>|=></code> next cycle), temporal stability (<code>$stable</code>, <code>disable iff</code>, <code>cover property</code>), Formal vectorless reachability proofs, and Scan/ATPG/MBIST DFT coverage.</p>
+            <p>Overlapping implication (<code>|-></code> same cycle) vs non-overlapping (<code>|=></code> next cycle), <code>generate</code> replicated hardware instances, temporal stability (<code>$stable</code>, <code>disable iff</code>, <code>cover property</code>), and Formal vectorless reachability proofs.</p>
           </article>
         </div>
 
         <div class="card" style="margin-top:1.25rem;" id="sva-playground">
           <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.65rem;">
             <div>
-              <span class="tag amber">SVA &amp; SV Playground</span>
-              <h3 style="margin-top:0.2rem;">Interactive SystemVerilog &amp; Assertions Switcher</h3>
+              <span class="tag amber">IEEE-1800 SystemVerilog &amp; Practical Exercises</span>
+              <h3 style="margin-top:0.2rem;">Interactive SystemVerilog, SVA &amp; Verification Lab Switcher</h3>
+              <p style="font-size:0.78rem;color:var(--muted);margin-top:0.15rem;"><em>Reference &amp; verification design explorer (full IEEE-1800 UVM/SVA syntax requires commercial/Verilator SV tools; run live executable Verilog-2001 testbenches in <a href="basic-ips.html" style="color:var(--accent);">Basic IPs</a> or <a href="debug-arena.html" style="color:var(--accent);">Debug Arena</a>).</em></p>
             </div>
             <select id="sv-pg-select" class="select-input" style="width:auto;" aria-label="Choose SV or SVA playground sample">
               <option value="sva_imp">SVA: Overlapping |-> vs Non-Overlapping |=> &amp; disable iff</option>
               <option value="sva_edge">SVA: $rose, $fell, $past &amp; cover property Sequences</option>
               <option value="sv_if_cb">SV: Interface, Modports &amp; Race-Free Clocking Block</option>
               <option value="sv_oop_rand">SV: Class OOP, Inheritance, Constrained Rand &amp; Mailbox/Semaphore</option>
+              <option value="sv_randc_evt">SV: randc, static Props, events, task vs function &amp; generate</option>
+              <option value="sv_verif_ex">Exercises: FIFO, Arbiter, APB, AXI4-Lite, FSM &amp; Ready/Valid</option>
             </select>
           </div>
           <div class="grid-2">

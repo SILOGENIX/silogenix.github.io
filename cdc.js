@@ -628,8 +628,6 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
     const pulseStart = tS * 1.5;
     const pulseEnd = pulseStart + pulseNs;
     const spanNs = Math.max(tD * 5.2, pulseEnd + tD * 2.5);
-    const sx = (ns) => 84 + (ns / spanNs) * 355;
-
     let srcEdges = [];
     for (let t = 0; t <= spanNs; t += tS) srcEdges.push(t);
     let dstEdges = [];
@@ -654,31 +652,40 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
       pStatus.textContent = `2-FF SAFE CAPTURE: Pulse width (${pulseNs.toFixed(1)} ns) exceeds Dst Period (${tD.toFixed(1)} ns), hitting ${capturedEdges} dst edge(s) cleanly.`;
     }
 
-    let dstTicks = dstEdges.map((t) => `<line x1="${sx(t).toFixed(1)}" y1="54" x2="${sx(t).toFixed(1)}" y2="74" stroke="#4ade80" stroke-width="1.6"/>`).join("");
-    let srcTicks = srcEdges.slice(0, 40).map((t) => `<line x1="${sx(t).toFixed(1)}" y1="16" x2="${sx(t).toFixed(1)}" y2="30" stroke="#38bdf8" stroke-width="1.1"/>`).join("");
+    if (window.VeltrixWave) {
+      const sampleSet = new Set([0, Math.round(spanNs)]);
+      srcEdges.slice(0, 24).forEach((t) => { sampleSet.add(+t.toFixed(1)); sampleSet.add(+(t + tS * 0.5).toFixed(1)); });
+      dstEdges.slice(0, 16).forEach((t) => { sampleSet.add(+t.toFixed(1)); sampleSet.add(+(t + tD * 0.5).toFixed(1)); });
+      sampleSet.add(+pulseStart.toFixed(1));
+      sampleSet.add(+pulseEnd.toFixed(1));
+      const xCap = dstEdges.find((t) => t >= pulseStart) || dstEdges[1] || pulseStart + tD;
+      const outStart = +(xCap + (mode === "none" ? 0 : tD)).toFixed(1);
+      const outEnd = +(xCap + (mode === "none" ? tD * 0.6 : tD * 2)).toFixed(1);
+      if (outStart < spanNs) sampleSet.add(outStart);
+      if (outEnd < spanNs) sampleSet.add(outEnd);
 
-    const xP1 = sx(pulseStart);
-    const xP2 = sx(pulseEnd);
-    const xCap = dstEdges.find((t) => t >= pulseStart) || dstEdges[1] || pulseStart + tD;
-    const toggleHold = mode === "toggle" ? `M 84 108 H ${xP1.toFixed(1)} V 92 H 440` : `M 84 108 H ${xP1.toFixed(1)} V 92 H ${xP2.toFixed(1)} V 108 H 440`;
-    const outX1 = sx(xCap + (mode === "none" ? 0 : tD));
-    const outX2 = sx(xCap + (mode === "none" ? tD * 0.5 : tD * 2));
-    const dstOutPath = can2FFMiss && capturedEdges === 0
-      ? `M 84 134 H 440`
-      : `M 84 134 H ${Math.min(430, outX1).toFixed(1)} V 118 H ${Math.min(438, outX2).toFixed(1)} V 134 H 440`;
-
-    pWave.innerHTML = `
-      <svg viewBox="0 0 460 150" width="100%" style="font-family:ui-monospace,Menlo,monospace;">
-        <text x="8" y="26" fill="#38bdf8" font-size="8.2" font-weight="700">CLK_SRC</text>
-        <line x1="84" y1="30" x2="440" y2="30" stroke="rgba(56,189,248,0.3)"/>${srcTicks}
-        <text x="8" y="67" fill="#4ade80" font-size="8.2" font-weight="700">CLK_DST</text>
-        <line x1="84" y1="74" x2="440" y2="74" stroke="rgba(74,222,128,0.35)"/>${dstTicks}
-        <text x="8" y="102" fill="#fde68a" font-size="8.2" font-weight="700">${mode === "toggle" ? "TOG_LVL" : "SRC_PLS"}</text>
-        <path d="${toggleHold}" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
-        <text x="8" y="132" fill="${can2FFMiss && capturedEdges === 0 ? "#f87171" : "#4ade80"}" font-size="8.2" font-weight="700">DST_OUT</text>
-        <path d="${dstOutPath}" fill="none" stroke="${can2FFMiss && capturedEdges === 0 ? "#f87171" : "#4ade80"}" stroke-width="1.9"/>
-        ${can2FFMiss && capturedEdges === 0 ? `<text x="260" y="128" fill="#fca5a5" font-size="8" text-anchor="middle">PULSE MISSED! (Too narrow for dst_clk)</text>` : ""}
-      </svg>`;
+      const times = Array.from(sampleSet).filter((t) => t >= 0 && t <= spanNs).sort((a, b) => a - b);
+      const timeline = times.map((t) => {
+        const clkSrc = ((t % tS) < tS * 0.5) ? 1 : 0;
+        const shiftedDst = Math.max(0, t - tD * 0.4);
+        const clkDst = ((shiftedDst % tD) < tD * 0.5) ? 1 : 0;
+        const srcSig = mode === "toggle" ? (t >= pulseStart ? 1 : 0) : (t >= pulseStart && t < pulseEnd ? 1 : 0);
+        let dstOut = 0;
+        if (mode === "none" && t >= pulseStart && t < outEnd) dstOut = "X";
+        else if (!(can2FFMiss && capturedEdges === 0) && t >= outStart && t < outEnd) dstOut = 1;
+        return { time: t, values: { clk_src: clkSrc, clk_dst: clkDst, [mode === "toggle" ? "tog_lvl" : "src_pls"]: srcSig, dst_out: dstOut } };
+      });
+      window.VeltrixWave.render(pWave, {
+        endTime: +spanNs.toFixed(1),
+        signals: [
+          { name: "clk_src", width: 1 },
+          { name: "clk_dst", width: 1 },
+          { name: mode === "toggle" ? "tog_lvl" : "src_pls", width: 1 },
+          { name: "dst_out", width: 1 }
+        ],
+        timeline
+      }, { illustrative: true });
+    }
   }
 
   [pSrcF, pDstF].forEach((el) => el && el.addEventListener("input", renderParamCdc));

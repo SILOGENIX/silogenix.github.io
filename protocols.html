@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Protocols &amp; Architecture Studio — Veltrix AXI4, AHB, APB &amp; UCIe</title>
-  <meta name="description" content="Interactive AXI4 transaction visualizer, UCIe die-to-die flit CRC &amp; retry/LTSSM studio, AHB, APB, ACE, CHI, PCIe, SPI, I2C, UART, and JTAG reference." />
+  <title>AMBA Protocols &amp; Architecture Studio — Veltrix AXI4, AHB &amp; APB</title>
+  <meta name="description" content="Interactive AXI4, AXI4-Lite &amp; AXI-Stream transaction visualizer, Full AHB vs AHB-Lite SPLIT/RETRY debugger, AHB/AXI-to-APB bridges, ACE, CHI, PCIe, SPI, I2C, UART, and JTAG." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -28,10 +28,10 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <div class="pill">Studio 06 &bull; AMBA AXI4, AHB, APB &amp; UCIe Die-to-Die</div>
-        <h1>Protocols &amp; <span class="accent">Architecture Studio</span></h1>
+        <div class="pill">Studio 06 &bull; AMBA AXI4, AHB, APB &amp; SoC Bridges</div>
+        <h1>AMBA Protocols &amp; <span class="accent">Architecture Studio</span></h1>
         <p class="lead">
-          Explore <strong>AXI4</strong> 5-channel transactions with configurable backpressure and outstanding IDs, build and corrupt/replay <strong>UCIe</strong> chiplet flits live, and review <strong>AHB, APB, ACE, CHI, PCIe, SPI, I2C, UART, and JTAG</strong>.
+          Explore <strong>AXI4</strong>, <strong>AXI4-Lite</strong>, and <strong>AXI-Stream</strong> 5-channel transactions with backpressure and 4KB boundary checks, inspect <strong>Full AHB (SPLIT/RETRY) vs AHB-Lite</strong> and <strong>APB bridges</strong>, and review <strong>ACE, CHI, PCIe, SPI, I2C, UART, and JTAG</strong>.
         </p>
       </div>
     </section>
@@ -94,49 +94,46 @@
       </div>
     </section>
 
-    <section class="section" id="ucie-studio">
+    <section class="section" id="amba-debugger">
       <div class="container">
         <div class="lab-header">
           <div>
-            <h2>2. Dedicated UCIe Die-to-Die Architecture &amp; Flit/Retry Studio</h2>
-            <p>Universal Chiplet Interconnect Express: configure Flit format, compute real-time CRC-16, inject a bit error to watch Replay Recovery, and step through Link Training states.</p>
+            <h2>2. Full AHB vs AHB-Lite, Bridge &amp; Handshake Protocol Debugger</h2>
+            <p>Inspect AMBA protocol differences visually: compare <strong>Full AHB</strong> (multi-master arbitration &amp; <code>SPLIT/RETRY</code>) vs <strong>AHB-Lite</strong>, decode <strong>AXI4-Lite CSRs / AXI-Stream TKEEP</strong>, and inject protocol traps like <code>VALID</code> waiting on <code>READY</code>.</p>
           </div>
           <div class="lab-controls">
-            <select id="ucie-mode" class="select-input" aria-label="UCIe Flit mode">
-              <option value="std68">Standard 68B Flit (PCIe / CXL.io)</option>
-              <option value="lat256" selected>Latency-Opt 256B Flit (64B Payload Slots)</option>
-              <option value="raw">Raw Streaming Mode (Custom D2D)</option>
+            <select id="amba-mode" class="select-input" aria-label="Select AMBA debugger scenario">
+              <option value="ahb_full">Full AHB (Multi-Master SPLIT / RETRY)</option>
+              <option value="ahb_lite">AHB-Lite (Single-Master Pipelined)</option>
+              <option value="axi_lite_csr">AXI4-Lite Register Map + SLVERR</option>
+              <option value="axi_stream_keep">AXI-Stream TKEEP / TSTRB / TUSER</option>
+              <option value="apb_bridge">AHB-to-APB &amp; AXI-to-APB Bridges</option>
             </select>
-            <input type="text" id="ucie-payload" class="text-input" value="A5C3_F018" style="width:125px;" aria-label="Hex payload seed" />
-            <button type="button" id="ucie-corrupt" class="btn btn-sm btn-ghost">Inject 1-Bit Error</button>
-            <button type="button" id="ucie-replay" class="btn btn-sm btn-primary">Trigger Retry Replay</button>
+            <button type="button" id="amba-inject-fault" class="btn btn-sm btn-ghost">Inject Protocol Fault</button>
+            <button type="button" id="amba-fix-fault" class="btn btn-sm btn-primary">Apply Compliant Spec</button>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="card">
-            <span class="tag violet">UCIe &bull; Adapter &amp; Flit Engine</span>
-            <h3>Flit Framing, CRC-16 Check &amp; Retry Buffer Recovery</h3>
-            <div id="ucie-flit-viz" style="margin:0.65rem 0;"></div>
-            <div id="ucie-status" class="sim-status ok">CRC Clean: Flit delivered cleanly to remote Protocol Layer.</div>
-            <p style="font-size:0.84rem;color:var(--muted);margin-top:0.5rem;">
-              <strong>UCIe Stack Layers:</strong> <em>Protocol Layer</em> (PCIe/CXL/Streaming via FDI) &rarr; <em>Die-to-Die Adapter</em> (FDI&harr;RDI, CRC generation, Retry/Replay Buffer, Arb/Mux, Power Management) &rarr; <em>Physical Layer</em> (Sideband 800 MHz clock + Mainband forwarded clock DDR lanes across Organic/Advanced Package bumps).
-            </p>
+            <span class="tag violet">AMBA Bus &amp; Handshake Inspector</span>
+            <h3>Phase Diagram, Signal Roles &amp; Live Spec Check</h3>
+            <div id="amba-viz" style="margin:0.65rem 0;"></div>
+            <div id="amba-status" class="sim-status ok">Spec Clean: Address and Data phases obey AMBA timing rules.</div>
+            <p id="amba-detail" style="font-size:0.84rem;color:var(--muted);margin-top:0.55rem;line-height:1.55;"></p>
           </div>
 
           <div class="card">
-            <span class="tag green">UCIe &bull; Link Training (LTSSM)</span>
-            <h3>Interactive Link-State &amp; Sideband Progression</h3>
-            <div class="tier-filters" id="ucie-ltssm-btns" style="margin:0.5rem 0 0.75rem;">
-              <button type="button" class="filter-btn active" data-ltssm="RESET">RESET</button>
-              <button type="button" class="filter-btn" data-ltssm="SBINIT">SBINIT</button>
-              <button type="button" class="filter-btn" data-ltssm="MBINIT">MBINIT</button>
-              <button type="button" class="filter-btn" data-ltssm="MBTRAIN">MBTRAIN</button>
-              <button type="button" class="filter-btn" data-ltssm="LINKINIT">LINKINIT</button>
-              <button type="button" class="filter-btn" data-ltssm="ACTIVE">ACTIVE</button>
-              <button type="button" class="filter-btn" data-ltssm="L1L2">L1 / L2</button>
+            <span class="tag green">Architecture Comparisons</span>
+            <h3>AMBA Variant &amp; Bridge Reference Switcher</h3>
+            <div class="tier-filters" id="amba-cmp-btns" style="margin:0.5rem 0 0.75rem;">
+              <button type="button" class="filter-btn active" data-cmp="ahb_diff">Full AHB vs AHB-Lite</button>
+              <button type="button" class="filter-btn" data-cmp="axi_family">AXI4 vs Lite vs Stream</button>
+              <button type="button" class="filter-btn" data-cmp="apb_bridges">AHB2APB vs AXI2APB</button>
+              <button type="button" class="filter-btn" data-cmp="deadlock">VALID/READY Deadlock</button>
+              <button type="button" class="filter-btn" data-cmp="arbitration">Bus Arbitration</button>
             </div>
-            <div id="ucie-ltssm-info" style="font-size:0.86rem;line-height:1.58;"></div>
+            <div id="amba-cmp-info" style="font-size:0.85rem;line-height:1.58;"></div>
           </div>
         </div>
       </div>
@@ -145,8 +142,8 @@
     <section class="section section-alt">
       <div class="container">
         <div class="section-head">
-          <h2>3. Complete SoC &amp; Chiplet Protocol Matrix</h2>
-          <p>AMBA AXI4 / AHB / APB / ACE / CHI, PCIe, UCIe, and Low-Speed Peripherals (SPI, I2C, UART, JTAG) architectural specifications.</p>
+          <h2>3. Complete AMBA &amp; Peripheral SoC Protocol Matrix</h2>
+          <p>AMBA AXI4 / AHB / APB / ACE / CHI, PCIe, and Low-Speed Peripherals (SPI, I2C, UART, JTAG) architectural specifications.</p>
         </div>
 
         <div class="grid-3">

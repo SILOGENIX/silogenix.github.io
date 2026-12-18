@@ -339,7 +339,7 @@
           <article class="card">
             <span class="tag violet">Mechanism 4 &bull; High-Throughput Data</span>
             <h3>Gray-Coded Asynchronous FIFO</h3>
-            <p>Converts read/write pointers to Gray code (1-bit transition per step) before 2-FF syncing across domains while data stays stationary in dual-port SRAM.</p>
+            <p>Converts read/write pointers to Gray code (1-bit transition per step) before 2-FF syncing across domains while data stays stationary in dual-port SRAM. <strong>Key Assumptions:</strong> (1) depth is a power of 2 (<code>2<sup>N</sup></code>) so wraparound (<code>111&rarr;000</code>) changes only 1 bit, (2) pointers increment strictly by <code>+1</code> per cycle (no burst multi-word skips), (3) Gray pointers are registered before synchronization (zero upstream combo glitches), and (4) synchronized flags remain slightly conservative.</p>
             <svg viewBox="0 0 380 110" width="100%" style="margin-top:0.6rem;font-family:ui-monospace,Menlo,monospace;" aria-label="Gray-coded async FIFO diagram">
               <rect x="12" y="20" width="72" height="34" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.5"/>
               <text x="48" y="41" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">WR PTR</text>

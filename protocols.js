@@ -1,4 +1,4 @@
-/* Veltrix V2 — AXI4 Transaction Visualizer & UCIe Die-to-Die Architecture Studio */
+/* Veltrix V2.1 — AMBA Protocol Studio: AXI4, AXI4-Lite, AXI-Stream, Full AHB vs AHB-Lite & APB Bridges */
 (function () {
   // --- 1. Interactive AXI4 Visualizer ---
   const axiDir = document.getElementById("axi-dir");
@@ -75,18 +75,26 @@
 
     const respX = x0 + curCol * dx;
     axiWave.innerHTML = `
-      <svg viewBox="0 0 ${x0 + cols * dx + 20} 138" width="100%" style="font-family:ui-monospace,Menlo,monospace;">
-        <text x="8" y="23" fill="#38bdf8" font-size="8.5" font-weight="700">ACLK</text>
-        <path d="${clkPath}" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
-        <text x="8" y="52" fill="#a78bfa" font-size="8.5" font-weight="700">${chA}</text>
-        <rect x="${x0}" y="38" width="${dx * 2 - 4}" height="20" rx="4" fill="rgba(167,139,250,0.2)" stroke="#a78bfa"/>
-        <text x="${x0 + dx - 2}" y="51" fill="#c4b5fd" font-size="8" text-anchor="middle">${burst} LEN=${beats - 1}</text>
-        <text x="8" y="81" fill="#4ade80" font-size="8.5" font-weight="700">${chD}</text>
-        ${beatBoxes.join("")}
-        <text x="8" y="114" fill="#fde68a" font-size="8.5" font-weight="700">${chR}</text>
-        <rect x="${isWr ? respX : x0 + 4}" y="100" width="${dx * 2}" height="20" rx="4" fill="rgba(245,158,11,0.2)" stroke="#f59e0b"/>
-        <text x="${(isWr ? respX : x0 + 4) + dx}" y="113" fill="#fde68a" font-size="8" text-anchor="middle">${isWr ? "BVALID OKAY" : (ooo ? "ID=0x3 OOO" : "ID=0x0 SEQ")}</text>
-      </svg>`;
+      <div class="gtkw-panel">
+        <div class="gtkw-toolbar">
+          <span class="gtkw-badge concept"><span class="dot amber" style="width:7px;height:7px;"></span>ILLUSTRATIVE AXI4 TIMELINE</span>
+          <span style="font-family:var(--mono);font-size:0.72rem;color:#9AAABD;">5-Channel Handshake &bull; 4KB Guard</span>
+        </div>
+        <div class="gtkw-scroll">
+          <svg viewBox="0 0 ${x0 + cols * dx + 20} 138" width="100%" style="display:block;font-family:var(--mono);background:#080D14;">
+            <text x="8" y="23" fill="#00FF66" font-size="8.5" font-weight="700">ACLK</text>
+            <path d="${clkPath}" fill="none" stroke="#00FF66" stroke-width="1.6"/>
+            <text x="8" y="52" fill="#22C5E5" font-size="8.5" font-weight="700">${chA}</text>
+            <rect x="${x0}" y="38" width="${dx * 2 - 4}" height="20" rx="3" fill="rgba(34,197,229,0.16)" stroke="#22C5E5"/>
+            <text x="${x0 + dx - 2}" y="51" fill="#F1F5F9" font-size="8" text-anchor="middle">${burst} LEN=${beats - 1}</text>
+            <text x="8" y="81" fill="#00FF66" font-size="8.5" font-weight="700">${chD}</text>
+            ${beatBoxes.join("")}
+            <text x="8" y="114" fill="${crosses4K ? "#F5B942" : "#00FF66"}" font-size="8.5" font-weight="700">${chR}</text>
+            <rect x="${isWr ? respX : x0 + 4}" y="100" width="${dx * 2}" height="20" rx="3" fill="${crosses4K ? "rgba(245,185,66,0.22)" : "rgba(8,122,66,0.34)"}" stroke="${crosses4K ? "#F5B942" : "#00FF66"}"/>
+            <text x="${(isWr ? respX : x0 + 4) + dx}" y="113" fill="#F1F5F9" font-size="8" text-anchor="middle">${crosses4K ? "4KB ERR!" : (isWr ? "BVALID OKAY" : (ooo ? "ID=0x3 OOO" : "ID=0x0 SEQ"))}</text>
+          </svg>
+        </div>
+      </div>`;
 
     const eff = Math.round((beats / totalCycles) * 100);
     axiAudit.innerHTML = `
@@ -102,82 +110,115 @@
   if (axiAddr) axiAddr.addEventListener("input", renderAxi);
   renderAxi();
 
-  // --- 2. Dedicated UCIe Flit, CRC-16, Retry/Replay & LTSSM Studio ---
-  const ucieMode = document.getElementById("ucie-mode");
-  const uciePayload = document.getElementById("ucie-payload");
-  const ucieCorrupt = document.getElementById("ucie-corrupt");
-  const ucieReplay = document.getElementById("ucie-replay");
-  const ucieFlitViz = document.getElementById("ucie-flit-viz");
-  const ucieStatus = document.getElementById("ucie-status");
-  const ltssmBtns = document.querySelectorAll("[data-ltssm]");
-  const ltssmInfo = document.getElementById("ucie-ltssm-info");
+  // --- 2. Full AHB vs AHB-Lite, AXI4-Lite/Stream & Bridge Protocol Debugger ---
+  const ambaMode = document.getElementById("amba-mode");
+  const ambaFaultBtn = document.getElementById("amba-inject-fault");
+  const ambaFixBtn = document.getElementById("amba-fix-fault");
+  const ambaViz = document.getElementById("amba-viz");
+  const ambaStatus = document.getElementById("amba-status");
+  const ambaDetail = document.getElementById("amba-detail");
+  const cmpBtns = document.querySelectorAll("[data-cmp]");
+  const cmpInfo = document.getElementById("amba-cmp-info");
 
-  let errInjected = false;
+  let ambaFaultActive = false;
 
-  function crc16(str) {
-    let crc = 0xFFFF;
-    for (let i = 0; i < str.length; i++) {
-      crc ^= str.charCodeAt(i) << 8;
-      for (let b = 0; b < 8; b++) {
-        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-        crc &= 0xFFFF;
-      }
+  const AMBA_SCENARIOS = {
+    ahb_full: {
+      cleanTitle: "Full AHB Multi-Master Arbitration + SPLIT/RETRY Recovery",
+      faultTitle: "Protocol Fault: Slave Ignored 2-Cycle HRESP Split Sequencing!",
+      cleanMsg: "PASS (Full AHB Spec): On HRESP=RETRY/SPLIT, cycle 1 drives HREADY=0 + HRESP=SPLIT so Master cancels next transfer; cycle 2 drives HREADY=1. Arbiter masks Master until HSPLIT[m]=1.",
+      faultMsg: "PROTOCOL VIOLATION: Driving 1-cycle HRESP=SPLIT with HREADY=1 prevents pipelined Master from inserting IDLE on the next beat -> corrupts pipeline alignment!",
+      detail: "<strong>Full AHB Only:</strong> Includes central <code>Arbiter</code> (<code>HBUSREQx</code> / <code>HGRANTx</code> / <code>HLOCKx</code> / <code>HMASTER</code>), <code>HSPLITx</code> slave-driven split mask, and 2-bit <code>HRESP</code> (<code>OKAY=00, ERROR=01, RETRY=10, SPLIT=11</code>). Note: <code>AHB-Lite</code> omits Arbiter, <code>RETRY</code>, and <code>SPLIT</code>.",
+      boxesClean: ["M0 REQ -> HGRANT", "Addr Ph (NONSEQ)", "HREADY=0 SPLIT Cyc1", "IDLE + HREADY=1", "Dummy M0 / HSPLIT"],
+      boxesFault: ["M0 Addr Ph", "HREADY=1 SPLIT (BAD)", "Pipeline Corrupted!", "Missing IDLE", "Bus Hang"]
+    },
+    ahb_lite: {
+      cleanTitle: "AHB-Lite Single-Master Pipelined Bus (ARM AMBA 3/5)",
+      faultTitle: "Protocol Fault: Master Changed HADDR While HREADY=0!",
+      cleanMsg: "PASS (AHB-Lite): Address Phase N+1 overlaps cleanly with Data Phase N. When slave holds HREADY=0, Master freezes HADDR, HTRANS, and HWRITE until HREADY=1.",
+      faultMsg: "PROTOCOL VIOLATION: Master advanced HADDR/HTRANS during wait state (HREADY=0) -> previous slave samples wrong address on data acceptance edge!",
+      detail: "<strong>AHB-Lite Simplification:</strong> Designed for single-master (or external interconnect) subsystems. No <code>HBUSREQ/HGRANT</code>, <code>HRESP</code> is 1-bit (<code>0=OKAY, 1=ERROR</code>), and <code>SPLIT/RETRY</code> are completely removed in favor of simple wait states (<code>HREADY=0</code>).",
+      boxesClean: ["Addr N (NONSEQ)", "Addr N+1 | Data N", "Wait HREADY=0 Hold", "Wait End HREADY=1", "Data N+1 Clean"],
+      boxesFault: ["Addr N", "HREADY=0 Wait", "HADDR Mutated (BAD)", "Slave Overwrites N", "Silent Data Loss"]
+    },
+    axi_lite_csr: {
+      cleanTitle: "AXI4-Lite Control/Status Register Access",
+      faultTitle: "Protocol Fault: Invalid Burst / Cross-Channel Dependency!",
+      cleanMsg: "PASS (AXI4-Lite): Strict single-beat CSR access (implicit LEN=0, fixed bus width). WSTRB enables byte writes; unmapped CSR address returns BRESP/RRESP = DECERR/SLVERR.",
+      faultMsg: "PROTOCOL VIOLATION: Master waited for WREADY before asserting WVALID on CSR write while Slave waited for WVALID before raising WREADY -> permanent bus deadlock!",
+      detail: "<strong>AXI4-Lite Rules:</strong> No burst signals (<code>AWLEN/ARLEN</code> absent = 1 beat), no cache/ID reordering assumptions required for simple CSR blocks, and mandatory VALID independence rule.",
+      boxesClean: ["AWVALID=1 (Indep)", "WVALID=1 + WSTRB", "AW&W Shake @ACLK", "CSR Write Reg[0x10]", "BVALID OKAY"],
+      boxesFault: ["Slave waits WVALID", "Master waits WREADY", "Deadlock Cycle 1", "Watchdog Timeout", "Bus Hung"]
+    },
+    axi_stream_keep: {
+      cleanTitle: "AXI-Stream (TVALID / TREADY / TKEEP / TSTRB / TLAST)",
+      faultTitle: "Protocol Fault: Null Bytes Sent Without Deasserting TKEEP!",
+      cleanMsg: "PASS (AXI-Stream): Packet framed purely via TVALID/TREADY + TLAST (no AxADDR). TKEEP[3:0]=4'b0111 cleanly marks trailing unaligned byte[3] as padding.",
+      faultMsg: "PROTOCOL VIOLATION: Tail packet beat left TKEEP=4'b1111 on 3-byte packet -> DMA appends garbage zero byte to Ethernet/PCIe frame!",
+      detail: "<strong>TKEEP vs TSTRB:</strong> When <code>TKEEP=1, TSTRB=1</code> = normal data byte; <code>TKEEP=1, TSTRB=0</code> = position placeholder byte (keep offset alignment); <code>TKEEP=0, TSTRB=0</code> = null/padding byte dropped at stream packet end.",
+      boxesClean: ["Beat0 TKEEP=F", "Beat1 TKEEP=F", "Beat2 TKEEP=7 LAST", "TUSER[0] Clean", "Exact 11B Frame"],
+      boxesFault: ["Beat0 TKEEP=F", "Beat1 TKEEP=F", "Beat2 TKEEP=F (BAD)", "Extra Junk Byte!", "CRC Fail"]
+    },
+    apb_bridge: {
+      cleanTitle: "AHB-to-APB & AXI-to-APB Bridge Transaction Translation",
+      faultTitle: "Protocol Fault: PENABLE Driven High in SETUP Phase!",
+      cleanMsg: "PASS (APB4 Bridge): SETUP (PSEL=1, PENABLE=0) latches PADDR/PWRITE/PWDATA for 1 PCLK, then ACCESS (PENABLE=1) waits for PREADY=1. Upstream AHB stalls via HREADY=0.",
+      faultMsg: "PROTOCOL VIOLATION: Asserting PENABLE=1 simultaneously with PSEL rising skips APB SETUP cycle -> slave decodes wrong PADDR!",
+      detail: "<strong>Bridge Caveat:</strong> APB is non-pipelined and takes minimum 2 PCLK cycles per access. An <strong>AXI-to-APB Bridge</strong> must reject multi-beat bursts (&gt;1 beat) with <code>SLVERR</code> or internally split them while holding <code>BVALID/RVALID</code>.",
+      boxesClean: ["Up: Req Latched", "APB SETUP (EN=0)", "APB ACCESS (EN=1)", "Slave PREADY=1", "Up: Ack Returned"],
+      boxesFault: ["Up: Req Latched", "PSEL=1, PENABLE=1 (BAD)", "SETUP Skipped!", "Wrong CSR Hit", "Bus Corruption"]
     }
-    return crc;
-  }
-
-  function renderUcie() {
-    if (!ucieFlitViz) return;
-    const raw = (uciePayload.value || "A5C3_F018").trim();
-    const txCrc = crc16(raw);
-    const rxCrc = errInjected ? (txCrc ^ 0x0041) : txCrc;
-    const modeLabel = ucieMode.value === "std68" ? "68B Flit" : (ucieMode.value === "lat256" ? "256B Opt Flit" : "Raw Stream");
-
-    ucieFlitViz.innerHTML = `
-      <svg viewBox="0 0 420 74" width="100%" style="font-family:ui-monospace,Menlo,monospace;">
-        <rect x="6" y="14" width="84" height="44" rx="5" fill="#111b2e" stroke="#a78bfa"/>
-        <text x="48" y="34" fill="#c4b5fd" font-size="8" text-anchor="middle" font-weight="700">HDR + SEQ#</text>
-        <text x="48" y="48" fill="#94a3b8" font-size="7" text-anchor="middle">${modeLabel}</text>
-        <rect x="94" y="14" width="186" height="44" rx="5" fill="#111b2e" stroke="${errInjected ? "#f87171" : "#38bdf8"}"/>
-        <text x="187" y="34" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">PAYLOAD: ${raw}${errInjected ? " [1b ERR]" : ""}</text>
-        <text x="187" y="48" fill="#38bdf8" font-size="7" text-anchor="middle">Stored in TX Replay Buffer until ACK</text>
-        <rect x="284" y="14" width="130" height="44" rx="5" fill="#111b2e" stroke="${errInjected ? "#f87171" : "#4ade80"}"/>
-        <text x="349" y="34" fill="${errInjected ? "#fca5a5" : "#86efac"}" font-size="8" text-anchor="middle" font-weight="700">TX CRC: 0x${txCrc.toString(16).toUpperCase().padStart(4, "0")}</text>
-        <text x="349" y="48" fill="${errInjected ? "#fca5a5" : "#86efac"}" font-size="7" text-anchor="middle">RX Calc: 0x${rxCrc.toString(16).toUpperCase().padStart(4, "0")}</text>
-      </svg>`;
-
-    if (errInjected) {
-      ucieStatus.className = "sim-status err";
-      ucieStatus.textContent = `CRC MISMATCH (0x${txCrc.toString(16).toUpperCase()} != 0x${rxCrc.toString(16).toUpperCase()})! Receiver issues NAK -> Click "Trigger Retry Replay" to re-transmit clean flit from Replay Buffer.`;
-    } else {
-      ucieStatus.className = "sim-status ok";
-      ucieStatus.textContent = `CRC-16 PASS (0x${txCrc.toString(16).toUpperCase()}). Receiver returns ACK Seq#; Replay Buffer retires flit cleanly.`;
-    }
-  }
-
-  const LTSSM_DESC = {
-    RESET: "<strong>RESET:</strong> Sideband & Mainband drivers held disabled; Wait for Vdd supplies, clocks & sideband pin strap calibration.",
-    SBINIT: "<strong>SBINIT (Sideband Init):</strong> Out-of-order 800 MHz single-ended sideband link locks, repairs spare SB lanes & exchanges adapter capabilities.",
-    MBINIT: "<strong>MBINIT (Mainband Init):</strong> Parameter negotiation (voltage swing, max data rate 4–32 GT/s, lane reversal & bad lane repair).",
-    MBTRAIN: "<strong>MBTRAIN (Clock/Data Training):</strong> Per-lane receiver DFE/CTLE equalization, clock-to-data Vref centering, and Tx/Rx eye sweep calibration.",
-    LINKINIT: "<strong>LINKINIT:</strong> Adapter brings up RDI / FDI interfaces, negotiates Protocol ID (PCIe, CXL, Streaming) & credits before enabling traffic.",
-    ACTIVE: "<strong>ACTIVE (L0 Mission Mode):</strong> Full Die-to-Die flit streaming active with continuous hardware CRC protection and Retry/Replay error recovery.",
-    L1L2: "<strong>L1 / L2 Low Power:</strong> Mainband PLLs clock/power-gated for low idle leakage; sideband channel wakes link cleanly on demand."
   };
 
-  if (ucieMode) ucieMode.addEventListener("change", renderUcie);
-  if (uciePayload) uciePayload.addEventListener("input", () => { errInjected = false; renderUcie(); });
-  if (ucieCorrupt) ucieCorrupt.addEventListener("click", () => { errInjected = true; renderUcie(); });
-  if (ucieReplay) ucieReplay.addEventListener("click", () => { errInjected = false; renderUcie(); });
+  function renderAmbaDebugger() {
+    if (!ambaViz || !ambaMode) return;
+    const sc = AMBA_SCENARIOS[ambaMode.value] || AMBA_SCENARIOS.ahb_full;
+    const boxes = ambaFaultActive ? sc.boxesFault : sc.boxesClean;
+    const stroke = ambaFaultActive ? "#f87171" : "#38bdf8";
+    const fill = ambaFaultActive ? "rgba(248,113,113,0.16)" : "rgba(56,189,248,0.12)";
+    const textCol = ambaFaultActive ? "#fca5a5" : "#e2e8f0";
 
-  ltssmBtns.forEach((b) => {
+    const w = 102;
+    const nodes = boxes.map((txt, idx) => {
+      const x = 6 + idx * (w + 10);
+      const arrow = idx < boxes.length - 1 ? `<path d="M ${x + w + 2} 36 H ${x + w + 9}" stroke="${stroke}" stroke-width="1.6"/>` : "";
+      return `
+        <rect x="${x}" y="14" width="${w}" height="44" rx="5" fill="${fill}" stroke="${stroke}"/>
+        <text x="${x + w / 2}" y="39" fill="${textCol}" font-size="7.3" text-anchor="middle" font-weight="600">${txt}</text>
+        ${arrow}`;
+    }).join("");
+
+    ambaViz.innerHTML = `
+      <div style="font-size:0.8rem;color:${ambaFaultActive ? "#fca5a5" : "#86efac"};font-weight:700;margin-bottom:0.35rem;">${ambaFaultActive ? sc.faultTitle : sc.cleanTitle}</div>
+      <svg viewBox="0 0 ${6 + boxes.length * (w + 10)} 72" width="100%" style="font-family:ui-monospace,Menlo,monospace;">
+        ${nodes}
+      </svg>`;
+
+    ambaStatus.className = ambaFaultActive ? "sim-status err" : "sim-status ok";
+    ambaStatus.textContent = ambaFaultActive ? sc.faultMsg : sc.cleanMsg;
+    if (ambaDetail) ambaDetail.innerHTML = sc.detail;
+  }
+
+  const CMP_MAP = {
+    ahb_diff: "<strong>Full AHB vs AHB-Lite — Key Interview Distinction:</strong><ul><li><strong>Full AHB:</strong> Multi-master shared bus using a central <code>Arbiter</code>, <code>HBUSREQx</code>/<code>HGRANTx</code>, <code>HMASTER[3:0]</code>, 2-bit <code>HRESP</code> with <code>RETRY</code> &amp; <code>SPLIT</code> (+<code>HSPLITx</code> slave retry lines), and Dummy Master 0 when no master is granted.</li><li><strong>AHB-Lite:</strong> Single-master subset widely used inside subsystem islands (e.g., Cortex-M). Eliminates <code>Arbiter</code>, <code>HBUSREQ</code>, <code>HSPLIT</code>, <code>SPLIT</code>, and <code>RETRY</code>; uses only <code>OKAY</code>/<code>ERROR</code> plus <code>HREADY</code> stalls.</li></ul>",
+    axi_family: "<strong>AXI4 vs AXI4-Lite vs AXI-Stream:</strong><ul><li><strong>Full AXI4:</strong> Memory-mapped, up to 256-beat bursts (16 for WRAP), ID-based out-of-order/outstanding transactions, 5 decoupled channels, 4KB burst boundary rule.</li><li><strong>AXI4-Lite:</strong> Control-plane single-beat register accesses only (no burst signals, no IDs, all reads/writes complete 1 transfer per address).</li><li><strong>AXI-Stream:</strong> Unaddressed point-to-point streaming (DSP, DMA, Ethernet). Drops AW/AR/B channels; frames packets using <code>TVALID/TREADY/TLAST/TKEEP/TSTRB/TUSER</code>.</li></ul>",
+    apb_bridges: "<strong>AHB-to-APB vs AXI-to-APB Bridge Design:</strong><ul><li><strong>AHB2APB Bridge:</strong> Single shared AHB phase translates to 2-cycle APB SETUP+ACCESS. Must pull <code>HREADY=0</code> to hold off incoming AHB pipelined transfers, and registers read data back onto <code>HRDATA</code> at access end.</li><li><strong>AXI2APB Bridge:</strong> Must arbitrate simultaneous AW and AR requests (since APB shares one <code>PADDR/PWRITE</code> bus!), holds <code>VALID</code> payloads stable, and splits bursts or flags <code>SLVERR</code> when <code>AxLEN &gt; 0</code>.</li></ul>",
+    deadlock: "<strong>Handshake Dependency Deadlock (Top Interview Trap):</strong><ul><li><strong>Golden AXI Rule:</strong> A source MUST NEVER wait for <code>READY</code> before asserting <code>VALID</code>. A sink MAY wait for <code>VALID</code> before asserting <code>READY</code> (e.g., WVALID cannot depend combinationally on WREADY).</li><li>If Master computes <code>assign awvalid = awready && req;</code> and Slave computes <code>assign awready = awvalid && !full;</code>, both sit at <code>0</code> forever -> permanent lockup!</li></ul>",
+    arbitration: "<strong>Multi-Master Arbitration &amp; Starvation:</strong><ul><li><strong>Fixed Priority:</strong> Simple priority encoder, but continuous M0 bursts starve lower-priority masters completely.</li><li><strong>Round-Robin / Weighted:</strong> Rotates grant pointer after every accepted burst/beat, guaranteeing bounded worst-case latency across N masters cleanly.</li></ul>"
+  };
+
+  if (ambaMode) ambaMode.addEventListener("change", () => { ambaFaultActive = false; renderAmbaDebugger(); });
+  if (ambaFaultBtn) ambaFaultBtn.addEventListener("click", () => { ambaFaultActive = true; renderAmbaDebugger(); });
+  if (ambaFixBtn) ambaFixBtn.addEventListener("click", () => { ambaFaultActive = false; renderAmbaDebugger(); });
+
+  cmpBtns.forEach((b) => {
     b.addEventListener("click", () => {
-      ltssmBtns.forEach((x) => x.classList.remove("active"));
+      cmpBtns.forEach((x) => x.classList.remove("active"));
       b.classList.add("active");
-      if (ltssmInfo) ltssmInfo.innerHTML = `<p>${LTSSM_DESC[b.dataset.ltssm] || ""}</p>`;
+      if (cmpInfo) cmpInfo.innerHTML = CMP_MAP[b.dataset.cmp] || "";
     });
   });
 
-  renderUcie();
-  if (ltssmInfo) ltssmInfo.innerHTML = `<p>${LTSSM_DESC.RESET}</p>`;
+  renderAmbaDebugger();
+  if (cmpInfo) cmpInfo.innerHTML = CMP_MAP.ahb_diff;
 })();

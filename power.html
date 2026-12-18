@@ -159,10 +159,10 @@
           <article class="card">
             <span class="tag green">Dynamic &bull; Clock-Tree + Flops</span>
             <h3>Integrated Clock Gating (ICG)</h3>
-            <p>Stops unnecessary toggling on clock trees and idle register banks using a negative-level latch + AND cell so gated clocks stay glitch-free. Requires sufficient register bank width (typically &ge;4&ndash;8 flops) so ICG internal capacitance/setup timing doesn't outweigh savings.</p>
-            <div class="formula-box">// RTL inferred ICG pattern:
+            <p>Stops unnecessary toggling on clock trees and idle register banks using a negative-level latch + AND cell so gated clocks stay glitch-free. <strong>Important:</strong> An enable flip-flop does <em>not</em> automatically infer an ICG cell—inference requires synthesis clock-gating directives (<code>-gate_clock</code> / <code>set_clock_gating_style</code>), a register bank width meeting tool minimum bit thresholds (e.g. &ge;4&ndash;8 bits), and positive enable setup slack.</p>
+            <div class="formula-box">// Conditional FF enable (candidate ONLY—not guaranteed single-bit ICG!):
 always @(posedge clk)
-  if (en) q &lt;= d;  // Maps to ICG + DFF when bank width meets threshold</div>
+  if (en) q &lt;= d;  // Maps to plain MUX+DFF unless gated by synthesis policy</div>
           </article>
 
           <article class="card">
@@ -260,15 +260,16 @@ P_total = P_switch + P_internal + P_leak</div>
             <span class="tag green">RTL &amp; Physical Summary</span>
             <h3>Low-Power Methods Comparison</h3>
             <table class="mini-table" style="text-align:left;">
-              <thead><tr><th>Technique</th><th>Target Component</th><th>Typical Savings</th><th>Area / Timing Impact</th></tr></thead>
+              <thead><tr><th>Technique</th><th>Target Component</th><th>Illustrative Savings*</th><th>Area / Timing Impact</th></tr></thead>
               <tbody>
-                <tr><td><strong>Clock Gating (ICG)</strong></td><td>Dynamic (Clock + Flop)</td><td>25–45%</td><td>Tiny (+ICG cell); enable setup check</td></tr>
-                <tr><td><strong>Multi-Vt Swapping</strong></td><td>Static Leakage</td><td>40–70% leak</td><td>Zero area impact; preserves slack</td></tr>
-                <tr><td><strong>DVFS</strong></td><td>Dynamic + Leakage</td><td>30–60%</td><td>Needs PMIC / Level Shifters across islands</td></tr>
-                <tr><td><strong>Power Gating (UPF)</strong></td><td>Standby Leakage</td><td>90%+ block leak</td><td>+5–10% switches/ISO/RET + wake latency</td></tr>
-                <tr><td><strong>Operand Isolation</strong></td><td>Combo Dynamic</td><td>10–25%</td><td>Small AND/MUX gate in datapath</td></tr>
+                <tr><td><strong>Clock Gating (ICG)</strong></td><td>Dynamic (Clock + Flop)</td><td>~20–40% (workload dep.)</td><td>Tiny (+ICG cell); enable setup check</td></tr>
+                <tr><td><strong>Multi-Vt Swapping</strong></td><td>Static Leakage</td><td>~35–65% leak (tech dep.)</td><td>Zero area impact; preserves slack</td></tr>
+                <tr><td><strong>DVFS</strong></td><td>Dynamic + Leakage</td><td>~30–60% (P_sw scales V&sup2;f)</td><td>Needs PMIC / Level Shifters across islands</td></tr>
+                <tr><td><strong>Power Gating (UPF)</strong></td><td>Standby Leakage</td><td>~85–95% block standby</td><td>+5–10% switches/ISO/RET + wake latency</td></tr>
+                <tr><td><strong>Operand Isolation</strong></td><td>Combo Dynamic</td><td>~10–25% (datapath dep.)</td><td>Small AND/MUX gate in datapath</td></tr>
               </tbody>
             </table>
+            <p style="font-size:0.78rem;color:var(--muted);margin-top:0.5rem;">*Illustrative engineering ranges only&mdash;actual savings depend heavily on technology node, static vs dynamic baseline mix, clock activity factor <code>&alpha;</code>, and workload profile.</p>
           </article>
 
           <article class="card">

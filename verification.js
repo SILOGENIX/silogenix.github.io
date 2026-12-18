@@ -302,6 +302,38 @@ endclass
 mailbox #(base_txn) mbx = new();
 semaphore bus_lock = new(1);`,
       note: "Expected Result & Interview Notes:\n- `packed` structs allow bit-slicing directly in RTL (`hdr_q.id`), while `enum` catches illegal state literals cleanly.\n- Constrained randomization (`rand` + `constraint`) targets protocol boundary cases like AXI 4KB wrapping automatically.\n- `virtual` methods enable polymorphism across UVM derived sequence items."
+    },
+    sv_randc_evt: {
+      code: `class pkt_cfg;
+  static int total_created = 0; // Shared counter across all class instances
+  randc bit [2:0] opcode;       // Cyclic random: exhausts all 8 values before repeating!
+  event tx_done;
+
+  function new(); total_created++; endfunction // 0-time helper (no #delays allowed)
+  task wait_and_trigger(input int cycles);     // Time-consuming task (# / @ permitted)
+    repeat (cycles) @(posedge clk);
+    -> tx_done; // Trigger named event -> @(tx_done) or wait(tx_done.triggered)
+  endtask
+endclass
+
+// RTL structural generate loop replicates N identical sync channels:
+genvar i;
+generate
+  for (i = 0; i < 4; i++) begin : g_sync
+    sync_2ff u_sync (.clk(dst_clk), .d(bus_in[i]), .q(bus_sync[i]));
+  end
+endgenerate`,
+      note: "Expected Result & Interview Notes:\n- `randc` guarantees exhaustive non-repeating permutation over small bit fields (avoid >8-bit `randc` due to solver memory).\n- `static` properties belong to the class type (single counter across every object).\n- `function` executes in zero simulation time and can be called from `task`, whereas `task` may consume time (`@`/`#`) and cannot be called by a `function`.\n- `generate` instantiates parameterized arrays/MUXes cleanly at elaboration time."
+    },
+    sv_verif_ex: {
+      code: `// Practical Verification Checklist Across Core SoC Blocks:
+// 1. FIFO:      assert (!(full && wr_en)); assert (!(empty && rd_en)); cover (almost_full ##1 full);
+// 2. Arbiter:   assert ($onehot0(gnt));   cover (req[0] && req[1] |-> ##[1:4] gnt[1]); // No starvation!
+// 3. APB:       assert ((psel && !penable) |=> (psel && penable));
+// 4. AXI4-Lite: assert (awvalid && !awready |=> $stable({awvalid, awaddr}));
+// 5. FSM:       cover property (@(posedge clk) (state == IDLE) ##1 (state == RUN) ##[1:3] (state == DONE));
+// 6. Ready/Val: assert (!(valid && !ready) || ##1 $stable(valid)); // Source MUST hold payload!`,
+      note: "Practical Exercises to Master:\n- Try writing and executing live self-checking Verilog checks for FIFO, Round-Robin Arbiter, APB Slave, AXI4-Lite Slave & Skid Buffer in Basic IPs (basic-ips.html) or reproducing protocol bugs in Silicon Debug Arena (debug-arena.html)!\n- Always verify both positive behavior (`assert`) AND stimulus reachability (`cover` + fault injection) so assertions never pass vacuously."
     }
   };
 

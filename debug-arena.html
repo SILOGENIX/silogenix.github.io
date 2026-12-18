@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Silicon Debug Arena — Veltrix 10 Real-World RTL &amp; Silicon Failure Cases</title>
-  <meta name="description" content="Flagship Veltrix V2 debugging arena: investigate 10 real-world VLSI hardware bugs across FIFO corruption, AXI deadlock, CDC loss, FSM lockup, Setup/Hold violations, Duplicate Flit, CRC mismatch, Reset failure &amp; Sim-vs-Synth mismatch." />
+  <meta name="description" content="Flagship Veltrix V2.1 interactive debugging studio: edit buggy Verilog, run reproducible testbenches, inspect simulated waveforms, and verify fixes across 10 real-world ASIC &amp; RTL failures." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -31,7 +31,7 @@
         <div class="pill">Flagship Arena &bull; Systematic Silicon Failure Diagnosis</div>
         <h1>SILICON <span class="accent">DEBUG ARENA</span></h1>
         <p class="lead">
-          Master systematic debugging across <strong>10 real-world ASIC &amp; RTL failures</strong>. Inspect buggy RTL, trace the failing waveform vs. expected behavior, diagnose the root cause, and unlock verified corrected RTL + SVA regression checks.
+          Master systematic debugging across <strong>10 real-world ASIC &amp; RTL failures</strong>. Edit the suspect Verilog RTL directly, run the reproducible testbench in-browser, inspect real waveforms (or conceptual multi-clock/STA timing diagrams where noted), and verify your fix live.
         </p>
       </div>
     </section>
@@ -44,12 +44,16 @@
             <p id="dbg-progress-label">Diagnosed: 0 / 10 Scenarios</p>
           </div>
           <div class="lab-controls">
-            <button type="button" id="dbg-reveal-btn" class="btn btn-sm btn-primary">Reveal Root Cause &amp; Fix</button>
-            <button type="button" id="dbg-reset-btn" class="btn btn-sm btn-ghost">Reset Investigation</button>
+            <button type="button" id="dbg-run-btn" class="btn btn-sm btn-primary">Run Simulation &amp; TB</button>
+            <button type="button" id="dbg-load-fix-btn" class="btn btn-sm btn-ghost">Load Fixed RTL &amp; Re-Run</button>
+            <button type="button" id="dbg-reveal-btn" class="btn btn-sm btn-ghost">Reveal Root Cause</button>
+            <button type="button" id="dbg-reset-btn" class="btn btn-sm btn-ghost">Reset</button>
           </div>
         </div>
 
         <div id="dbg-selector" class="grid-5" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:0.6rem;margin-bottom:1.25rem;"></div>
+
+        <div id="dbg-sim-status" class="sim-status warn" style="margin-bottom:1rem;">Loading scenario workspace...</div>
 
         <div class="card" style="margin-bottom:1.15rem;">
           <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;align-items:center;">
@@ -68,17 +72,27 @@
           <div class="editor-pane">
             <div class="pane-bar">
               <div class="pane-title"><span class="dot red"></span><strong id="dbg-bug-file">buggy_design.v</strong></div>
-              <span class="file-chip">Suspect RTL</span>
+              <span class="file-chip" id="dbg-rtl-badge">Editable RTL</span>
             </div>
-            <textarea id="dbg-bug-rtl" class="code-editor" style="min-height:290px;" readonly aria-label="Suspect buggy RTL code"></textarea>
+            <textarea id="dbg-bug-rtl" class="code-editor" style="min-height:265px;" spellcheck="false" aria-label="Editable RTL code under debug"></textarea>
+            <div class="pane-bar" style="border-top:1px solid var(--border);">
+              <div class="pane-title"><span class="dot blue"></span><strong id="dbg-tb-file">tb_debug.v</strong></div>
+              <span class="file-chip">Reproducible Testbench</span>
+            </div>
+            <textarea id="dbg-tb-rtl" class="code-editor" style="min-height:175px;" spellcheck="false" aria-label="Reproducible Verilog testbench"></textarea>
           </div>
 
           <div class="result-pane">
             <div class="pane-bar">
-              <div class="pane-title"><span class="dot amber"></span><strong>Failure Waveform Trace</strong></div>
-              <span class="file-chip">Expected vs Observed</span>
+              <div class="pane-title"><span class="dot amber"></span><strong id="dbg-wave-title">Simulated Failure / Fix Waveform</strong></div>
+              <span class="file-chip" id="dbg-wave-badge">Live Verilog Sim</span>
             </div>
             <div id="dbg-wave-svg" class="waveform-container"></div>
+            <div class="pane-bar" style="border-top:1px solid var(--border);">
+              <div class="pane-title"><span class="dot green"></span><strong>Simulation &amp; Checker Log</strong></div>
+              <span class="file-chip" id="dbg-log-count">0 lines</span>
+            </div>
+            <pre id="dbg-sim-log" class="console-output" style="min-height:125px;margin:0;border-radius:0;">Run Simulation &amp; TB to inspect live checker results...</pre>
           </div>
         </div>
 
@@ -120,6 +134,7 @@
     </div>
   </footer>
 
+  <script src="verilog-sim.js"></script>
   <script src="script.js"></script>
   <script src="debug-arena.js"></script>
 </body>

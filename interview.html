@@ -1826,17 +1826,18 @@ grep -E '^([^,]*,){5}[^,]*$' input.csv</div>
           </div>
           <div class="lab-controls">
             <select id="mock-exp" class="select-input" aria-label="Select experience level">
-              <option value="0_2">0&ndash;2 Years (Beginner)</option>
-              <option value="2_4" selected>2&ndash;4 Years (RTL / CDC / FSM)</option>
-              <option value="4_6">4&ndash;6 Years (STA / Protocols / Debug)</option>
-              <option value="6_9">6&ndash;9+ Years (Architecture / Signoff)</option>
+              <option value="0_3">0&ndash;3 Years (Graduate / Junior RTL)</option>
+              <option value="3_5" selected>3&ndash;5 Years (RTL / CDC / Protocols)</option>
+              <option value="5_8">5&ndash;8 Years (STA / Architecture / Signoff)</option>
+              <option value="8_plus">8+ Years (Staff / SoC Lead)</option>
             </select>
             <select id="mock-topic" class="select-input" aria-label="Select focus domain">
               <option value="all" selected>All Domains</option>
               <option value="RTL">RTL &amp; FSMs</option>
               <option value="CDC">CDC &amp; Reset</option>
               <option value="STA">STA &amp; Power</option>
-              <option value="Protocols">AMBA &amp; UCIe</option>
+              <option value="Protocols">AMBA Protocols</option>
+              <option value="Debug">Waveform &amp; Debug</option>
             </select>
             <button type="button" id="mock-start" class="btn btn-sm btn-primary">Start / Restart Mock Session</button>
           </div>

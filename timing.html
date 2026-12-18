@@ -389,15 +389,37 @@ T_c2q(min) + T_comb(min) &ge; T_hold + T_skew + T_uncert</div>
           </div>
         </div>
 
-        <div class="card" style="margin-top:1.15rem;">
-          <span class="tag green">Advanced STA &bull; SDC Timing Exceptions &amp; I/O Paths</span>
-          <h3>Generated Clocks, False Paths, MCP, Recovery/Removal &amp; MMMC Summary</h3>
-          <div class="formula-box">create_generated_clock -name clk_div2 -source [get_pins u_pll/CLK] -divide_by 2 [get_pins u_div/Q]
-set_input_delay  -max 2.2 -clock clk_sys [get_ports spi_miso]   # Models external launch Tcq + trace
-set_output_delay -max 1.8 -clock clk_sys [get_ports spi_mosi]   # Models external Tsu + board load
-set_false_path -from [get_pins cfg_static_reg/Q]                 # Static config pins only (never abuse on CDC data!)
-set_multicycle_path 3 -setup -from [get_pins mult_in*] -to [get_pins mult_out*]
-set_multicycle_path 2 -hold  -from [get_pins mult_in*] -to [get_pins mult_out*] # Required to restore launch-edge hold!</div>
+        <div class="grid-2" style="margin-top:1.15rem;">
+          <div class="card">
+            <span class="tag green">Advanced STA &bull; Interactive SDC Constraint Exercise</span>
+            <h3>Diagnose Broken SDC Constraints</h3>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin:0.55rem 0;">
+              <select id="sdc-bug-select" class="select-input" style="flex:1;min-width:210px;" aria-label="Choose broken SDC constraint scenario">
+                <option value="mcp_no_hold">Bug 1: Multicycle Setup=3 without Hold=2</option>
+                <option value="false_on_bus">Bug 2: set_false_path -through valid data path</option>
+                <option value="missing_gen_clk">Bug 3: Divide-by-2 Flop Missing create_generated_clock</option>
+                <option value="no_io_delay">Bug 4: Missing set_input_delay / set_output_delay</option>
+              </select>
+              <button type="button" id="sdc-check-btn" class="btn btn-sm btn-primary">Diagnose SDC</button>
+              <button type="button" id="sdc-fix-btn" class="btn btn-sm btn-ghost">Show Corrected SDC</button>
+            </div>
+            <pre id="sdc-code-box" class="formula-box" style="margin:0.4rem 0;"></pre>
+            <div id="sdc-diag-out" class="sim-status warn">Select an SDC case and click Diagnose SDC to inspect timing impact.</div>
+          </div>
+
+          <div class="card">
+            <span class="tag amber">Pre-CTS vs Post-CTS vs Post-Route Optimization</span>
+            <h3>Before / After Timing Closure Flow</h3>
+            <ul style="margin:0.35rem 0 0.65rem 1.15rem;font-size:0.86rem;line-height:1.58;color:var(--muted);">
+              <li><strong>Pre-CTS (Ideal Clocks):</strong> Assumes zero clock skew &amp; WLM/virtual-route RCs. Catch gross logic depth (<code>WNS = -0.82 ns</code>) and pipeline/retime RTL early.</li>
+              <li><strong>Post-CTS (Propagated Skew + Hold Exposed):</strong> Real clock tree reveals positive skew &rarr; zero-combo paths show <code>Hold = -0.28 ns</code>; tools run hold buffer insertion + Useful Skew borrowing.</li>
+              <li><strong>Post-Route (Extracted SPEF + SI Crosstalk):</strong> Metal detours &amp; Miller coupling shift Setup/Hold by +/-100 ps &rarr; close via VT-swap (<code>HVT -> LVT</code> on Setup, <code>LVT -> HVT</code> + <code>DELBUF</code> on Hold), ECO cell upsizing, and NDR routing.</li>
+            </ul>
+            <div class="formula-box" style="margin:0;">Example Closure Progression:
+WNS Before Opt (Pre-CTS):  -0.82 ns  (MAC 1-cycle cone)
+WNS After Retime + LVT:    +0.24 ns  (Setup Met!)
+Hold After CTS Insertion:  +0.06 ns  (Min Corner Met w/ CRPR)</div>
+          </div>
         </div>
       </div>
     </section>

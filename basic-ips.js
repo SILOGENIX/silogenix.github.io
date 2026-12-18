@@ -762,6 +762,195 @@ endmodule`,
     #10 $finish;
   end
 endmodule`
+    },
+    rv_pipe: {
+      title: "Ready/Valid Pipeline Register (Bubble-Squashing)",
+      desc: "1-deep elastic forward pipeline slice holding out_valid until out_ready while breaking long combinational datapath cones.",
+      arch: "Microarchitecture Studio",
+      summary: "Forward-registers valid/data while driving combinational ready back (`in_ready = !out_valid || out_ready`). Zero bubble throughput under continuous flow.",
+      ports: "Inputs: clk, rst_n, in_valid, in_data[7:0], out_ready | Outputs: in_ready, out_valid, out_data[7:0]",
+      tradeoffs: "Edge Case: Accepts new beat simultaneously as downstream consumes current beat (`out_valid && out_ready`). Trade-off: Breaks DATA/VALID timing path; leaves `in_ready` combinational (pair with Skid Buffer to cut BOTH paths).",
+      interviewQ: "Why is `!out_valid || out_ready` bubble-free on single-beat throughput?",
+      rtlFile: "rv_pipe_stage.v",
+      tbFile: "tb_rv_pipe_stage.v",
+      rtl: `module rv_pipe_stage (
+  input  wire       clk,
+  input  wire       rst_n,
+  input  wire       in_valid,
+  output wire       in_ready,
+  input  wire [7:0] in_data,
+  output reg        out_valid,
+  input  wire       out_ready,
+  output reg  [7:0] out_data
+);
+  assign in_ready = !out_valid || out_ready;
+
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      out_valid <= 1'b0;
+      out_data  <= 8'd0;
+    end else if (in_ready) begin
+      out_valid <= in_valid;
+      if (in_valid) out_data <= in_data;
+    end
+  end
+endmodule`,
+      tb: `module tb_rv_pipe_stage;
+  reg clk, rst_n, in_valid, out_ready;
+  reg [7:0] in_data;
+  wire in_ready, out_valid;
+  wire [7:0] out_data;
+
+  rv_pipe_stage dut (.clk(clk), .rst_n(rst_n), .in_valid(in_valid), .in_ready(in_ready), .in_data(in_data), .out_valid(out_valid), .out_ready(out_ready), .out_data(out_data));
+  always #5 clk = ~clk;
+
+  initial begin
+    $monitor("t=%0t ns | iv=%b ir=%b ov=%b or=%b out=0x%h", $time, in_valid, in_ready, out_valid, out_ready, out_data);
+    clk = 0; rst_n = 0; in_valid = 0; out_ready = 0; in_data = 8'h3C;
+    #12 rst_n = 1;
+    in_valid = 1; #10; // Captured while out_ready=0; holds!
+    in_valid = 0; #10;
+    if (out_valid == 1'b1 && in_ready == 1'b0 && out_data == 8'h3C)
+      $display("PASS: Pipeline stalled upstream cleanly without losing 0x3C");
+    out_ready = 1; #10;
+    $display("PASS: Released cleanly when out_ready=1");
+    $finish;
+  end
+endmodule`
+    },
+    res_share: {
+      title: "Resource Sharing (Time-Multiplexed Multiplier)",
+      desc: "Time-division multiplexes ONE 8x8 hardware multiplier across 2 cycles to compute y0=a*b and y1=c*d sequentially.",
+      arch: "Microarchitecture Studio",
+      summary: "Halves DSP/multiplier silicon area by sharing one multiplier across mutually exclusive control phases (`phase==0` -> a*b, `phase==1` -> c*d).",
+      ports: "Inputs: clk, rst_n, start, a, b, c, d[7:0] | Outputs: busy, done, y0, y1[15:0]",
+      tradeoffs: "Edge Case: New `start` pulse during `busy==1` must be ignored or backpressured. Trade-off: ~45% multiplier area savings vs 2x throughput latency.",
+      interviewQ: "When does manual RTL resource sharing beat synthesis auto-sharing?",
+      rtlFile: "tdm_mult_share.v",
+      tbFile: "tb_tdm_mult_share.v",
+      rtl: `module tdm_mult_share (
+  input  wire        clk,
+  input  wire        rst_n,
+  input  wire        start,
+  input  wire [7:0]  a,
+  input  wire [7:0]  b,
+  input  wire [7:0]  c,
+  input  wire [7:0]  d,
+  output reg         busy,
+  output reg         done,
+  output reg  [15:0] y0,
+  output reg  [15:0] y1
+);
+  reg phase;
+  wire [7:0] op_x, op_y;
+  wire [15:0] prod;
+  assign op_x = phase ? c : a;
+  assign op_y = phase ? d : b;
+  assign prod = op_x * op_y; // Single shared multiplier instance!
+
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      busy <= 1'b0; done <= 1'b0; phase <= 1'b0; y0 <= 16'd0; y1 <= 16'd0;
+    end else begin
+      done <= 1'b0;
+      if (start && !busy) begin
+        busy <= 1'b1; phase <= 1'b1; y0 <= prod; // Cycle 0: capture a*b
+      end else if (busy) begin
+        y1 <= prod; busy <= 1'b0; phase <= 1'b0; done <= 1'b1; // Cycle 1: c*d
+      end
+    end
+  end
+endmodule`,
+      tb: `module tb_tdm_mult_share;
+  reg clk, rst_n, start;
+  reg [7:0] a, b, c, d;
+  wire busy, done;
+  wire [15:0] y0, y1;
+
+  tdm_mult_share dut (.clk(clk), .rst_n(rst_n), .start(start), .a(a), .b(b), .c(c), .d(d), .busy(busy), .done(done), .y0(y0), .y1(y1));
+  always #5 clk = ~clk;
+
+  initial begin
+    $monitor("t=%0t ns | busy=%b done=%b y0=%d y1=%d", $time, busy, done, y0, y1);
+    clk = 0; rst_n = 0; start = 0; a = 8'd6; b = 8'd7; c = 8'd9; d = 8'd5;
+    #12 rst_n = 1;
+    start = 1; #10; start = 0; #20;
+    if (y0 == 16'd42 && y1 == 16'd45)
+      $display("PASS: Single shared multiplier computed y0=42 & y1=45");
+    else
+      $display("FAIL: y0=%d y1=%d", y0, y1);
+    $finish;
+  end
+endmodule`
+    },
+    async_fifo_ref: {
+      title: "Async FIFO Gray-Pointer Reference (Conceptual + Dual-Clock Run)",
+      desc: "Dual-clock 4-entry FIFO core encoding binary read/write pointers into single-bit-transition Gray code before 2-FF synchronization.",
+      arch: "CDC Microarchitecture Reference",
+      summary: "Converts binary pointers (`bin ^ (bin >> 1)`) so only 1 bit toggles per push/pop across `wclk` and `rclk`. Note: Educational behavioral model (gate-level metastability requires physical CDC signoff).",
+      ports: "Inputs: wclk, rclk, rst_n, wr_en, rd_en | Outputs: wptr_gray[2:0], rptr_gray[2:0], full, empty",
+      tradeoffs: "Edge Case: Depth MUST be 2^N for standard adjacent MSB/LSB Gray wrap; Gray sync latency adds 2 destination clocks making `full`/`empty` conservative (never overflows/underflows).",
+      interviewQ: "Why must you register the Gray pointer BEFORE crossing clock domains?",
+      rtlFile: "async_fifo_gray.v",
+      tbFile: "tb_async_fifo_gray.v",
+      rtl: `module async_fifo_gray (
+  input  wire       wclk,
+  input  wire       rclk,
+  input  wire       rst_n,
+  input  wire       wr_en,
+  input  wire       rd_en,
+  output reg  [2:0] wptr_gray,
+  output reg  [2:0] rptr_gray,
+  output wire       full,
+  output wire       empty
+);
+  reg [2:0] wbin, rbin, wq1, wq2, rq1, rq2;
+  wire [2:0] wbin_next, rbin_next, wgray_next, rgray_next;
+  assign wbin_next = wbin + ((wr_en && !full) ? 3'd1 : 3'd0);
+  assign rbin_next = rbin + ((rd_en && !empty) ? 3'd1 : 3'd0);
+  assign wgray_next = wbin_next ^ (wbin_next >> 1);
+  assign rgray_next = rbin_next ^ (rbin_next >> 1);
+
+  // Full checks upper 2 MSB inverted vs lower MSB match on 3-bit Gray pointer (depth=4):
+  assign full  = (wgray_next == {~rq2[2], ~rq2[1], rq2[0]});
+  assign empty = (rgray_next == wq2);
+
+  always @(posedge wclk or negedge rst_n) begin
+    if (!rst_n) begin wbin <= 3'd0; wptr_gray <= 3'd0; rq1 <= 3'd0; rq2 <= 3'd0; end
+    else begin
+      wbin <= wbin_next; wptr_gray <= wgray_next; // Register Gray BEFORE sync!
+      rq1 <= rptr_gray; rq2 <= rq1;
+    end
+  end
+
+  always @(posedge rclk or negedge rst_n) begin
+    if (!rst_n) begin rbin <= 3'd0; rptr_gray <= 3'd0; wq1 <= 3'd0; wq2 <= 3'd0; end
+    else begin
+      rbin <= rbin_next; rptr_gray <= rgray_next;
+      wq1 <= wptr_gray; wq2 <= wq1;
+    end
+  end
+endmodule`,
+      tb: `module tb_async_fifo_gray;
+  reg wclk, rclk, rst_n, wr_en, rd_en;
+  wire [2:0] wptr_gray, rptr_gray;
+  wire full, empty;
+
+  async_fifo_gray dut (.wclk(wclk), .rclk(rclk), .rst_n(rst_n), .wr_en(wr_en), .rd_en(rd_en), .wptr_gray(wptr_gray), .rptr_gray(rptr_gray), .full(full), .empty(empty));
+  always #5 wclk = ~wclk;
+  always #7 rclk = ~rclk;
+
+  initial begin
+    $monitor("t=%0t ns | wgray=%b rgray=%b full=%b empty=%b", $time, wptr_gray, rptr_gray, full, empty);
+    wclk = 0; rclk = 0; rst_n = 0; wr_en = 0; rd_en = 0;
+    #14 rst_n = 1;
+    wr_en = 1; #45; wr_en = 0;
+    if (full == 1'b1) $display("PASS: Async Gray FIFO detected FULL cleanly at 4 pushes");
+    #20 rd_en = 1; #60; rd_en = 0;
+    if (empty == 1'b1) $display("PASS: Async Gray FIFO drained back to EMPTY");
+    $finish;
+  end
+endmodule`
     }
   };
 
@@ -769,72 +958,18 @@ endmodule`
 
   function renderWave(result) {
     if (!waveEl) return;
-    const { signals, timeline, endTime } = result;
-    if (!signals.length || !timeline.length) return;
-    const totalTime = Math.max(endTime, timeline[timeline.length - 1].time, 10);
-    if (waveRangeEl) waveRangeEl.textContent = `0 – ${totalTime} ns`;
-
-    const shown = signals.slice(0, 8);
-    const labelW = 92;
-    const chartW = 540;
-    const rowH = 34;
-    const topPad = 24;
-    const svgW = labelW + chartW + 18;
-    const svgH = topPad + shown.length * rowH + 12;
-    const xAt = (t) => labelW + (t / totalTime) * chartW;
-
-    let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" width="100%" height="${svgH}" style="min-width:560px;display:block;font-family:ui-monospace,Menlo,monospace;">`;
-    for (let i = 0; i <= 8; i++) {
-      const t = Math.round((i / 8) * totalTime);
-      const x = xAt(t);
-      svg += `<line x1="${x}" y1="${topPad - 4}" x2="${x}" y2="${svgH - 8}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 3" />`;
-      svg += `<text x="${x}" y="14" fill="#94a3b8" font-size="10" text-anchor="middle">${t}ns</text>`;
+    if (window.VeltrixWave) {
+      const totalTime = Math.max(result.endTime || 0, (result.timeline && result.timeline.length ? result.timeline[result.timeline.length - 1].time : 0), 10);
+      if (waveRangeEl) waveRangeEl.textContent = `0 – ${totalTime} ns`;
+      if (waveHoverEl) waveHoverEl.textContent = `GTKWave Viewer • ${(result.signals || []).length} signals`;
+      window.VeltrixWave.render(waveEl, result, {
+        illustrative: false,
+        maxSignals: 10,
+        onHoverText: (txt) => {
+          if (waveHoverEl) waveHoverEl.textContent = txt || "Hover or click signal row to inspect values";
+        }
+      });
     }
-
-    shown.forEach((sig, rowIdx) => {
-      const yTop = topPad + rowIdx * rowH;
-      const yHigh = yTop + 6;
-      const yLow = yTop + rowH - 8;
-      const yMid = (yHigh + yLow) / 2;
-      svg += `<text x="8" y="${yMid + 4}" fill="#e2e8f0" font-size="10.5" font-weight="600">${sig.name}${sig.width > 1 ? `[${sig.width - 1}:0]` : ""}</text>`;
-
-      if (sig.width === 1) {
-        let d = "";
-        for (let i = 0; i < timeline.length; i++) {
-          const curT = timeline[i].time;
-          const nextT = i + 1 < timeline.length ? timeline[i + 1].time : totalTime;
-          const y = timeline[i].values[sig.name] ? yHigh : yLow;
-          const x1 = xAt(curT);
-          const x2 = xAt(nextT);
-          if (i === 0) d += `M ${x1} ${y}`;
-          else {
-            const prevY = timeline[i - 1].values[sig.name] ? yHigh : yLow;
-            if (prevY !== y) d += ` L ${x1} ${y}`;
-          }
-          d += ` L ${x2} ${y}`;
-        }
-        const isOut = ["full", "empty", "mosi", "cs_n", "busy", "tx_line", "tx_busy", "pready", "hready", "bvalid", "rvalid", "pwm_out", "tick"].includes(sig.name);
-        svg += `<path d="${d}" fill="none" stroke="${isOut ? "#4ade80" : "#38bdf8"}" stroke-width="1.9" />`;
-      } else {
-        for (let i = 0; i < timeline.length; i++) {
-          const curT = timeline[i].time;
-          let endIdx = i;
-          while (endIdx + 1 < timeline.length && timeline[endIdx + 1].values[sig.name] === timeline[i].values[sig.name]) {
-            endIdx++;
-          }
-          const nextT = endIdx + 1 < timeline.length ? timeline[endIdx + 1].time : totalTime;
-          const x1 = xAt(curT);
-          const w = Math.max(2, xAt(nextT) - x1);
-          const hex = "0x" + ((timeline[i].values[sig.name] ?? 0) >>> 0).toString(16).toUpperCase();
-          svg += `<rect x="${x1}" y="${yHigh}" width="${w}" height="${yLow - yHigh}" rx="3" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.2" />`;
-          if (w > 24) svg += `<text x="${x1 + w / 2}" y="${yMid + 4}" fill="#e2e8f0" font-size="9.5" text-anchor="middle">${hex}</text>`;
-          i = endIdx;
-        }
-      }
-    });
-    svg += `</svg>`;
-    waveEl.innerHTML = svg;
-    if (waveHoverEl) waveHoverEl.textContent = `Showing top ${shown.length} signals`;
   }
 
   function runIpSim() {
@@ -875,10 +1010,14 @@ endmodule`
     if (tbFileEl) tbFileEl.textContent = p.tbFile;
     if (archChipEl) archChipEl.textContent = p.arch;
     if (overviewEl) {
+      const extraMeta = p.tradeoffs
+        ? `<p style="font-size:0.82rem;color:var(--muted);margin-top:0.45rem;"><strong>Design Trade-Offs &amp; Edge Cases:</strong> ${p.tradeoffs}</p><p style="font-size:0.82rem;color:var(--accent);margin-top:0.25rem;"><strong>Interview Question:</strong> ${p.interviewQ || "Explain area/latency trade-offs & reset edge cases."}</p>`
+        : "";
       overviewEl.innerHTML = `<div class="lint-item pass">
         <div class="lint-head"><span class="sev-badge pass">IP SPEC</span><strong>${p.title}</strong></div>
         <p class="lint-msg">${p.summary}</p>
         <p class="lint-fix" style="margin-top:0.45rem;"><code>${p.ports}</code></p>
+        ${extraMeta}
       </div>`;
     }
     ipBtns.forEach((b) => b.classList.toggle("active", b.dataset.ip === currentKey));

@@ -37,19 +37,23 @@
 
   const fmt = (n) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}`;
   const nVal = (el, d) => {
+  const nVal = (el, d, min = 0) => {
     const v = el ? parseFloat(el.value) : NaN;
-    return Number.isFinite(v) ? v : d;
+    if (!Number.isFinite(v)) return d;
+    const clamped = Math.max(min, v);
+    if (el && v < min) el.value = clamped;
+    return clamped;
   };
 
   function calculateAndRender() {
-    const tclk = Math.max(0.5, nVal(inputs.tclk, 5.0));
-    const uncert = Math.max(0, nVal(inputs.uncert, 0.15));
-    const tclk1 = Math.max(0, nVal(inputs.tclk1, 0.40));
-    const tclk2 = Math.max(0, nVal(inputs.tclk2, 0.60));
-    const tc2q = Math.max(0, nVal(inputs.tc2q, 0.35));
-    const tcomb = Math.max(0, nVal(inputs.tcomb, 3.50));
-    const tsetup = Math.max(0, nVal(inputs.tsetup, 0.25));
-    const thold = Math.max(0, nVal(inputs.thold, 0.18));
+    const tclk = nVal(inputs.tclk, 5.0, 0.5);
+    const uncert = nVal(inputs.uncert, 0.15, 0);
+    const tclk1 = nVal(inputs.tclk1, 0.40, 0);
+    const tclk2 = nVal(inputs.tclk2, 0.60, 0);
+    const tc2q = nVal(inputs.tc2q, 0.35, 0);
+    const tcomb = nVal(inputs.tcomb, 3.50, 0);
+    const tsetup = nVal(inputs.tsetup, 0.25, 0);
+    const thold = nVal(inputs.thold, 0.18, 0);
 
     const skew = tclk2 - tclk1;
     const arrMax = tclk1 + tc2q + tcomb;
@@ -142,29 +146,35 @@
     const xReqSu = sx(reqSetup);
     const xReqHo = sx(reqHold);
 
-    waveSvgEl.innerHTML = `<svg viewBox="0 0 460 185" width="100%" style="max-width:460px;font-family:ui-monospace,Menlo,monospace;">
-      <text x="12" y="34" fill="#38bdf8" font-size="9.5" font-weight="700">CLK_FF1</text>
-      <path d="M 78 38 L ${xLaunch} 38 L ${xLaunch} 20 L ${sx(tclk * 0.5 + tclk1)} 20 L ${sx(tclk * 0.5 + tclk1)} 38 L ${sx(tclk + tclk1)} 38 L ${sx(tclk + tclk1)} 20 L 442 20" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
+    waveSvgEl.innerHTML = `<div class="gtkw-panel">
+      <div class="gtkw-toolbar">
+        <span class="gtkw-badge concept"><span class="dot amber" style="width:7px;height:7px;"></span>ILLUSTRATIVE STA WINDOW</span>
+        <span style="font-family:var(--mono);font-size:0.72rem;color:#9AAABD;">Launch &rarr; Capture Edges</span>
+      </div>
+      <div class="gtkw-scroll">
+        <svg viewBox="0 0 460 185" width="100%" style="display:block;font-family:var(--mono);background:#080D14;">
+          <text x="12" y="34" fill="#00FF66" font-size="9.5" font-weight="700">CLK_FF1</text>
+          <path d="M 78 38 L ${xLaunch} 38 L ${xLaunch} 20 L ${sx(tclk * 0.5 + tclk1)} 20 L ${sx(tclk * 0.5 + tclk1)} 38 L ${sx(tclk + tclk1)} 38 L ${sx(tclk + tclk1)} 20 L 442 20" fill="none" stroke="#00FF66" stroke-width="1.8"/>
 
-      <text x="12" y="76" fill="#f59e0b" font-size="9.5" font-weight="700">CLK_FF2</text>
-      <path d="M 78 80 L ${xCap0} 80 L ${xCap0} 62 L ${sx(tclk * 0.5 + tclk2)} 62 L ${sx(tclk * 0.5 + tclk2)} 80 L ${xCap1} 80 L ${xCap1} 62 L 442 62" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="12" y="76" fill="#22C5E5" font-size="9.5" font-weight="700">CLK_FF2</text>
+          <path d="M 78 80 L ${xCap0} 80 L ${xCap0} 62 L ${sx(tclk * 0.5 + tclk2)} 62 L ${sx(tclk * 0.5 + tclk2)} 80 L ${xCap1} 80 L ${xCap1} 62 L 442 62" fill="none" stroke="#22C5E5" stroke-width="1.8"/>
 
-      <!-- Hold & Setup exclusion windows -->
-      <rect x="${xCap0}" y="94" width="${Math.max(4, xReqHo - xCap0)}" height="32" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-dasharray="3 2"/>
-      <text x="${(xCap0 + xReqHo) / 2}" y="140" fill="#fde68a" font-size="7.5" text-anchor="middle">Hold</text>
+          <rect x="${xCap0}" y="94" width="${Math.max(4, xReqHo - xCap0)}" height="32" fill="rgba(245,185,66,0.22)" stroke="#F5B942" stroke-dasharray="3 2"/>
+          <text x="${(xCap0 + xReqHo) / 2}" y="140" fill="#F5B942" font-size="7.5" text-anchor="middle">Hold</text>
 
-      <rect x="${xReqSu}" y="94" width="${Math.max(4, xCap1 - xReqSu)}" height="32" fill="rgba(248,113,113,0.18)" stroke="#f87171" stroke-dasharray="3 2"/>
-      <text x="${(xReqSu + xCap1) / 2}" y="140" fill="#fca5a5" font-size="7.5" text-anchor="middle">Setup</text>
+          <rect x="${xReqSu}" y="94" width="${Math.max(4, xCap1 - xReqSu)}" height="32" fill="rgba(248,113,113,0.2)" stroke="#F87171" stroke-dasharray="3 2"/>
+          <text x="${(xReqSu + xCap1) / 2}" y="140" fill="#FCA5A5" font-size="7.5" text-anchor="middle">Setup</text>
 
-      <!-- DATA arrival trace -->
-      <text x="12" y="114" fill="#4ade80" font-size="9.5" font-weight="700">DATA_D2</text>
-      <path d="M 78 122 L ${xArr - 4} 122 L ${xArr + 4} 98 L 442 98" fill="none" stroke="${setupOk && holdOk ? "#4ade80" : "#f87171"}" stroke-width="2"/>
-      <line x1="${xArr}" y1="18" x2="${xArr}" y2="152" stroke="#4ade80" stroke-width="1.2" stroke-dasharray="4 3"/>
-      <text x="${xArr}" y="164" fill="#86efac" font-size="8.2" text-anchor="middle" font-weight="700">Arr=${arrMax.toFixed(2)}ns</text>
+          <text x="12" y="114" fill="${setupOk && holdOk ? "#00FF66" : "#F5B942"}" font-size="9.5" font-weight="700">DATA_D2</text>
+          <path d="M 78 122 L ${xArr - 4} 122 L ${xArr + 4} 98 L 442 98" fill="none" stroke="${setupOk && holdOk ? "#00FF66" : "#F87171"}" stroke-width="2"/>
+          <line x1="${xArr}" y1="18" x2="${xArr}" y2="152" stroke="#FACC15" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <text x="${xArr}" y="164" fill="#FACC15" font-size="8.2" text-anchor="middle" font-weight="700">Arr=${arrMax.toFixed(2)}ns</text>
 
-      <text x="${xCap0}" y="56" fill="#f59e0b" font-size="7.5" text-anchor="middle">Hold Edge</text>
-      <text x="${xCap1}" y="56" fill="#f59e0b" font-size="7.5" text-anchor="middle">Setup Edge</text>
-    </svg>`;
+          <text x="${xCap0}" y="56" fill="#F5B942" font-size="7.5" text-anchor="middle">Hold Edge</text>
+          <text x="${xCap1}" y="56" fill="#F5B942" font-size="7.5" text-anchor="middle">Setup Edge</text>
+        </svg>
+      </div>
+    </div>`;
   }
 
   function loadPreset(key) {
@@ -296,5 +306,52 @@ Path Type:  max (Setup, 100 MHz PCLK = 10.00 ns)
   if (rptSel) {
     rptSel.addEventListener("change", renderStaReport);
     renderStaReport();
+  }
+
+  // --- Interactive SDC Constraint Exercise ---
+  const sdcSel = document.getElementById("sdc-bug-select");
+  const sdcCheckBtn = document.getElementById("sdc-check-btn");
+  const sdcFixBtn = document.getElementById("sdc-fix-btn");
+  const sdcCodeBox = document.getElementById("sdc-code-box");
+  const sdcDiagOut = document.getElementById("sdc-diag-out");
+
+  const SDC_CASES = {
+    mcp_no_hold: {
+      buggy: "set_multicycle_path 3 -setup -from [get_pins mul_a*] -to [get_pins mac_q*]\n# Missing -hold 2 -> STA moves Hold check to cycle 2 (+2*T_clk) and inserts MASSIVE fake delay buffers!",
+      fixed: "set_multicycle_path 3 -setup -from [get_pins mul_a*] -to [get_pins mac_q*]\nset_multicycle_path 2 -hold  -from [get_pins mul_a*] -to [get_pins mac_q*]",
+      diag: "ERROR CAUGHT: Setup MCP=3 pushes capture edge forward to T=3, and default Hold tracks 1 cycle prior (T=2 -> huge hold failure!). Adding `set_multicycle_path 2 -hold` pulls hold check cleanly back to launch edge T=0."
+    },
+    false_on_bus: {
+      buggy: "set_false_path -from [get_clocks clk_a] -to [get_clocks clk_b]\n# Applied globally across synchronous multi-bit bus instead of explicit CDC cells!",
+      fixed: "# Replace global false_path on functional crossings with Gray FIFO / max_delay:\nset_max_delay -datapath_only 3.5 -from [get_pins u_src*] -to [get_pins u_sync*]\nset_false_path -from [get_pins cfg_static_reg/Q] # Only truly static mux config pins",
+      diag: "ERROR CAUGHT: Global `set_false_path` hides unconstrained CDC skew (bits arrive cycles apart!). Use `set_max_delay -datapath_only` for sync bounds."
+    },
+    missing_gen_clk: {
+      buggy: "# Divider u_div/Q clocks downstream logic at f_pll/2, but no SDC clock defined!\ncreate_clock -name clk_pll -period 4.0 [get_ports pll_in]",
+      fixed: "create_clock -name clk_pll -period 4.0 [get_ports pll_in]\ncreate_generated_clock -name clk_div2 -source [get_ports pll_in] -divide_by 2 [get_pins u_div/Q]",
+      diag: "ERROR CAUGHT: Downstream flops driven by `u_div/Q` appear unconstrained (`check_timing` warning) and receive zero CTS skew balancing against `clk_pll`."
+    },
+    no_io_delay: {
+      buggy: "# Primary I/O pins spi_miso / spi_mosi left unconstrained in block-level SDC!",
+      fixed: "set_input_delay  -max 2.2 -clock clk_sys [get_ports spi_miso]\nset_output_delay -max 1.8 -clock clk_sys [get_ports spi_mosi]",
+      diag: "ERROR CAUGHT: Unconstrained boundary I/O masks slow PCB/adjacent-block timing budgets and breaks external capture/launch STA."
+    }
+  };
+
+  function renderSdcCase(showFix) {
+    if (!sdcSel || !sdcCodeBox || !sdcDiagOut) return;
+    const item = SDC_CASES[sdcSel.value] || SDC_CASES.mcp_no_hold;
+    sdcCodeBox.textContent = showFix ? item.fixed : item.buggy;
+    sdcDiagOut.className = showFix ? "sim-status ok" : "sim-status err";
+    sdcDiagOut.textContent = showFix
+      ? "FIXED SDC APPLIED: Timing paths and clock relationships properly constrained."
+      : item.diag;
+  }
+
+  if (sdcSel) {
+    sdcSel.addEventListener("change", () => renderSdcCase(false));
+    if (sdcCheckBtn) sdcCheckBtn.addEventListener("click", () => renderSdcCase(false));
+    if (sdcFixBtn) sdcFixBtn.addEventListener("click", () => renderSdcCase(true));
+    renderSdcCase(false);
   }
 })();

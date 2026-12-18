@@ -161,13 +161,17 @@
       lines.push("");
     }
 
-    lines.push("  // Subsystem IP instantiations with domain clocks");
+    lines.push("  // Subsystem IP instantiations with valid clock port wiring");
     nodes.forEach((n, idx) => {
       const mod = `veltrix_${sanitizeIdent(n.type)}`;
       const inst = `u_${sanitizeIdent(n.label)}_${idx}`;
-      const clkPort = n.clk === "cdc_dual" ? `${clks[0]}, /*wr*/ ${clks[clks.length - 1]} /*rd*/` : sanitizeIdent(n.clk);
       lines.push(`  ${mod} #(.DATA_W(${n.width})) ${inst} (`);
-      lines.push(`    .clk   (${clkPort}),`);
+      if (n.clk === "cdc_dual") {
+        lines.push(`    .wclk  (${clks[0]}),`);
+        lines.push(`    .rclk  (${clks[clks.length - 1]}),`);
+      } else {
+        lines.push(`    .clk   (${sanitizeIdent(n.clk)}),`);
+      }
       lines.push(`    .rst_n (rst_n)`);
       lines.push(`  );`);
     });
