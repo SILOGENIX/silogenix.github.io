@@ -1196,5 +1196,18 @@ endmodule`,
     });
   }
 
-  loadScenario();
+  function initDebugArena() {
+    try {
+      if (!window.VeltrixVerilog) throw new Error("Verilog simulation engine unavailable.");
+      loadScenario();
+    } catch (err) {
+      if (simStatusEl) {
+        simStatusEl.className = "sim-status err";
+        simStatusEl.innerHTML = `Debug Arena Initialization Error: ${err.message} <button type="button" id="dbg-retry-init" class="btn btn-sm btn-ghost" style="margin-left:0.5rem;">Retry</button>`;
+        const rb = document.getElementById("dbg-retry-init");
+        if (rb) rb.addEventListener("click", initDebugArena);
+      }
+    }
+  }
+  initDebugArena();
 })();

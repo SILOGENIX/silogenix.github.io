@@ -334,6 +334,39 @@ endgenerate`,
 // 5. FSM:       cover property (@(posedge clk) (state == IDLE) ##1 (state == RUN) ##[1:3] (state == DONE));
 // 6. Ready/Val: assert (!(valid && !ready) || ##1 $stable(valid)); // Source MUST hold payload!`,
       note: "Practical Exercises to Master:\n- Try writing and executing live self-checking Verilog checks for FIFO, Round-Robin Arbiter, APB Slave, AXI4-Lite Slave & Skid Buffer in Basic IPs (basic-ips.html) or reproducing protocol bugs in Silicon Debug Arena (debug-arena.html)!\n- Always verify both positive behavior (`assert`) AND stimulus reachability (`cover` + fault injection) so assertions never pass vacuously."
+    },
+    formal_ex: {
+      code: `// CONCEPTUAL FORMAL EXERCISES (IEEE-1800 SVA / Commercial FPV & Equivalence Tools)
+// 1. Counter Property (Bounded rollover invariant + witness cover):
+assume property (@(posedge clk) disable iff (!rst_n) !(inc && max_hit && wrap_lock));
+assert property (@(posedge clk) disable iff (!rst_n) (cnt <= MAX_CNT));
+cover  property (@(posedge clk) disable iff (!rst_n) (cnt == MAX_CNT) ##1 (cnt == 0));
+
+// 2. FSM Liveness & Illegal-State Guard:
+assert property (@(posedge clk) disable iff (!rst_n) $onehot(state)); // Never 0000 or multi-bit!
+assert property (@(posedge clk) disable iff (!rst_n) (state == WAIT_ACK && ack) |=> (state == IDLE));
+
+// 3. Combinational LEC vs Sequential SLEC & X-Semantics:
+// - LEC: Maps flop Q points (State Mapping) between RTL & Netlist -> solves combinational cones.
+// - SLEC: Compares unmapped retimed/clock-gated RTL pipelines across clock cycles.
+// - CEX (Counterexample): Shortest input trace breaking an assert -> inspect for missing assumes vs real DUT bug.
+// - X Semantics: RTL 'if (x_sel) a else b' optimistically drops X; netlist gates conservatively propagate X!`,
+      note: "Formal & Equivalence Takeaways (Conceptual Reference — runs in Formal FPV/LEC engines):\n- Distinguish Reachability/Property Checking (FPV) from Equivalence Checking (combinational LEC with state mapping vs sequential SLEC).\n- Reaching 100% formal pass under conflicting `assume` constraints is vacuous: always inspect `cover` traces and counterexamples (CEX)."
+    },
+    uvm_full_ex: {
+      code: `// CONCEPTUAL UVM ARCHITECTURE EXERCISE (Interface -> Sequence -> Driver/Monitor -> Scoreboard)
+class mem_tx extends uvm_sequence_item;
+  rand bit wr; rand bit [3:0] addr; rand bit [7:0] data;
+  constraint c_valid { addr inside {[0:7]}; }
+endclass
+
+covergroup cg_mem @(posedge vif.clk);
+  cp_wr: coverpoint tx.wr;
+  cp_addr: coverpoint tx.addr { bins low={[0:3]}; bins hi={[4:7]}; }
+  cx_cross: cross cp_wr, cp_addr;
+endgroup
+// Driver translates tx -> pins; Monitor broadcasts observed tx -> Scoreboard checks golden model!`,
+      note: "Coverage Closure Rule:\n- Code coverage (line/branch/FSM/toggle) measures structural execution; Functional coverage measures written covergroup bins; Assertion coverage measures temporal SVA rules.\n- Even 100% code + functional coverage CANNOT guarantee zero bugs if a corner-case cross or protocol hazard was never modeled in the testplan or scoreboard!"
     }
   };
 

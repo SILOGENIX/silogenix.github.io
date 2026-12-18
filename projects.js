@@ -38,7 +38,7 @@
       badge: "Project 1 • Educational 5-Stage Processor",
       title: "1. Educational 5-Stage Pipelined Processor (ALU, RegFile, Forwarding, Stall & Flush)",
       desc: "Models IF/ID, ID/EX, EX/MEM, and MEM/WB stages with dual-read register file, opcode decoder, EX/MEM-to-EX forwarding, load-use hazard stall, and branch flush.",
-      scopeNote: "Educational Processor Implementation Notice: Simplified 8-bit 5-stage datapath designed to demonstrate pipelining, forwarding, hazard stalls, and branch flushes—not a full RV32I silicon core.",
+      scopeNote: "Educational Processor Implementation Notice: Simplified 8-bit core comparing single-cycle (CPI=1, long critical path) vs. 5-stage pipeline (IF/ID/EX/MEM/WB with forwarding, hazard stall, and branch flush)—not a full RV32I silicon core.",
       rtlFile: "riscv_edu_core.v",
       tbFile: "tb_riscv_edu.v",
       milestones: [
@@ -164,20 +164,20 @@ endmodule`
     },
     memsub: {
       badge: "Project 2 • Memory Subsystem",
-      title: "2. Integrated Memory Subsystem (Decoder + Arbiter + 4x8 SRAM)",
-      desc: "Combines CPU/DMA request arbitration, address range checking (dec_err), and single-port SRAM read/write.",
-      scopeNote: "End-to-End Subsystem Model: Demonstrates arbitration, base-range decoding, DECERR exception generation, and SRAM storage.",
+      title: "2. Integrated Memory Subsystem (Arbiter + Write FIFO + Decoder + SRAM)",
+      desc: "Combines CPU/DMA request arbitration, a 2-deep write-buffer FIFO, address range checking (dec_err), and single-port 4x8 SRAM.",
+      scopeNote: "End-to-End Subsystem Model: Demonstrates arbitration, buffered write-request FIFO, base-range decoding, DECERR exception generation, and SRAM storage.",
       rtlFile: "mem_subsys_top.v",
       tbFile: "tb_mem_subsys.v",
       milestones: [
-        "1. Implement fair CPU vs DMA memory request arbiter",
-        "2. Add upper-address decoder + unmapped DECERR flag",
-        "3. Wire write/read mux into 4x8 synchronous SRAM",
-        "4. Verify CPU write -> DMA readback cleanly"
+        "1. Implement CPU vs DMA memory request arbiter",
+        "2. Add 2-deep write-request FIFO buffering writes before SRAM commit",
+        "3. Wire upper-address decoder + unmapped DECERR flag",
+        "4. Verify buffered write -> SRAM drain -> DMA readback cleanly"
       ],
       svg: `<svg viewBox="0 0 600 115" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
-        <rect x="18" y="22" width="120" height="70" rx="7" fill="#17263A" stroke="#22C5E5"/><text x="78" y="53" fill="#22C5E5" font-size="9.5" font-weight="700" text-anchor="middle">CPU / DMA Req</text><text x="78" y="71" fill="#9AAABD" font-size="7.8" text-anchor="middle">RR Arbiter Mux</text>
-        <line x1="138" y1="57" x2="210" y2="57" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/>
+        <rect x="14" y="22" width="128" height="70" rx="7" fill="#17263A" stroke="#22C5E5"/><text x="78" y="53" fill="#22C5E5" font-size="9.2" font-weight="700" text-anchor="middle">Arbiter + Wr FIFO</text><text x="78" y="71" fill="#9AAABD" font-size="7.6" text-anchor="middle">2-Slot Posted Queue</text>
+        <line x1="142" y1="57" x2="210" y2="57" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/>
         <rect x="210" y="22" width="145" height="70" rx="7" fill="#17263A" stroke="#F5B942"/><text x="282" y="53" fill="#F5B942" font-size="9.5" font-weight="700" text-anchor="middle">Addr Dec + Guard</text><text x="282" y="71" fill="#9AAABD" font-size="7.8" text-anchor="middle">Valid Range vs dec_err</text>
         <line x1="355" y1="57" x2="425" y2="57" stroke="#00FF66" stroke-width="2" class="vx-flow-wire"/>
         <rect x="425" y="22" width="155" height="70" rx="7" fill="#0D261C" stroke="#00FF66"/><text x="502" y="53" fill="#00FF66" font-size="9.5" font-weight="700" text-anchor="middle">Sync SRAM Bank</text><text x="502" y="71" fill="#9AAABD" font-size="7.8" text-anchor="middle">4x8 Array -> rdata</text>
@@ -187,35 +187,54 @@ endmodule`
   input  wire [3:0] cpu_addr, dma_addr,
   input  wire [7:0] cpu_wdata,
   output reg  [7:0] rdata,
-  output wire       dec_err
+  output wire       dec_err, fifo_full
 );
   reg [7:0] m0, m1, m2, m3;
+  // 2-entry posted write-request FIFO
+  reg [1:0] fq0_a, fq1_a, f_cnt;
+  reg [7:0] fq0_d, fq1_d;
   wire gnt_cpu = cpu_req;
   wire [3:0] addr = gnt_cpu ? cpu_addr : dma_addr;
   wire hit_sram = (addr[3:2] == 2'b00);
-  assign dec_err = (cpu_req || dma_req) && !hit_sram;
+  assign dec_err   = (cpu_req || dma_req) && !hit_sram;
+  assign fifo_full = (f_cnt == 2'd2);
+
+  wire do_push = gnt_cpu && cpu_wr && hit_sram && !fifo_full;
+  wire do_pop  = (f_cnt != 2'd0) && !do_push;
+
   always @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin m0<=0; m1<=0; m2<=0; m3<=0; rdata<=0; end
-    else if ((cpu_req || dma_req) && hit_sram) begin
-      if (gnt_cpu && cpu_wr) begin
-        if (addr[1:0]==2'd0) m0<=cpu_wdata; else if (addr[1:0]==2'd1) m1<=cpu_wdata;
-        else if (addr[1:0]==2'd2) m2<=cpu_wdata; else m3<=cpu_wdata;
-      end else begin
+    if (!rst_n) begin
+      m0<=0; m1<=0; m2<=0; m3<=0; rdata<=0;
+      f_cnt<=0; fq0_a<=0; fq1_a<=0; fq0_d<=0; fq1_d<=0;
+    end else begin
+      if (do_push) begin
+        if (f_cnt == 2'd0) begin fq0_a <= addr[1:0]; fq0_d <= cpu_wdata; end
+        else begin fq1_a <= addr[1:0]; fq1_d <= cpu_wdata; end
+        f_cnt <= f_cnt + 2'd1;
+      end else if (do_pop) begin
+        if (fq0_a == 2'd0) m0 <= fq0_d; else if (fq0_a == 2'd1) m1 <= fq0_d;
+        else if (fq0_a == 2'd2) m2 <= fq0_d; else m3 <= fq0_d;
+        fq0_a <= fq1_a; fq0_d <= fq1_d;
+        f_cnt <= f_cnt - 2'd1;
+      end
+      if ((cpu_req || dma_req) && !(gnt_cpu && cpu_wr) && hit_sram) begin
         rdata <= (addr[1:0]==2'd0) ? m0 : (addr[1:0]==2'd1) ? m1 : (addr[1:0]==2'd2) ? m2 : m3;
       end
     end
   end
 endmodule`,
       tb: `module tb_mem_subsys;
-  reg clk, rn, cr, dr, cw; reg [3:0] ca, da; reg [7:0] cwd; wire [7:0] rd; wire err;
-  mem_subsys_top dut (.clk(clk),.rst_n(rn),.cpu_req(cr),.dma_req(dr),.cpu_wr(cw),.cpu_addr(ca),.dma_addr(da),.cpu_wdata(cwd),.rdata(rd),.dec_err(err));
+  reg clk, rn, cr, dr, cw; reg [3:0] ca, da; reg [7:0] cwd; wire [7:0] rd; wire err, full;
+  mem_subsys_top dut (.clk(clk),.rst_n(rn),.cpu_req(cr),.dma_req(dr),.cpu_wr(cw),.cpu_addr(ca),.dma_addr(da),.cpu_wdata(cwd),.rdata(rd),.dec_err(err),.fifo_full(full));
   always #5 clk=~clk;
   initial begin
-    $monitor("t=%0t | cpu=%b dma=%b err=%b rdata=0x%h",$time,cr,dr,err,rd);
+    $monitor("t=%0t | cpu=%b dma=%b err=%b full=%b rdata=0x%h",$time,cr,dr,err,full,rd);
     clk=0;rn=0;cr=0;dr=0;cw=0;ca=0;da=0;cwd=0;#12;rn=1;
-    cr=1;cw=1;ca=4'h2;cwd=8'hBE;#10; cr=0;dr=1;da=4'h2;#12;
-    if(rd==8'hBE && !err) $display("PASS: Memory subsystem arbitrated write & readback cleanly");
-    else $display("FAIL: rd=0x%h err=%b",rd,err);
+    cr=1;cw=1;ca=4'h2;cwd=8'hBE;#10; // Pushed write to FIFO
+    cr=0;cw=0;#10;                    // Drains FIFO into SRAM[2]
+    dr=1;da=4'h2;#12;                 // DMA reads SRAM[2]
+    if(rd==8'hBE && !err && !full) $display("PASS: Memory subsystem arbitrated write FIFO, decoded addr & readback cleanly");
+    else $display("FAIL: rd=0x%h err=%b full=%b",rd,err,full);
     $finish;
   end
 endmodule`
@@ -445,5 +464,18 @@ endmodule`
   if (runBtn) runBtn.addEventListener("click", runProjectSim);
   if (resetBtn) resetBtn.addEventListener("click", () => loadProject(curProj));
 
-  loadProject("riscv");
+  function initProjects() {
+    try {
+      if (!window.VeltrixVerilog) throw new Error("Verilog simulation engine unavailable.");
+      loadProject("riscv");
+    } catch (err) {
+      if (statusEl) {
+        statusEl.className = "sim-status err";
+        statusEl.innerHTML = `Project Initialization Failed: ${err.message} <button type="button" id="pj-retry-btn" class="btn btn-sm btn-ghost" style="margin-left:0.5rem;">Retry</button>`;
+        const rb = document.getElementById("pj-retry-btn");
+        if (rb) rb.addEventListener("click", initProjects);
+      }
+    }
+  }
+  initProjects();
 })();

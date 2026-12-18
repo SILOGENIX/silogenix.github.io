@@ -115,7 +115,7 @@
                 <tr><td><strong>Sequence / Item</strong></td><td>Generates constrained-random transactions (read/write/burst).</td></tr>
                 <tr><td><strong>Driver &amp; Monitor</strong></td><td>Drives pin-level timing on virtual interface; samples transactions passively.</td></tr>
                 <tr><td><strong>Scoreboard</strong></td><td>Compares observed DUT outputs against golden reference model.</td></tr>
-                <tr><td><strong>Code &amp; Func Cov</strong></td><td>Line/branch/toggle coverage + covergroups confirm 100% corner-case testing.</td></tr>
+                <tr><td><strong>Code, Func &amp; Assertion Cov</strong></td><td>100% coverage confirms executed lines &amp; planned covergroup bins matched—NOT that zero corner-case bugs exist. Coverage closure requires auditing uncovered bins/states and complementing simulation with formal assertion proofs.</td></tr>
               </tbody>
             </table>
           </article>
@@ -203,7 +203,7 @@
           <article class="card">
             <span class="tag green">SVA, Generate, Formal &amp; DFT</span>
             <h3><code>|-></code> vs <code>|=></code>, <code>$past/$rose/$fell</code> &amp; Formal</h3>
-            <p>Overlapping implication (<code>|-></code> same cycle) vs non-overlapping (<code>|=></code> next cycle), <code>generate</code> replicated hardware instances, temporal stability (<code>$stable</code>, <code>disable iff</code>, <code>cover property</code>), and Formal vectorless reachability proofs.</p>
+            <p>Overlapping implication (<code>|-></code> same cycle) vs non-overlapping (<code>|=></code> next cycle), <code>generate</code> replicated instances, temporal checks (<code>$stable</code>, <code>disable iff</code>, <code>cover property</code>), and Formal verification (reachability, property checking, LEC/SLEC equivalence, <code>assume</code> constraints, counterexample traces, state mapping, and X semantics).</p>
           </article>
         </div>
 
@@ -221,6 +221,8 @@
               <option value="sv_oop_rand">SV: Class OOP, Inheritance, Constrained Rand &amp; Mailbox/Semaphore</option>
               <option value="sv_randc_evt">SV: randc, static Props, events, task vs function &amp; generate</option>
               <option value="sv_verif_ex">Exercises: FIFO, Arbiter, APB, AXI4-Lite, FSM &amp; Ready/Valid</option>
+              <option value="formal_ex">Formal Lab: Counter/FSM Properties, LEC/SLEC, State Mapping &amp; CEX</option>
+              <option value="uvm_full_ex">UVM Lab: Sequence -> Driver -> Monitor -> Scoreboard &amp; Coverage Limits</option>
             </select>
           </div>
           <div class="grid-2">

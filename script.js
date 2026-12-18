@@ -131,7 +131,7 @@ if (yearEl) {
 
   const PAGE_META = {
     "index": { cat: "Home", title: "Veltrix V3 Workstation", sim: false },
-    "topics": { cat: "Learn", title: "14-Domain Engineering Curriculum", sim: false },
+    "topics": { cat: "Learn", title: "26-Topic Engineering Documentation", sim: false },
     "roadmaps": { cat: "Learn", title: "Learning Tracks, Progress & Weekly Labs", sim: false },
     "logic-play": { cat: "Design & Simulate", title: "Logic Simulator", sim: true },
     "verilog-play": { cat: "Design & Simulate", title: "Verilog RTL Workbench & IP Library", sim: true },
@@ -193,7 +193,7 @@ if (yearEl) {
       items: [
         ["challenges.html", "RTL Challenge Arena (Levels 1–4)", "Beginner-to-Expert coding tasks with hidden grader tests & waveforms"],
         ["verification.html", "SystemVerilog, SVA & UVM Hub", "Data types, OOP, randomization, assertions & coverage generator"],
-        ["interview.html", "Interview Prep & Mastery Quiz", "14 VLSI domains, mock interview tracks, waveforms & diagnostics"]
+        ["interview.html", "Interview Prep & Mastery Quiz", "Curated VLSI Q&A across 8 interview categories, mock tracks & diagnostics"]
       ]
     },
     {

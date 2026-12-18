@@ -124,7 +124,7 @@
       timing: "Synchronous reset + load priority > en.",
       starter: `module load_cntr4 (input wire clk, rst, en, load, input wire [3:0] ld_val, output reg [3:0] q);\n  always @(posedge clk) begin\n    if (rst) q <= 4'd0;\n    // TODO: load & en\n  end\nendmodule`,
       tbVis: `module tb_vis;\n  reg clk,rst,en,load; reg [3:0] ld_val; wire [3:0] q;\n  load_cntr4 dut(.clk(clk),.rst(rst),.en(en),.load(load),.ld_val(ld_val),.q(q));\n  always #5 clk=~clk;\n  initial begin clk=0;rst=1;en=0;load=0;ld_val=9;#10; rst=0;en=1;#10; if(q==1) $display("PASS_SAMPLE: q=1"); else $display("FAIL_SAMPLE: q=%d",q); $finish; end\nendmodule`,
-      tbHid: `module tb_hid;\n  reg clk,rst,en,load; reg [3:0] ld_val; wire [3:0] q;\n  load_cntr4 dut(.clk(clk),.rst(rst),.en(en),.load(load),.ld_val(ld_val),.q(q));\n  always #5 clk=~clk;\n  initial begin\n    clk=0;rst=1;en=1;load=1;ld_val=14;#10; // sync rst wins -> 0\n    if (q!=0) begin $display("FAIL_HIDDEN: Reset priority failed"); $finish; end\n    rst=0; load=1; #10; load=0; en=1; #20; // 14->15->0 wrap!\n    if (q==4'd0) $display("PASS_HIDDEN: Load=14 + rollover 15->0 passed"); else $display("FAIL_HIDDEN: q=%d", q);\n    $finish;\n  end\nendmodule`,
+      tbHid: `module tb_hid;\n  reg clk,rst,en,load; reg [3:0] ld_val; wire [3:0] q;\n  load_cntr4 dut(.clk(clk),.rst(rst),.en(en),.load(load),.ld_val(ld_val),.q(q));\n  always #5 clk=~clk;\n  initial begin\n    clk=0;rst=1;en=1;load=1;ld_val=14;#10; // sync rst wins -> 0\n    if (q!=0) begin $display("FAIL_HIDDEN: Reset priority failed"); $finish; end\n    rst=0; load=1; #10;\n    if (q!=4'd14) begin $display("FAIL_HIDDEN: Load=14 failed (q=%d)", q); $finish; end\n    load=0; en=1; #20; // 14->15->0 wrap!\n    if (q==4'd0) $display("PASS_HIDDEN: Load=14 + rollover 15->0 passed"); else $display("FAIL_HIDDEN: q=%d", q);\n    $finish;\n  end\nendmodule`,
       refRtl: `module load_cntr4 (input wire clk, rst, en, load, input wire [3:0] ld_val, output reg [3:0] q);\n  always @(posedge clk) begin\n    if (rst) q <= 4'd0;\n    else if (load) q <= ld_val;\n    else if (en) q <= q + 4'd1;\n  end\nendmodule`,
       explain: "Priority order (`rst > load > en`) guarantees deterministic reset recovery even when `load` asserts simultaneously."
     },
@@ -238,7 +238,7 @@
       timing: "1 bit per clock tick (simplified baud=clk for RTL exercise).",
       starter: `module uart_start (input wire clk, rst_n, go, input wire [7:0] data, output reg txd, busy);\n  always @(posedge clk or negedge rst_n) if(!rst_n) begin txd<=1; busy<=0; end\nendmodule`,
       tbVis: `module tb_vis; reg clk,rn,go; reg [7:0] d; wire txd,busy; uart_start dut(.clk(clk),.rst_n(rn),.go(go),.data(d),.txd(txd),.busy(busy)); always #5 clk=~clk;\ninitial begin clk=0;rn=0;go=0;d=8'h55;#12;rn=1; go=1;#10; go=0; if(!txd && busy) $display("PASS_SAMPLE: START bit=0"); else $display("FAIL_SAMPLE"); $finish; end endmodule`,
-      tbHid: `module tb_hid; reg clk,rn,go; reg [7:0] d; wire txd,busy; uart_start dut(.clk(clk),.rst_n(rn),.go(go),.data(d),.txd(txd),.busy(busy)); always #5 clk=~clk;\ninitial begin clk=0;rn=0;go=0;d=8'h55;#12;rn=1; go=1;#10; go=0; #100; if(txd && !busy) $display("PASS_HIDDEN: Full frame + STOP idle verified"); else $display("FAIL_HIDDEN: txd=%b busy=%b",txd,busy); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg clk,rn,go,saw_start; reg [7:0] d; wire txd,busy; uart_start dut(.clk(clk),.rst_n(rn),.go(go),.data(d),.txd(txd),.busy(busy)); always #5 clk=~clk;\ninitial begin clk=0;rn=0;go=0;d=8'h55;saw_start=0;#12;rn=1; go=1;#10; saw_start=(!txd && busy); go=0; #100; if(saw_start && txd && !busy) $display("PASS_HIDDEN: START + Full frame + STOP idle verified"); else $display("FAIL_HIDDEN: saw_start=%b txd=%b busy=%b",saw_start,txd,busy); $finish; end endmodule`,
       refRtl: `module uart_start (input wire clk, rst_n, go, input wire [7:0] data, output reg txd, busy);\n  reg [8:0] sr; reg [3:0] cnt;\n  always @(posedge clk or negedge rst_n) begin\n    if (!rst_n) begin txd<=1; busy<=0; sr<=9'h1FF; cnt<=0; end\n    else if (!busy && go) begin busy<=1; txd<=0; sr<={1'b1, data}; cnt<=4'd8; end\n    else if (busy) begin txd<=sr[0]; sr<={1'b1, sr[8:1]}; if(cnt==0) busy<=0; else cnt<=cnt-4'd1; end\n  end\nendmodule`,
       explain: "Loading `{STOP, data[7:0]}` into a single 9-bit shift register emits clean STOP=1 at the end with minimum state."
     },
@@ -446,5 +446,18 @@
       if (ci >= 0) initIdx = ci;
     }
   } catch (_) {}
-  loadChallenge(initIdx);
+  function initChallengeArena() {
+    try {
+      if (!window.VeltrixVerilog) throw new Error("Verilog simulation engine unavailable.");
+      loadChallenge(initIdx);
+    } catch (err) {
+      if (statusEl) {
+        statusEl.className = "sim-status err";
+        statusEl.innerHTML = `Challenge Arena Initialization Error: ${err.message} <button type="button" id="ch-retry-init" class="btn btn-sm btn-ghost" style="margin-left:0.5rem;">Retry</button>`;
+        const rb = document.getElementById("ch-retry-init");
+        if (rb) rb.addEventListener("click", initChallengeArena);
+      }
+    }
+  }
+  initChallengeArena();
 })();

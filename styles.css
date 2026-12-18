@@ -3535,8 +3535,17 @@ html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) [fi
 html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) [fill="#111b2e" i],
 html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) [fill="#17263a" i],
 html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) [fill="#1e293b" i],
+html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) [fill="#111827" i],
 html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) [fill="#132032" i] {
   fill: #F1F5F9 !important;
+}
+
+html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) [fill="#0d261c" i] {
+  fill: #ECFDF5 !important;
+}
+
+html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) [fill="rgba(17,29,46,0.45)" i] {
+  fill: rgba(241, 245, 249, 0.72) !important;
 }
 
 html[data-theme="light"] svg:not(.brand-icon):not(.wafer-svg):not(.gtkw-svg) text[fill="#f1f5f9" i],
