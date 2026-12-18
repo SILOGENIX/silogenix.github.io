@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silicon Debug Arena — Veltrix 10 Real-World RTL &amp; Silicon Failure Cases</title>
+  <meta name="description" content="Flagship Veltrix V2 debugging arena: investigate 10 real-world VLSI hardware bugs across FIFO corruption, AXI deadlock, CDC loss, FSM lockup, Setup/Hold violations, Duplicate Flit, CRC mismatch, Reset failure &amp; Sim-vs-Synth mismatch." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="nav-links" aria-label="Primary"></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Flagship Arena &bull; Systematic Silicon Failure Diagnosis</div>
+        <h1>SILICON <span class="accent">DEBUG ARENA</span></h1>
+        <p class="lead">
+          Master systematic debugging across <strong>10 real-world ASIC &amp; RTL failures</strong>. Inspect buggy RTL, trace the failing waveform vs. expected behavior, diagnose the root cause, and unlock verified corrected RTL + SVA regression checks.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2>Select Debugging Scenario (1&ndash;10)</h2>
+            <p id="dbg-progress-label">Diagnosed: 0 / 10 Scenarios</p>
+          </div>
+          <div class="lab-controls">
+            <button type="button" id="dbg-reveal-btn" class="btn btn-sm btn-primary">Reveal Root Cause &amp; Fix</button>
+            <button type="button" id="dbg-reset-btn" class="btn btn-sm btn-ghost">Reset Investigation</button>
+          </div>
+        </div>
+
+        <div id="dbg-selector" class="grid-5" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:0.6rem;margin-bottom:1.25rem;"></div>
+
+        <div class="card" style="margin-bottom:1.15rem;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+            <span id="dbg-cat-badge" class="tag amber">Scenario 01 &bull; RTL &amp; Storage</span>
+            <span id="dbg-diff-badge" class="file-chip">Intermediate</span>
+          </div>
+          <h2 id="dbg-title" style="margin:0.35rem 0;">Loading...</h2>
+          <p id="dbg-problem"></p>
+          <div class="grid-2" style="margin-top:0.85rem;">
+            <div class="formula-box" id="dbg-exp-act"></div>
+            <div id="dbg-arch-svg"></div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:1.15rem;">
+          <div class="editor-pane">
+            <div class="pane-bar">
+              <div class="pane-title"><span class="dot red"></span><strong id="dbg-bug-file">buggy_design.v</strong></div>
+              <span class="file-chip">Suspect RTL</span>
+            </div>
+            <textarea id="dbg-bug-rtl" class="code-editor" style="min-height:290px;" readonly aria-label="Suspect buggy RTL code"></textarea>
+          </div>
+
+          <div class="result-pane">
+            <div class="pane-bar">
+              <div class="pane-title"><span class="dot amber"></span><strong>Failure Waveform Trace</strong></div>
+              <span class="file-chip">Expected vs Observed</span>
+            </div>
+            <div id="dbg-wave-svg" class="waveform-container"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:1.15rem;">
+          <span class="tag">Diagnostic Check</span>
+          <h3 id="dbg-question">Loading diagnostic check...</h3>
+          <div id="dbg-options" class="quiz-options" style="margin-top:0.55rem;"></div>
+          <p id="dbg-q-feedback" class="quiz-explain hidden"></p>
+        </div>
+
+        <div id="dbg-solution-panel" class="hidden">
+          <div class="grid-2">
+            <div class="editor-pane">
+              <div class="pane-bar">
+                <div class="pane-title"><span class="dot green"></span><strong id="dbg-fix-file">fixed_design.v</strong></div>
+                <span class="file-chip">Verified Fix</span>
+              </div>
+              <textarea id="dbg-fix-rtl" class="code-editor" style="min-height:290px;" readonly aria-label="Corrected RTL code"></textarea>
+            </div>
+
+            <div class="card">
+              <span class="tag green">Root-Cause Analysis &amp; Regression</span>
+              <h3>Root Cause, Test Cases &amp; Lessons Learned</h3>
+              <p id="dbg-root-cause" style="margin-bottom:0.6rem;"></p>
+              <div class="formula-box" id="dbg-verif-cases" style="margin-bottom:0.6rem;"></div>
+              <p id="dbg-lessons" style="font-size:0.85rem;color:var(--muted);margin-bottom:0.5rem;"></p>
+              <p id="dbg-related-iq" style="font-size:0.85rem;"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links"></div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="debug-arena.js"></script>
+</body>
+</html>

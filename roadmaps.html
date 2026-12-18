@@ -121,6 +121,41 @@
               </div>
             </div>
           </article>
+
+          <article class="roadmap-step">
+            <div class="step-stage">Roadmap F &bull; Senior ASIC (6&ndash;9+ yrs)</div>
+            <div>
+              <h3>SoC Architecture, Multi-Power UPF, UCIe &amp; Tape-Out Signoff</h3>
+              <p>Lead sub-28nm MMMC/POCV timing closure, UCIe chiplet D2D interfaces, UPF multi-domain power sequencing, and metal/base ECO decisions.</p>
+              <div class="chip-row">
+                <span class="mini-chip">AXI4 / UCIe</span>
+                <span class="mini-chip">MMMC / POCV / CRPR</span>
+                <a class="mini-chip" style="text-decoration:none;color:#38bdf8;" href="debug-arena.html">Enter Debug Arena &rarr;</a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid-2" style="margin-top:1.75rem;">
+          <div class="card">
+            <span class="tag green">Personal Learning Tracker &amp; Bookmarks</span>
+            <h3>Your Veltrix V2 Progress</h3>
+            <p id="rm-prog-summary">Loading saved topics, debug scenarios &amp; bookmarks...</p>
+            <div id="rm-bookmarks-list" class="formula-box" style="margin-top:0.65rem;"></div>
+          </div>
+
+          <div class="card">
+            <span class="tag amber">Daily RTL Challenge</span>
+            <h3 id="daily-title">Glitch-Free 2:1 Clock Multiplexer (Async Clocks)</h3>
+            <p id="daily-prompt" style="font-size:0.86rem;color:var(--muted);margin-bottom:0.55rem;">
+              Switch seamlessly between asynchronous <code>clk_a</code> and <code>clk_b</code> based on <code>sel</code> without emitting runt clock glitches.
+            </p>
+            <button type="button" id="daily-toggle-sol" class="btn btn-sm btn-primary" style="align-self:flex-start;">Reveal Reference RTL &amp; Explanation</button>
+            <pre id="daily-sol" class="formula-box hidden" style="margin-top:0.65rem;">// Negedge-synchronized feedback enable prevents narrow clock glitches!
+always @(negedge clk_a or negedge rst_n) {en_a2, en_a1} &lt;= !rst_n ? 2'b00 : {en_a1, (~sel &amp; ~en_b2)};
+always @(negedge clk_b or negedge rst_n) {en_b2, en_b1} &lt;= !rst_n ? 2'b00 : {en_b1, ( sel &amp; ~en_a2)};
+assign clk_out = (clk_a &amp; en_a2) | (clk_b &amp; en_b2);</pre>
+          </div>
         </div>
       </div>
     </section>
@@ -128,21 +163,12 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>&copy; <span id="year"></span> Veltrix (`veltrix-vlsi.github.io`).</p>
-      <div class="footer-links">
-        <a href="index.html">Home</a>
-        <a href="logic-play.html">Simulate Logic Cells</a>
-        <a href="verilog-play.html">Verilog Play</a>
-        <a href="lint.html">Lint</a>
-        <a href="cdc.html">CDC</a>
-        <a href="synthesis.html">Synthesis</a>
-        <a href="timing.html">Timing</a>
-        <a href="power.html">Power</a>
-        <a href="basic-ips.html">Basic IPs</a>
-      </div>
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links"></div>
     </div>
   </footer>
 
   <script src="script.js"></script>
+  <script src="roadmaps.js"></script>
 </body>
 </html>

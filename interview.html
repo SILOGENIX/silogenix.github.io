@@ -66,6 +66,12 @@
             <button type="button" class="filter-btn" data-tier-filter="scripting">Perl &amp; gvim</button>
             <button type="button" class="filter-btn" data-tier-filter="fpga_xilinx">FPGA, Vivado &amp; PTP</button>
           </div>
+          <div class="filter-group" id="exp-level-filters" role="tablist" aria-label="Filter by Experience &amp; Difficulty Level" style="margin-top:0.5rem;">
+            <button type="button" class="filter-btn active" data-exp-filter="all">All Experience Levels</button>
+            <button type="button" class="filter-btn" data-exp-filter="tier-1">0&ndash;2 yrs (Beginner)</button>
+            <button type="button" class="filter-btn" data-exp-filter="tier-2">2&ndash;6 yrs (Intermediate / Adv)</button>
+            <button type="button" class="filter-btn" data-exp-filter="tier-3">6&ndash;9+ yrs (Senior / Expert)</button>
+          </div>
         </div>
 
         <div class="iq-category-block" data-iq-section="personal">
@@ -1810,25 +1816,66 @@ grep -E '^([^,]*,){5}[^,]*$' input.csv</div>
         </div>
       </div>
     </section>
+
+    <section class="section section-alt" id="mock-sim">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2>Experience-Based Mock Interview Simulator</h2>
+            <p>Pick your experience level and focus domain to run a realistic timed technical round with instant root-cause scoring, common wrong-answer traps, and weak-area diagnosis. <em>(Automated scoring feedback for self-assessment.)</em></p>
+          </div>
+          <div class="lab-controls">
+            <select id="mock-exp" class="select-input" aria-label="Select experience level">
+              <option value="0_2">0&ndash;2 Years (Beginner)</option>
+              <option value="2_4" selected>2&ndash;4 Years (RTL / CDC / FSM)</option>
+              <option value="4_6">4&ndash;6 Years (STA / Protocols / Debug)</option>
+              <option value="6_9">6&ndash;9+ Years (Architecture / Signoff)</option>
+            </select>
+            <select id="mock-topic" class="select-input" aria-label="Select focus domain">
+              <option value="all" selected>All Domains</option>
+              <option value="RTL">RTL &amp; FSMs</option>
+              <option value="CDC">CDC &amp; Reset</option>
+              <option value="STA">STA &amp; Power</option>
+              <option value="Protocols">AMBA &amp; UCIe</option>
+            </select>
+            <button type="button" id="mock-start" class="btn btn-sm btn-primary">Start / Restart Mock Session</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card" id="mock-stage-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+              <span id="mock-q-badge" class="tag amber">Question 1 / 5</span>
+              <span id="mock-timer" class="file-chip">Time: 00:00</span>
+            </div>
+            <h3 id="mock-q-text">Click Start Mock Session to begin...</h3>
+            <pre id="mock-code-snippet" class="formula-box hidden" style="margin:0.55rem 0;"></pre>
+            <div id="mock-options" class="quiz-options" style="margin-top:0.55rem;"></div>
+            <div id="mock-explain" class="quiz-explain hidden" style="margin-top:0.65rem;"></div>
+            <div style="margin-top:0.85rem;display:flex;gap:0.55rem;">
+              <button type="button" id="mock-next" class="btn btn-sm btn-primary hidden">Next Question &rarr;</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="tag green">Mock Session Scorecard</span>
+            <h3>Performance &amp; Weak-Area Breakdown</h3>
+            <p id="mock-summary-text" style="margin-bottom:0.65rem;">Answer questions on the left to compute accuracy by domain (RTL, CDC, STA, Protocols) and highlight study recommendations.</p>
+            <div id="mock-breakdown" class="formula-box">Score: 0 / 0 | Status: Ready</div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
-      <div class="footer-links">
-        <a href="index.html">Home</a>
-        <a href="logic-play.html">Simulate Logic Cells</a>
-        <a href="verilog-play.html">Verilog Play</a>
-        <a href="lint.html">Lint</a>
-        <a href="cdc.html">CDC</a>
-        <a href="synthesis.html">Synthesis</a>
-        <a href="timing.html">Timing</a>
-        <a href="power.html">Power</a>
-        <a href="basic-ips.html">Basic IPs</a>
-      </div>
+      <div class="footer-links"></div>
     </div>
   </footer>
 
   <script src="script.js"></script>
+  <script src="interview-mock.js"></script>
 </body>
 </html>

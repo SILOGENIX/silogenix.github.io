@@ -350,6 +350,46 @@ T_c2q(min) + T_comb(min) &ge; T_hold + T_skew + T_uncert</div>
         </div>
       </div>
     </section>
+
+    <section class="section section-alt" id="sta-analyzer">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2>3. Interactive STA Report Analyzer &amp; Variation Models (MMMC / OCV / CRPR)</h2>
+            <p>Inspect sample register-to-register STA reports, separate Cell vs. Net delay components, and verify violation root causes &amp; fixes.</p>
+          </div>
+          <div class="lab-controls">
+            <select id="sta-rpt-select" class="select-input" aria-label="Select sample STA timing report">
+              <option value="setup_fail">Report 1: Setup Violation (-0.64 ns MAC Cone)</option>
+              <option value="hold_fail">Report 2: Hold Violation (-0.28 ns Fast Shift Path)</option>
+              <option value="crpr_pass">Report 3: Clean Signoff Path (+0.42 ns w/ CRPR)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="editor-pane">
+            <div class="pane-bar">
+              <div class="pane-title"><span class="dot amber"></span><strong>Sample Timing Report Output</strong></div>
+              <span id="sta-rpt-badge" class="file-chip">Setup / Max</span>
+            </div>
+            <textarea id="sta-rpt-text" class="code-editor" style="min-height:300px;" readonly aria-label="Sample STA timing report"></textarea>
+          </div>
+
+          <div class="card">
+            <span class="tag violet">STA Anatomy &amp; Variation</span>
+            <h3>Parsed Path Summary &amp; Closure Fixes</h3>
+            <div id="sta-rpt-breakdown" style="font-size:0.86rem;line-height:1.58;"></div>
+            <div class="formula-box" style="margin-top:0.75rem;">Variation Progression:
+&bull; OCV: Flat global +/- derate on launch vs capture trees (over-pessimistic).
+&bull; AOCV: Stage-depth &amp; distance tables scale derate (deeper paths average out mismatch).
+&bull; POCV: Statistical Gaussian (mean + 3*sigma) per cell instance.
+&bull; CRPR: Removes common shared launch/capture tree pessimism cleanly.
+&bull; SI / Crosstalk: Coupled neighboring victim-aggressor Miller capacitance shifts delta delay.</div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">

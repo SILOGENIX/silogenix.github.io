@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>16-Stage ASIC Design Flow &amp; PD Explorer — Veltrix</title>
+  <meta name="description" content="Interactive 16-stage RTL-to-GDSII ASIC design flow from RTL, Elaboration, Lint, CDC/RDC &amp; Synthesis through STA, DFT, Floorplanning, CTS, Routing, LVS/DRC, Signoff &amp; ECO." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="nav-links" aria-label="Primary"></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Category 04 &bull; Complete RTL-to-GDSII Implementation</div>
+        <h1>16-Stage <span class="accent">ASIC Design Flow</span> Explorer</h1>
+        <p class="lead">
+          Click any stage below from <strong>RTL Design</strong> and <strong>Elaboration</strong> through <strong>CTS</strong>, <strong>Parasitic Extraction</strong>, <strong>Physical Verification</strong>, and <strong>Post-Silicon ECO</strong> to inspect exact inputs, outputs, reports, and RTL-to-PD design consequences.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>1. Interactive RTL-to-GDSII Stage Map</h2>
+          <p>Click any numbered stage tile to inspect inputs, outputs, reference reports &amp; physical impact.</p>
+        </div>
+
+        <div id="asic-stage-grid" class="grid-4" style="margin-bottom:1.35rem;"></div>
+
+        <div class="card" id="asic-detail-card">
+          <span id="asic-badge" class="tag green">Stage 01 &bull; Front-End</span>
+          <h3 id="asic-title" style="margin-bottom:0.4rem;">Select a stage above</h3>
+          <p id="asic-desc" style="margin-bottom:0.8rem;"></p>
+          <div class="grid-2">
+            <div>
+              <div class="formula-box" id="asic-io"></div>
+            </div>
+            <div>
+              <div class="formula-box" id="asic-resp"></div>
+            </div>
+          </div>
+          <p id="asic-pd-impact" style="margin-top:0.8rem;font-size:0.86rem;color:var(--muted);"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>2. How Early RTL Choices Impact Physical Design</h2>
+          <p>Bridging Front-End RTL architecture with Back-End Floorplanning, CTS, IR Drop &amp; Electromigration.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <span class="tag amber">Placement &amp; Congestion</span>
+            <h3>Wide MUXes &amp; High Fanout Nets</h3>
+            <p>Massive 64:1 crossbars or giant un-pipelined priority decoders create dense routing hotspots during Placement &amp; Global Routing. Break wide fan-in cones into balanced 2-stage pipelines.</p>
+          </article>
+          <article class="card">
+            <span class="tag violet">Clock Tree Synthesis (CTS)</span>
+            <h3>Ripple Clocks &amp; Scattered Syncs</h3>
+            <p>Derived divider flops driving sub-block clocks complicate CTS balancing and skew groups. Use synchronous clock-enable pulses (ICGs) and bind CDC FF1/FF2 cells close together via <code>ASYNC_REG</code>.</p>
+          </article>
+          <article class="card">
+            <span class="tag green">IR Drop &amp; Electromigration (EM)</span>
+            <h3>Simultaneous Switching Activity</h3>
+            <p>Waking entire wide datapaths without ICG clock gating or staggered soft-reset release triggers dynamic VDD droop (IR drop) and thin M1/M2 electromigration density failures.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links"></div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="asic-flow.js"></script>
+</body>
+</html>

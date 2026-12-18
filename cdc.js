@@ -602,4 +602,86 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
   });
 
   loadScenario("ctrl_problem", "none");
+
+  // --- Section 4: Parametric Clock-Ratio CDC Pulse Waveform Simulator ---
+  const pSrcF = document.getElementById("cdc-p-srcf");
+  const pDstF = document.getElementById("cdc-p-dstf");
+  const pPw = document.getElementById("cdc-p-pw");
+  const pType = document.getElementById("cdc-p-type");
+  const pStatus = document.getElementById("cdc-p-status");
+  const pWave = document.getElementById("cdc-p-wave");
+  const pRatio = document.getElementById("cdc-p-ratio");
+
+  function renderParamCdc() {
+    if (!pWave) return;
+    const fS = Math.max(10, Math.min(500, parseFloat(pSrcF.value) || 200));
+    const fD = Math.max(10, Math.min(500, parseFloat(pDstF.value) || 50));
+    const pwCycles = parseInt(pPw.value, 10) || 1;
+    const mode = pType.value;
+
+    const tS = 1000 / fS; // ns
+    const tD = 1000 / fD; // ns
+    const pulseNs = pwCycles * tS;
+    const ratio = (fS / fD).toFixed(2);
+    pRatio.textContent = `Ratio ${ratio}x (${tS.toFixed(1)}ns vs ${tD.toFixed(1)}ns)`;
+
+    const pulseStart = tS * 1.5;
+    const pulseEnd = pulseStart + pulseNs;
+    const spanNs = Math.max(tD * 5.2, pulseEnd + tD * 2.5);
+    const sx = (ns) => 84 + (ns / spanNs) * 355;
+
+    let srcEdges = [];
+    for (let t = 0; t <= spanNs; t += tS) srcEdges.push(t);
+    let dstEdges = [];
+    let capturedEdges = 0;
+    for (let t = tD * 0.4; t <= spanNs; t += tD) {
+      dstEdges.push(t);
+      if (t >= pulseStart && t <= pulseEnd) capturedEdges++;
+    }
+
+    const can2FFMiss = mode !== "toggle" && pulseNs < tD;
+    if (mode === "none") {
+      pStatus.className = "sim-status err";
+      pStatus.textContent = `METASTABILITY HAZARD: Direct capture without a synchronizer risks setup/hold violation on dst_ff!`;
+    } else if (can2FFMiss) {
+      pStatus.className = "sim-status err";
+      pStatus.textContent = `MISSED PULSE ALERT: Pulse width (${pulseNs.toFixed(1)} ns) < Dst Period (${tD.toFixed(1)} ns) -> Plain 2-FF ${capturedEdges ? "barely grazes edge" : "COMPLETELY MISSES pulse"}! Switch to Toggle + 2-FF + XOR Sync.`;
+    } else if (mode === "toggle") {
+      pStatus.className = "sim-status ok";
+      pStatus.textContent = `CAPTURED CLEANLY: Toggle FF stretches ${pulseNs.toFixed(1)} ns pulse indefinitely until dst_clk (${tD.toFixed(1)} ns) captures toggle & emits 1 clean dst pulse!`;
+    } else {
+      pStatus.className = "sim-status ok";
+      pStatus.textContent = `2-FF SAFE CAPTURE: Pulse width (${pulseNs.toFixed(1)} ns) exceeds Dst Period (${tD.toFixed(1)} ns), hitting ${capturedEdges} dst edge(s) cleanly.`;
+    }
+
+    let dstTicks = dstEdges.map((t) => `<line x1="${sx(t).toFixed(1)}" y1="54" x2="${sx(t).toFixed(1)}" y2="74" stroke="#4ade80" stroke-width="1.6"/>`).join("");
+    let srcTicks = srcEdges.slice(0, 40).map((t) => `<line x1="${sx(t).toFixed(1)}" y1="16" x2="${sx(t).toFixed(1)}" y2="30" stroke="#38bdf8" stroke-width="1.1"/>`).join("");
+
+    const xP1 = sx(pulseStart);
+    const xP2 = sx(pulseEnd);
+    const xCap = dstEdges.find((t) => t >= pulseStart) || dstEdges[1] || pulseStart + tD;
+    const toggleHold = mode === "toggle" ? `M 84 108 H ${xP1.toFixed(1)} V 92 H 440` : `M 84 108 H ${xP1.toFixed(1)} V 92 H ${xP2.toFixed(1)} V 108 H 440`;
+    const outX1 = sx(xCap + (mode === "none" ? 0 : tD));
+    const outX2 = sx(xCap + (mode === "none" ? tD * 0.5 : tD * 2));
+    const dstOutPath = can2FFMiss && capturedEdges === 0
+      ? `M 84 134 H 440`
+      : `M 84 134 H ${Math.min(430, outX1).toFixed(1)} V 118 H ${Math.min(438, outX2).toFixed(1)} V 134 H 440`;
+
+    pWave.innerHTML = `
+      <svg viewBox="0 0 460 150" width="100%" style="font-family:ui-monospace,Menlo,monospace;">
+        <text x="8" y="26" fill="#38bdf8" font-size="8.2" font-weight="700">CLK_SRC</text>
+        <line x1="84" y1="30" x2="440" y2="30" stroke="rgba(56,189,248,0.3)"/>${srcTicks}
+        <text x="8" y="67" fill="#4ade80" font-size="8.2" font-weight="700">CLK_DST</text>
+        <line x1="84" y1="74" x2="440" y2="74" stroke="rgba(74,222,128,0.35)"/>${dstTicks}
+        <text x="8" y="102" fill="#fde68a" font-size="8.2" font-weight="700">${mode === "toggle" ? "TOG_LVL" : "SRC_PLS"}</text>
+        <path d="${toggleHold}" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+        <text x="8" y="132" fill="${can2FFMiss && capturedEdges === 0 ? "#f87171" : "#4ade80"}" font-size="8.2" font-weight="700">DST_OUT</text>
+        <path d="${dstOutPath}" fill="none" stroke="${can2FFMiss && capturedEdges === 0 ? "#f87171" : "#4ade80"}" stroke-width="1.9"/>
+        ${can2FFMiss && capturedEdges === 0 ? `<text x="260" y="128" fill="#fca5a5" font-size="8" text-anchor="middle">PULSE MISSED! (Too narrow for dst_clk)</text>` : ""}
+      </svg>`;
+  }
+
+  [pSrcF, pDstF].forEach((el) => el && el.addEventListener("input", renderParamCdc));
+  [pPw, pType].forEach((el) => el && el.addEventListener("change", renderParamCdc));
+  renderParamCdc();
 })();

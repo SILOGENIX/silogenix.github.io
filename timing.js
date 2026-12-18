@@ -187,4 +187,114 @@
   });
 
   loadPreset("nominal");
+
+  // --- Interactive STA Report Analyzer ---
+  const rptSel = document.getElementById("sta-rpt-select");
+  const rptText = document.getElementById("sta-rpt-text");
+  const rptBadge = document.getElementById("sta-rpt-badge");
+  const rptBreakdown = document.getElementById("sta-rpt-breakdown");
+
+  const SAMPLE_REPORTS = {
+    setup_fail: {
+      badge: "SETUP VIOLATED (-0.64 ns)",
+      start: "u_alu/reg_a_q[15] (CLK @ 0.00)",
+      end: "u_alu/mac_out_q[31] (CLK @ 4.00)",
+      cell: "3.12 ns (72%)",
+      net: "1.21 ns (28%)",
+      crpr: "+0.18 ns",
+      slack: "-0.64 ns (VIOLATED)",
+      fix: "Deep 16x16 booth + adder cone dominates Cell Delay (72%). Fix by inserting a 1-stage pipeline register (retiming), swapping bottleneck cells to LVT, or buffering high-fanout carry nets.",
+      body: `Startpoint: u_alu/reg_a_q_reg[15] (rising edge-triggered FF clocked by clk_sys)
+Endpoint:   u_alu/mac_out_q_reg[31] (rising edge-triggered FF clocked by clk_sys)
+Path Group: clk_sys | Path Type: max (Setup, Corner: SS_0p81v_m40c)
+
+  Point                              Incr      Path
+  --------------------------------------------------
+  clock clk_sys (rise edge)          0.00      0.00
+  clock network delay (propagated)   0.62      0.62
+  u_alu/reg_a_q_reg[15]/CK -> Q      0.24      0.86
+  U_BOOTH_MUX_14/Y (Cell)            1.38      2.24
+  net n_pp_sum[22] (fanout=12, Net)  0.74      2.98
+  U_CSA_ADD_8/CO (Cell)              1.50      4.48
+  net n_mac_d[31] (Net)              0.47      4.95
+  data arrival time                            4.95
+
+  clock clk_sys (rise edge)          4.00      4.00
+  clock network delay (propagated)   0.56      4.56
+  clock reconvergence pessimism     +0.18      4.74
+  clock uncertainty                 -0.25      4.49
+  u_alu/mac_out_q_reg[31]/D setup   -0.18      4.31
+  data required time                           4.31
+  --------------------------------------------------
+  slack (VIOLATED)                            -0.64`
+    },
+    hold_fail: {
+      badge: "HOLD VIOLATED (-0.28 ns)",
+      start: "u_shift/s0_q (CLK @ 0.00)",
+      end: "u_shift/s1_q (CLK @ 0.00)",
+      cell: "0.15 ns (direct)",
+      net: "0.04 ns",
+      crpr: "+0.11 ns",
+      slack: "-0.28 ns (VIOLATED)",
+      fix: "Zero combinational logic between s0 and s1 plus +0.26 ns positive CTS skew to capture flop causes data to overtake hold check. Insert DELBUF / HVT delay buffer on s0_q -> s1_d data path!",
+      body: `Startpoint: u_shift/s0_q_reg (rising edge-triggered FF clocked by clk_sys)
+Endpoint:   u_shift/s1_q_reg (rising edge-triggered FF clocked by clk_sys)
+Path Group: clk_sys | Path Type: min (Hold, Corner: FF_0p99v_125c)
+
+  Point                              Incr      Path
+  --------------------------------------------------
+  clock clk_sys (rise edge)          0.00      0.00
+  clock network delay (propagated)   0.42      0.42
+  u_shift/s0_q_reg/CK -> Q (Cell)    0.15      0.57
+  net n_shift_d (fanout=1, Net)      0.04      0.61
+  data arrival time                            0.61
+
+  clock clk_sys (rise edge)          0.00      0.00
+  clock network delay (propagated)   0.68      0.68
+  clock reconvergence pessimism     +0.11      0.79
+  clock uncertainty                 +0.06      0.85
+  u_shift/s1_q_reg/D hold           +0.04      0.89
+  data required time                           0.89
+  --------------------------------------------------
+  slack (VIOLATED)                            -0.28`
+    },
+    crpr_pass: {
+      badge: "SIGNOFF PASS (+0.42 ns)",
+      start: "u_apb/paddr_q[7] (PCLK @ 0.00)",
+      end: "u_pmbus/cmd_q[7] (PCLK @ 10.00)",
+      cell: "2.40 ns",
+      net: "0.85 ns",
+      crpr: "+0.22 ns",
+      slack: "+0.42 ns (MET)",
+      fix: "Clean timing signoff! Notice CRPR (+0.22 ns) recovered artificial derate pessimism along the common clock spine shared by u_apb and u_pmbus.",
+      body: `Startpoint: u_apb/paddr_q_reg[7] (PCLK)
+Endpoint:   u_pmbus/cmd_q_reg[7] (PCLK)
+Path Type:  max (Setup, 100 MHz PCLK = 10.00 ns)
+
+  data arrival time                            9.14
+  data required time (incl CRPR +0.22)         9.56
+  --------------------------------------------------
+  slack (MET)                                 +0.42`
+    }
+  };
+
+  function renderStaReport() {
+    if (!rptSel || !rptText) return;
+    const r = SAMPLE_REPORTS[rptSel.value] || SAMPLE_REPORTS.setup_fail;
+    rptBadge.textContent = r.badge;
+    rptText.value = r.body;
+    rptText.dispatchEvent(new Event("input", { bubbles: true }));
+    rptBreakdown.innerHTML = `
+      <ul style="margin:0 0 0 1.1rem;color:var(--muted);">
+        <li><strong>Startpoint / Endpoint:</strong> <code>${r.start}</code> &rarr; <code>${r.end}</code></li>
+        <li><strong>Cell vs. Net Delay:</strong> Cell = <code>${r.cell}</code> | Net RC = <code>${r.net}</code> | CRPR Credit = <code>${r.crpr}</code></li>
+        <li><strong>Slack Verdict:</strong> <strong>${r.slack}</strong></li>
+      </ul>
+      <p style="margin-top:0.55rem;"><strong>Diagnosis &amp; Engineering Fix:</strong> ${r.fix}</p>`;
+  }
+
+  if (rptSel) {
+    rptSel.addEventListener("change", renderStaReport);
+    renderStaReport();
+  }
 })();

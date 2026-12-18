@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protocols &amp; Architecture Studio — Veltrix AXI4, AHB, APB &amp; UCIe</title>
+  <meta name="description" content="Interactive AXI4 transaction visualizer, UCIe die-to-die flit CRC &amp; retry/LTSSM studio, AHB, APB, ACE, CHI, PCIe, SPI, I2C, UART, and JTAG reference." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Vel<span>trix</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="nav-links" aria-label="Primary"></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">Studio 06 &bull; AMBA AXI4, AHB, APB &amp; UCIe Die-to-Die</div>
+        <h1>Protocols &amp; <span class="accent">Architecture Studio</span></h1>
+        <p class="lead">
+          Explore <strong>AXI4</strong> 5-channel transactions with configurable backpressure and outstanding IDs, build and corrupt/replay <strong>UCIe</strong> chiplet flits live, and review <strong>AHB, APB, ACE, CHI, PCIe, SPI, I2C, UART, and JTAG</strong>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2>1. Interactive AXI4 Transaction &amp; Backpressure Visualizer</h2>
+            <p>Configure burst parameters, inject slave <code>WREADY</code> stalls, and watch how the 5 independent AXI channels calculate latency &amp; detect 4KB violations.</p>
+          </div>
+          <div class="lab-controls">
+            <select id="axi-dir" class="select-input" aria-label="AXI transfer direction">
+              <option value="WRITE">Write Burst (AW + W + B)</option>
+              <option value="READ">Read Burst (AR + R)</option>
+            </select>
+            <select id="axi-len" class="select-input" aria-label="Burst length">
+              <option value="1">Beats: 1 (AWLEN=0)</option>
+              <option value="4" selected>Beats: 4 (AWLEN=3)</option>
+              <option value="8">Beats: 8 (AWLEN=7)</option>
+            </select>
+            <select id="axi-burst" class="select-input" aria-label="Burst mode">
+              <option value="INCR">INCR Burst</option>
+              <option value="WRAP">WRAP Burst</option>
+              <option value="FIXED">FIXED Burst</option>
+            </select>
+            <select id="axi-stall" class="select-input" aria-label="Slave backpressure stalls">
+              <option value="0">Backpressure: 0 Wait Cycles</option>
+              <option value="1" selected>Backpressure: 1 Wait Cycle</option>
+              <option value="2">Backpressure: 2 Wait Cycles</option>
+            </select>
+            <input type="text" id="axi-addr" class="text-input" value="0x1000_0FFC" style="width:130px;" aria-label="Start address hex" />
+            <label class="tt-switch-pill"><input type="checkbox" id="axi-ooo" checked /><span>Unique IDs (OOO)</span></label>
+          </div>
+        </div>
+
+        <div id="axi-status" class="sim-status ok">Evaluating AXI4 transaction timeline...</div>
+
+        <div class="grid-2">
+          <div class="result-pane">
+            <div class="pane-bar">
+              <div class="pane-title"><span class="dot green"></span><strong>AXI4 5-Channel Timing Diagram</strong></div>
+              <span id="axi-latency-chip" class="file-chip">Latency: 0 cycles</span>
+            </div>
+            <div id="axi-wave" class="waveform-container"></div>
+          </div>
+
+          <div class="card">
+            <span class="tag">AXI4 Verification &amp; Throughput</span>
+            <h3>Channel Audit, Burst Math &amp; Protocol Rules</h3>
+            <div id="axi-audit" style="font-size:0.86rem;line-height:1.58;"></div>
+            <div class="formula-box" style="margin-top:0.75rem;">VALID/READY Handshake Rule:
+1) Source asserts VALID independently (NEVER wait for READY before asserting VALID -> avoids deadlock).
+2) Once VALID=1, payload MUST remain stable until READY=1 on posedge ACLK.
+3) Crossing a 4KB (0x1000) page boundary in a single burst violates AXI4 spec!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ucie-studio">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2>2. Dedicated UCIe Die-to-Die Architecture &amp; Flit/Retry Studio</h2>
+            <p>Universal Chiplet Interconnect Express: configure Flit format, compute real-time CRC-16, inject a bit error to watch Replay Recovery, and step through Link Training states.</p>
+          </div>
+          <div class="lab-controls">
+            <select id="ucie-mode" class="select-input" aria-label="UCIe Flit mode">
+              <option value="std68">Standard 68B Flit (PCIe / CXL.io)</option>
+              <option value="lat256" selected>Latency-Opt 256B Flit (64B Payload Slots)</option>
+              <option value="raw">Raw Streaming Mode (Custom D2D)</option>
+            </select>
+            <input type="text" id="ucie-payload" class="text-input" value="A5C3_F018" style="width:125px;" aria-label="Hex payload seed" />
+            <button type="button" id="ucie-corrupt" class="btn btn-sm btn-ghost">Inject 1-Bit Error</button>
+            <button type="button" id="ucie-replay" class="btn btn-sm btn-primary">Trigger Retry Replay</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="tag violet">UCIe &bull; Adapter &amp; Flit Engine</span>
+            <h3>Flit Framing, CRC-16 Check &amp; Retry Buffer Recovery</h3>
+            <div id="ucie-flit-viz" style="margin:0.65rem 0;"></div>
+            <div id="ucie-status" class="sim-status ok">CRC Clean: Flit delivered cleanly to remote Protocol Layer.</div>
+            <p style="font-size:0.84rem;color:var(--muted);margin-top:0.5rem;">
+              <strong>UCIe Stack Layers:</strong> <em>Protocol Layer</em> (PCIe/CXL/Streaming via FDI) &rarr; <em>Die-to-Die Adapter</em> (FDI&harr;RDI, CRC generation, Retry/Replay Buffer, Arb/Mux, Power Management) &rarr; <em>Physical Layer</em> (Sideband 800 MHz clock + Mainband forwarded clock DDR lanes across Organic/Advanced Package bumps).
+            </p>
+          </div>
+
+          <div class="card">
+            <span class="tag green">UCIe &bull; Link Training (LTSSM)</span>
+            <h3>Interactive Link-State &amp; Sideband Progression</h3>
+            <div class="tier-filters" id="ucie-ltssm-btns" style="margin:0.5rem 0 0.75rem;">
+              <button type="button" class="filter-btn active" data-ltssm="RESET">RESET</button>
+              <button type="button" class="filter-btn" data-ltssm="SBINIT">SBINIT</button>
+              <button type="button" class="filter-btn" data-ltssm="MBINIT">MBINIT</button>
+              <button type="button" class="filter-btn" data-ltssm="MBTRAIN">MBTRAIN</button>
+              <button type="button" class="filter-btn" data-ltssm="LINKINIT">LINKINIT</button>
+              <button type="button" class="filter-btn" data-ltssm="ACTIVE">ACTIVE</button>
+              <button type="button" class="filter-btn" data-ltssm="L1L2">L1 / L2</button>
+            </div>
+            <div id="ucie-ltssm-info" style="font-size:0.86rem;line-height:1.58;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>3. Complete SoC &amp; Chiplet Protocol Matrix</h2>
+          <p>AMBA AXI4 / AHB / APB / ACE / CHI, PCIe, UCIe, and Low-Speed Peripherals (SPI, I2C, UART, JTAG) architectural specifications.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <span class="tag">AMBA &bull; AHB &amp; AHB-Lite</span>
+            <h3>AHB Pipelined Shared Bus</h3>
+            <p>Splits transfers into 1-cycle <strong>Address Phase</strong> overlapped with previous <strong>Data Phase</strong>. Uses <code>HTRANS</code> (IDLE, BUSY, NONSEQ, SEQ), <code>HBURST</code> (SINGLE, INCR, WRAP4/8/16), <code>HREADY</code> wait states, <code>HRESP</code> (2-cycle ERROR/SPLIT/RETRY), 1KB boundary limit, and Dummy Master 0 for locked splits.</p>
+          </article>
+
+          <article class="card">
+            <span class="tag green">AMBA &bull; APB3 / APB4</span>
+            <h3>APB Low-Power Peripheral Bus</h3>
+            <p>Non-pipelined 2-phase bus for CSR registers via <strong>AHB2APB Bridge</strong>: <strong>SETUP</strong> (<code>PSEL=1, PENABLE=0</code>) followed by <strong>ACCESS</strong> (<code>PSEL=1, PENABLE=1</code>) completed when <code>PREADY=1</code>; APB4 adds <code>PSTRB</code> &amp; <code>PPROT</code>; reports slave faults on <code>PSLVERR</code>.</p>
+          </article>
+
+          <article class="card">
+            <span class="tag violet">AMBA &bull; ACE &amp; CHI Coherency</span>
+            <h3>Cache-Coherent Interconnects</h3>
+            <p><strong>ACE (AXI Coherency Extensions)</strong> adds 3 snoop channels (<code>AC, CR, CD</code>) atop AXI4 for hardware cache coherency across CPU clusters. <strong>CHI (Coherent Hub Interface)</strong> moves from bus channels to packetized layered RN/HN/SN directory nodes powering modern server Mesh NoCs.</p>
+          </article>
+
+          <article class="card">
+            <span class="tag amber">High-Speed &bull; PCIe Gen5 / Gen6</span>
+            <h3>PCIe Transaction / Data Link / PHY</h3>
+            <p><strong>Transaction Layer</strong> builds TLPs (MemRd/Wr, Cfg, Msg, Tags); <strong>Data Link Layer</strong> adds LCRC, Seq ID &amp; Ack/Nak Replay DLLPs; <strong>Physical Layer</strong> handles 8b/10b, 128b/130b or PAM4 FLIT mode, scrambling, and LTSSM Detect &rarr; Polling &rarr; Config &rarr; L0.</p>
+          </article>
+
+          <article class="card">
+            <span class="tag">Peripherals &bull; SPI, I2C &amp; UART</span>
+            <h3>Serial Interface Protocols</h3>
+            <p><strong>SPI:</strong> Full-duplex 4-wire (<code>SCLK, MOSI, MISO, CS_N</code>) with CPOL/CPHA modes. <strong>I2C / PMBus:</strong> Open-drain 2-wire (<code>SCL, SDA</code>) with START/STOP edge detectors &amp; clock stretching. <strong>UART:</strong> Async NRZ framing (Start + 8b + Parity + Stop) oversampled at 16&times; baud.</p>
+          </article>
+
+          <article class="card">
+            <span class="tag green">DFT &bull; IEEE 1149.1 JTAG</span>
+            <h3>TAP Controller FSM &amp; Boundary Scan</h3>
+            <p>5-pin test interface (<code>TCK, TMS, TDI, TDO, TRST_N</code>) driving the 16-state <strong>TAP FSM</strong> for Boundary Scan (<code>EXTEST, SAMPLE</code>), <code>BYPASS</code>, <code>IDCODE</code>, and internal MBIST/ATPG debug register access.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Veltrix (<code>veltrix-vlsi.github.io</code>).</p>
+      <div class="footer-links"></div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="protocols.js"></script>
+</body>
+</html>

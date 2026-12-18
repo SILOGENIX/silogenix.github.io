@@ -425,6 +425,54 @@
         </div>
       </div>
     </section>
+
+    <section class="section" id="cdc-param-sim">
+      <div class="container">
+        <div class="lab-header">
+          <div>
+            <h2>4. Parametric Clock-Ratio CDC Waveform Simulator &amp; RDC Studio</h2>
+            <p>Tune Source vs. Destination frequencies, pulse widths, phase offsets, and synchronizer stages to inspect captured vs. missed pulses. <em>(Digital sampling model — illustrates capture probability conceptually without analog SPICE metastability.)</em></p>
+          </div>
+          <div class="lab-controls">
+            <label class="tt-switch-pill">Src MHz: <input type="number" id="cdc-p-srcf" value="200" min="10" max="500" style="width:62px;margin-left:4px;background:transparent;color:var(--text);border:0;"/></label>
+            <label class="tt-switch-pill">Dst MHz: <input type="number" id="cdc-p-dstf" value="50" min="10" max="500" style="width:62px;margin-left:4px;background:transparent;color:var(--text);border:0;"/></label>
+            <select id="cdc-p-pw" class="select-input" aria-label="Source pulse width">
+              <option value="1" selected>Pulse Width: 1 Src Cycle</option>
+              <option value="2">Pulse Width: 2 Src Cycles</option>
+              <option value="5">Pulse Width: 5 Src Cycles</option>
+            </select>
+            <select id="cdc-p-type" class="select-input" aria-label="Synchronizer mode">
+              <option value="none">No Sync (Direct Capture)</option>
+              <option value="2ff">Plain 2-FF Only</option>
+              <option value="toggle" selected>Toggle + 2-FF + XOR Pulse Sync</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="cdc-p-status" class="sim-status ok">Evaluating fast/slow CDC capture window...</div>
+
+        <div class="grid-2">
+          <div class="result-pane">
+            <div class="pane-bar">
+              <div class="pane-title"><span class="dot green"></span><strong>Source vs. Destination Capture Waveforms</strong></div>
+              <span id="cdc-p-ratio" class="file-chip">Ratio 4.00x</span>
+            </div>
+            <div id="cdc-p-wave" class="waveform-container"></div>
+          </div>
+
+          <div class="card">
+            <span class="tag amber">Reset Domain Crossing (RDC) &amp; Clock Mux</span>
+            <h3>RDC Hazards, SDC Constraints &amp; Waivers</h3>
+            <ul style="margin:0.35rem 0 0 1.15rem;color:var(--muted);line-height:1.58;font-size:0.86rem;">
+              <li><strong>What is RDC?</strong> When Reset of Launch FF (<code>rst_a</code>) asserts asynchronously while Capture FF runs on an un-reset active clock (<code>clk_b</code>)&mdash;causing Capture FF setup/hold violation even inside the SAME clock domain!</li>
+              <li><strong>RDC Fixes:</strong> Sequence resets cleanly via PMU, qualify RDC paths with clock gating/isolation, or synchronize reset assertion cleanly before consumer flops.</li>
+              <li><strong>Glitch-Free Clock Mux Switching:</strong> Never switch 2 async clocks with a raw combo <code>sel ? clk1 : clk0</code> mux; cross-gate enable signals through negative-edge 2-FF synchronizers per clock branch.</li>
+              <li><strong>SDC &amp; Waivers:</strong> Apply <code>set_clock_groups -asynchronous</code> only between physically synchronized crossings; constrain Gray FIFO pointers with <code>set_max_delay -datapath_only</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">

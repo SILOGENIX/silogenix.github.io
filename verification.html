@@ -182,6 +182,32 @@
         </div>
       </div>
     </section>
+
+    <section class="section" id="sv-core">
+      <div class="container">
+        <div class="section-head">
+          <h2>4. SystemVerilog Language, Formal &amp; DFT Reference</h2>
+          <p>Key SV verification structures per IEEE 1800 alongside Formal Property Checking and Scan/ATPG essentials.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <span class="tag">SV Data &amp; Interfaces</span>
+            <h3>Packed/Unpacked, Structs, Enums &amp; Modports</h3>
+            <p><code>logic [7:0] arr [4]</code> (packed vector &times; unpacked array), typed <code>enum</code> FSM states for cleaner debug waveforms, <code>interface</code> bundles with directional <code>modport</code> views, and synchronous <code>clocking</code> blocks eliminating TB race conditions.</p>
+          </article>
+          <article class="card">
+            <span class="tag violet">OOP &amp; Synchronization</span>
+            <h3>Classes, Randomization, Mailbox &amp; Semaphore</h3>
+            <p>Encapsulate transactions in <code>class</code> objects with <code>inheritance</code> &amp; <code>virtual</code> polymorphism; drive corners via <code>rand</code> / <code>constraint</code> solvers; pass items safely across threads with <code>mailbox</code> queues and arbitrate shared resources using <code>semaphore</code> keys.</p>
+          </article>
+          <article class="card">
+            <span class="tag green">SVA, Formal &amp; DFT</span>
+            <h3><code>|-></code> vs <code>|=></code>, <code>$past/$rose/$fell</code> &amp; Formal</h3>
+            <p>Overlapping implication (<code>|-></code> same cycle) vs non-overlapping (<code>|=></code> next cycle), temporal stability (<code>$stable</code>, <code>disable iff</code>), Formal vectorless reachability/cover proofs, and DFT Scan Chains + ATPG/MBIST integration.</p>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">

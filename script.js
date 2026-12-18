@@ -83,7 +83,22 @@ if (yearEl) {
     "interview": `
       <circle cx="600" cy="400" r="290" fill="none" stroke="#38bdf8" stroke-width="0.9" stroke-dasharray="12 8"/>
       <rect x="360" y="180" width="480" height="440" rx="18" fill="none" stroke="#a78bfa" stroke-width="1"/>
-      <path d="M120 400 H360 M840 400 H1080 M600 80 V180 M600 620 V720" stroke="#f59e0b" stroke-width="1.2"/>`
+      <path d="M120 400 H360 M840 400 H1080 M600 80 V180 M600 620 V720" stroke="#f59e0b" stroke-width="1.2"/>`,
+    "protocols": `
+      <line x1="120" y1="220" x2="1080" y2="220" stroke="#38bdf8" stroke-width="2.2"/>
+      <line x1="120" y1="380" x2="1080" y2="380" stroke="#4ade80" stroke-width="2.2"/>
+      <line x1="120" y1="540" x2="1080" y2="540" stroke="#a78bfa" stroke-width="2.2"/>
+      <rect x="240" y="160" width="220" height="440" rx="16" fill="rgba(56,189,248,0.04)" stroke="#38bdf8" stroke-dasharray="8 6"/>
+      <rect x="740" y="160" width="220" height="440" rx="16" fill="rgba(74,222,128,0.04)" stroke="#4ade80" stroke-dasharray="8 6"/>`,
+    "asic-flow": `
+      <path d="M120 200 H420 L480 340 H780 L840 500 H1080" fill="none" stroke="#4ade80" stroke-width="1.8"/>
+      <rect x="160" y="150" width="120" height="100" rx="10" fill="none" stroke="#38bdf8"/>
+      <rect x="540" y="290" width="120" height="100" rx="10" fill="none" stroke="#f59e0b"/>
+      <rect x="880" y="450" width="140" height="100" rx="10" fill="none" stroke="#a78bfa"/>`,
+    "debug-arena": `
+      <path d="M100 300 H280 V220 H380 V380 H480 V300 H680 V220 H820 V380 H940 V300 H1100" fill="none" stroke="#f87171" stroke-width="1.8"/>
+      <circle cx="430" cy="300" r="85" fill="rgba(248,113,113,0.06)" stroke="#f87171" stroke-dasharray="6 4"/>
+      <path d="M395 265 L465 335 M465 265 L395 335" stroke="#f87171" stroke-width="2"/>`
   };
 
   const inner = MOTIFS[pageKey] || MOTIFS["index"];
@@ -94,6 +109,229 @@ if (yearEl) {
   svg.setAttribute("aria-hidden", "true");
   svg.innerHTML = inner;
   waferBg.appendChild(svg);
+})();
+
+// --- Veltrix V2 Phase 1: Unified Grouped Navigation, Breadcrumbs, Progress & Footers ---
+(function initV2UnifiedChrome() {
+  const file = (window.location.pathname.split("/").pop() || "index.html") || "index.html";
+  const pageKey = file.replace(".html", "") || "index";
+
+  const PAGE_META = {
+    "index": { cat: "Home", title: "Veltrix V2", sim: false },
+    "topics": { cat: "Learn", title: "VLSI Topics & Learning Core", sim: false },
+    "roadmaps": { cat: "Learn", title: "Learning Roadmaps & Progress", sim: false },
+    "logic-play": { cat: "Design Labs", title: "Logic Simulator", sim: true },
+    "verilog-play": { cat: "Design Labs", title: "Verilog Playground", sim: true },
+    "basic-ips": { cat: "Design Labs", title: "Basic IPs & Parameterized RTL", sim: true },
+    "block-diagram": { cat: "Design Labs", title: "Block Diagram Builder", sim: true },
+    "portfolio": { cat: "Design Labs", title: "IP Showcase & Portfolio", sim: false },
+    "verification": { cat: "Verification", title: "Verification, SystemVerilog & SVA Studio", sim: true },
+    "lint": { cat: "Verification", title: "RTL Lint Studio", sim: true },
+    "cdc": { cat: "Verification", title: "CDC & RDC Studio", sim: true },
+    "debug-arena": { cat: "Silicon Debug Arena", title: "Silicon Debug Arena (10 Failure Cases)", sim: true },
+    "asic-flow": { cat: "ASIC Design Flow", title: "16-Stage RTL-to-Silicon Flow", sim: false },
+    "synthesis": { cat: "ASIC Design Flow", title: "Synthesis & Physical Design Awareness", sim: true },
+    "timing": { cat: "ASIC Design Flow", title: "STA & Timing Closure Studio", sim: true },
+    "power": { cat: "ASIC Design Flow", title: "Low Power Design & UPF Studio", sim: true },
+    "protocols": { cat: "Protocols", title: "AMBA AXI4, AHB, APB & UCIe Studio", sim: true },
+    "interview": { cat: "Interview Prep", title: "Career & Experience-Based Interview Prep", sim: false }
+  };
+
+  const NAV_GROUPS = [
+    {
+      label: "Learn",
+      keys: ["topics", "roadmaps"],
+      items: [
+        ["topics.html", "Topics & Fundamentals", "Digital, CMOS, Power, Verilog & SV directory"],
+        ["roadmaps.html", "Learning Roadmaps (A–F)", "Experience tracks, progress & Daily Challenge"],
+        ["interview.html#quiz", "Knowledge Quiz Hub", "Self-check mastery quiz & formulas"]
+      ]
+    },
+    {
+      label: "Design Labs",
+      keys: ["logic-play", "verilog-play", "basic-ips", "block-diagram", "portfolio"],
+      items: [
+        ["logic-play.html", "Logic Simulator", "Gates, Universal NAND/NOR, D/JK/T flops & Verilog"],
+        ["verilog-play.html", "Verilog Playground", "Interactive RTL editor, testbench & waveforms"],
+        ["basic-ips.html", "IP Designer Labs", "FIFO, SPI, UART, Arbiter, PWM & AMBA RTL"],
+        ["block-diagram.html", "Block Diagram Builder", "SoC architecture canvas, CDC audit & soc_top.v"],
+        ["portfolio.html", "IP Portfolio Builder", "Document projects with Markdown & PDF export"]
+      ]
+    },
+    {
+      label: "Verification",
+      keys: ["verification", "lint", "cdc", "debug-arena"],
+      items: [
+        ["debug-arena.html", "Silicon Debug Arena ★", "10 real RTL/AXI/CDC/Timing failure scenarios"],
+        ["verification.html", "SystemVerilog, SVA & UVM", "SVA playground, UVM templates & coverage"],
+        ["lint.html", "Lint Checker Lab", "Real-time latch, blocking & SpyGlass reports"],
+        ["cdc.html", "CDC & RDC Studio", "Pulse/Toggle/FIFO sims, RDC & reset release"]
+      ]
+    },
+    {
+      label: "ASIC Flow",
+      keys: ["asic-flow", "synthesis", "timing", "power"],
+      items: [
+        ["asic-flow.html", "16-Stage ASIC Flow", "RTL-to-ECO interactive click-through map"],
+        ["synthesis.html", "Synthesis & PD Studio", "RTL-to-gates, optimization & Floorplan/CTS/EM"],
+        ["timing.html", "STA & Timing Closure", "Slack calculator, MMMC/OCV/CRPR & report analyzer"],
+        ["power.html", "Low Power & UPF Studio", "Dynamic/leakage calculator, ICG, MTCMOS & UPF"]
+      ]
+    },
+    {
+      label: "Protocols",
+      keys: ["protocols"],
+      items: [
+        ["protocols.html", "AMBA & UCIe Studio ★", "Interactive AXI4 bursts, UCIe flits/CRC & AHB/APB"],
+        ["basic-ips.html", "Protocol RTL Labs", "Editable APB, AHB, AXI, SPI, UART & I2C RTL"],
+        ["interview.html#iq-axi-masterclass", "AMBA Interview Deep Dive", "AXI4, AHB SPLIT/RETRY & APB Q&As"]
+      ]
+    }
+  ];
+
+  // Progress & Bookmarks Store
+  const PROG_KEY = "veltrix_progress_v2";
+  const BM_KEY = "veltrix_bookmarks_v2";
+  function readStore(k) {
+    try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (_) { return []; }
+  }
+  function writeStore(k, arr) {
+    try { localStorage.setItem(k, JSON.stringify(Array.from(new Set(arr)))); } catch (_) {}
+  }
+  window.VeltrixProgress = {
+    getCompleted: () => readStore(PROG_KEY),
+    getBookmarks: () => readStore(BM_KEY),
+    toggleComplete: (id) => {
+      const list = readStore(PROG_KEY);
+      const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+      writeStore(PROG_KEY, next);
+      return next.includes(id);
+    },
+    toggleBookmark: (id) => {
+      const list = readStore(BM_KEY);
+      const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+      writeStore(BM_KEY, next);
+      return next.includes(id);
+    }
+  };
+
+  // Upgrade Header Navigation into clean 6-Group Dropdown Bar
+  const nav = document.querySelector(".nav-links");
+  if (nav) {
+    nav.innerHTML = "";
+    NAV_GROUPS.forEach((grp) => {
+      const isActiveGroup = grp.keys.includes(pageKey);
+      const wrap = document.createElement("div");
+      wrap.className = "nav-dropdown";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "nav-drop-btn" + (isActiveGroup ? " active" : "");
+      btn.setAttribute("aria-expanded", "false");
+      btn.innerHTML = `${grp.label} <span class="nav-drop-caret">&#9662;</span>`;
+
+      const menu = document.createElement("div");
+      menu.className = "nav-drop-menu";
+      grp.items.forEach(([href, title, desc]) => {
+        const a = document.createElement("a");
+        a.href = href;
+        if (href === file) a.classList.add("active");
+        a.innerHTML = `${title}<small>${desc}</small>`;
+        menu.appendChild(a);
+      });
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wasOpen = wrap.classList.contains("open");
+        document.querySelectorAll(".nav-dropdown.open").forEach((d) => {
+          d.classList.remove("open");
+          const b = d.querySelector(".nav-drop-btn");
+          if (b) b.setAttribute("aria-expanded", "false");
+        });
+        if (!wasOpen) {
+          wrap.classList.add("open");
+          btn.setAttribute("aria-expanded", "true");
+        }
+      });
+
+      wrap.appendChild(btn);
+      wrap.appendChild(menu);
+      nav.appendChild(wrap);
+    });
+
+    const directPrep = document.createElement("a");
+    directPrep.href = "interview.html";
+    directPrep.textContent = "Interview Prep";
+    if (pageKey === "interview") directPrep.className = "active";
+    nav.appendChild(directPrep);
+
+    document.addEventListener("click", () => {
+      document.querySelectorAll(".nav-dropdown.open").forEach((d) => {
+        d.classList.remove("open");
+        const b = d.querySelector(".nav-drop-btn");
+        if (b) b.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
+  // Auto-Breadcrumbs, Topic Completion/Bookmark & Educational Simulation Note on sub-pages
+  const heroContainer = document.querySelector(".page-hero .container");
+  const meta = PAGE_META[pageKey];
+  if (heroContainer && meta && pageKey !== "index") {
+    const bc = document.createElement("nav");
+    bc.className = "veltrix-breadcrumb";
+    bc.setAttribute("aria-label", "Breadcrumb");
+    bc.innerHTML = `<a href="index.html">Home</a> <span aria-hidden="true">&rsaquo;</span> <span>${meta.cat}</span> <span aria-hidden="true">&rsaquo;</span> <strong style="color:var(--text);">${meta.title}</strong>`;
+    heroContainer.insertBefore(bc, heroContainer.firstChild);
+
+    const progBar = document.createElement("div");
+    progBar.style.cssText = "display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.85rem;";
+    const compBtn = document.createElement("button");
+    compBtn.type = "button";
+    compBtn.className = "btn btn-sm btn-ghost";
+    const bmBtn = document.createElement("button");
+    bmBtn.type = "button";
+    bmBtn.className = "btn btn-sm btn-ghost";
+
+    const syncBtns = () => {
+      const done = window.VeltrixProgress.getCompleted().includes(pageKey);
+      const saved = window.VeltrixProgress.getBookmarks().includes(pageKey);
+      compBtn.textContent = done ? "✓ Completed Topic" : "Mark Topic Complete";
+      compBtn.style.borderColor = done ? "var(--green)" : "";
+      compBtn.style.color = done ? "var(--green)" : "";
+      bmBtn.textContent = saved ? "★ Bookmarked" : "☆ Bookmark Page";
+      bmBtn.style.borderColor = saved ? "var(--amber)" : "";
+      bmBtn.style.color = saved ? "var(--amber)" : "";
+    };
+    compBtn.addEventListener("click", () => { window.VeltrixProgress.toggleComplete(pageKey); syncBtns(); });
+    bmBtn.addEventListener("click", () => { window.VeltrixProgress.toggleBookmark(pageKey); syncBtns(); });
+    syncBtns();
+    progBar.appendChild(compBtn);
+    progBar.appendChild(bmBtn);
+    heroContainer.appendChild(progBar);
+
+    if (meta.sim) {
+      const note = document.createElement("div");
+      note.className = "edu-disclaimer";
+      note.innerHTML = "<strong>Educational Simulator Model:</strong> Interactive waveforms, lint patterns, synthesis estimates, and CDC/STA calculations run deterministically in-browser for architectural learning—not executing licensed commercial EDA binaries (e.g., VCS, SpyGlass, Design Compiler, PrimeTime).";
+      heroContainer.appendChild(note);
+    }
+  }
+
+  // Standardize Footer Links Across V2 Pages
+  const footerLinks = document.querySelector(".footer-links");
+  if (footerLinks) {
+    footerLinks.innerHTML = `
+      <a href="index.html">About Veltrix</a>
+      <a href="topics.html">Documentation</a>
+      <a href="debug-arena.html">Silicon Debug Arena</a>
+      <a href="protocols.html">Protocols</a>
+      <a href="asic-flow.html">ASIC Flow</a>
+      <a href="roadmaps.html">Roadmaps</a>
+      <a href="https://github.com/veltrix-vlsi/veltrix-vlsi.github.io" target="_blank" rel="noopener">GitHub</a>
+      <a href="topics.html#disclaimer">Disclaimer</a>
+    `;
+  }
 })();
 
 // Mobile navigation toggle
@@ -1107,6 +1345,9 @@ quizOptions.forEach((btn) => {
 
   const INDEX = [
     { title: "Action: Toggle Silicon Dark / CAD Light Theme", desc: "Switch between obsidian dark mode and crisp CAD blueprint drafting light theme", tag: "Action", action: "toggle-theme" },
+    { title: "Silicon Debug Arena (10 Real Failure Cases)", desc: "Debug FIFO corruption, AXI deadlock, CDC loss, FSM stuck, Setup/Hold, CRC & Reset failures", tag: "Flagship V2", url: "debug-arena.html" },
+    { title: "AMBA AXI4, AHB, APB & UCIe Protocol Studio", desc: "Interactive AXI4 transaction visualizer, UCIe flit/CRC/retry LTSSM simulator & protocol deep dives", tag: "Protocols", url: "protocols.html" },
+    { title: "16-Stage ASIC Design Flow & PD Studio", desc: "Clickable RTL-to-GDSII flow from elaboration & synthesis through CTS, IR drop & ECO", tag: "ASIC Flow", url: "asic-flow.html" },
     { title: "Simulate Logic Cells", desc: "Drag gates, NAND/NOR, XOR/XNOR, D/JK/T flops, truth tables & Verilog export", tag: "Section 1", url: "logic-play.html" },
     { title: "Verilog Play (RTL & Testbench)", desc: "Interactive Half/Full Adder, MUX, Decoders, Counters, waveforms & live code editing", tag: "Section 2", url: "verilog-play.html" },
     { title: "Lint Checker & SpyGlass Guide", desc: "Auto-detect latches, blocking-in-sequential, combo loops, fatal rules & SpyGlass reports", tag: "Section 3", url: "lint.html" },
