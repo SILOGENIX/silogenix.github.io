@@ -227,7 +227,311 @@
     grid.material.opacity = T.heroOffset ? 0.34 : 0.28;
     scene.add(grid);
 
-    // Main 3D Semiconductor Processor Package
+    // Non-homepage pages get truly UNIQUE 3D topic architectures (index.html untouched!)
+    if (pageFile !== "index") {
+      const MODE_MAP = {
+        "verification": "waves", "vcd-viewer": "waves", "timing": "waves",
+        "cdc": "cdc",
+        "asic-flow": "wafer", "synthesis": "wafer", "labs": "wafer",
+        "block-diagram": "floorplan", "projects": "floorplan", "portfolio": "floorplan", "topics": "floorplan",
+        "logic-play": "gates", "verilog-play": "gates", "basic-ips": "gates", "challenges": "gates", "protocols": "gates",
+        "lint": "diagnostics", "debug-arena": "diagnostics", "report-analyzer": "diagnostics",
+        "power": "power",
+        "roadmaps": "constellation", "interview": "constellation"
+      };
+      const mode = MODE_MAP[pageFile] || "floorplan";
+      const topicUpdate = [];
+      const addPts = (cnt, sz) => {
+        const pp = new Float32Array(cnt * 3);
+        const pc = new Float32Array(cnt * 3);
+        const c1 = new THREE.Color(pCol), c2 = new THREE.Color(aCol);
+        for (let i = 0; i < cnt; i++) {
+          pp[i * 3] = (Math.random() - 0.5) * 40;
+          pp[i * 3 + 1] = (Math.random() - 0.25) * 14;
+          pp[i * 3 + 2] = (Math.random() - 0.5) * 32;
+          const col = Math.random() < 0.25 ? c2 : c1;
+          pc[i * 3] = col.r; pc[i * 3 + 1] = col.g; pc[i * 3 + 2] = col.b;
+        }
+        const pg = new THREE.BufferGeometry();
+        pg.setAttribute("position", new THREE.BufferAttribute(pp, 3));
+        pg.setAttribute("color", new THREE.BufferAttribute(pc, 3));
+        scene.add(new THREE.Points(pg, new THREE.PointsMaterial({ size: sz, map: aGlowTex, vertexColors: true, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending, depthWrite: false })));
+      };
+      addPts(isMobile ? 55 : 110, 0.24);
+
+      if (mode === "waves") {
+        // Multi-Channel 3D Oscilloscope Tunnel
+        const segs = isMobile ? 64 : 110;
+        const rows = isMobile ? 5 : 7;
+        for (let r = 0; r < rows; r++) {
+          const pos = new Float32Array(segs * 3);
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+          const col = r % 3 === 0 ? pCol : (r % 3 === 1 ? sCol : aCol);
+          const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending }));
+          line.position.set(0, -1.0 + r * 0.92, -3.5 + r * 1.15);
+          scene.add(line);
+          const isSq = r % 2 === 1;
+          topicUpdate.push((t) => {
+            const arr = geo.attributes.position.array;
+            for (let i = 0; i < segs; i++) {
+              const x = (i / (segs - 1) - 0.5) * 30;
+              const y = isSq
+                ? ((Math.floor((x + t * (1.8 + r * 0.15)) * (0.55 + r * 0.04)) % 2 === 0) ? 0.55 : -0.55)
+                : Math.sin(x * (0.48 + r * 0.05) - t * (2.2 + r * 0.2) + r) * (0.75 + T.waveAmp * 0.25);
+              arr[i * 3] = x; arr[i * 3 + 1] = y; arr[i * 3 + 2] = 0;
+            }
+            geo.attributes.position.needsUpdate = true;
+          });
+        }
+        const trigBar = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 10), new THREE.MeshBasicMaterial({ color: aCol, transparent: true, opacity: 0.55, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+        trigBar.position.set(0, 1.5, 0.5);
+        scene.add(trigBar);
+        topicUpdate.push((t) => { trigBar.position.x = Math.sin(t * 0.55) * 11; });
+
+      } else if (mode === "cdc") {
+        // Dual-Clock Domain Islands + Crossing Synchronizer Bridge
+        const mkDomain = (x, col) => {
+          const g = new THREE.BoxGeometry(6.8, 1.6, 8.2);
+          const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x071529, emissive: col, emissiveIntensity: 0.28, transparent: true, opacity: 0.58, metalness: 0.7, roughness: 0.25 }));
+          m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: col })));
+          m.position.set(x, 0.0, 0);
+          scene.add(m);
+          return m;
+        };
+        const domA = mkDomain(-6.8, pCol);
+        const domB = mkDomain(6.8, sCol);
+        const barrier = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 12), new THREE.MeshBasicMaterial({ color: aCol, transparent: true, opacity: 0.5, side: THREE.DoubleSide }));
+        barrier.position.set(0, 1.2, 0);
+        scene.add(barrier);
+        const packets = [];
+        for (let i = 0; i < 4; i++) {
+          const z = -2.7 + i * 1.8;
+          scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3.4, 0.4, z), new THREE.Vector3(3.4, 0.4, z)]), new THREE.LineBasicMaterial({ color: aCol, transparent: true, opacity: 0.65 })));
+          const ff = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.8), new THREE.MeshStandardMaterial({ color: 0x0f2544, emissive: aCol, emissiveIntensity: 0.45 }));
+          ff.position.set(0, 0.4, z);
+          scene.add(ff);
+          const pkt = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? pCol : sCol }));
+          scene.add(pkt);
+          packets.push({ pkt, z, off: i * 0.25 });
+        }
+        topicUpdate.push((t) => {
+          domA.position.y = Math.sin(t * 1.7) * 0.28;
+          domB.position.y = Math.sin(t * 0.95 + 1.2) * 0.28;
+          packets.forEach((p) => {
+            const u = (t * 0.36 + p.off) % 1;
+            p.pkt.position.set(-5.2 + u * 10.4, 0.4 + Math.sin(u * Math.PI) * 0.3, p.z);
+          });
+        });
+
+      } else if (mode === "wafer") {
+        // Photolithography Spinning Wafer + Stepper Beam + Stacked Metal Layers
+        const waferTex = createWaferTexture(THREE);
+        const waferGeo = new THREE.CylinderGeometry(6.2, 6.2, 0.22, 64);
+        const wEdge = new THREE.MeshBasicMaterial({ color: pCol });
+        const wFace = new THREE.MeshStandardMaterial({ map: waferTex, metalness: 0.82, roughness: 0.16, emissive: 0x0c2d4a, emissiveIntensity: 0.48 });
+        const wafer = new THREE.Mesh(waferGeo, [wEdge, wFace, wFace]);
+        wafer.position.set(0, 0.3, -1.5);
+        wafer.rotation.x = 0.28;
+        scene.add(wafer);
+        const beam = new THREE.Mesh(new THREE.ConeGeometry(2.6, 12, 32, 1, true), new THREE.MeshBasicMaterial({ color: pCol, transparent: true, opacity: 0.16, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+        beam.position.set(0, 6.0, -1.5);
+        scene.add(beam);
+        const layers = [];
+        for (let l = 0; l < 3; l++) {
+          const lg = new THREE.BoxGeometry(9.5 - l * 1.5, 0.08, 9.5 - l * 1.5);
+          const lm = new THREE.LineSegments(new THREE.EdgesGeometry(lg), new THREE.LineBasicMaterial({ color: l === 0 ? pCol : (l === 1 ? sCol : aCol), transparent: true, opacity: 0.55 }));
+          lm.position.set(0, -1.2 + l * 2.2, -1.5);
+          scene.add(lm);
+          layers.push(lm);
+        }
+        topicUpdate.push((t) => {
+          wafer.rotation.y += 0.003;
+          beam.material.opacity = 0.11 + Math.sin(t * 2.0) * 0.06;
+          layers.forEach((lm, idx) => { lm.rotation.y = Math.sin(t * 0.25 + idx) * 0.12; });
+        });
+
+      } else if (mode === "floorplan") {
+        // 3D Extruded Die Floorplan City + Orthogonal Bus Packets
+        const macroGroup = new THREE.Group();
+        scene.add(macroGroup);
+        const blocks = [
+          [-5.2, -3.2, 4.2, 2.2, 3.6, pCol], [0.4, -3.5, 5.2, 1.5, 3.2, sCol], [5.8, -2.5, 3.0, 2.6, 4.4, aCol],
+          [-4.8, 2.6, 4.8, 1.4, 3.8, sCol], [1.0, 2.8, 4.4, 2.0, 3.4, pCol], [5.6, 3.0, 3.2, 1.8, 3.2, sCol]
+        ];
+        blocks.forEach(([x, z, w, h, d, col]) => {
+          const g = new THREE.BoxGeometry(w, h, d);
+          const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x071427, emissive: col, emissiveIntensity: 0.34, metalness: 0.72, roughness: 0.25, transparent: true, opacity: 0.85 }));
+          m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: col })));
+          m.position.set(x, h / 2 - 1.8, z);
+          macroGroup.add(m);
+        });
+        const traffic = [];
+        for (let i = 0; i < 10; i++) {
+          const alongX = i % 2 === 0;
+          const off = -4.5 + (i % 5) * 2.2;
+          const pts = alongX ? [new THREE.Vector3(-11, -1.6, off), new THREE.Vector3(11, -1.6, off)] : [new THREE.Vector3(off, -1.6, -9), new THREE.Vector3(off, -1.6, 9)];
+          macroGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: i % 3 === 0 ? aCol : pCol, transparent: true, opacity: 0.5 })));
+          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? aCol : pCol }));
+          macroGroup.add(dot);
+          traffic.push({ dot, alongX, off, spd: 0.25 + (i % 4) * 0.08, ph: i * 0.37 });
+        }
+        topicUpdate.push((t) => {
+          macroGroup.rotation.y = Math.sin(t * 0.14) * 0.16;
+          traffic.forEach((tr) => {
+            const v = ((t * tr.spd + tr.ph) % 1) * 20 - 10;
+            if (tr.alongX) tr.dot.position.set(v, -1.55, tr.off);
+            else tr.dot.position.set(tr.off, -1.55, v * 0.8);
+          });
+        });
+
+      } else if (mode === "gates") {
+        // 3D Manhattan Logic-Fabric & Binary Signal Crossbar Matrix
+        const fabric = new THREE.Group();
+        scene.add(fabric);
+        const cells = [];
+        const cGeo = new THREE.BoxGeometry(1.15, 0.35, 1.15);
+        for (let gx = -3; gx <= 3; gx += 2) {
+          for (let gz = -3; gz <= 3; gz += 2) {
+            const col = (gx + gz) % 4 === 0 ? pCol : sCol;
+            const m = new THREE.Mesh(cGeo, new THREE.MeshStandardMaterial({ color: 0x091a30, emissive: col, emissiveIntensity: 0.45, metalness: 0.7, roughness: 0.28 }));
+            m.add(new THREE.LineSegments(new THREE.EdgesGeometry(cGeo), new THREE.LineBasicMaterial({ color: col })));
+            m.position.set(gx * 2.2, 0, gz * 2.0);
+            fabric.add(m);
+            cells.push({ m, ph: gx * 0.6 + gz * 0.4 });
+          }
+        }
+        const pulses = [];
+        for (let l = -6; l <= 6; l += 3) {
+          fabric.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-12, 0, l), new THREE.Vector3(12, 0, l)]), new THREE.LineBasicMaterial({ color: pCol, transparent: true, opacity: 0.48 })));
+          fabric.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(l, 0, -10), new THREE.Vector3(l, 0, 10)]), new THREE.LineBasicMaterial({ color: sCol, transparent: true, opacity: 0.42 })));
+          const d1 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), new THREE.MeshBasicMaterial({ color: aCol }));
+          fabric.add(d1);
+          pulses.push({ d: d1, z: l, ph: Math.random() });
+        }
+        topicUpdate.push((t) => {
+          cells.forEach((c) => { c.m.position.y = Math.sin(t * 1.4 + c.ph) * 0.48; });
+          pulses.forEach((p) => { p.d.position.set(((t * 0.42 + p.ph) % 1) * 24 - 12, 0.22, p.z); });
+        });
+
+      } else if (mode === "diagnostics") {
+        // 3D Concentric Radar Rings + Sweeping Scan Beam + Fault Beacons
+        const rings = [];
+        [3.2, 5.6, 8.2].forEach((rad, i) => {
+          const rg = new THREE.TorusGeometry(rad, 0.055, 8, 64);
+          const rm = new THREE.MeshBasicMaterial({ color: i === 1 ? aCol : pCol, transparent: true, opacity: 0.6 });
+          const ring = new THREE.Mesh(rg, rm);
+          ring.rotation.x = Math.PI / 2;
+          ring.position.y = 0.2 + i * 0.35;
+          scene.add(ring);
+          rings.push(ring);
+        });
+        const scan = new THREE.Mesh(new THREE.PlaneGeometry(18, 0.16), new THREE.MeshBasicMaterial({ color: pCol, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+        scan.position.y = 1.6;
+        scene.add(scan);
+        const beacons = [];
+        for (let b = 0; b < 5; b++) {
+          const ang = (b / 5) * Math.PI * 2;
+          const dist = 3.2 + (b % 2) * 2.4;
+          const sp = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), new THREE.MeshBasicMaterial({ color: b % 2 === 0 ? pCol : aCol, wireframe: true }));
+          sp.position.set(Math.cos(ang) * dist, 0.8, Math.sin(ang) * dist);
+          scene.add(sp);
+          beacons.push(sp);
+        }
+        topicUpdate.push((t) => {
+          rings.forEach((r, i) => { r.rotation.z = t * (i % 2 === 0 ? 0.28 : -0.2); });
+          scan.position.y = 0.4 + (Math.sin(t * 1.1) * 0.5 + 0.5) * 3.6;
+          beacons.forEach((b, i) => { b.rotation.y = t * 1.2 + i; b.scale.setScalar(0.85 + Math.sin(t * 2.8 + i) * 0.28); });
+        });
+
+      } else if (mode === "power") {
+        // 3D Multi-Vt Power-Island Columns & Calm Voltage Grid
+        const cols = [];
+        const bGeo = new THREE.BoxGeometry(1.4, 1, 1.4);
+        for (let gx = -2; gx <= 2; gx++) {
+          for (let gz = -2; gz <= 2; gz++) {
+            const col = (Math.abs(gx) + Math.abs(gz)) % 2 === 0 ? pCol : sCol;
+            const m = new THREE.Mesh(bGeo, new THREE.MeshStandardMaterial({ color: 0x0b1630, emissive: col, emissiveIntensity: 0.42, transparent: true, opacity: 0.72 }));
+            m.add(new THREE.LineSegments(new THREE.EdgesGeometry(bGeo), new THREE.LineBasicMaterial({ color: col })));
+            m.position.set(gx * 2.8, -1.8, gz * 2.8);
+            scene.add(m);
+            cols.push({ m, ph: gx * 0.9 + gz * 0.7 });
+          }
+        }
+        topicUpdate.push((t) => {
+          cols.forEach((c) => {
+            const h = 1.2 + (Math.sin(t * 0.9 + c.ph) * 0.5 + 0.5) * 3.2;
+            c.m.scale.y = h;
+            c.m.position.y = -2.0 + h / 2;
+          });
+        });
+
+      } else {
+        // constellation (roadmaps / interview): Ascending Optical Milestone Spiral
+        const pts = [];
+        const nodes = [];
+        for (let i = 0; i < 12; i++) {
+          const ang = i * 0.65;
+          const rad = 5.5 - i * 0.22;
+          const p = new THREE.Vector3(Math.cos(ang) * rad, -1.8 + i * 0.58, Math.sin(ang) * rad);
+          pts.push(p);
+          const sp = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? aCol : (i % 2 === 0 ? pCol : sCol) }));
+          sp.position.copy(p);
+          scene.add(sp);
+          nodes.push(sp);
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(80)), new THREE.LineBasicMaterial({ color: pCol, transparent: true, opacity: 0.65 })));
+        const traveler = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: aCol }));
+        scene.add(traveler);
+        topicUpdate.push((t) => {
+          nodes.forEach((n, i) => { n.scale.setScalar(0.85 + Math.sin(t * 2.0 + i * 0.5) * 0.25); });
+          curve.getPointAt((t * 0.12) % 1, traveler.position);
+        });
+      }
+
+      let mx = 0, my = 0, tx = 0, ty = 0;
+      if (!isMobile) {
+        window.addEventListener("mousemove", (e) => {
+          tx = (e.clientX / window.innerWidth - 0.5) * 2;
+          ty = (e.clientY / window.innerHeight - 0.5) * 2;
+        }, { passive: true });
+      }
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }, { passive: true });
+      let paused = false;
+      document.addEventListener("visibilitychange", () => { paused = document.hidden; });
+      new MutationObserver(() => {
+        const light = isLight();
+        host.style.display = light ? "none" : "block";
+        document.body.classList.toggle("has-3d-bg", !light);
+        paused = light || document.hidden;
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+      let last = performance.now(), tAcc = 0;
+      function tickTopic(now) {
+        window.requestAnimationFrame(tickTopic);
+        if (paused) { last = now; return; }
+        const dt = Math.min((now - last) / 1000, 0.05) * T.speed;
+        last = now;
+        tAcc += dt;
+        mx += (tx - mx) * 0.04;
+        my += (ty - my) * 0.04;
+        camera.position.x = 10.5 + Math.sin(tAcc * 0.15) * 1.8 + mx * 2.0;
+        camera.position.y = 7.4 + Math.cos(tAcc * 0.12) * 0.7 - my * 0.9;
+        camera.position.z = 16.5 + Math.cos(tAcc * 0.1) * 1.4;
+        camera.lookAt(0, 0.4, 0);
+        topicUpdate.forEach((fn) => fn(tAcc));
+        renderer.render(scene, camera);
+      }
+      window.requestAnimationFrame(tickTopic);
+      return;
+    }
+
+    // Main 3D Semiconductor Processor Package (Homepage Hero — unchanged!)
     const chipGroup = new THREE.Group();
     chipGroup.position.set(T.heroOffset ? 3.2 : 0, T.heroOffset ? -0.35 : -0.9, 0);
     scene.add(chipGroup);
