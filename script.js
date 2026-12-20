@@ -2403,3 +2403,49 @@ quizOptions.forEach((btn) => {
     if (!wrap.contains(e.relatedTarget)) hideStages();
   });
 })();
+
+// --- Cinematic Silicon Universe: Subtle Hero Parallax & Scroll Storytelling Reveals ---
+(function initCinematicExperience() {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hero = document.getElementById("cine-hero");
+  const dieStage = document.getElementById("cine-die-stage");
+
+  // Desktop-only mouse parallax on the hero silicon die
+  if (hero && dieStage && !reduced && window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
+    let rafId = null;
+    let tx = 0, ty = 0;
+    hero.addEventListener("mousemove", (e) => {
+      const r = hero.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(() => {
+          dieStage.style.setProperty("--px", tx.toFixed(3));
+          dieStage.style.setProperty("--py", ty.toFixed(3));
+          rafId = null;
+        });
+      }
+    });
+    hero.addEventListener("mouseleave", () => {
+      dieStage.style.setProperty("--px", "0");
+      dieStage.style.setProperty("--py", "0");
+    });
+  }
+
+  // Smooth IntersectionObserver reveals for the 5 homepage narrative scenes
+  const scenes = Array.from(document.querySelectorAll(".cine-scene"));
+  if (!scenes.length) return;
+  if (reduced || typeof IntersectionObserver === "undefined") {
+    scenes.forEach((s) => s.classList.add("is-visible"));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.16 });
+  scenes.forEach((s) => io.observe(s));
+})();

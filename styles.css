@@ -1,19 +1,22 @@
 :root {
-  --bg: #0B1220;
-  --bg-alt: #111D2E;
-  --surface: #17263A;
-  --surface-hover: #1E3049;
-  --code-bg: #080D14;
-  --diag-bg: #080D14;
-  --border: #28384C;
-  --text: #F1F5F9;
-  --muted: #9AAABD;
-  --accent: #22C5E5;
-  --accent-2: #477BFF;
+  --bg: #050914;
+  --bg-alt: #0A1222;
+  --surface: #101C30;
+  --surface-hover: #15243D;
+  --code-bg: #060B15;
+  --diag-bg: #060B15;
+  --border: #1C3048;
+  --text: #F2F7FF;
+  --muted: #A9B8CC;
+  --accent: #00D9FF;
+  --accent-2: #287BFF;
   --violet: #9B87F5;
   --green: #27C995;
   --amber: #F5B942;
   --red: #F87171;
+  --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-reveal: 0.72s;
   --wave-bg: #000000;
   --wave-toolbar-bg: #0F1724;
   --wave-footer-bg: #0D1521;
@@ -4536,4 +4539,230 @@ html[data-theme="light"] .fp-lesson-pill:not(.active) {
 .lp-node-head span[title],
 .lp-gate-caption {
   cursor: text;
+}
+
+/* ==========================================================================
+   SILOGENIX — CINEMATIC SILICON UNIVERSE (Phases 1–3)
+   ========================================================================== */
+h1, h2, h3, .brand-name {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.cine-hero {
+  position: relative;
+  min-height: calc(100vh - 72px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: 3.4rem 0 2.6rem;
+}
+.cine-die-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.cine-die-svg {
+  width: min(1160px, 128vw);
+  height: auto;
+  opacity: 0.72;
+  transform: perspective(1200px) rotateX(12deg) rotateY(calc(var(--px, 0) * 6deg)) rotateX(calc(12deg - var(--py, 0) * 5deg)) translate3d(calc(var(--px, 0) * 14px), calc(var(--py, 0) * 10px), 0);
+  transition: transform 0.35s var(--ease-cinema);
+  will-change: transform;
+}
+html[data-theme="light"] .cine-die-svg {
+  opacity: 0.28;
+}
+.cine-trace {
+  stroke-dasharray: 18 14;
+  animation: sgxDashFlow 7s linear infinite;
+}
+.cine-trace.slow {
+  animation-duration: 12s;
+}
+.cine-hero-inner {
+  position: relative;
+  z-index: 2;
+}
+.cine-title {
+  font-size: clamp(2.5rem, 5.2vw, 4.1rem);
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 0.55rem 0 0.85rem;
+}
+.cine-tagline {
+  display: block;
+  font-size: clamp(1.25rem, 2.5vw, 1.95rem);
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 0.35rem;
+  letter-spacing: -0.01em;
+}
+.cine-reveal {
+  animation: cineFadeUp var(--dur-reveal) var(--ease-cinema) var(--d, 0ms) both;
+}
+@keyframes cineFadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.cine-scroll-cue {
+  position: relative;
+  z-index: 2;
+  margin: 1.6rem auto 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--muted);
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.78;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+.cine-scroll-cue:hover {
+  color: var(--accent);
+  opacity: 1;
+}
+.cine-scroll-cue svg {
+  animation: cineCueBob 2.2s ease-in-out infinite;
+}
+@keyframes cineCueBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+/* Phase 3: 5-Scene Scroll Storytelling */
+.cine-story-section {
+  background: linear-gradient(180deg, rgba(10, 18, 34, 0.45) 0%, rgba(5, 9, 20, 0.92) 100%);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 4.5rem 0;
+}
+html[data-theme="light"] .cine-story-section {
+  background: var(--bg-alt);
+}
+.cine-story-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+}
+.cine-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: 2.2rem;
+  padding: 1.9rem 2.1rem;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(16, 28, 48, 0.56);
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity var(--dur-reveal) var(--ease-cinema), transform var(--dur-reveal) var(--ease-cinema), border-color 0.28s ease;
+}
+html[data-theme="light"] .cine-scene {
+  background: var(--surface);
+}
+.cine-scene.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.cine-scene:hover {
+  border-color: rgba(0, 217, 255, 0.45);
+}
+.cine-scene.reverse .cine-scene-copy {
+  order: 2;
+}
+.cine-scene.reverse .cine-scene-visual {
+  order: 1;
+}
+.cine-scene-finale {
+  grid-template-columns: 1fr;
+  padding: 2.8rem 2rem;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 217, 255, 0.09), rgba(16, 28, 48, 0.56) 65%);
+}
+.cine-scene-num {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.45rem;
+}
+.cine-scene-copy h2 {
+  font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+  line-height: 1.15;
+  margin: 0 0 0.65rem;
+}
+.cine-scene-copy p {
+  color: var(--muted);
+  font-size: 0.96rem;
+  max-width: 56ch;
+  margin: 0 0 1.15rem;
+}
+.cine-scene-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.cine-scene-visual {
+  background: rgba(5, 9, 20, 0.65);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem;
+}
+html[data-theme="light"] .cine-scene-visual {
+  background: #0B1220;
+}
+.cine-scene-visual svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 900px) {
+  .cine-hero {
+    min-height: auto;
+    padding: 2.5rem 0 2rem;
+  }
+  .cine-die-svg {
+    opacity: 0.34;
+    transform: none;
+  }
+  .cine-scene,
+  .cine-scene.reverse {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: 1.35rem 1.2rem;
+  }
+  .cine-scene.reverse .cine-scene-copy,
+  .cine-scene.reverse .cine-scene-visual {
+    order: initial;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cine-reveal,
+  .cine-scroll-cue svg,
+  .cine-trace {
+    animation: none !important;
+  }
+  .cine-scene {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .cine-die-svg {
+    transform: none !important;
+  }
 }
