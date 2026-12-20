@@ -1925,7 +1925,6 @@ quizOptions.forEach((btn) => {
   if (!navInner) return;
 
   const INDEX = [
-    { title: "Action: Toggle Silicon Dark / CAD Light Theme", desc: "Switch between obsidian dark mode and crisp CAD blueprint drafting light theme", tag: "Action", action: "toggle-theme" },
     { title: "RTL Challenge Arena (Levels 1–4 Beginner to Expert)", desc: "Write synthesizable RTL, pass sample + hidden corner-case tests, inspect waveforms & solutions", tag: "Practice", url: "challenges.html" },
     { title: "Interactive Visual Labs (CMOS, Clk/Rst, DFT, RISC-V CPU)", desc: "VTC CMOS inverter, Glitch-free clock/reset lab, Scan/Stuck-at DFT lab & 5-stage pipeline visualizer", tag: "Visual Labs", url: "labs.html" },
     { title: "Guided End-to-End Silicon Projects (5 Projects)", desc: "Connected 11-stage Async FIFO plus RISC-V CPU, Memory, APB, Ready/Valid & Clk/Rst Subsystems", tag: "Projects", url: "projects.html" },
@@ -1995,35 +1994,11 @@ quizOptions.forEach((btn) => {
   btn.setAttribute("aria-label", "Search all Silogenix topics");
   btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Search</span><span class="silogenix-search-kbd">Ctrl+K</span>`;
 
-  const themeBtn = document.createElement("button");
-  themeBtn.type = "button";
-  themeBtn.id = "silogenix-theme-btn";
-  themeBtn.className = "silogenix-theme-btn";
-  themeBtn.title = "Toggle Dark Silicon / CAD Light Theme";
-  themeBtn.setAttribute("aria-label", "Toggle Light or Dark Theme");
-
-  function applyTheme(theme) {
-    if (theme === "light") {
-      document.documentElement.setAttribute("data-theme", "light");
-      themeBtn.innerHTML = "&#9728;";
-    } else {
-      document.documentElement.removeAttribute("data-theme");
-      themeBtn.innerHTML = "&#9790;";
-    }
-    try { localStorage.setItem("silogenix_theme", theme); } catch (_) {}
-  }
-
-  let savedTheme = "dark";
-  try { savedTheme = localStorage.getItem("silogenix_theme") || "dark"; } catch (_) {}
-  applyTheme(savedTheme);
-
-  themeBtn.addEventListener("click", () => {
-    const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-    applyTheme(next);
-  });
+  // Dark Silicon theme only.
+  document.documentElement.removeAttribute("data-theme");
+  try { localStorage.removeItem("silogenix_theme"); } catch (_) {}
 
   actionsWrap.appendChild(btn);
-  actionsWrap.appendChild(themeBtn);
   navInner.appendChild(actionsWrap);
 
   const modal = document.createElement("div");
@@ -2070,14 +2045,6 @@ quizOptions.forEach((btn) => {
       </a>
     `).join("");
 
-    resultsEl.querySelectorAll("[data-action='toggle-theme']").forEach((el) => {
-      el.addEventListener("click", (e) => {
-        e.preventDefault();
-        const t = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-        applyTheme(t);
-        closeSearch();
-      });
-    });
   }
 
   function openSearch() {
