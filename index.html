@@ -50,22 +50,23 @@
           <div class="pill">Silogenix V3 &bull; Complete ASIC Engineering &amp; Practice Workstation</div>
           <h1>Design. Debug. Verify. <span class="accent">Deliver Silicon.</span></h1>
           <p class="lead">
-            <strong>Learn &rarr; Understand &rarr; Design &rarr; Simulate &rarr; Debug &rarr; Optimize &rarr; Verify.</strong> An integrated engineering workspace spanning 26 structured VLSI topics (6 categories), 61 parameterized IPs, interactive CMOS/DFT/Processor labs, 20 RTL coding challenges, and 5 guided silicon projects.
+            <strong>Learn &rarr; Design &rarr; Simulate &rarr; Verify &rarr; Debug &rarr; Optimize &rarr; Deliver.</strong> An integrated engineering workspace spanning 26 structured VLSI topics (6 categories), 61 parameterized IPs, interactive CMOS/DFT/Processor labs, 20 RTL coding challenges, and 5 guided silicon projects.
           </p>
           <div class="v2-hero-ctas">
             <a href="verilog-play.html" class="btn btn-primary">Open RTL Workbench</a>
             <a href="challenges.html" class="btn btn-ghost">RTL Challenge Arena &rarr;</a>
-            <a href="debug-arena.html" class="btn btn-ghost">Debug Arena &rarr;</a>
           </div>
 
           <div id="home-flow-wrap" class="asic-flow-strip" aria-label="ASIC Design Flow Pipeline">
             <svg id="home-flow-pipes" class="asic-flow-pipes" aria-hidden="true"></svg>
             <div class="asic-flow-nodes">
               <a href="verilog-play.html" class="asic-stage-pill active" title="Interactive RTL Design &amp; Testbenches">RTL</a>
+              <a href="verification.html" class="asic-stage-pill" title="SystemVerilog, SVA &amp; UVM Verification">Verification</a>
               <a href="lint.html" class="asic-stage-pill" title="Static RTL Quality &amp; Latch Checks">Lint</a>
               <a href="cdc.html" class="asic-stage-pill" title="Clock Domain Crossing Verification">CDC</a>
               <a href="synthesis.html" class="asic-stage-pill" title="RTL-to-Gate Synthesis &amp; Constraints">Synthesis</a>
               <a href="timing.html" class="asic-stage-pill" title="Static Timing Analysis (Setup / Hold)">STA</a>
+              <a href="power.html" class="asic-stage-pill" title="Low Power Optimization &amp; UPF">Power</a>
               <a href="asic-flow.html" class="asic-stage-pill" title="Floorplan, CTS, Routing &amp; DFT">Physical Design</a>
             </div>
           </div>
@@ -116,8 +117,45 @@
       </div>
     </section>
 
-    <section class="section section-alt" id="foundation">
+        <section class="section section-alt" id="hub-section">
       <div class="container">
+        <div id="hub-panel" class="hub-single-panel" aria-label="Foundation and Engineering Workspaces">
+          <div class="hub-choice-grid" role="tablist" aria-label="Choose a homepage section">
+            <button type="button" class="hub-choice-card" data-hub-target="foundation" aria-expanded="false" aria-controls="foundation">
+              <div class="hub-choice-top">
+                <span class="pill" style="margin:0;">Foundation</span>
+                <span id="hub-found-badge" class="tag green" style="margin:0;">0 / 9 stages</span>
+              </div>
+              <h3>Zero to RTL Engineer</h3>
+              <p>Guided 9-stage beginner pathway covering digital fundamentals, Verilog practice, and RTL-to-hardware thinking.</p>
+              <div class="hub-card-prog" aria-hidden="true"><div id="hub-found-fill" class="hub-card-prog-fill"></div></div>
+              <span class="hub-choice-cta">Open Foundation Pathway &rarr;</span>
+            </button>
+
+            <button type="button" class="hub-choice-card" data-hub-target="workspaces" aria-expanded="false" aria-controls="engineering-studios">
+              <div class="hub-choice-top">
+                <span class="pill" style="margin:0;">Engineering Workspaces</span>
+                <span class="tag" style="margin:0;">9 Studios</span>
+              </div>
+              <h3>Core ASIC &amp; RTL Studios</h3>
+              <p>Jump straight into RTL Design, Verification, CDC, Timing, Low Power, AMBA, Debug Arena, ASIC Flow &amp; Interview Prep.</p>
+              <span id="hub-ws-meta" class="hub-card-meta">RTL &bull; DV &bull; CDC &bull; STA &bull; Power &bull; PD</span>
+              <span class="hub-choice-cta">Open Engineering Workspaces &rarr;</span>
+            </button>
+
+            <button type="button" class="hub-choice-card" data-hub-target="practice" aria-expanded="false" aria-controls="practice-build">
+              <div class="hub-choice-top">
+                <span class="pill" style="margin:0;">Practice &amp; Build</span>
+                <span id="hub-chal-badge" class="tag amber" style="margin:0;">0 / 20 solved</span>
+              </div>
+              <h3>Challenges, Labs &amp; Projects</h3>
+              <p>Self-graded RTL coding challenges, visual CMOS/DFT/CPU labs, 5 guided silicon projects, and structured tracks.</p>
+              <div class="hub-card-prog" aria-hidden="true"><div id="hub-chal-fill" class="hub-card-prog-fill"></div></div>
+              <span class="hub-choice-cta">Open Practice &amp; Build &rarr;</span>
+            </button>
+          </div>
+          <div id="foundation" class="hub-content-pane" hidden>
+            <div class="hub-pane-bar"><button type="button" class="hub-close-btn" data-hub-close>&times; Hide Foundation</button></div>
         <div class="fp-header-row">
           <div class="section-head" style="margin-bottom:0;max-width:760px;">
             <div class="pill">Foundation &bull; Beginner Guided Pathway</div>
@@ -136,11 +174,9 @@
         <div id="fp-seq-strip" class="fp-seq-strip" aria-label="Recommended Fresher Learning Progression"></div>
         <div id="fp-stage-grid" class="fp-stage-grid"></div>
         <div id="fp-workspace" class="fp-workspace" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <section class="section" id="engineering-studios">
-      <div class="container">
+                </div>
+          <div id="engineering-studios" class="hub-content-pane" hidden>
+            <div class="hub-pane-bar"><button type="button" class="hub-close-btn" data-hub-close>&times; Hide Workspaces</button></div>
         <div class="section-head">
           <h2>Engineering Workspaces</h2>
           <p>Modular semiconductor workspaces covering front-end RTL design, functional verification, timing/power closure, bus protocols, and failure debugging.</p>
@@ -255,12 +291,9 @@
             <span class="card-cta">Open Interview Prep &rarr;</span>
           </a>
         </div>
-      </div>
-    </section>
-
-    <section class="section section-alt">
-      <div class="container">
-        <div class="section-head">
+          <div id="practice-build" class="hub-content-pane" hidden>
+            <div class="hub-pane-bar"><button type="button" class="hub-close-btn" data-hub-close>&times; Hide Practice &amp; Build</button></div>
+            <div class="section-head">
           <h2>Interactive Visual Labs, RTL Challenges &amp; Guided Silicon Projects</h2>
           <p>Explore the 5 V3 destinations across hands-on circuit/CPU labs, self-graded RTL coding challenges, structured 9-track roadmaps, and end-to-end projects.</p>
         </div>
@@ -285,6 +318,9 @@
             <h3>Curriculum &amp; 9 Tracks</h3>
             <p>Specification-document curriculum across 6 categories (26 topics), 9 progression tracks, logic simulator &amp; SoC CAD builder.</p>
           </a>
+        </div>
+      
+          </div>
         </div>
       </div>
     </section>

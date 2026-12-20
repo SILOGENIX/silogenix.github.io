@@ -33,12 +33,12 @@
   const CATEGORIES = [
     {
       id: "digital",
-      title: "4.1 Digital Design Fundamentals",
+      title: "1. Digital Design Fundamentals",
       open: true,
       topics: [
         {
           id: "num_sys",
-          badge: "4.1 Foundations",
+          badge: "Foundations",
           title: "Number Systems, Two's Complement & Arithmetic",
           lead: "Unsigned binary, signed two's complement range, sign extension, Gray codes, and saturation arithmetic.",
           studio: ["logic-play.html", "Explore Gates in Logic Simulator"],
@@ -185,7 +185,7 @@ endmodule`,
     },
     {
       id: "rtl",
-      title: "4.2–4.4 Verilog, SV, Optimization & Microarch",
+      title: "2. Verilog, Microarchitecture & Bus Protocols",
       open: true,
       topics: [
         {
@@ -276,7 +276,7 @@ endmodule`,
         },
         {
           id: "uarch_pipe_skid",
-          badge: "4.4 Microarchitecture",
+          badge: "Microarchitecture",
           title: "Pipelining Hazards, Forwarding, Skid Buffers & Ready/Valid",
           lead: "Backpressure timing isolation, RAW/Control hazards, data forwarding bypasses, and stall/flush orchestration.",
           studio: ["verilog-play.html?ex=skid_buf", "Simulate Skid Buffer in Workbench"],
@@ -337,12 +337,12 @@ endmodule`,
     },
     {
       id: "verification",
-      title: "4.3 & 4.13 SystemVerilog, UVM & Formal Verification",
+      title: "3. SystemVerilog, UVM & Formal Verification",
       open: false,
       topics: [
         {
           id: "sv_oop_rand",
-          badge: "4.3 SystemVerilog",
+          badge: "SystemVerilog",
           title: "SV Interfaces, Classes, Randomization, Queues & Mailboxes",
           lead: "Modports, OOP inheritance/polymorphism, constrained randomization, queues/associative arrays & TLM sync.",
           studio: ["verification.html", "Launch SV & UVM Studio"],
@@ -444,7 +444,7 @@ endmodule`,
     },
     {
       id: "timing_cdc_power",
-      title: "4.6–4.9, 4.12, 4.14 Clock/Reset, CDC, STA, Synth & CMOS",
+      title: "4. Clock/Reset, CDC, STA, Synthesis & CMOS",
       open: false,
       topics: [
         {
@@ -626,7 +626,7 @@ endmodule`,
         },
         {
           id: "synth_elab_map",
-          badge: "4.9 Logic Synthesis",
+          badge: "Logic Synthesis",
           title: "Logic Synthesis (Elaboration, Boolean Opt & Tech Mapping)",
           lead: "Process conversion, constant propagation, FSM encoding, arithmetic optimization, ICG inference & Liberty mapping.",
           studio: ["synthesis.html", "Launch Synthesis Studio"],
@@ -637,7 +637,7 @@ endmodule`,
         },
         {
           id: "cmos_devices_vtc",
-          badge: "4.12 CMOS & Devices",
+          badge: "CMOS & Devices",
           title: "Semiconductor, MOSFET VTC, Noise Margins, FinFET & GAAFET",
           lead: "PN junction physics, NMOS/PMOS switch networks, CMOS inverter VTC, noise margins & sub-5nm FinFET/GAAFET.",
           studio: ["labs.html", "Launch Interactive Semiconductor CMOS Lab"],
@@ -669,7 +669,7 @@ endmodule`,
     },
     {
       id: "pd_protocols",
-      title: "4.5, 4.10 & 4.11 AMBA, Physical Design & DFT",
+      title: "5. Physical Design & DFT (Back-End)",
       open: false,
       topics: [
         {

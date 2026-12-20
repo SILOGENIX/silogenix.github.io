@@ -138,13 +138,13 @@ if (yearEl) {
     "basic-ips": { cat: "Design & Simulate", title: "Basic IPs Quick Launch", sim: true },
     "block-diagram": { cat: "Design & Simulate", title: "SoC Block Diagram Builder", sim: true },
     "labs": { cat: "Design & Simulate", title: "Interactive Visual Labs (CMOS, Clk/Rst, DFT, CPU)", sim: true },
-    "debug-arena": { cat: "Debug & Analyze", title: "Silicon Debug Arena (14 Scenarios)", sim: true },
+    "debug-arena": { cat: "Practice", title: "Silicon Debug Arena (14 Scenarios)", sim: true },
     "cdc": { cat: "Debug & Analyze", title: "CDC & RDC Studio", sim: true },
     "timing": { cat: "Debug & Analyze", title: "Static Timing Analysis & Closure", sim: true },
     "synthesis": { cat: "Debug & Analyze", title: "Synthesis & RTL Optimization Lab", sim: true },
     "lint": { cat: "Debug & Analyze", title: "RTL Lint Studio", sim: true },
     "power": { cat: "Debug & Analyze", title: "Low Power Design & UPF Studio", sim: true },
-    "protocols": { cat: "Debug & Analyze", title: "AMBA AXI4, AHB & APB Studio", sim: true },
+    "protocols": { cat: "Design & Simulate", title: "AMBA AXI4, AHB & APB Studio", sim: true },
     "asic-flow": { cat: "Debug & Analyze", title: "RTL-to-GDSII Physical Design & DFT Flow", sim: false },
     "challenges": { cat: "Practice", title: "RTL Challenge Arena (Levels 1–4)", sim: true },
     "verification": { cat: "Practice", title: "Verification, SystemVerilog, SVA & UVM Studio", sim: true },
@@ -158,40 +158,39 @@ if (yearEl) {
       label: "Learn",
       keys: ["topics", "roadmaps"],
       items: [
-        ["topics.html", "Complete Engineering Curriculum (4.1–4.14)", "Digital, Verilog, SV, Microarch, Clock/Reset, STA, DFT, CMOS & Formal"],
+        ["topics.html", "Complete Engineering Curriculum (1–6)", "Digital, Verilog, Microarch, AMBA, SV/UVM, Clock/Reset, STA, Power & PD/DFT"],
         ["roadmaps.html", "Structured Learning Tracks (9 Tracks)", "Prerequisites, ordered modules, local progress & weekly challenges"]
       ]
     },
     {
       label: "Design & Simulate",
-      keys: ["verilog-play", "logic-play", "block-diagram", "labs", "basic-ips"],
+      keys: ["logic-play", "verilog-play", "protocols", "block-diagram", "labs"],
       items: [
-        ["verilog-play.html", "Verilog RTL Workbench (40+ IPs)", "Categorized IP catalog, params, Control/Datapath & GTKWave waveforms"],
         ["logic-play.html", "Drag-and-Drop Logic Simulator", "Gates, Universal NAND/NOR, D/JK/T flops, adjustable clock & RTL export"],
+        ["verilog-play.html", "Verilog RTL Workbench (40+ IPs)", "Categorized IP catalog, params, Control/Datapath & GTKWave waveforms"],
+        ["protocols.html", "AMBA & SoC Interconnect Studio", "AXI4, AXI4-Lite, AXI-Stream, Full AHB vs AHB-Lite & APB bridges"],
         ["block-diagram.html", "SoC Block Diagram Builder", "Explicit interfaces, address map decode, CDC checks & top RTL/TB sim"],
-        ["labs.html", "Interactive Visual Engineering Labs", "Semiconductor CMOS, Clock/Reset, DFT Scan/Fault & 5-Stage CPU Pipeline"],
-        ["basic-ips.html", "Legacy Microarchitecture Quick-Jump", "Direct launch to FIFOs, Skid Buffer, Arbiters & Serial IPs"]
+        ["labs.html", "Interactive Visual Engineering Labs", "Semiconductor CMOS, Clock/Reset, DFT Scan/Fault & 5-Stage CPU Pipeline"]
       ]
     },
     {
       label: "Debug & Analyze",
-      keys: ["debug-arena", "cdc", "timing", "synthesis", "lint", "power", "protocols", "asic-flow"],
+      keys: ["lint", "cdc", "synthesis", "timing", "power", "asic-flow"],
       items: [
-        ["debug-arena.html", "Silicon Debug Arena (14 Cases)", "Buggy RTL, testbench reproduction, failing waveforms & verified fixes"],
-        ["cdc.html", "CDC & RDC Studio", "Single/Multi-bit synchronizers, Gray FIFO, reset sync & live wave"],
-        ["timing.html", "STA & Timing Closure Lab", "Setup/Hold math, Launch/Capture visualizer, MMMC/CRPR & SDC debugger"],
-        ["synthesis.html", "Logic Synthesis & Netlist Lab", "Elaboration, GTECH, standard-cell mapping, Genus/DC reports & Tcl"],
         ["lint.html", "RTL Lint & SpyGlass Engine", "Latch inference, blocking hazards, combo loops & SpyGlass flows"],
+        ["cdc.html", "CDC & RDC Studio", "Single/Multi-bit synchronizers, Gray FIFO, reset sync & live wave"],
+        ["synthesis.html", "Logic Synthesis & Netlist Lab", "Elaboration, GTECH, standard-cell mapping, Genus/DC reports & Tcl"],
+        ["timing.html", "STA & Timing Closure Lab", "Setup/Hold math, Launch/Capture visualizer, MMMC/CRPR & SDC debugger"],
         ["power.html", "Low Power & UPF Studio", "Dynamic/leakage power, ICG, Multi-Vt, DVFS & IEEE 1801 UPF generator"],
-        ["protocols.html", "AMBA & SoC Interconnect Studio", "AXI4, AXI4-Lite, AXI-Stream, Full AHB vs AHB-Lite & APB bridges"],
         ["asic-flow.html", "16-Stage Physical Design & DFT", "Floorplan, CTS, IR Drop, Scan/ATPG/MBIST, LVS/DRC & ECO closure"]
       ]
     },
     {
       label: "Practice",
-      keys: ["challenges", "verification", "interview"],
+      keys: ["challenges", "debug-arena", "verification", "interview"],
       items: [
         ["challenges.html", "RTL Challenge Arena (Levels 1–4)", "Beginner-to-Expert coding tasks with hidden grader tests & waveforms"],
+        ["debug-arena.html", "Silicon Debug Arena (14 Cases)", "Buggy RTL, testbench reproduction, failing waveforms & verified fixes"],
         ["verification.html", "SystemVerilog, SVA & UVM Hub", "Data types, OOP, randomization, assertions & coverage generator"],
         ["interview.html", "Interview Prep & Mastery Quiz", "Curated VLSI Q&A across 8 interview categories, mock tracks & diagnostics"]
       ]
@@ -2184,4 +2183,98 @@ quizOptions.forEach((btn) => {
   }
 
   window.requestAnimationFrame(tick);
+})();
+// --- Homepage Unified Single Panel (Foundation, Engineering Workspaces & Practice/Build) ---
+(function initHomeHubPanel() {
+  const panel = document.getElementById("hub-panel");
+  if (!panel) return;
+  const triggers = Array.from(panel.querySelectorAll("[data-hub-target]"));
+  const panes = {
+    foundation: document.getElementById("foundation"),
+    workspaces: document.getElementById("engineering-studios"),
+    practice: document.getElementById("practice-build")
+  };
+
+  function openPane(key, shouldScroll) {
+    Object.keys(panes).forEach((k) => {
+      const el = panes[k];
+      if (!el) return;
+      el.hidden = (k !== key);
+    });
+    triggers.forEach((btn) => {
+      const active = btn.getAttribute("data-hub-target") === key;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-expanded", String(active));
+    });
+    if (shouldScroll && key && panes[key]) {
+      panes[key].scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  triggers.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-hub-target");
+      const isAlreadyOpen = panes[target] && !panes[target].hidden;
+      if (isAlreadyOpen) {
+        openPane(null, false);
+      } else {
+        openPane(target, true);
+      }
+    });
+  });
+
+  panel.querySelectorAll("[data-hub-close]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openPane(null, false);
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  // Live progress badges on Foundation & Practice cards
+  const foundBadge = document.getElementById("hub-found-badge");
+  const foundFill = document.getElementById("hub-found-fill");
+  const fpText = document.getElementById("fp-overall-text");
+  const fpFill = document.getElementById("fp-overall-fill");
+  const chalBadge = document.getElementById("hub-chal-badge");
+  const chalFill = document.getElementById("hub-chal-fill");
+
+  function syncFoundationProgress() {
+    if (fpText && foundBadge) {
+      foundBadge.textContent = fpText.textContent.trim();
+    }
+    if (fpFill && foundFill) {
+      foundFill.style.width = fpFill.style.width || "0%";
+    }
+  }
+
+  function syncChallengeProgress() {
+    if (!chalBadge && !chalFill) return;
+    let solved = 0;
+    try {
+      const arr = JSON.parse(localStorage.getItem("silogenix_rtl_challenges_solved_v3") || "[]");
+      if (Array.isArray(arr)) solved = Math.min(arr.length, 20);
+    } catch (_) {}
+    if (chalBadge) chalBadge.textContent = solved + " / 20 solved";
+    if (chalFill) chalFill.style.width = Math.round((solved / 20) * 100) + "%";
+  }
+
+  syncFoundationProgress();
+  syncChallengeProgress();
+
+  if (typeof MutationObserver !== "undefined" && fpText) {
+    new MutationObserver(syncFoundationProgress).observe(fpText, { childList: true, characterData: true, subtree: true });
+  }
+  if (typeof MutationObserver !== "undefined" && fpFill) {
+    new MutationObserver(syncFoundationProgress).observe(fpFill, { attributes: true, attributeFilter: ["style"] });
+  }
+  window.addEventListener("storage", () => {
+    syncFoundationProgress();
+    syncChallengeProgress();
+  });
+
+  // Honor direct hash links
+  const hash = (window.location.hash || "").replace("#", "");
+  if (hash === "foundation") openPane("foundation", false);
+  else if (hash === "engineering-studios") openPane("workspaces", false);
+  else if (hash === "practice-build") openPane("practice", false);
 })();
