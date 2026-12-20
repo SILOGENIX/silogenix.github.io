@@ -8,6 +8,15 @@
   "use strict";
 
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Three.js curves expect a finite position in the range [0, 1].
+  function curvePhase(value) {
+    if (!Number.isFinite(value)) return 0;
+    const phase = value % 1;
+    return phase < 0 ? phase + 1 : phase;
+  }
+  function frameDelta(now, last) {
+    return last === null ? 0 : Math.max(0, Math.min((now - last) / 1000, 0.05));
+  }
   const isLight = () => document.documentElement.getAttribute("data-theme") === "light";
   if (reduced || window.__SGX_3D_INIT) return;
   window.__SGX_3D_INIT = true;
@@ -642,7 +651,7 @@
         scene.add(traveler);
         topicUpdate.push((t) => {
           nodes.forEach((n, i) => { n.scale.setScalar(0.85 + Math.sin(t * 2.0 + i * 0.5) * 0.25); });
-          curve.getPointAt((t * 0.12) % 1, traveler.position);
+          curve.getPointAt(curvePhase(t * 0.12), traveler.position);
         });
       }
 
@@ -665,11 +674,11 @@
         applyTheme(isLight());
       }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
-      let last = performance.now(), tAcc = 0;
+      let last = null, tAcc = 0;
       function tickTopic(now) {
         window.requestAnimationFrame(tickTopic);
         if (paused) { last = now; return; }
-        const dt = Math.min((now - last) / 1000, 0.05) * T.speed;
+        const dt = frameDelta(now, last) * T.speed;
         last = now;
         tAcc += dt;
         mx += (tx - mx) * 0.04;
@@ -959,11 +968,11 @@
       applyTheme(isLight());
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
-    let last = performance.now(), tAcc = 0;
+    let last = null, tAcc = 0;
     function animate(now) {
       window.requestAnimationFrame(animate);
       if (paused) { last = now; return; }
-      const dt = Math.min((now - last) / 1000, 0.05) * T.speed;
+      const dt = frameDelta(now, last) * T.speed;
       last = now;
       tAcc += dt;
 
@@ -1005,7 +1014,7 @@
       }
 
       pulseDots.forEach((p) => {
-        const u = (tAcc * p.speed + p.offset) % 1;
+        const u = curvePhase(tAcc * p.speed + p.offset);
         p.curve.getPointAt(u, p.mesh.position);
         p.mesh.position.y = -0.14;
       });

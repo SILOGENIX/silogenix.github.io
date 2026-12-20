@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Silogenix | Cinematic Motion Studio</title>
+  <style>
+    :root{color-scheme:dark;--ink:#edf6ff;--muted:#a3b5ca;--cyan:#65e8ff;--line:#263c51;--panel:#0b1522}
+    *{box-sizing:border-box}
+    body{margin:0;background:#050a12;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    button,input{font:inherit}
+    button{cursor:pointer;color:inherit}
+    button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+    .shell{max-width:1600px;margin:auto;padding:clamp(16px,3vw,44px)}
+    header,.transport,.card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    header{margin-bottom:20px}
+    .brand{font-weight:800;letter-spacing:.14em;font-size:14px}
+    .brand span,.eyebrow{color:var(--cyan)}
+    .edition,.eyebrow,.number,.meta{font:600 11px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+    .edition,.meta{color:var(--muted)}
+    .stage{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:#040a15;min-height:clamp(420px,52vw,670px)}
+    canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-1}
+    .stage:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(90deg,rgba(4,10,20,.94),rgba(4,10,20,.64) 28%,transparent 57%)}
+    .copy{position:relative;padding:clamp(25px,5vw,76px);width:min(48%,590px);pointer-events:none}
+    h1{font-size:clamp(34px,5.2vw,82px);line-height:.98;letter-spacing:-.055em;margin:20px 0}
+    .copy p{color:#b9c9d9;max-width:36ch;font-size:clamp(14px,1.3vw,19px)}
+    .live{display:inline-flex;align-items:center;gap:9px;border:1px solid #2a4c60;border-radius:99px;padding:6px 11px;background:#0b1b2a;font:600 11px ui-monospace,monospace;color:var(--cyan);letter-spacing:.1em}
+    .live i{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+    .hud{position:absolute;right:22px;bottom:18px;color:#8eabc0;font:11px ui-monospace,monospace;letter-spacing:.1em}
+    .transport{margin:14px 0 28px;flex-wrap:wrap}
+    .transport button{border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:9px 16px;min-width:95px}
+    .timeline{flex:1;min-width:130px;display:flex;align-items:center;gap:12px}
+    input[type=range]{width:100%;accent-color:var(--cyan)}
+    h2{font-size:clamp(21px,2.4vw,34px);letter-spacing:-.04em;margin:0 0 12px}
+    .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .choice{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:17px;text-align:left;transition:border-color .2s,background .2s}
+    .choice[aria-pressed=true]{border-color:var(--cyan);background:#102334;box-shadow:inset 0 0 0 1px #3f8292}
+    .choice strong{display:block;font-size:20px;letter-spacing:-.03em;margin:8px 0 4px}
+    .choice p{font-size:14px;color:var(--muted);margin:0}
+    .number{color:var(--cyan)}
+    .swatch{height:6px;width:42px;border-radius:8px;background:var(--swatch);box-shadow:0 0 12px var(--swatch)}
+    footer{color:var(--muted);font-size:13px;margin-top:22px}
+    @media(max-width:700px){
+      .stage{min-height:520px}.copy{width:100%;padding:22px}
+      .stage:after{background:linear-gradient(180deg,rgba(4,10,20,.93),rgba(4,10,20,.5) 32%,transparent 58%)}
+      h1{font-size:42px;margin:10px 0}.copy p{margin:6px 0;max-width:32ch}
+      .choices{grid-template-columns:1fr}.hud{font-size:9px}.edition{display:none}
+    }
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header><div class="brand">SILO<span>GENIX</span></div><div class="edition">Motion studies / 01–03</div></header>
+    <section class="stage" aria-label="Animated 3D concept preview">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div class="copy">
+        <div class="live"><i></i><span id="scene-label">Study 01</span></div>
+        <h1 id="scene-title">Silicon layers</h1>
+        <p id="scene-description">An exploded die assembles in space as light travels through its interconnects.</p>
+      </div>
+      <div class="hud" aria-hidden="true">PERSPECTIVE / LIVE RENDER</div>
+    </section>
+    <div class="transport">
+      <button id="play" type="button" aria-pressed="true">Pause</button>
+      <div class="timeline"><label for="scrub" class="meta">Time</label><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation timeline"><span id="time" class="meta">0.0 s</span></div>
+      <button id="restart" type="button">Restart</button>
+    </div>
+    <h2>Choose a motion study</h2>
+    <div class="choices" aria-label="Animation concepts">
+      <button class="choice" data-scene="0" aria-pressed="true" style="--swatch:#54dfff"><div class="card-top"><span class="number">01 / Die</span><i class="swatch"></i></div><strong>Silicon layers</strong><p>Exploded chip layers assemble into a luminous die.</p></button>
+      <button class="choice" data-scene="1" aria-pressed="false" style="--swatch:#a78bfa"><div class="card-top"><span class="number">02 / Wafer</span><i class="swatch"></i></div><strong>Wafer flight</strong><p>A sweeping camera reveals a circular field of silicon dies.</p></button>
+      <button class="choice" data-scene="2" aria-pressed="false" style="--swatch:#45e6ad"><div class="card-top"><span class="number">03 / Signals</span><i class="swatch"></i></div><strong>Signal waves</strong><p>Layered signal surfaces travel through a 3D timing landscape.</p></button>
+    </div>
+    <footer>Interactive concept preview. Move your pointer over the scene for subtle camera movement. Use the timeline to inspect any frame.</footer>
+  </main>
+  <script src="silicon-motion.js"></script>
+</body>
+</html>
