@@ -2455,8 +2455,7 @@ quizOptions.forEach((btn) => {
   if (window.__SGX_3D_INIT) return;
   if (document.querySelector('script[src*="sgx-3d-bg.js"]')) return;
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const light = document.documentElement.getAttribute("data-theme") === "light";
-  if (reduced || light) return;
+  if (reduced) return;
   const s = document.createElement("script");
   s.src = "sgx-3d-bg.js";
   s.defer = true;
