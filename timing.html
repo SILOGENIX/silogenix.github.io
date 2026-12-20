@@ -191,6 +191,17 @@
           <p>Browse timing equations, Launch/Capture worked diagrams, standard-cell delay categories, and PVT signoff corners in specification layout.</p>
         </div>
         <div id="sta-spec-doc"></div>
+        <div class="card" style="margin-top:1.15rem;">
+          <span class="tag amber">V5 Accuracy Reference &bull; Signoff Nuances</span>
+          <h3>Essential STA Timing Relationships &amp; Constraints</h3>
+          <ul style="margin:0.45rem 0 0 1.15rem;color:var(--muted);line-height:1.6;font-size:0.86rem;">
+            <li><strong>When Hold Depends on Frequency:</strong> Only for a <em>basic same-edge synchronous path</em> does <code>T_clk</code> cancel out of the hold check. Half-cycle paths (<code>posedge &rarr; negedge</code>), unshifted multicycle paths, generated/divided clocks, and differing launch/capture latencies can make hold depend on clock period and duty cycle.</li>
+            <li><strong>Clock Latency vs. Skew vs. Uncertainty:</strong> <em>Source latency</em> is delay before the clock definition point; <em>network latency (insertion delay)</em> is delay through the clock tree to a flop pin. <em>Skew</em> is the arrival difference between launch and capture pins; <em>uncertainty</em> adds budgeted jitter, PLL drift, and margin.</li>
+            <li><strong>Recovery &amp; Removal (Async Resets):</strong> <em>Recovery</em> is the minimum time an async reset must deassert <strong>before</strong> the active clock edge (reset analog of setup). <em>Removal</em> is the minimum time it must stay asserted <strong>after</strong> the active clock edge (reset analog of hold).</li>
+            <li><strong>I/O Delays &amp; Generated Clocks:</strong> Use <code>set_input_delay</code> / <code>set_output_delay</code> to model external launch/capture paths relative to a virtual or reference clock. Model divided, multiplied, or muxed clocks with <code>create_generated_clock</code> so STA tracks true source-to-generated latency.</li>
+            <li><strong>Multicycle &amp; False Paths:</strong> Apply <code>set_multicycle_path</code> with a matching hold adjustment (<code>-hold N-1</code>) when shifting setup checks; reserve <code>set_false_path</code> strictly for paths verified functionally impossible or properly synchronized—never to mask real violations.</li>
+          </ul>
+        </div>
       </div>
     </section>
 

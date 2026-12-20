@@ -145,6 +145,8 @@ if (yearEl) {
     "lint": { cat: "Debug & Analyze", title: "RTL Lint Studio", sim: true },
     "power": { cat: "Debug & Analyze", title: "Low Power Design & UPF Studio", sim: true },
     "protocols": { cat: "Design & Simulate", title: "AMBA AXI4, AHB & APB Studio", sim: true },
+    "vcd-viewer": { cat: "Debug & Analyze", title: "Waveform Debugging Studio (VCD)", sim: true },
+    "report-analyzer": { cat: "Debug & Analyze", title: "Engineering Report Analyzer", sim: true },
     "asic-flow": { cat: "Debug & Analyze", title: "RTL-to-GDSII Physical Design & DFT Flow", sim: false },
     "challenges": { cat: "Practice", title: "RTL Challenge Arena (Levels 1–4)", sim: true },
     "verification": { cat: "Practice", title: "Verification, SystemVerilog, SVA & UVM Studio", sim: true },
@@ -175,13 +177,15 @@ if (yearEl) {
     },
     {
       label: "Debug & Analyze",
-      keys: ["lint", "cdc", "synthesis", "timing", "power", "asic-flow"],
+      keys: ["lint", "cdc", "synthesis", "timing", "power", "vcd-viewer", "report-analyzer", "asic-flow"],
       items: [
         ["lint.html", "RTL Lint & SpyGlass Engine", "Latch inference, blocking hazards, combo loops & SpyGlass flows"],
         ["cdc.html", "CDC & RDC Studio", "Single/Multi-bit synchronizers, Gray FIFO, reset sync & live wave"],
         ["synthesis.html", "Logic Synthesis & Netlist Lab", "Elaboration, GTECH, standard-cell mapping, Genus/DC reports & Tcl"],
         ["timing.html", "STA & Timing Closure Lab", "Setup/Hold math, Launch/Capture visualizer, MMMC/CRPR & SDC debugger"],
         ["power.html", "Low Power & UPF Studio", "Dynamic/leakage power, ICG, Multi-Vt, DVFS & IEEE 1801 UPF generator"],
+        ["vcd-viewer.html", "Waveform Debugging Studio (VCD)", "Client-side VCD import, radix display, zoom & cursor inspection"],
+        ["report-analyzer.html", "Engineering Report Analyzer", "Parse Lint, Synth, STA, CDC & Formal sample reports cleanly"],
         ["asic-flow.html", "16-Stage Physical Design & DFT", "Floorplan, CTS, IR Drop, Scan/ATPG/MBIST, LVS/DRC & ECO closure"]
       ]
     },

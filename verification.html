@@ -296,6 +296,27 @@
         </div>
       </div>
     </section>
+    <section class="section section-alt" id="v5-fifo-verif">
+      <div class="container">
+        <div class="card">
+          <span class="tag violet">V5 Phase 3 &bull; Reference Verification Project</span>
+          <h3 style="margin:0.25rem 0 0.35rem;">Parameterized Async FIFO Verification Plan &amp; Coverage Limits</h3>
+          <p style="margin:0 0 0.65rem;color:var(--muted);font-size:0.86rem;">
+            <strong>Important:</strong> 100% functional or code coverage shows only that explicitly coded bins and executed lines were hit—it does <strong>not</strong> prove mathematical correctness or catch unmodeled corner cases.
+          </p>
+          <div class="grid-3" style="gap:0.75rem;font-size:0.84rem;color:var(--muted);">
+            <div><strong style="color:var(--text);">Checks &amp; Scoreboard</strong><ul style="margin:0.3rem 0 0 1.05rem;"><li>Golden queue reference model</li><li>Overflow &amp; underflow assertions</li><li>Simultaneous read/write behavior</li><li>Reset &amp; pointer wraparound</li></ul></div>
+            <div><strong style="color:var(--text);">Stimulus &amp; Stress</strong><ul style="margin:0.3rem 0 0 1.05rem;"><li>Full / empty boundary transitions</li><li>Fast-to-slow &amp; slow-to-fast clocks</li><li>Constrained-random bursts &amp; stalls</li><li>Valid/ready payload stability check</li></ul></div>
+            <div><strong style="color:var(--text);">Formal &amp; Signoff</strong><ul style="margin:0.3rem 0 0 1.05rem;"><li>Audit <code>assume</code> for over-constraining</li><li>Distinguish BMC bound vs. proof</li><li>Cross-coverage (cmd &times; full/empty)</li><li>Trace counterexamples cycle-by-cycle</li></ul></div>
+          </div>
+          <div style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <a href="report-analyzer.html" class="btn btn-sm btn-ghost">Analyze Formal/Lint Report &rarr;</a>
+            <a href="vcd-viewer.html" class="btn btn-sm btn-ghost">Inspect Trace in VCD Studio &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="site-footer">

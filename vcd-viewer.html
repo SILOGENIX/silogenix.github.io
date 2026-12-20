@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waveform Debugging Studio (VCD) — Silogenix</title>
+  <meta name="description" content="Client-side VCD waveform viewer supporting signal selection, zoom, cursor markers, and Binary/Decimal/Hex radix formatting." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Silogenix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#22C5E5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Silo<span>genix</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="nav-links" aria-label="Primary"></nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <div class="pill">V5 Studio &bull; VCD Subset Parser (Client-Side)</div>
+        <h1>Waveform <span class="accent">Debugging Studio</span></h1>
+        <p class="lead">
+          Import a standard IEEE 1364 <code>.vcd</code> file (max 2 MB) or load the built-in Async FIFO sample trace. Inspect signals, toggle Binary/Decimal/Hex radices, zoom the timeline, and scrub cursor values. Supports basic value-change VCD subsets (<code>$var</code>, <code>#time</code>, scalar <code>0/1/x/z</code>, vector <code>b...</code>).
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="sgx-anim-card">
+          <div class="sgx-anim-head">
+            <span class="sgx-anim-title">Trace Controls &amp; File Loader</span>
+            <div class="sgx-anim-controls" style="flex-wrap:wrap;">
+              <button type="button" id="vcd-load-sample" class="btn btn-sm btn-primary">Load Async FIFO Sample</button>
+              <label class="btn btn-sm btn-ghost" style="cursor:pointer;">
+                Import .vcd File
+                <input type="file" id="vcd-file-input" accept=".vcd,.txt" style="display:none;" />
+              </label>
+              <select id="vcd-radix" class="select-input" aria-label="Bus display radix" style="padding:0.26rem 0.5rem;font-size:0.76rem;">
+                <option value="hex" selected>Hex (0x)</option>
+                <option value="bin">Binary (b)</option>
+                <option value="dec">Decimal (d)</option>
+              </select>
+              <label style="display:inline-flex;align-items:center;gap:0.35rem;font-family:var(--mono);font-size:0.72rem;color:var(--muted);">
+                Zoom
+                <input type="range" id="vcd-zoom" min="1" max="4" step="0.5" value="1" style="width:76px;accent-color:var(--accent);" />
+              </label>
+            </div>
+          </div>
+          <div id="vcd-status" class="sim-status ok" role="status" aria-live="polite" style="margin-bottom:0.75rem;">
+            Ready — load the Async FIFO sample or import a .vcd file (max 2 MB).
+          </div>
+
+          <div class="grid-2" style="grid-template-columns:230px minmax(0,1fr);gap:1rem;">
+            <div class="card" style="padding:0.75rem;">
+              <h3 style="font-size:0.86rem;margin:0 0 0.5rem;">Signals</h3>
+              <div id="vcd-sig-list" style="display:flex;flex-direction:column;gap:0.3rem;font-family:var(--mono);font-size:0.74rem;"></div>
+            </div>
+            <div style="overflow-x:auto;background:var(--wave-bg);border:1px solid var(--border);border-radius:8px;padding:0.65rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;font-family:var(--mono);font-size:0.7rem;color:var(--wave-sel);">
+                <span id="vcd-cursor-readout">Cursor: t = 0</span>
+                <span style="color:var(--wave-muted);">Click waveform to place cursor</span>
+              </div>
+              <svg id="vcd-svg" viewBox="0 0 760 220" style="width:100%;min-width:600px;display:block;font-family:var(--mono);cursor:crosshair;"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Silogenix (<code>silogenix.github.io</code>).</p>
+      <div class="footer-links">
+        <a href="verilog-play.html">Verilog Play</a>
+        <a href="report-analyzer.html">Report Analyzer</a>
+        <a href="cdc.html">CDC</a>
+        <a href="timing.html">Timing</a>
+        <a href="projects.html">Projects</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    const SAMPLE_VCD = `$timescale 1ns $end
+$scope module async_fifo_tb $end
+$var wire 1 ! wr_clk $end
+$var wire 1 " rst_n $end
+$var wire 1 # wr_en $end
+$var wire 4 $ wr_gray [3:0] $end
+$var wire 1 % full $end
+$upscope $end
+$enddefinitions $end
+#0
+0!
+0"
+0#
+b0000 $
+0%
+#10
+1!
+#20
+0!
+1"
+1#
+#30
+1!
+b0001 $
+#40
+0!
+#50
+1!
+b0011 $
+#60
+0!
+#70
+1!
+b0010 $
+#80
+0!
+#90
+1!
+b0110 $
+1%
+#100
+0!
+0#
+#110
+1!
+#120
+0!`;
+
+    const statusEl = document.getElementById("vcd-status");
+    const sigListEl = document.getElementById("vcd-sig-list");
+    const svgEl = document.getElementById("vcd-svg");
+    const radixEl = document.getElementById("vcd-radix");
+    const zoomEl = document.getElementById("vcd-zoom");
+    const cursorOut = document.getElementById("vcd-cursor-readout");
+    let state = { signals: [], changes: {}, endTime: 0, selected: new Set(), cursorTime: 0 };
+
+    function setStatus(msg, ok) {
+      statusEl.textContent = msg;
+      statusEl.className = "sim-status " + (ok ? "ok" : "err");
+    }
+
+    function parseVcd(text) {
+      if (!text || !text.includes("$var") || !text.includes("$enddefinitions")) {
+        throw new Error("Unsupported or malformed VCD: missing $var or $enddefinitions.");
+      }
+      const signals = [];
+      const idMap = {};
+      const varRe = /\$var\s+\w+\s+(\d+)\s+(\S+)\s+(\S+)(?:\s+\[[^\]]+\])?\s+\$end/g;
+      let m;
+      while ((m = varRe.exec(text)) !== null) {
+        const width = parseInt(m[1], 10);
+        const id = m[2];
+        const name = m[3];
+        if (!idMap[id]) {
+          const sig = { id, name, width };
+          signals.push(sig);
+          idMap[id] = sig;
+        }
+      }
+      if (!signals.length) throw new Error("No $var signal definitions found.");
+
+      const body = text.split("$enddefinitions")[1].replace(/^\s*\$end\s*/, "");
+      const changes = {};
+      signals.forEach((s) => (changes[s.id] = []));
+      let t = 0;
+      let endTime = 0;
+      const lines = body.split(/\r?\n/);
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line || line.startsWith("$")) continue;
+        if (line.startsWith("#")) {
+          const nt = parseInt(line.slice(1), 10);
+          if (!Number.isNaN(nt)) { t = nt; if (t > endTime) endTime = t; }
+        } else if (/^[bB]([01xXzZ]+)\s+(\S+)$/.test(line)) {
+          const [, bits, id] = line.match(/^[bB]([01xXzZ]+)\s+(\S+)$/);
+          if (changes[id]) changes[id].push({ t, val: bits.toLowerCase() });
+        } else if (/^([01xXzZ])(\S+)$/.test(line)) {
+          const [, bit, id] = line.match(/^([01xXzZ])(\S+)$/);
+          if (changes[id]) changes[id].push({ t, val: bit.toLowerCase() });
+        }
+      }
+      return { signals, changes, endTime: Math.max(endTime, 10) };
+    }
+
+    function fmtVal(val, width, radix) {
+      if (width === 1) return val;
+      if (/[xz]/.test(val)) return val.toUpperCase();
+      const num = parseInt(val, 2);
+      if (Number.isNaN(num)) return val;
+      if (radix === "bin") return "b" + val.padStart(width, "0");
+      if (radix === "dec") return String(num);
+      return "0x" + num.toString(16).toUpperCase();
+    }
+
+    function valueAt(id, t) {
+      const evs = state.changes[id] || [];
+      let cur = "x";
+      for (const ev of evs) {
+        if (ev.t <= t) cur = ev.val; else break;
+      }
+      return cur;
+    }
+
+    function renderSignalList() {
+      sigListEl.innerHTML = state.signals.map((s) => {
+        const checked = state.selected.has(s.id) ? "checked" : "";
+        return `<label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;color:var(--text);">
+          <input type="checkbox" data-sig="${s.id}" ${checked} />
+          <span>${s.name}${s.width > 1 ? "[" + (s.width - 1) + ":0]" : ""}</span>
+        </label>`;
+      }).join("");
+      sigListEl.querySelectorAll("input[data-sig]").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const id = cb.getAttribute("data-sig");
+          if (cb.checked) state.selected.add(id); else state.selected.delete(id);
+          renderWaves();
+        });
+      });
+    }
+
+    function renderWaves() {
+      const active = state.signals.filter((s) => state.selected.has(s.id));
+      const rowH = 38;
+      const topPad = 24;
+      const leftPad = 110;
+      const zoom = parseFloat(zoomEl.value) || 1;
+      const plotW = Math.round(630 * zoom);
+      const totalW = leftPad + plotW + 20;
+      const totalH = Math.max(90, topPad + active.length * rowH + 20);
+      svgEl.setAttribute("viewBox", `0 0 ${totalW} ${totalH}`);
+      svgEl.style.width = zoom > 1 ? `${totalW}px` : "100%";
+
+      const xOf = (t) => leftPad + (t / state.endTime) * plotW;
+      const radix = radixEl.value;
+      const parts = [];
+
+      // Time axis
+      parts.push(`<line x1="${leftPad}" y1="0" x2="${leftPad}" y2="${totalH}" stroke="var(--wave-divider)" stroke-width="1"/>`);
+      const ticks = 6;
+      for (let i = 0; i <= ticks; i++) {
+        const tv = Math.round((state.endTime * i) / ticks);
+        const x = xOf(tv);
+        parts.push(`<line x1="${x}" y1="${topPad}" x2="${x}" y2="${totalH}" stroke="var(--wave-grid)" stroke-width="0.6" stroke-dasharray="3 3"/>`);
+        parts.push(`<text x="${x}" y="15" fill="var(--wave-muted)" font-size="9" text-anchor="middle">${tv}</text>`);
+      }
+
+      active.forEach((s, idx) => {
+        const yTop = topPad + idx * rowH + 6;
+        const yBot = yTop + 22;
+        const yMid = (yTop + yBot) / 2;
+        const evs = state.changes[s.id] || [];
+        parts.push(`<text x="8" y="${yMid + 4}" fill="var(--wave-text)" font-size="10" font-weight="600">${s.name}</text>`);
+
+        if (s.width === 1) {
+          let d = "";
+          let prevY = yBot;
+          if (evs.length) {
+            let startVal = evs[0].val;
+            prevY = startVal === "1" ? yTop : startVal === "0" ? yBot : yMid;
+            d = `M ${xOf(0)} ${prevY}`;
+            for (const ev of evs) {
+              const x = xOf(ev.t);
+              const ny = ev.val === "1" ? yTop : ev.val === "0" ? yBot : yMid;
+              d += ` H ${x} V ${ny}`;
+              prevY = ny;
+            }
+            d += ` H ${xOf(state.endTime)}`;
+          }
+          parts.push(`<path d="${d}" fill="none" stroke="var(--wave-hi)" stroke-width="1.7"/>`);
+        } else {
+          for (let i = 0; i < evs.length; i++) {
+            const x1 = xOf(evs[i].t);
+            const x2 = i + 1 < evs.length ? xOf(evs[i + 1].t) : xOf(state.endTime);
+            const w = Math.max(2, x2 - x1);
+            parts.push(`<rect x="${x1}" y="${yTop}" width="${w}" height="22" rx="3" fill="var(--wave-bus-fill)" stroke="var(--wave-hi)" stroke-width="1.1"/>`);
+            if (w > 28) {
+              parts.push(`<text x="${x1 + w / 2}" y="${yMid + 4}" fill="var(--wave-text)" font-size="9" text-anchor="middle">${fmtVal(evs[i].val, s.width, radix)}</text>`);
+            }
+          }
+        }
+      });
+
+      const cx = xOf(state.cursorTime);
+      parts.push(`<line x1="${cx}" y1="${topPad}" x2="${cx}" y2="${totalH}" stroke="var(--wave-sel)" stroke-width="1.6"/>`);
+      svgEl.innerHTML = parts.join("");
+
+      const summary = active.slice(0, 4).map((s) => `${s.name}=${fmtVal(valueAt(s.id, state.cursorTime), s.width, radix)}`).join(" | ");
+      cursorOut.textContent = `Cursor: t = ${state.cursorTime}${summary ? " • " + summary : ""}`;
+    }
+
+    function loadText(text, label) {
+      try {
+        const parsed = parseVcd(text);
+        state = {
+          signals: parsed.signals,
+          changes: parsed.changes,
+          endTime: parsed.endTime,
+          selected: new Set(parsed.signals.slice(0, 8).map((s) => s.id)),
+          cursorTime: 0
+        };
+        renderSignalList();
+        renderWaves();
+        setStatus(`Loaded ${label}: ${parsed.signals.length} signals, 0–${parsed.endTime} (VCD subset parser).`, true);
+      } catch (err) {
+        setStatus(err.message, false);
+      }
+    }
+
+    document.getElementById("vcd-load-sample").addEventListener("click", () => loadText(SAMPLE_VCD, "Async FIFO sample"));
+    document.getElementById("vcd-file-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        setStatus("File exceeds 2 MB client-side limit.", false);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => loadText(String(reader.result || ""), file.name);
+      reader.onerror = () => setStatus("Failed to read file.", false);
+      reader.readAsText(file);
+    });
+    radixEl.addEventListener("change", renderWaves);
+    zoomEl.addEventListener("input", renderWaves);
+    svgEl.addEventListener("click", (e) => {
+      const rect = svgEl.getBoundingClientRect();
+      const vbW = parseFloat(svgEl.getAttribute("viewBox").split(" ")[2]);
+      const zoom = parseFloat(zoomEl.value) || 1;
+      const plotW = Math.round(630 * zoom);
+      const x = ((e.clientX - rect.left) / rect.width) * vbW;
+      const rel = Math.max(0, Math.min(1, (x - 110) / plotW));
+      state.cursorTime = Math.round(rel * state.endTime);
+      renderWaves();
+    });
+
+    loadText(SAMPLE_VCD, "Async FIFO sample");
+  })();
+  </script>
+</body>
+</html>

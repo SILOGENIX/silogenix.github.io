@@ -626,7 +626,7 @@ assign scram_out = data_in ^ lfsr[63];</div>
               <span class="tier-badge tier-2">STA &bull; Setup vs. Hold</span>
               <h3>Q17. Setup vs. Hold time—why is Hold independent of clock frequency?</h3>
               <p>
-                <strong>Setup</strong> verifies data launched at <code>t=0</code> reaches FF2 before the <em>next</em> clock edge (<code>T_clk</code>). <strong>Hold</strong> checks that new data launched on the <em>same</em> edge does not overwrite the bit being captured now—independent of clock period <code>T_clk</code>.
+                <strong>Setup</strong> verifies data launched at <code>t=0</code> reaches FF2 before the <em>next</em> capture edge (<code>T_clk</code>). For a <strong>basic same-edge synchronous path</strong> (same clock, no phase shift or multicycle shift), <strong>Hold</strong> checks that data launched on that <em>same</em> edge does not overwrite the bit being captured now—so <code>T_clk</code> cancels out. However, hold is <strong>not universally frequency-independent</strong>: half-cycle paths (posedge&rarr;negedge), multicycle paths without matching hold shifts, generated/divided clocks with phase offsets, and differing clock latencies or uncertainty can all re-introduce clock-period dependence into the hold check.
               </p>
             </article>
 

@@ -178,6 +178,81 @@
         </div>
       </div>
     </section>
+    <section class="section" id="v5-connected-fifo">
+      <div class="container">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.65rem;margin-bottom:0.6rem;">
+            <div>
+              <span class="tag green">V5 Flagship &bull; Connected Engineering Workflow</span>
+              <h3 style="margin:0.2rem 0 0;">Async FIFO End-to-End Traceability (11 Stages)</h3>
+            </div>
+            <button type="button" id="v5-dl-report" class="btn btn-sm btn-primary">Download Engineering Report (.md)</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.38rem;font-family:var(--mono);font-size:0.72rem;margin-bottom:0.65rem;">
+            <a href="topics.html" class="asic-stage-pill" style="padding:0.24rem 0.52rem;">1. Spec</a>
+            <a href="verilog-play.html" class="asic-stage-pill" style="padding:0.24rem 0.52rem;">2. RTL</a>
+            <a href="verilog-play.html" class="asic-stage-pill" style="padding:0.24rem 0.52rem;">3. Testbench</a>
+            <a href="vcd-viewer.html" class="asic-stage-pill" style="padding:0.24rem 0.52rem;">4. Simulation</a>
+            <a href="verification.html" class="asic-stage-pill" style="padding:0.24rem 0.52rem;">5. SVA</a>
+            <a href="lint.html" class="asic-stage-pill" style="padding:0.24rem 0.52rem;">6. Lint</a>
+            <a href="cdc.html" class="asic-stage-pill" style="padding:0.24rem 0.52rem;">7. CDC</a>
+            <a href="synthesis.html" class="asic-stage-pill" style="padding:0.24rem 0.52rem;">8. Synthesis</a>
+            <a href="timing.html" class="asic-stage-pill" style="padding:0.24rem 0.52rem;">9. STA</a>
+            <a href="power.html" class="asic-stage-pill" style="padding:0.24rem 0.52rem;">10. Power</a>
+            <a href="report-analyzer.html" class="asic-stage-pill" style="padding:0.24rem 0.52rem;">11. Report</a>
+          </div>
+          <p style="margin:0;color:var(--muted);font-size:0.83rem;">
+            Note: In-browser analysis stages use simplified educational models. Export the Markdown report template to document your verified local simulator, lint, CDC, synthesis, STA, and power findings.
+          </p>
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var btn = document.getElementById("v5-dl-report");
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+          var solved = 0;
+          try {
+            var a = JSON.parse(localStorage.getItem("silogenix_rtl_challenges_solved_v3") || "[]");
+            if (Array.isArray(a)) solved = a.length;
+          } catch (_) {}
+          var md = [
+            "# Silogenix V5 — Connected Engineering Report (Async FIFO)",
+            "",
+            "- **Date:** " + new Date().toISOString().slice(0, 10),
+            "- **Platform Mode:** Static educational workstation (local persistence only)",
+            "- **RTL Challenges Solved (local):** " + solved + " / 20",
+            "",
+            "## 1. Project Configuration",
+            "- Design: Parameterized Asynchronous FIFO (Gray-code pointers, 2-FF sync)",
+            "- Clocks: `wr_clk` (source), `rd_clk` (destination)",
+            "- Reset: Asynchronous assertion, synchronous deassertion (AASD)",
+            "",
+            "## 2. Stage Findings Checklist",
+            "- [ ] Specification & interface contract reviewed",
+            "- [ ] RTL & parameterized widths reviewed",
+            "- [ ] Testbench & reference model executed locally (e.g. Icarus Verilog / Verilator)",
+            "- [ ] SVA assertions & coverage audited (note: coverage != proof)",
+            "- [ ] Lint report analyzed",
+            "- [ ] CDC / RDC checks & SDC precedence verified (`report_exceptions`)",
+            "- [ ] Synthesis area/cell mapping reviewed",
+            "- [ ] STA setup/hold/recovery/removal checked",
+            "- [ ] Power assumptions documented",
+            "",
+            "## 3. Known Limitations & Recommendations",
+            "- Verify all timing exceptions and Gray-bus skew constraints with your target signoff tool."
+          ].join("\n");
+          var blob = new Blob([md], { type: "text/markdown" });
+          var link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = "silogenix_async_fifo_report.md";
+          link.click();
+          URL.revokeObjectURL(link.href);
+        });
+      })();
+    </script>
+
   </main>
 
   <footer class="site-footer">
