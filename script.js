@@ -530,7 +530,7 @@ window.VeltrixWave = (function () {
     const signals = (result && result.signals ? result.signals : []).slice(0, opts.maxSignals || 12);
     const timeline = (result && result.timeline) || [];
     if (!signals.length || !timeline.length || (timeline.length <= 1 && (result.endTime || 0) === 0)) {
-      container.innerHTML = `<div class="gtkw-panel"><div class="gtkw-toolbar"><span class="gtkw-badge concept">NO MULTI-CYCLE TRACE</span></div><div style="padding:1rem;background:#000000;color:#9AAABD;font-size:0.84rem;font-family:var(--mono);">No multi-cycle signal transitions recorded. Add <code>#delay</code> steps or clock toggles in the testbench to trace waveforms.</div></div>`;
+      container.innerHTML = `<div class="gtkw-panel"><div class="gtkw-toolbar"><span class="gtkw-badge concept">NO MULTI-CYCLE TRACE</span></div><div style="padding:1rem;background:var(--wave-bg);color:var(--wave-muted);font-size:0.84rem;font-family:var(--mono);">No multi-cycle signal transitions recorded. Add <code>#delay</code> steps or clock toggles in the testbench to trace waveforms.</div></div>`;
       return;
     }
 
@@ -555,8 +555,8 @@ window.VeltrixWave = (function () {
       for (let i = 0; i <= ticks; i++) {
         const t = Math.round((i / ticks) * totalTime);
         const x = xAt(t);
-        gridSvg += `<line x1="${x.toFixed(1)}" y1="${topPad - 4}" x2="${x.toFixed(1)}" y2="${svgH - 6}" stroke="rgba(40,56,76,0.75)" stroke-dasharray="3 3"/>`;
-        gridSvg += `<text x="${x.toFixed(1)}" y="14" fill="#9AAABD" font-size="9.5" text-anchor="middle">${t}ns</text>`;
+        gridSvg += `<line x1="${x.toFixed(1)}" y1="${topPad - 4}" x2="${x.toFixed(1)}" y2="${svgH - 6}" stroke="var(--wave-grid)" stroke-dasharray="3 3"/>`;
+        gridSvg += `<text x="${x.toFixed(1)}" y="14" fill="var(--wave-muted)" font-size="9.5" text-anchor="middle">${t}ns</text>`;
       }
 
       let rowsSvg = "";
@@ -567,11 +567,11 @@ window.VeltrixWave = (function () {
         const yMid = (yHigh + yLow) / 2;
         const isSel = sig.name === selectedSig;
 
-        rowsSvg += `<rect class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="0" y="${yTop}" width="${svgW}" height="${rowH}" fill="${isSel ? "rgba(250,204,21,0.10)" : (rowIdx % 2 === 0 ? "rgba(255,255,255,0.015)" : "transparent")}" style="cursor:pointer;"/>`;
+        rowsSvg += `<rect class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="0" y="${yTop}" width="${svgW}" height="${rowH}" fill="${isSel ? "var(--wave-sel-bg)" : (rowIdx % 2 === 0 ? "var(--wave-row-alt)" : "transparent")}" style="cursor:pointer;"/>`;
         if (isSel) {
-          rowsSvg += `<rect x="0" y="${yTop}" width="3" height="${rowH}" fill="#FACC15"/>`;
+          rowsSvg += `<rect x="0" y="${yTop}" width="3" height="${rowH}" fill="var(--wave-sel)"/>`;
         }
-        rowsSvg += `<text class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="8" y="${yMid + 3.5}" fill="${isSel ? "#FACC15" : "#F1F5F9"}" font-size="10.5" font-weight="${isSel ? "700" : "600"}" style="cursor:pointer;">${esc(sig.name)}${sig.width > 1 ? `[${sig.width - 1}:0]` : ""}</text>`;
+        rowsSvg += `<text class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="8" y="${yMid + 3.5}" fill="${isSel ? "var(--wave-sel)" : "var(--wave-text)"}" font-size="10.5" font-weight="${isSel ? "700" : "600"}" style="cursor:pointer;">${esc(sig.name)}${sig.width > 1 ? `[${sig.width - 1}:0]` : ""}</text>`;
 
         if (sig.width === 1) {
           for (let i = 0; i < timeline.length; i++) {
@@ -582,24 +582,24 @@ window.VeltrixWave = (function () {
             const strVal = typeof rawVal === "string" ? rawVal.toUpperCase() : null;
 
             if (strVal === "X" || rawVal === "x") {
-              rowsSvg += `<rect x="${x1.toFixed(1)}" y="${yHigh}" width="${Math.max(2, x2 - x1).toFixed(1)}" height="${yLow - yHigh}" fill="rgba(245,185,66,0.22)" stroke="#F5B942" stroke-width="1.3"/>`;
-              if (x2 - x1 > 16) rowsSvg += `<text x="${((x1 + x2) / 2).toFixed(1)}" y="${yMid + 3}" fill="#F5B942" font-size="8.5" text-anchor="middle">X</text>`;
+              rowsSvg += `<rect x="${x1.toFixed(1)}" y="${yHigh}" width="${Math.max(2, x2 - x1).toFixed(1)}" height="${yLow - yHigh}" fill="var(--wave-x-fill)" stroke="var(--wave-x)" stroke-width="1.3"/>`;
+              if (x2 - x1 > 16) rowsSvg += `<text x="${((x1 + x2) / 2).toFixed(1)}" y="${yMid + 3}" fill="var(--wave-x)" font-size="8.5" text-anchor="middle">X</text>`;
             } else if (strVal === "Z" || rawVal === "z") {
-              rowsSvg += `<line x1="${x1.toFixed(1)}" y1="${yMid.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yMid.toFixed(1)}" stroke="#A855F7" stroke-width="2" stroke-dasharray="4 2"/>`;
-              if (x2 - x1 > 16) rowsSvg += `<text x="${((x1 + x2) / 2).toFixed(1)}" y="${yMid - 3}" fill="#C084FC" font-size="8" text-anchor="middle">Z</text>`;
+              rowsSvg += `<line x1="${x1.toFixed(1)}" y1="${yMid.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yMid.toFixed(1)}" stroke="var(--wave-z)" stroke-width="2" stroke-dasharray="4 2"/>`;
+              if (x2 - x1 > 16) rowsSvg += `<text x="${((x1 + x2) / 2).toFixed(1)}" y="${yMid - 3}" fill="var(--wave-z-text)" font-size="8" text-anchor="middle">Z</text>`;
             } else {
               const bit = rawVal ? 1 : 0;
               const y = bit ? yHigh : yLow;
-              const strokeCol = isSel ? "#FACC15" : (bit ? "#00FF66" : "#00B84D");
+              const strokeCol = isSel ? "var(--wave-sel)" : (bit ? "var(--wave-hi)" : "var(--wave-lo)");
               if (bit && x2 > x1) {
-                rowsSvg += `<rect x="${x1.toFixed(1)}" y="${yHigh}" width="${(x2 - x1).toFixed(1)}" height="${yLow - yHigh}" fill="rgba(0,255,102,0.06)"/>`;
+                rowsSvg += `<rect x="${x1.toFixed(1)}" y="${yHigh}" width="${(x2 - x1).toFixed(1)}" height="${yLow - yHigh}" fill="var(--wave-hi-fill)"/>`;
               }
               rowsSvg += `<line x1="${x1.toFixed(1)}" y1="${y}" x2="${x2.toFixed(1)}" y2="${y}" stroke="${strokeCol}" stroke-width="${bit ? "2.1" : "1.8"}"/>`;
               if (i > 0) {
                 const prevRaw = timeline[i - 1].values[sig.name];
                 const prevBit = typeof prevRaw === "string" ? null : (prevRaw ? 1 : 0);
                 if (prevBit !== null && prevBit !== bit) {
-                  rowsSvg += `<line x1="${x1.toFixed(1)}" y1="${yHigh}" x2="${x1.toFixed(1)}" y2="${yLow}" stroke="${isSel ? "#FACC15" : "#00FF66"}" stroke-width="1.4"/>`;
+                  rowsSvg += `<line x1="${x1.toFixed(1)}" y1="${yHigh}" x2="${x1.toFixed(1)}" y2="${yLow}" stroke="${isSel ? "var(--wave-sel)" : "var(--wave-hi)"}" stroke-width="1.4"/>`;
                 }
               }
             }
@@ -615,12 +615,12 @@ window.VeltrixWave = (function () {
             const w = Math.max(2, x2 - x1);
             const isX = typeof rawVal === "string" && /x/i.test(rawVal);
             const isZ = typeof rawVal === "string" && /z/i.test(rawVal);
-            const strokeCol = isX ? "#F5B942" : (isZ ? "#A855F7" : (isSel ? "#FACC15" : "#00FF66"));
-            const fillCol = isX ? "rgba(245,185,66,0.16)" : (isZ ? "rgba(168,85,247,0.16)" : "rgba(8,122,66,0.34)");
+            const strokeCol = isX ? "var(--wave-x)" : (isZ ? "var(--wave-z)" : (isSel ? "var(--wave-sel)" : "var(--wave-hi)"));
+            const fillCol = isX ? "var(--wave-x-fill)" : (isZ ? "var(--wave-z-fill)" : "var(--wave-bus-fill)");
             const labelTxt = typeof rawVal === "string" ? rawVal.toUpperCase() : "0x" + ((rawVal ?? 0) >>> 0).toString(16).toUpperCase();
             rowsSvg += `<rect class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="${x1.toFixed(1)}" y="${yHigh}" width="${w.toFixed(1)}" height="${yLow - yHigh}" rx="2.5" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.25" style="cursor:pointer;"/>`;
             if (w > 24) {
-              rowsSvg += `<text class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="${(x1 + w / 2).toFixed(1)}" y="${yMid + 3.5}" fill="#F1F5F9" font-size="9.5" text-anchor="middle" style="cursor:pointer;">${esc(labelTxt)}</text>`;
+              rowsSvg += `<text class="gtkw-row-hit" data-sig="${esc(sig.name)}" x="${(x1 + w / 2).toFixed(1)}" y="${yMid + 3.5}" fill="var(--wave-text)" font-size="9.5" text-anchor="middle" style="cursor:pointer;">${esc(labelTxt)}</text>`;
             }
             i = endIdx;
           }
@@ -654,21 +654,21 @@ window.VeltrixWave = (function () {
           </div>
           <div class="gtkw-scroll">
             <svg class="gtkw-svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="display:block;font-family:var(--mono);">
-              <rect x="0" y="0" width="${svgW}" height="${svgH}" fill="#000000"/>
-              <line x1="${labelW}" y1="0" x2="${labelW}" y2="${svgH}" stroke="#28384C" stroke-width="1"/>
+              <rect x="0" y="0" width="${svgW}" height="${svgH}" fill="var(--wave-bg)"/>
+              <line x1="${labelW}" y1="0" x2="${labelW}" y2="${svgH}" stroke="var(--wave-divider)" stroke-width="1"/>
               ${gridSvg}
               ${rowsSvg}
-              <line id="gtkw-cursor-line" x1="${curX}" y1="${topPad - 4}" x2="${curX}" y2="${svgH - 6}" stroke="#FACC15" stroke-width="1.35" stroke-dasharray="3 2"/>
+              <line id="gtkw-cursor-line" x1="${curX}" y1="${topPad - 4}" x2="${curX}" y2="${svgH - 6}" stroke="var(--wave-sel)" stroke-width="1.35" stroke-dasharray="3 2"/>
             </svg>
           </div>
           <div class="gtkw-footer">
-            <span id="gtkw-readout" style="color:#FACC15;">Selected: ${esc(selObj ? selObj.name : "-")} = ${esc(selValStr)} @ ${Math.round(cursorTime)}ns</span>
+            <span id="gtkw-readout" style="color:var(--wave-sel);">Selected: ${esc(selObj ? selObj.name : "-")} = ${esc(selValStr)} @ ${Math.round(cursorTime)}ns</span>
             <div class="gtkw-legend">
-              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#00FF66;"></span>1 HIGH</span>
-              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#00B84D;"></span>0 LOW</span>
-              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#F5B942;"></span>X</span>
-              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#A855F7;"></span>Z</span>
-              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:#FACC15;"></span>SEL</span>
+              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:var(--wave-hi);"></span>1 HIGH</span>
+              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:var(--wave-lo);"></span>0 LOW</span>
+              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:var(--wave-x);"></span>X</span>
+              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:var(--wave-z);"></span>Z</span>
+              <span class="gtkw-leg-item"><span class="gtkw-swatch" style="background:var(--wave-sel);"></span>SEL</span>
             </div>
           </div>
         </div>`;

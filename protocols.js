@@ -105,8 +105,8 @@
       const x = x0 + curCol * dx;
       const w = dx * (1 + stalls) - 3;
       const isLast = b === beats - 1;
-      beatBoxes.push(`<rect x="${x}" y="68" width="${w}" height="20" rx="4" fill="${isLast ? "rgba(74,222,128,0.22)" : "rgba(56,189,248,0.18)"}" stroke="${isLast ? "#4ade80" : "#38bdf8"}"/>`);
-      beatBoxes.push(`<text x="${x + w / 2}" y="81" fill="#e2e8f0" font-size="8" text-anchor="middle">${isLast ? `D${b}+LAST` : `D${b}`}</text>`);
+      beatBoxes.push(`<rect x="${x}" y="68" width="${w}" height="20" rx="4" fill="${isLast ? "var(--wave-bus-fill)" : "var(--wave-accent-fill)"}" stroke="${isLast ? "var(--wave-hi)" : "var(--wave-accent)"}"/>`);
+      beatBoxes.push(`<text x="${x + w / 2}" y="81" fill="var(--wave-text)" font-size="8" text-anchor="middle">${isLast ? `D${b}+LAST` : `D${b}`}</text>`);
       curCol += 1 + stalls;
     }
 
@@ -115,20 +115,20 @@
       <div class="gtkw-panel">
         <div class="gtkw-toolbar">
           <span class="gtkw-badge concept"><span class="dot amber" style="width:7px;height:7px;"></span>ILLUSTRATIVE AXI4 TIMELINE</span>
-          <span style="font-family:var(--mono);font-size:0.72rem;color:#9AAABD;">5-Channel Handshake &bull; 4KB Guard</span>
+          <span style="font-family:var(--mono);font-size:0.72rem;color:var(--wave-muted);">5-Channel Handshake &bull; 4KB Guard</span>
         </div>
         <div class="gtkw-scroll">
-          <svg class="gtkw-svg" viewBox="0 0 ${x0 + cols * dx + 20} 138" width="100%" style="display:block;font-family:var(--mono);background:#000000;">
-            <text x="8" y="23" fill="#00FF66" font-size="8.5" font-weight="700">ACLK</text>
-            <path d="${clkPath}" fill="none" stroke="#00FF66" stroke-width="1.6"/>
-            <text x="8" y="52" fill="#22C5E5" font-size="8.5" font-weight="700">${chA}</text>
-            <rect x="${x0}" y="38" width="${dx * 2 - 4}" height="20" rx="3" fill="rgba(34,197,229,0.16)" stroke="#22C5E5"/>
-            <text x="${x0 + dx - 2}" y="51" fill="#F1F5F9" font-size="8" text-anchor="middle">${burst} LEN=${beats - 1}</text>
-            <text x="8" y="81" fill="#00FF66" font-size="8.5" font-weight="700">${chD}</text>
+          <svg class="gtkw-svg" viewBox="0 0 ${x0 + cols * dx + 20} 138" width="100%" style="display:block;font-family:var(--mono);background:var(--wave-bg);">
+            <text x="8" y="23" fill="var(--wave-hi)" font-size="8.5" font-weight="700">ACLK</text>
+            <path d="${clkPath}" fill="none" stroke="var(--wave-hi)" stroke-width="1.6"/>
+            <text x="8" y="52" fill="var(--wave-accent)" font-size="8.5" font-weight="700">${chA}</text>
+            <rect x="${x0}" y="38" width="${dx * 2 - 4}" height="20" rx="3" fill="var(--wave-accent-fill)" stroke="var(--wave-accent)"/>
+            <text x="${x0 + dx - 2}" y="51" fill="var(--wave-text)" font-size="8" text-anchor="middle">${burst} LEN=${beats - 1}</text>
+            <text x="8" y="81" fill="var(--wave-hi)" font-size="8.5" font-weight="700">${chD}</text>
             ${beatBoxes.join("")}
-            <text x="8" y="114" fill="${crosses4K ? "#F5B942" : "#00FF66"}" font-size="8.5" font-weight="700">${chR}</text>
-            <rect x="${isWr ? respX : x0 + 4}" y="100" width="${dx * 2}" height="20" rx="3" fill="${crosses4K ? "rgba(245,185,66,0.22)" : "rgba(8,122,66,0.34)"}" stroke="${crosses4K ? "#F5B942" : "#00FF66"}"/>
-            <text x="${(isWr ? respX : x0 + 4) + dx}" y="113" fill="#F1F5F9" font-size="8" text-anchor="middle">${crosses4K ? "4KB ERR!" : (isWr ? "BVALID OKAY" : (ooo ? "ID=0x3 OOO" : "ID=0x0 SEQ"))}</text>
+            <text x="8" y="114" fill="${crosses4K ? "var(--wave-x)" : "var(--wave-hi)"}" font-size="8.5" font-weight="700">${chR}</text>
+            <rect x="${isWr ? respX : x0 + 4}" y="100" width="${dx * 2}" height="20" rx="3" fill="${crosses4K ? "var(--wave-warn-fill)" : "var(--wave-bus-fill)"}" stroke="${crosses4K ? "var(--wave-x)" : "var(--wave-hi)"}"/>
+            <text x="${(isWr ? respX : x0 + 4) + dx}" y="113" fill="var(--wave-text)" font-size="8" text-anchor="middle">${crosses4K ? "4KB ERR!" : (isWr ? "BVALID OKAY" : (ooo ? "ID=0x3 OOO" : "ID=0x0 SEQ"))}</text>
           </svg>
         </div>
       </div>`;

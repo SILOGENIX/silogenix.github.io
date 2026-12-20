@@ -148,29 +148,29 @@
     waveSvgEl.innerHTML = `<div class="gtkw-panel">
       <div class="gtkw-toolbar">
         <span class="gtkw-badge concept"><span class="dot amber" style="width:7px;height:7px;"></span>ILLUSTRATIVE STA WINDOW</span>
-        <span style="font-family:var(--mono);font-size:0.72rem;color:#9AAABD;">Launch &rarr; Capture Edges</span>
+        <span style="font-family:var(--mono);font-size:0.72rem;color:var(--wave-muted);">Launch &rarr; Capture Edges</span>
       </div>
       <div class="gtkw-scroll">
-        <svg class="gtkw-svg" viewBox="0 0 460 185" width="100%" style="display:block;font-family:var(--mono);background:#000000;">
-          <text x="12" y="34" fill="#00FF66" font-size="9.5" font-weight="700">CLK_FF1</text>
-          <path d="M 78 38 L ${xLaunch} 38 L ${xLaunch} 20 L ${sx(tclk * 0.5 + tclk1)} 20 L ${sx(tclk * 0.5 + tclk1)} 38 L ${sx(tclk + tclk1)} 38 L ${sx(tclk + tclk1)} 20 L 442 20" fill="none" stroke="#00FF66" stroke-width="1.8"/>
+        <svg class="gtkw-svg" viewBox="0 0 460 185" width="100%" style="display:block;font-family:var(--mono);background:var(--wave-bg);">
+          <text x="12" y="34" fill="var(--wave-hi)" font-size="9.5" font-weight="700">CLK_FF1</text>
+          <path d="M 78 38 L ${xLaunch} 38 L ${xLaunch} 20 L ${sx(tclk * 0.5 + tclk1)} 20 L ${sx(tclk * 0.5 + tclk1)} 38 L ${sx(tclk + tclk1)} 38 L ${sx(tclk + tclk1)} 20 L 442 20" fill="none" stroke="var(--wave-hi)" stroke-width="1.8"/>
 
-          <text x="12" y="76" fill="#22C5E5" font-size="9.5" font-weight="700">CLK_FF2</text>
-          <path d="M 78 80 L ${xCap0} 80 L ${xCap0} 62 L ${sx(tclk * 0.5 + tclk2)} 62 L ${sx(tclk * 0.5 + tclk2)} 80 L ${xCap1} 80 L ${xCap1} 62 L 442 62" fill="none" stroke="#22C5E5" stroke-width="1.8"/>
+          <text x="12" y="76" fill="var(--wave-accent)" font-size="9.5" font-weight="700">CLK_FF2</text>
+          <path d="M 78 80 L ${xCap0} 80 L ${xCap0} 62 L ${sx(tclk * 0.5 + tclk2)} 62 L ${sx(tclk * 0.5 + tclk2)} 80 L ${xCap1} 80 L ${xCap1} 62 L 442 62" fill="none" stroke="var(--wave-accent)" stroke-width="1.8"/>
 
-          <rect x="${xCap0}" y="94" width="${Math.max(4, xReqHo - xCap0)}" height="32" fill="rgba(245,185,66,0.22)" stroke="#F5B942" stroke-dasharray="3 2"/>
-          <text x="${(xCap0 + xReqHo) / 2}" y="140" fill="#F5B942" font-size="7.5" text-anchor="middle">Hold</text>
+          <rect x="${xCap0}" y="94" width="${Math.max(4, xReqHo - xCap0)}" height="32" fill="var(--wave-warn-fill)" stroke="var(--wave-x)" stroke-dasharray="3 2"/>
+          <text x="${(xCap0 + xReqHo) / 2}" y="140" fill="var(--wave-x)" font-size="7.5" text-anchor="middle">Hold</text>
 
-          <rect x="${xReqSu}" y="94" width="${Math.max(4, xCap1 - xReqSu)}" height="32" fill="rgba(248,113,113,0.2)" stroke="#F87171" stroke-dasharray="3 2"/>
-          <text x="${(xReqSu + xCap1) / 2}" y="140" fill="#FCA5A5" font-size="7.5" text-anchor="middle">Setup</text>
+          <rect x="${xReqSu}" y="94" width="${Math.max(4, xCap1 - xReqSu)}" height="32" fill="var(--wave-err-fill)" stroke="var(--wave-err)" stroke-dasharray="3 2"/>
+          <text x="${(xReqSu + xCap1) / 2}" y="140" fill="var(--wave-err-text)" font-size="7.5" text-anchor="middle">Setup</text>
 
-          <text x="12" y="114" fill="${setupOk && holdOk ? "#00FF66" : "#F5B942"}" font-size="9.5" font-weight="700">DATA_D2</text>
-          <path d="M 78 122 L ${xArr - 4} 122 L ${xArr + 4} 98 L 442 98" fill="none" stroke="${setupOk && holdOk ? "#00FF66" : "#F87171"}" stroke-width="2"/>
-          <line x1="${xArr}" y1="18" x2="${xArr}" y2="152" stroke="#FACC15" stroke-width="1.2" stroke-dasharray="4 3"/>
-          <text x="${xArr}" y="164" fill="#FACC15" font-size="8.2" text-anchor="middle" font-weight="700">Arr=${arrMax.toFixed(2)}ns</text>
+          <text x="12" y="114" fill="${setupOk && holdOk ? "var(--wave-hi)" : "var(--wave-x)"}" font-size="9.5" font-weight="700">DATA_D2</text>
+          <path d="M 78 122 L ${xArr - 4} 122 L ${xArr + 4} 98 L 442 98" fill="none" stroke="${setupOk && holdOk ? "var(--wave-hi)" : "var(--wave-err)"}" stroke-width="2"/>
+          <line x1="${xArr}" y1="18" x2="${xArr}" y2="152" stroke="var(--wave-sel)" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <text x="${xArr}" y="164" fill="var(--wave-sel)" font-size="8.2" text-anchor="middle" font-weight="700">Arr=${arrMax.toFixed(2)}ns</text>
 
-          <text x="${xCap0}" y="56" fill="#F5B942" font-size="7.5" text-anchor="middle">Hold Edge</text>
-          <text x="${xCap1}" y="56" fill="#F5B942" font-size="7.5" text-anchor="middle">Setup Edge</text>
+          <text x="${xCap0}" y="56" fill="var(--wave-x)" font-size="7.5" text-anchor="middle">Hold Edge</text>
+          <text x="${xCap1}" y="56" fill="var(--wave-x)" font-size="7.5" text-anchor="middle">Setup Edge</text>
         </svg>
       </div>
     </div>`;

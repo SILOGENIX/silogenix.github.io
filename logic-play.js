@@ -474,7 +474,7 @@
     if (!waveSvgEl) return;
     if (waveStepsEl) waveStepsEl.textContent = `${waveHistory.length} step${waveHistory.length === 1 ? "" : "s"}`;
     if (!signals.length || !waveHistory.length) {
-      waveSvgEl.innerHTML = `<div class="gtkw-panel"><div style="padding:1rem;color:#9AAABD;font-size:0.84rem;">Add Input switches, Clocks, Gates, Flops, or Output probes and toggle/step to plot live logic waveforms.</div></div>`;
+      waveSvgEl.innerHTML = `<div class="gtkw-panel"><div style="padding:1rem;background:var(--wave-bg);color:var(--wave-muted);font-size:0.84rem;">Add Input switches, Clocks, Gates, Flops, or Output probes and toggle/step to plot live logic waveforms.</div></div>`;
       return;
     }
 
