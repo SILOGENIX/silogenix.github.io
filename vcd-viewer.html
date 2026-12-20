@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Waveform Debugging Studio (VCD) â€” Silogenix</title>
+  <title>Waveform Debugging Studio (VCD) — Silogenix</title>
   <meta name="description" content="Client-side VCD waveform viewer supporting signal selection, zoom, cursor markers, and Binary/Decimal/Hex radix formatting." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="canonical" href="https://silogenix.github.io/vcd-viewer.html" />
@@ -71,7 +71,7 @@
             </div>
           </div>
           <div id="vcd-status" class="sim-status ok" role="status" aria-live="polite" style="margin-bottom:0.75rem;">
-            Ready â€” load the Async FIFO sample or import a .vcd file (max 2 MB).
+            Ready — load the Async FIFO sample or import a .vcd file (max 2 MB).
           </div>
 
           <div class="grid-2" style="grid-template-columns:230px minmax(0,1fr);gap:1rem;">
@@ -322,7 +322,7 @@ b0110 $
       svgEl.innerHTML = parts.join("");
 
       const summary = active.slice(0, 4).map((s) => `${s.name}=${fmtVal(valueAt(s.id, state.cursorTime), s.width, radix)}`).join(" | ");
-      cursorOut.textContent = `Cursor: t = ${state.cursorTime}${summary ? " â€¢ " + summary : ""}`;
+      cursorOut.textContent = `Cursor: t = ${state.cursorTime}${summary ? " • " + summary : ""}`;
     }
 
     function loadText(text, label) {
@@ -337,7 +337,7 @@ b0110 $
         };
         renderSignalList();
         renderWaves();
-        setStatus(`Loaded ${label}: ${parsed.signals.length} signals, 0â€“${parsed.endTime} (VCD subset parser).`, true);
+        setStatus(`Loaded ${label}: ${parsed.signals.length} signals, 0–${parsed.endTime} (VCD subset parser).`, true);
       } catch (err) {
         setStatus(err.message, false);
       }
