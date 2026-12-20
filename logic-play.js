@@ -1226,7 +1226,7 @@
   function focusRtlPanel() {
     updateRtlPreview();
     if (rtlPanelEl) {
-      rtlPanelEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      rtlPanelEl.scrollIntoView({ behavior: "auto", block: "nearest" });
       rtlPanelEl.classList.add("lp-rtl-highlight");
       setTimeout(() => rtlPanelEl.classList.remove("lp-rtl-highlight"), 700);
     }

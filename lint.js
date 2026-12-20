@@ -670,7 +670,7 @@ endmodule`
           btn.addEventListener("click", () => {
             loadPreset(btn.dataset.lintLoad);
             const h = document.getElementById("lint-heading");
-            if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (h) h.scrollIntoView({ behavior: "auto", block: "start" });
           });
         });
       },

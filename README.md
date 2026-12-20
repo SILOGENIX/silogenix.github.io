@@ -1,6 +1,6 @@
 # Silogenix (`silogenix.github.io`)
 
-Open-access VLSI & ASIC engineering workstation spanning **21 interactive pages** across RTL design, verification, timing, low power, protocols, physical design, and interview preparation.
+Open-access VLSI & ASIC engineering workstation spanning **23 HTML pages** across RTL design, verification, timing, low power, protocols, physical design, and interview preparation.
 
 ## Platform Overview
 

@@ -9,11 +9,11 @@
   <link rel="canonical" href="https://silogenix.github.io/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Silogenix" />
-  <meta property="og:title" content="Silogenix — Dark Silicon Lab &amp; Interactive ASIC Engineering Platform" />
+  <meta property="og:title" content="Silogenix | Semiconductor Engineering Platform" />
   <meta property="og:description" content="An interactive engineering workspace for RTL design, verification, timing analysis, semiconductor architecture and practical ASIC learning." />
   <meta property="og:url" content="https://silogenix.github.io/" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Silogenix — Dark Silicon Lab &amp; Interactive ASIC Engineering Platform" />
+  <meta name="twitter:title" content="Silogenix | Semiconductor Engineering Platform" />
   <meta name="twitter:description" content="An interactive engineering workspace for RTL design, verification, timing analysis, semiconductor architecture and practical ASIC learning." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,6 +42,25 @@
       <nav class="nav-links" aria-label="Primary"></nav>
     </div>
   </header>
+  <noscript>
+    <style>
+      .nav-toggle, .nav-links { display: none !important; }
+      .noscript-navigation { padding: 1rem; border-bottom: 1px solid var(--border); }
+      .noscript-navigation ul { display: flex; flex-wrap: wrap; gap: .5rem 1rem; list-style: none; margin: .5rem 0 1rem; }
+      .noscript-navigation a { color: var(--accent); }
+    </style>
+    <nav class="noscript-navigation" aria-label="Site navigation without JavaScript">
+      <p>Some interactive tools require JavaScript. Browse the available pages below.</p>
+      <strong>Learn</strong>
+      <ul><li><a href="topics.html">Curriculum</a></li><li><a href="roadmaps.html">Roadmaps</a></li></ul>
+      <strong>Design and simulate</strong>
+      <ul><li><a href="verilog-play.html">Verilog Workbench</a></li><li><a href="logic-play.html">Logic Simulator</a></li><li><a href="basic-ips.html">Basic IPs</a></li><li><a href="block-diagram.html">Block Diagrams</a></li><li><a href="protocols.html">AMBA Protocols</a></li><li><a href="labs.html">Visual Labs</a></li></ul>
+      <strong>Debug and analyze</strong>
+      <ul><li><a href="lint.html">RTL Lint</a></li><li><a href="cdc.html">CDC</a></li><li><a href="synthesis.html">Synthesis</a></li><li><a href="timing.html">Timing</a></li><li><a href="power.html">Power</a></li><li><a href="asic-flow.html">ASIC Flow</a></li><li><a href="debug-arena.html">Debug Arena</a></li><li><a href="vcd-viewer.html">VCD Viewer</a></li><li><a href="report-analyzer.html">Report Analyzer</a></li></ul>
+      <strong>Practice and build</strong>
+      <ul><li><a href="challenges.html">RTL Challenges</a></li><li><a href="verification.html">Verification</a></li><li><a href="interview.html">Interview Prep</a></li><li><a href="projects.html">Projects</a></li><li><a href="portfolio.html">Portfolio</a></li></ul>
+    </nav>
+  </noscript>
 
   <main id="main-content">
     <section class="hero cine-hero" id="cine-hero">
@@ -159,7 +178,7 @@
     <section class="section section-alt" id="hub-section">
       <div class="container">
         <div id="hub-panel" class="hub-single-panel" aria-label="Foundation and Engineering Workspaces">
-          <div class="hub-choice-grid" role="tablist" aria-label="Choose a homepage section">
+          <div class="hub-choice-grid" role="group" aria-label="Choose a homepage section">
             <button type="button" class="hub-choice-card" data-hub-target="foundation" aria-expanded="false" aria-controls="foundation">
               <div class="hub-choice-top">
                 <span class="pill" style="margin:0;">Foundation</span>

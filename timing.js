@@ -200,7 +200,7 @@
           btn.addEventListener("click", () => {
             loadPreset(btn.dataset.staLoad);
             const h = document.getElementById("sta-lab");
-            if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (h) h.scrollIntoView({ behavior: "auto", block: "start" });
           });
         });
       },

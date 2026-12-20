@@ -12,7 +12,8 @@
   const dailyBtn = document.getElementById("daily-toggle-sol");
   const dailySol = document.getElementById("daily-sol");
 
-  if (sumEl && bmEl && window.SilogenixProgress) {
+  function refreshProgressSummary() {
+    if (!sumEl || !bmEl || !window.SilogenixProgress) return;
     const done = window.SilogenixProgress.getCompleted();
     const bm = window.SilogenixProgress.getBookmarks();
     let dbgCount = 0;
@@ -29,6 +30,9 @@
       `Completed Pages: ${done.length ? done.join(", ") : "None yet (click 'Mark Topic Complete' on any page)"}\n` +
       `Bookmarks:       ${bm.length ? bm.join(", ") : "None yet (click 'Bookmark Page' on any topic)"}`;
   }
+
+  refreshProgressSummary();
+  window.addEventListener("silogenix-progress-imported", refreshProgressSummary);
 
   const CHALLENGES = [
     {

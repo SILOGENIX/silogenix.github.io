@@ -2288,7 +2288,7 @@ quizOptions.forEach((btn) => {
       btn.setAttribute("aria-expanded", String(active));
     });
     if (shouldScroll && key && panes[key]) {
-      panes[key].scrollIntoView({ behavior: "smooth", block: "start" });
+      panes[key].scrollIntoView({ behavior: "auto", block: "start" });
     }
   }
 
@@ -2307,7 +2307,7 @@ quizOptions.forEach((btn) => {
   panel.querySelectorAll("[data-hub-close]").forEach((btn) => {
     btn.addEventListener("click", () => {
       openPane(null, false);
-      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      panel.scrollIntoView({ behavior: "auto", block: "start" });
     });
   });
 

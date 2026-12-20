@@ -699,7 +699,7 @@ create_clock -name sys_clk -period $clk_period [get_ports clk]`,
     }
 
     if (window.SilogenixHighlightStaticRtl) window.SilogenixHighlightStaticRtl(wsEl);
-    if (scrollIntoView) wsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (scrollIntoView) wsEl.scrollIntoView({ behavior: "auto", block: "nearest" });
   }
 
   function renderAll(scrollIntoView, syncUrl) {
