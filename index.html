@@ -139,11 +139,11 @@
             <button type="button" class="hub-choice-card" data-hub-target="workspaces" aria-expanded="false" aria-controls="engineering-studios">
               <div class="hub-choice-top">
                 <span class="pill" style="margin:0;">Engineering Workspaces</span>
-                <span class="tag" style="margin:0;">9 Studios</span>
+                <span class="tag" style="margin:0;">12 Studios</span>
               </div>
               <h3>Core ASIC &amp; RTL Studios</h3>
-              <p>Jump straight into RTL Design, Verification, CDC, Timing, Low Power, AMBA, Debug Arena, ASIC Flow &amp; Interview Prep.</p>
-              <span id="hub-ws-meta" class="hub-card-meta">RTL &bull; DV &bull; CDC &bull; STA &bull; Power &bull; PD</span>
+              <p>Jump straight into RTL Design, Verification, Synthesis, CDC, Timing, Low Power, AMBA, Debug Arena, VCD Viewer, Report Analyzer, ASIC Flow &amp; Interview Prep.</p>
+              <span id="hub-ws-meta" class="hub-card-meta">RTL &bull; DV &bull; Synth &bull; CDC &bull; STA &bull; Power &bull; VCD &bull; Reports &bull; PD</span>
               <span class="hub-choice-cta">Open Engineering Workspaces &rarr;</span>
             </button>
 
@@ -294,15 +294,51 @@
             <p>Categorized questions with SVG diagrams, experience-based mock interview rounds (0–3 to 8+ yrs), and timed simulation-graded challenges.</p>
             <span class="card-cta">Open Interview Prep &rarr;</span>
           </a>
+
+          <a class="card card-link" href="synthesis.html">
+            <div class="ws-card-top">
+              <div class="ws-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
+              </div>
+              <span class="tag" style="margin:0;">RTL-to-Gate</span>
+            </div>
+            <h3>Synthesis Workspace</h3>
+            <p>Elaboration, GTECH mapping, standard-cell optimization, resource sharing trade-offs, Genus/DC report examples &amp; SDC/Tcl flows.</p>
+            <span class="card-cta">Open Synthesis Lab &rarr;</span>
+          </a>
+
+          <a class="card card-link" href="vcd-viewer.html">
+            <div class="ws-card-top">
+              <div class="ws-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="2 12 6 12 6 6 12 6 12 18 18 18 18 12 22 12"/></svg>
+              </div>
+              <span class="tag green" style="margin:0;">V5 Tool</span>
+            </div>
+            <h3>Waveform Studio (VCD)</h3>
+            <p>Client-side VCD subset parser with Async FIFO sample trace, signal selection, Hex/Bin/Dec radix toggle, zoom &amp; cursor readout.</p>
+            <span class="card-cta">Open VCD Viewer &rarr;</span>
+          </a>
+
+          <a class="card card-link" href="report-analyzer.html">
+            <div class="ws-card-top">
+              <div class="ws-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </div>
+              <span class="tag amber" style="margin:0;">V5 Tool</span>
+            </div>
+            <h3>Report Analyzer</h3>
+            <p>Deterministic parser for Lint, Synthesis, STA, CDC &amp; Formal text reports highlighting errors, warnings, violations &amp; next steps.</p>
+            <span class="card-cta">Open Report Analyzer &rarr;</span>
+          </a>
         </div>
           </div>
           <div id="practice-build" class="hub-content-pane" hidden>
             <div class="hub-pane-bar"><button type="button" class="hub-close-btn" data-hub-close>&times; Hide Practice &amp; Build</button></div>
             <div class="section-head">
-          <h2>Interactive Visual Labs, RTL Challenges &amp; Guided Silicon Projects</h2>
-          <p>Explore the 5 V3 destinations across hands-on circuit/CPU labs, self-graded RTL coding challenges, structured 9-track roadmaps, and end-to-end projects.</p>
+          <h2>Interactive Visual Labs, Challenges, Roadmaps &amp; Silicon Projects</h2>
+          <p>Move seamlessly through self-graded RTL challenges, interactive hardware labs, connected end-to-end projects, role-based roadmaps, and structured engineering documentation.</p>
         </div>
-        <div class="grid-4">
+        <div class="grid-3">
           <a class="card card-link" href="challenges.html">
             <span class="tag green">Practice &bull; L1–L4</span>
             <h3>RTL Challenge Arena</h3>
@@ -316,12 +352,22 @@
           <a class="card card-link" href="projects.html">
             <span class="tag violet">Build Projects &bull; 5 IPs</span>
             <h3>Guided Silicon Projects</h3>
-            <p>Milestone-driven RISC-V educational core, Memory subsystem, APB slave bank, Ready/Valid datapath &amp; Clock/Reset IP.</p>
+            <p>Connected 11-stage Async FIFO flow plus milestone-driven RISC-V core, Memory, APB, Ready/Valid &amp; Clock/Reset IPs.</p>
+          </a>
+          <a class="card card-link" href="roadmaps.html">
+            <span class="tag amber">V5 Routes &bull; 9 Tracks</span>
+            <h3>Engineering Roadmaps</h3>
+            <p>Role-based learning paths for Fresher, RTL Design, Verification &amp; Physical Design with local progress tracking.</p>
           </a>
           <a class="card card-link" href="topics.html">
-            <span class="tag amber">Learn &bull; 26 Topics</span>
-            <h3>Curriculum &amp; 9 Tracks</h3>
-            <p>Specification-document curriculum across 6 categories (26 topics), 9 progression tracks, logic simulator &amp; SoC CAD builder.</p>
+            <span class="tag">Learn &bull; 26 Topics</span>
+            <h3>Technical Knowledge Hub</h3>
+            <p>Specification-document curriculum across 6 categories (26 topics), logic simulator &amp; SoC block diagram builder.</p>
+          </a>
+          <a class="card card-link" href="portfolio.html">
+            <span class="tag green">Showcase &amp; Export</span>
+            <h3>IP Portfolio Builder</h3>
+            <p>Organize completed RTL modules and projects into structured Markdown, JSON, or printable PDF engineering portfolios.</p>
           </a>
         </div>
           </div>

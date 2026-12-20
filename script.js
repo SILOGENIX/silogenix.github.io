@@ -130,7 +130,7 @@ if (yearEl) {
   const pageKey = file.replace(".html", "") || "index";
 
   const PAGE_META = {
-    "index": { cat: "Home", title: "Silogenix V3 Workstation", sim: false },
+    "index": { cat: "Home", title: "Silogenix V5 Workstation", sim: false },
     "topics": { cat: "Learn", title: "26-Topic Engineering Documentation", sim: false },
     "roadmaps": { cat: "Learn", title: "Learning Tracks, Progress & Weekly Labs", sim: false },
     "logic-play": { cat: "Design & Simulate", title: "Logic Simulator", sim: true },
@@ -371,7 +371,8 @@ if (yearEl) {
       <a href="index.html">About Silogenix</a>
       <a href="topics.html">Documentation</a>
       <a href="debug-arena.html">Silicon Debug Arena</a>
-      <a href="protocols.html">Protocols</a>
+      <a href="vcd-viewer.html">VCD Viewer</a>
+      <a href="report-analyzer.html">Report Analyzer</a>
       <a href="asic-flow.html">ASIC Flow</a>
       <a href="roadmaps.html">Roadmaps</a>
       <a href="https://github.com/silogenix/silogenix.github.io" target="_blank" rel="noopener">GitHub</a>
@@ -1851,10 +1852,12 @@ quizOptions.forEach((btn) => {
 
   const INDEX = [
     { title: "Action: Toggle Silicon Dark / CAD Light Theme", desc: "Switch between obsidian dark mode and crisp CAD blueprint drafting light theme", tag: "Action", action: "toggle-theme" },
-    { title: "RTL Challenge Arena (Levels 1–4 Beginner to Expert)", desc: "Write synthesizable RTL, pass sample + hidden corner-case tests, inspect waveforms & solutions", tag: "Practice V3", url: "challenges.html" },
+    { title: "RTL Challenge Arena (Levels 1–4 Beginner to Expert)", desc: "Write synthesizable RTL, pass sample + hidden corner-case tests, inspect waveforms & solutions", tag: "Practice", url: "challenges.html" },
     { title: "Interactive Visual Labs (CMOS, Clk/Rst, DFT, RISC-V CPU)", desc: "VTC CMOS inverter, Glitch-free clock/reset lab, Scan/Stuck-at DFT lab & 5-stage pipeline visualizer", tag: "Visual Labs", url: "labs.html" },
-    { title: "Guided End-to-End Silicon Projects (5 Projects)", desc: "Educational RISC-V CPU, Memory Subsystem, APB Subsystem, Ready/Valid Datapath & Clk/Rst Subsystem", tag: "Projects V3", url: "projects.html" },
-    { title: "Silicon Debug Arena (14 Real Failure Cases)", desc: "Debug FIFO overflow/underflow, reset release, CDC pulse loss, FSM stuck, Ready/Valid deadlock & signedness", tag: "Debug V3", url: "debug-arena.html" },
+    { title: "Guided End-to-End Silicon Projects (5 Projects)", desc: "Connected 11-stage Async FIFO plus RISC-V CPU, Memory, APB, Ready/Valid & Clk/Rst Subsystems", tag: "Projects", url: "projects.html" },
+    { title: "Silicon Debug Arena (14 Real Failure Cases)", desc: "Debug FIFO overflow/underflow, reset release, CDC pulse loss, FSM stuck, Ready/Valid deadlock & signedness", tag: "Debug Arena", url: "debug-arena.html" },
+    { title: "Waveform Debugging Studio (VCD Viewer)", desc: "Client-side VCD subset parser, Async FIFO sample trace, signal selection, Hex/Bin/Dec radix, zoom & cursor", tag: "V5 Tool", url: "vcd-viewer.html" },
+    { title: "Engineering Report Analyzer", desc: "Deterministic parser for Lint, Synthesis, STA, CDC & Formal text reports with severity counts & guidance", tag: "V5 Tool", url: "report-analyzer.html" },
     { title: "AMBA Protocol Studio (AXI4, AHB, APB)", desc: "Interactive AXI4/Lite/Stream visualizer, Full AHB SPLIT/RETRY vs AHB-Lite, APB bridges & deadlock debugger", tag: "AMBA Protocols", url: "protocols.html" },
     { title: "SystemVerilog Verification Studio", desc: "SV data types, interfaces, OOP, constrained randomization, SVA, functional coverage & verification labs", tag: "Verification", url: "verification.html" },
     { title: "RTL Microarchitecture Studio", desc: "Sync/Async FIFO, Round-Robin Arbiter, Skid Buffer, Ready/Valid pipeline & resource sharing labs", tag: "Design Labs", url: "basic-ips.html" },

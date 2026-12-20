@@ -1,11 +1,18 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Waveform Debugging Studio (VCD) — Silogenix</title>
+  <title>Waveform Debugging Studio (VCD) â€” Silogenix</title>
   <meta name="description" content="Client-side VCD waveform viewer supporting signal selection, zoom, cursor markers, and Binary/Decimal/Hex radix formatting." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="canonical" href="https://silogenix.github.io/vcd-viewer.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Silogenix" />
+  <meta property="og:title" content="Waveform Debugging Studio (VCD) — Silogenix" />
+  <meta property="og:description" content="Client-side VCD waveform viewer supporting signal selection, zoom, cursor markers, and Binary/Decimal/Hex radix formatting." />
+  <meta property="og:url" content="https://silogenix.github.io/vcd-viewer.html" />
+  <meta name="twitter:card" content="summary" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
@@ -64,7 +71,7 @@
             </div>
           </div>
           <div id="vcd-status" class="sim-status ok" role="status" aria-live="polite" style="margin-bottom:0.75rem;">
-            Ready — load the Async FIFO sample or import a .vcd file (max 2 MB).
+            Ready â€” load the Async FIFO sample or import a .vcd file (max 2 MB).
           </div>
 
           <div class="grid-2" style="grid-template-columns:230px minmax(0,1fr);gap:1rem;">
@@ -228,9 +235,15 @@ b0110 $
     function renderSignalList() {
       sigListEl.innerHTML = state.signals.map((s) => {
         const checked = state.selected.has(s.id) ? "checked" : "";
+        const nm = s.name.toLowerCase();
+        const role = nm.includes("clk") || nm.includes("clock")
+          ? '<span class="tag green" style="margin:0 0 0 auto;font-size:0.62rem;padding:0.06rem 0.3rem;">CLK</span>'
+          : (nm.includes("rst") || nm.includes("reset"))
+            ? '<span class="tag amber" style="margin:0 0 0 auto;font-size:0.62rem;padding:0.06rem 0.3rem;">RST</span>'
+            : "";
         return `<label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;color:var(--text);">
           <input type="checkbox" data-sig="${s.id}" ${checked} />
-          <span>${s.name}${s.width > 1 ? "[" + (s.width - 1) + ":0]" : ""}</span>
+          <span>${s.name}${s.width > 1 ? "[" + (s.width - 1) + ":0]" : ""}</span>${role}
         </label>`;
       }).join("");
       sigListEl.querySelectorAll("input[data-sig]").forEach((cb) => {
@@ -309,7 +322,7 @@ b0110 $
       svgEl.innerHTML = parts.join("");
 
       const summary = active.slice(0, 4).map((s) => `${s.name}=${fmtVal(valueAt(s.id, state.cursorTime), s.width, radix)}`).join(" | ");
-      cursorOut.textContent = `Cursor: t = ${state.cursorTime}${summary ? " • " + summary : ""}`;
+      cursorOut.textContent = `Cursor: t = ${state.cursorTime}${summary ? " â€¢ " + summary : ""}`;
     }
 
     function loadText(text, label) {
@@ -324,7 +337,7 @@ b0110 $
         };
         renderSignalList();
         renderWaves();
-        setStatus(`Loaded ${label}: ${parsed.signals.length} signals, 0–${parsed.endTime} (VCD subset parser).`, true);
+        setStatus(`Loaded ${label}: ${parsed.signals.length} signals, 0â€“${parsed.endTime} (VCD subset parser).`, true);
       } catch (err) {
         setStatus(err.message, false);
       }

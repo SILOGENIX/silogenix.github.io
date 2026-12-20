@@ -282,7 +282,7 @@ endmodule`
     });
 
     window.SilogenixRenderSpecDoc(rmSpecMount, {
-      searchPlaceholder: "Search 9 V3 Learning Tracks...",
+      searchPlaceholder: "Search 9 Learning Tracks...",
       categories: [
         {
           title: "Tracks 1–5: Foundations, RTL, SV, CDC & STA",

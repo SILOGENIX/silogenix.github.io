@@ -915,8 +915,8 @@ set_bus_skew  ${m.sdcMaxDelay} -from [get_cells *rgray_reg*] -to [get_cells *rq1
       runConnectedSim();
       const lintCnt = computeLintIssues().length;
       const md = [
-        `# Silogenix V4 Connected ASIC Engineering Report`,
-        `**Project:** Parameterized Asynchronous FIFO (async_fifo_v4)`,
+        `# Silogenix V5 Connected ASIC Engineering Report`,
+        `**Project:** Parameterized Asynchronous FIFO (async_fifo_v5)`,
         `**Configuration:** DATA_W=${cfState.dataW}, ADDR_W=${cfState.addrW} (DEPTH=${m.depth}), SYNC_FF=${cfState.syncFf}, WCLK=${cfState.wclkMhz} MHz, RCLK=${cfState.rclkMhz} MHz`,
         ``,
         `## Verification & Analysis Summary`,
