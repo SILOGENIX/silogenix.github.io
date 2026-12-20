@@ -9,7 +9,7 @@
 
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isLight = () => document.documentElement.getAttribute("data-theme") === "light";
-  if (reduced || isLight() || window.__SGX_3D_INIT) return;
+  if (reduced || window.__SGX_3D_INIT) return;
   window.__SGX_3D_INIT = true;
 
   function hasWebGL() {
@@ -55,6 +55,27 @@
   const T = THEMES[pageFile] || THEMES["index"];
   const hexNum = (h) => parseInt(h.replace("#", ""), 16);
   const pCol = hexNum(T.p), sCol = hexNum(T.s), aCol = hexNum(T.a);
+
+  // High-contrast ink palette for white / light cleanroom theme
+  const LIGHT_MAP = {
+    "#00D9FF": "#0284C7", "#287BFF": "#1D4ED8", "#F5B942": "#D97706",
+    "#27C995": "#059669", "#4ADE80": "#15803D", "#22D3EE": "#0369A1",
+    "#38BDF8": "#0284C7", "#A78BFA": "#6D28D9", "#F59E0B": "#B45309",
+    "#F87171": "#DC2626", "#FACC15": "#CA8A04", "#00FFC6": "#0D9488",
+    "#00FF66": "#15803D", "#22C5E5": "#0284C7"
+  };
+  const lpHex = LIGHT_MAP[T.p] || "#0284C7";
+  const lsHex = LIGHT_MAP[T.s] || "#1D4ED8";
+  const laHex = LIGHT_MAP[T.a] || "#D97706";
+  const lpCol = hexNum(lpHex), lsCol = hexNum(lsHex), laCol = hexNum(laHex);
+  const toLightColor = (hex) => {
+    if (hex === pCol) return lpCol;
+    if (hex === sCol) return lsCol;
+    if (hex === aCol) return laCol;
+    if (hex === 0xf59e0b) return 0xd97706;
+    if (hex === 0x00e5ff) return 0x0284c7;
+    return 0xcbd5e1;
+  };
 
   function loadThree(cb) {
     if (window.THREE) { cb(window.THREE); return; }
@@ -141,6 +162,60 @@
     return tex;
   }
 
+  function createDieTextureLight(THREE) {
+    const size = 512;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#EAF1F9";
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.strokeStyle = lpHex + "33";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= size; i += 32) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, size); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
+    }
+
+    const blocks = [
+      [36, 36, 172, 130, lpHex],
+      [230, 36, 246, 98, lsHex],
+      [230, 152, 128, 126, laHex],
+      [376, 152, 100, 210, lpHex],
+      [36, 186, 172, 176, lsHex],
+      [230, 296, 128, 180, lpHex],
+      [36, 382, 172, 94, laHex],
+      [376, 382, 100, 94, lsHex]
+    ];
+    blocks.forEach(([x, y, w, h, col]) => {
+      ctx.fillStyle = col + "1A";
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = col;
+      for (let sy = y + 10; sy < y + h - 8; sy += 12) {
+        ctx.globalAlpha = 0.25;
+        ctx.fillRect(x + 8, sy, w - 16, 3);
+      }
+      ctx.globalAlpha = 1;
+    });
+
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+    ctx.font = "700 44px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("SILOGENIX", size / 2, size / 2 + 6);
+    ctx.restore();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  }
+
   function createWaferTexture(THREE) {
     const size = 512;
     const c = document.createElement("canvas");
@@ -202,7 +277,8 @@
     camera.position.set(11.5, 9.2, 17.5);
     camera.lookAt(0, -0.4, 0);
 
-    scene.add(new THREE.AmbientLight(0x1e3a5f, 1.15));
+    const ambient = new THREE.AmbientLight(0x1e3a5f, 1.15);
+    scene.add(ambient);
     const key = new THREE.DirectionalLight(pCol, 1.8);
     key.position.set(12, 18, 10);
     scene.add(key);
@@ -217,15 +293,95 @@
     scene.add(accentLight);
 
     const dieTex = createDieTexture(THREE);
+    const dieTexLight = createDieTextureLight(THREE);
     const pGlowTex = createGlowSprite(THREE, T.p);
     const aGlowTex = createGlowSprite(THREE, T.a);
 
-    // Perspective Circuit Grid Floor
+    // Perspective Circuit Grid Floor (dark + cleanroom light variants)
     const grid = new THREE.GridHelper(68, 44, pCol, 0x0e223d);
     grid.position.y = -2.2;
     grid.material.transparent = true;
     grid.material.opacity = T.heroOffset ? 0.34 : 0.28;
+    grid.userData.__sgxSkipTheme = true;
     scene.add(grid);
+
+    const gridLight = new THREE.GridHelper(68, 44, lpCol, 0xcbd5e1);
+    gridLight.position.y = -2.2;
+    gridLight.material.transparent = true;
+    gridLight.material.opacity = T.heroOffset ? 0.42 : 0.36;
+    gridLight.userData.__sgxSkipTheme = true;
+    gridLight.visible = false;
+    scene.add(gridLight);
+
+    const DARK_FILLS = new Set([0x040914, 0x071121, 0x071427, 0x071529, 0x091a30, 0x0b1630, 0x0d213d, 0x0f2544, 0x0a2240]);
+    function applyTheme(light) {
+      host.style.display = "block";
+      host.style.background = light ? "#F1F5FA" : "#030712";
+      host.style.opacity = light ? (T.heroOffset ? "0.78" : "0.52") : String(T.opacity);
+      document.body.classList.add("has-3d-bg");
+      renderer.setClearColor(light ? 0xf1f5fa : 0x030712, 1);
+      scene.fog.color.setHex(light ? 0xf1f5fa : 0x030712);
+      scene.fog.density = light ? 0.020 : 0.029;
+      ambient.color.setHex(light ? 0xffffff : 0x1e3a5f);
+      ambient.intensity = light ? 1.55 : 1.15;
+      grid.visible = !light;
+      gridLight.visible = light;
+      scene.traverse((obj) => {
+        if (obj.userData && obj.userData.__sgxSkipTheme) return;
+        const mats = Array.isArray(obj.material) ? obj.material : (obj.material ? [obj.material] : []);
+        mats.forEach((m) => {
+          if (!m) return;
+          if (!m.userData.__sgxDark) {
+            m.userData.__sgxDark = {
+              color: m.color ? m.color.getHex() : null,
+              emissive: m.emissive ? m.emissive.getHex() : null,
+              emissiveIntensity: typeof m.emissiveIntensity === "number" ? m.emissiveIntensity : null,
+              blending: m.blending,
+              opacity: m.opacity,
+              map: m.map || null,
+              emissiveMap: m.emissiveMap || null
+            };
+          }
+          const d = m.userData.__sgxDark;
+          if (light) {
+            if (d.color !== null) {
+              if (DARK_FILLS.has(d.color)) m.color.setHex(0xe2ecf7);
+              else m.color.setHex(toLightColor(d.color));
+            }
+            if (d.emissive !== null && d.emissive !== 0x000000) {
+              m.emissive.setHex(DARK_FILLS.has(d.emissive) ? 0xbae6fd : toLightColor(d.emissive));
+            }
+            if (d.emissiveIntensity !== null) {
+              m.emissiveIntensity = Math.min(d.emissiveIntensity, 0.22);
+            }
+            if (d.blending === THREE.AdditiveBlending) {
+              m.blending = THREE.NormalBlending;
+              m.needsUpdate = true;
+            }
+            if (d.map === dieTex) {
+              m.map = dieTexLight;
+              if (d.emissiveMap === dieTex) m.emissiveMap = dieTexLight;
+              m.needsUpdate = true;
+            }
+            if (obj.isPoints) m.opacity = Math.min(d.opacity, 0.48);
+          } else {
+            if (d.color !== null) m.color.setHex(d.color);
+            if (d.emissive !== null) m.emissive.setHex(d.emissive);
+            if (d.emissiveIntensity !== null) m.emissiveIntensity = d.emissiveIntensity;
+            if (m.blending !== d.blending) {
+              m.blending = d.blending;
+              m.needsUpdate = true;
+            }
+            if (d.map === dieTex) {
+              m.map = dieTex;
+              if (d.emissiveMap === dieTex) m.emissiveMap = dieTex;
+              m.needsUpdate = true;
+            }
+            m.opacity = d.opacity;
+          }
+        });
+      });
+    }
 
     // Non-homepage pages get truly UNIQUE 3D topic architectures (index.html untouched!)
     if (pageFile !== "index") {
@@ -502,13 +658,11 @@
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
       }, { passive: true });
-      let paused = false;
+      applyTheme(isLight());
+      let paused = document.hidden;
       document.addEventListener("visibilitychange", () => { paused = document.hidden; });
       new MutationObserver(() => {
-        const light = isLight();
-        host.style.display = light ? "none" : "block";
-        document.body.classList.toggle("has-3d-bg", !light);
-        paused = light || document.hidden;
+        applyTheme(isLight());
       }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
       let last = performance.now(), tAcc = 0;
@@ -797,14 +951,12 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     }, { passive: true });
 
-    let paused = false;
+    applyTheme(isLight());
+    let paused = document.hidden;
     document.addEventListener("visibilitychange", () => { paused = document.hidden; });
 
     new MutationObserver(() => {
-      const light = isLight();
-      host.style.display = light ? "none" : "block";
-      document.body.classList.toggle("has-3d-bg", !light);
-      paused = light || document.hidden;
+      applyTheme(isLight());
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     let last = performance.now(), tAcc = 0;
