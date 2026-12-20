@@ -2449,3 +2449,16 @@ quizOptions.forEach((btn) => {
   }, { threshold: 0.16 });
   scenes.forEach((s) => io.observe(s));
 })();
+
+// --- Auto-load topic-matched Living Silicon Universe 3D background across all pages ---
+(function autoLoadSilogenix3D() {
+  if (window.__SGX_3D_INIT) return;
+  if (document.querySelector('script[src*="sgx-3d-bg.js"]')) return;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const light = document.documentElement.getAttribute("data-theme") === "light";
+  if (reduced || light) return;
+  const s = document.createElement("script");
+  s.src = "sgx-3d-bg.js";
+  s.defer = true;
+  document.body.appendChild(s);
+})();

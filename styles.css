@@ -4809,6 +4809,22 @@ body.has-3d-bg #hub-section {
   background: rgba(5, 9, 20, 0.78);
   backdrop-filter: blur(4px);
 }
+/* Crisp readability scrims across all inner engineering workspaces */
+body.has-3d-bg .page-hero {
+  background: linear-gradient(180deg, rgba(3, 7, 18, 0.62) 0%, rgba(3, 7, 18, 0.42) 100%);
+}
+body.has-3d-bg .section {
+  background: rgba(5, 9, 20, 0.62);
+}
+body.has-3d-bg .section.section-alt {
+  background: rgba(5, 9, 20, 0.74);
+  backdrop-filter: blur(3px);
+}
+body.has-3d-bg .card,
+body.has-3d-bg .sgx-anim-card {
+  background: rgba(12, 22, 40, 0.86);
+  backdrop-filter: blur(6px);
+}
 html[data-theme="light"] .sgx-3d-layer {
   display: none !important;
 }
