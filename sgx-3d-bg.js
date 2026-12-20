@@ -125,9 +125,45 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
 
+    // Subtle branded SILOGENIX silicon die engraving
+    ctx.save();
+    ctx.fillStyle = "rgba(242, 247, 255, 0.88)";
+    ctx.shadowColor = T.p;
+    ctx.shadowBlur = 14;
+    ctx.font = "700 44px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("SILOGENIX", size / 2, size / 2 + 6);
+    ctx.restore();
+
     const tex = new THREE.CanvasTexture(c);
     tex.anisotropy = 4;
     return tex;
+  }
+
+  function createWaferTexture(THREE) {
+    const size = 512;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, size, size);
+    g.addColorStop(0, "#1d4ed8");
+    g.addColorStop(0.28, "#00d9ff");
+    g.addColorStop(0.55, "#7c3aed");
+    g.addColorStop(0.78, "#f59e0b");
+    g.addColorStop(1, "#00ffc6");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+
+    // Lithography die grid
+    ctx.strokeStyle = "rgba(4, 9, 20, 0.72)";
+    ctx.lineWidth = 3;
+    for (let i = 0; i <= size; i += 32) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, size); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
+    }
+    return new THREE.CanvasTexture(c);
   }
 
   function createGlowSprite(THREE, colorHex) {
@@ -320,6 +356,62 @@
       satellites.push({ group: sg, baseY: sg.position.y, phase: i * 1.4, rotSpd: 0.12 + (i % 3) * 0.05 });
     }
 
+    // Iridescent 3D Silicon Wafer Disc (inspired by SILOGENIX Neon Chipstorm.png)
+    let waferDisc = null;
+    if (T.heroOffset || pageFile === "asic-flow" || pageFile === "synthesis" || pageFile === "labs" || pageFile === "topics") {
+      const waferTex = createWaferTexture(THREE);
+      const waferGeo = new THREE.CylinderGeometry(3.6, 3.6, 0.14, 48);
+      const waferEdgeMat = new THREE.MeshBasicMaterial({ color: pCol });
+      const waferFaceMat = new THREE.MeshStandardMaterial({ map: waferTex, metalness: 0.78, roughness: 0.18, emissive: 0x0a2540, emissiveIntensity: 0.55 });
+      waferDisc = new THREE.Mesh(waferGeo, [waferEdgeMat, waferFaceMat, waferFaceMat]);
+      waferDisc.position.set(T.heroOffset ? -8.6 : -9.5, T.heroOffset ? 1.8 : 2.2, T.heroOffset ? -4.2 : -6.5);
+      waferDisc.rotation.set(Math.PI * 0.42, 0.18, -0.35);
+      scene.add(waferDisc);
+    }
+
+    // 3D Holographic Gate/Source/Drain Transistor Stack (right side)
+    let fetGroup = null;
+    if (T.heroOffset || pageFile === "power" || pageFile === "logic-play" || pageFile === "labs") {
+      fetGroup = new THREE.Group();
+      const fetMat = new THREE.MeshStandardMaterial({ color: 0x0a2240, emissive: pCol, emissiveIntensity: 0.38, transparent: true, opacity: 0.76, metalness: 0.6, roughness: 0.25 });
+      const fetEdge = new THREE.LineBasicMaterial({ color: pCol, transparent: true, opacity: 0.85 });
+      const mkBox = (w, h, d, x, y, z) => {
+        const g = new THREE.BoxGeometry(w, h, d);
+        const m = new THREE.Mesh(g, fetMat);
+        m.position.set(x, y, z);
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(g), fetEdge);
+        m.add(e);
+        return m;
+      };
+      fetGroup.add(mkBox(1.1, 0.9, 1.1, -1.25, 0.45, 0)); // Source
+      fetGroup.add(mkBox(1.1, 2.0, 1.1, 0, 1.0, 0));     // Gate
+      fetGroup.add(mkBox(1.1, 0.9, 1.1, 1.25, 0.45, 0)); // Drain
+      fetGroup.position.set(T.heroOffset ? 9.6 : 9.2, -1.2, -1.6);
+      fetGroup.rotation.y = -0.52;
+      scene.add(fetGroup);
+    }
+
+    // Amber VDD & Cyan VSS Power Rails sweeping diagonally beneath the chip
+    const railMatA = new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.75 });
+    const railMatB = new THREE.LineBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.75 });
+    chipGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-12, -0.22, 6.2), new THREE.Vector3(-5.8, -0.22, 4.4),
+      new THREE.Vector3(-2.6, -0.22, 3.35), new THREE.Vector3(2.8, -0.22, 3.35), new THREE.Vector3(11.5, -0.22, 5.9)
+    ]), railMatA));
+    chipGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-12, -0.22, -6.2), new THREE.Vector3(-5.8, -0.22, -4.4),
+      new THREE.Vector3(-2.6, -0.22, -3.35), new THREE.Vector3(2.8, -0.22, -3.35), new THREE.Vector3(11.5, -0.22, -5.9)
+    ]), railMatB));
+
+    // Glowing 3D Digital Square-Wave Pulse Train behind the chip
+    const sqPts = 64;
+    const sqPos = new Float32Array(sqPts * 3);
+    const sqGeo = new THREE.BufferGeometry();
+    sqGeo.setAttribute("position", new THREE.BufferAttribute(sqPos, 3));
+    const sqLine = new THREE.Line(sqGeo, new THREE.LineBasicMaterial({ color: pCol, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending }));
+    sqLine.position.set(T.heroOffset ? 1.5 : 0, 2.55, -5.8);
+    scene.add(sqLine);
+
     // Layered Oscillating 3D Signal Waveforms
     const waveStrands = [];
     const waveSegs = isMobile ? 64 : 104;
@@ -435,6 +527,26 @@
         s.group.position.y = s.baseY + Math.sin(tAcc * 0.85 + s.phase) * 0.42;
         s.group.rotation.y += dt * s.rotSpd;
       });
+
+      if (waferDisc) {
+        waferDisc.rotation.y += dt * 0.16;
+        waferDisc.position.y = (T.heroOffset ? 1.8 : 2.2) + Math.sin(tAcc * 0.55) * 0.24;
+      }
+      if (fetGroup) {
+        fetGroup.position.y = -1.2 + Math.sin(tAcc * 0.72 + 1.1) * 0.16;
+      }
+      // Animated digital square-wave pulse train
+      {
+        const sArr = sqGeo.attributes.position.array;
+        const shift = tAcc * 1.8;
+        for (let i = 0; i < sqPts; i++) {
+          const x = (i / (sqPts - 1) - 0.5) * 22;
+          const phase = Math.floor((x + shift) * 0.75);
+          const y = (phase % 2 === 0) ? 0.55 : -0.45;
+          sArr[i * 3] = x; sArr[i * 3 + 1] = y; sArr[i * 3 + 2] = 0;
+        }
+        sqGeo.attributes.position.needsUpdate = true;
+      }
 
       pulseDots.forEach((p) => {
         const u = (tAcc * p.speed + p.offset) % 1;
