@@ -111,16 +111,90 @@ if (yearEl) {
       <rect x="480" y="140" width="240" height="180" rx="14" fill="none" stroke="#4ade80" stroke-width="1.6"/>
       <rect x="800" y="140" width="240" height="180" rx="14" fill="none" stroke="#f59e0b" stroke-width="1.6"/>
       <rect x="320" y="440" width="560" height="180" rx="16" fill="none" stroke="#22C5E5" stroke-width="1.5"/>
-      <path d="M280 320 V440 M600 320 V440 M920 320 V440" fill="none" stroke="#22C5E5" stroke-width="1.5"/>`
+      <path d="M280 320 V440 M600 320 V440 M920 320 V440" fill="none" stroke="#22C5E5" stroke-width="1.5"/>
+      <circle cx="280" cy="440" r="5" fill="#38bdf8" class="sgx-node-pulse"/>
+      <circle cx="600" cy="440" r="5" fill="#4ade80" class="sgx-node-pulse d2"/>
+      <circle cx="920" cy="440" r="5" fill="#f59e0b" class="sgx-node-pulse d3"/>`,
+    "vcd-viewer": `
+      <path d="M60 170 H180 V115 H310 V170 H440 V115 H570 V170 H700 V115 H830 V170 H960 V115 H1140" fill="none" stroke="#22d3ee" stroke-width="1.6" class="sgx-trace-flow"/>
+      <path d="M60 310 H240 V255 H520 V310 H780 V255 H1020 V310 H1140" fill="none" stroke="#4ade80" stroke-width="1.6" class="sgx-trace-flow slow"/>
+      <rect x="140" y="410" width="220" height="58" rx="8" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-width="1.3"/>
+      <rect x="380" y="410" width="260" height="58" rx="8" fill="rgba(167,139,250,0.06)" stroke="#a78bfa" stroke-width="1.3"/>
+      <rect x="660" y="410" width="280" height="58" rx="8" fill="rgba(34,211,238,0.06)" stroke="#22d3ee" stroke-width="1.3"/>
+      <path d="M60 580 H320 V530 H480 V580 H840 V530 H960 V580 H1140" fill="none" stroke="#f59e0b" stroke-width="1.5" class="sgx-trace-flow rev"/>
+      <line x1="200" y1="70" x2="200" y2="730" stroke="#f59e0b" stroke-width="1.8" opacity="0.65" class="sgx-scan-x"/>`,
+    "report-analyzer": `
+      <rect x="140" y="120" width="920" height="560" rx="18" fill="rgba(56,189,248,0.02)" stroke="#38bdf8" stroke-width="1.1" stroke-dasharray="10 6"/>
+      <path d="M210 220 H690 M210 290 H860 M210 360 H540 M210 430 H920 M210 500 H760 M210 570 H620" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" class="sgx-trace-flow"/>
+      <circle cx="885" cy="290" r="8" fill="#f59e0b" class="sgx-node-pulse"/>
+      <circle cx="945" cy="430" r="8" fill="#f87171" class="sgx-node-pulse d2"/>
+      <circle cx="785" cy="500" r="8" fill="#4ade80" class="sgx-node-pulse d3"/>
+      <line x1="160" y1="150" x2="1040" y2="150" stroke="#22d3ee" stroke-width="2" opacity="0.55" class="sgx-scan-y"/>`,
+    "roadmaps": `
+      <path d="M120 560 C 280 560, 280 400, 440 400 S 600 240, 760 240 S 920 180, 1080 180" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="10 8" class="sgx-trace-flow"/>
+      <circle cx="120" cy="560" r="14" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.8" class="sgx-node-pulse"/>
+      <circle cx="440" cy="400" r="14" fill="rgba(74,222,128,0.12)" stroke="#4ade80" stroke-width="1.8" class="sgx-node-pulse d2"/>
+      <circle cx="760" cy="240" r="14" fill="rgba(167,139,250,0.12)" stroke="#a78bfa" stroke-width="1.8" class="sgx-node-pulse d3"/>
+      <circle cx="1080" cy="180" r="16" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="2" class="sgx-node-pulse d4"/>`,
+    "topics": `
+      <rect x="140" y="130" width="260" height="160" rx="14" fill="rgba(56,189,248,0.04)" stroke="#38bdf8" stroke-width="1.2"/>
+      <rect x="470" y="130" width="260" height="160" rx="14" fill="rgba(74,222,128,0.04)" stroke="#4ade80" stroke-width="1.2"/>
+      <rect x="800" y="130" width="260" height="160" rx="14" fill="rgba(167,139,250,0.04)" stroke="#a78bfa" stroke-width="1.2"/>
+      <rect x="140" y="470" width="920" height="180" rx="16" fill="rgba(34,211,238,0.03)" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="10 6"/>
+      <path d="M270 290 V470 M600 290 V470 M930 290 V470 M400 210 H470 M730 210 H800" fill="none" stroke="#38bdf8" stroke-width="1.5" class="sgx-trace-flow"/>
+      <circle cx="270" cy="380" r="5" fill="#38bdf8" class="sgx-node-pulse"/>
+      <circle cx="600" cy="380" r="5" fill="#4ade80" class="sgx-node-pulse d2"/>
+      <circle cx="930" cy="380" r="5" fill="#a78bfa" class="sgx-node-pulse d3"/>`
   };
 
   const inner = MOTIFS[pageKey] || MOTIFS["index"];
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("class", "wafer-chip-svg");
+  svg.setAttribute("class", "wafer-chip-svg wafer-anim-" + pageKey);
   svg.setAttribute("viewBox", "0 0 1200 800");
   svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
   svg.setAttribute("aria-hidden", "true");
   svg.innerHTML = inner;
+
+  // Automatically tag paths/lines for subtle silicon signal-flow animation
+  svg.querySelectorAll("path, line, polyline").forEach((el, i) => {
+    if (!el.classList.contains("sgx-scan-x") && !el.classList.contains("sgx-scan-y")) {
+      el.classList.add("sgx-trace-flow");
+      if (i % 3 === 1) el.classList.add("slow");
+      else if (i % 3 === 2) el.classList.add("rev");
+    }
+  });
+  // Gently pulse die-via circles
+  svg.querySelectorAll("circle").forEach((el, i) => {
+    if (!el.classList.contains("sgx-node-pulse")) {
+      el.classList.add("sgx-node-pulse");
+      if (i % 4 === 1) el.classList.add("d2");
+      else if (i % 4 === 2) el.classList.add("d3");
+      else if (i % 4 === 3) el.classList.add("d4");
+    }
+  });
+
+  // Add subtle ambient chip-flow packet dots on index/asic-flow/cdc/timing/protocols
+  if (["index", "asic-flow", "cdc", "timing", "protocols", "verilog-play", "synthesis"].includes(pageKey)) {
+    const flowLayer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    flowLayer.setAttribute("class", "sgx-ambient-packets");
+    flowLayer.innerHTML = `
+      <line x1="0" y1="220" x2="1200" y2="220" stroke="url(#sgxBeam)" stroke-width="2" class="sgx-beam-h"/>
+      <line x1="0" y1="540" x2="1200" y2="540" stroke="url(#sgxBeam2)" stroke-width="1.6" class="sgx-beam-h slow"/>
+      <defs>
+        <linearGradient id="sgxBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#22d3ee" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#22d3ee" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="sgxBeam2" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#4ade80" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#4ade80" stop-opacity="0.75"/>
+          <stop offset="100%" stop-color="#4ade80" stop-opacity="0"/>
+        </linearGradient>
+      </defs>`;
+    svg.appendChild(flowLayer);
+  }
+
   waferBg.appendChild(svg);
 })();
 

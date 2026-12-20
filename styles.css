@@ -2191,8 +2191,121 @@ pre.vx-rtl-pre {
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.24;
+  opacity: 0.30;
   pointer-events: none;
+  will-change: transform, opacity;
+}
+html[data-theme="light"] .wafer-chip-svg {
+  opacity: 0.16;
+}
+
+/* GPU-friendly Topic-Based Chip Flow & Signal Background Animations */
+@keyframes sgxDashFlow {
+  0% { stroke-dashoffset: 160; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes sgxDashRev {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 160; }
+}
+@keyframes sgxNodePulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.88); }
+  50% { opacity: 1; transform: scale(1.22); }
+}
+@keyframes sgxScanX {
+  0% { transform: translateX(0px); opacity: 0.15; }
+  50% { opacity: 0.72; }
+  100% { transform: translateX(880px); opacity: 0.15; }
+}
+@keyframes sgxScanY {
+  0% { transform: translateY(0px); opacity: 0.15; }
+  50% { opacity: 0.65; }
+  100% { transform: translateY(480px); opacity: 0.15; }
+}
+@keyframes sgxBeamSlide {
+  0% { transform: translateX(-110%); opacity: 0; }
+  20% { opacity: 0.85; }
+  80% { opacity: 0.85; }
+  100% { transform: translateX(110%); opacity: 0; }
+}
+@keyframes sgxDomainBreath {
+  0%, 100% { opacity: 0.24; }
+  50% { opacity: 0.38; }
+}
+@keyframes sgxLintRotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes sgxStagePop {
+  0% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-2px) scale(1.045); }
+  100% { transform: translateY(-1px) scale(1.02); }
+}
+
+.wafer-chip-svg .sgx-trace-flow {
+  stroke-dasharray: 18 14;
+  animation: sgxDashFlow 7.5s linear infinite;
+}
+.wafer-chip-svg .sgx-trace-flow.slow {
+  animation-duration: 12s;
+}
+.wafer-chip-svg .sgx-trace-flow.rev {
+  animation-name: sgxDashRev;
+  animation-duration: 9.5s;
+}
+.wafer-chip-svg .sgx-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sgxNodePulse 3.4s ease-in-out infinite;
+}
+.wafer-chip-svg .sgx-node-pulse.d2 { animation-delay: 0.8s; }
+.wafer-chip-svg .sgx-node-pulse.d3 { animation-delay: 1.6s; }
+.wafer-chip-svg .sgx-node-pulse.d4 { animation-delay: 2.4s; }
+.wafer-chip-svg .sgx-scan-x {
+  animation: sgxScanX 11s ease-in-out infinite alternate;
+}
+.wafer-chip-svg .sgx-scan-y {
+  animation: sgxScanY 8s ease-in-out infinite alternate;
+}
+.wafer-chip-svg .sgx-beam-h {
+  animation: sgxBeamSlide 9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.wafer-chip-svg .sgx-beam-h.slow {
+  animation-duration: 13.5s;
+  animation-delay: 3.5s;
+}
+
+/* Subtle domain-specific background character */
+.wafer-chip-svg.wafer-anim-cdc rect { animation: sgxDomainBreath 4.2s ease-in-out infinite; }
+.wafer-chip-svg.wafer-anim-cdc rect:nth-of-type(2) { animation-duration: 5.7s; }
+.wafer-chip-svg.wafer-anim-power rect { animation: sgxDomainBreath 6s ease-in-out infinite; }
+.wafer-chip-svg.wafer-anim-lint circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sgxLintRotate 32s linear infinite;
+}
+.wafer-chip-svg.wafer-anim-debug-arena circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sgxNodePulse 2.6s ease-in-out infinite;
+}
+.wafer-chip-svg.wafer-anim-timing path { animation-duration: 5.5s; }
+.wafer-chip-svg.wafer-anim-protocols path,
+.wafer-chip-svg.wafer-anim-protocols line { animation-duration: 4.8s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wafer-chip-svg .sgx-trace-flow,
+  .wafer-chip-svg .sgx-node-pulse,
+  .wafer-chip-svg .sgx-scan-x,
+  .wafer-chip-svg .sgx-scan-y,
+  .wafer-chip-svg .sgx-beam-h,
+  .wafer-chip-svg.wafer-anim-cdc rect,
+  .wafer-chip-svg.wafer-anim-power rect,
+  .wafer-chip-svg.wafer-anim-lint circle,
+  .wafer-chip-svg.wafer-anim-debug-arena circle,
+  .asic-stage-pill.pulse-active {
+    animation: none !important;
+  }
 }
 
 body[data-vlsi-bg="logic-play"] .wafer-bg {
@@ -4130,10 +4243,15 @@ html[data-theme="light"] .fp-lesson-pill:not(.active) {
   fill: rgba(0, 255, 102, 0.24);
   stroke-width: 1.8;
 }
+.asic-stage-pill {
+  transition: border-color 0.28s ease, color 0.28s ease, background 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+}
 .asic-stage-pill.pulse-active {
   border-color: var(--accent);
   color: var(--accent);
-  box-shadow: 0 0 0 1px rgba(34, 197, 229, 0.25), 0 0 14px rgba(34, 197, 229, 0.22);
+  background: rgba(34, 197, 229, 0.12);
+  box-shadow: 0 0 0 1px rgba(34, 197, 229, 0.35), 0 0 18px rgba(34, 197, 229, 0.35), inset 0 0 12px rgba(34, 197, 229, 0.12);
+  animation: sgxStagePop 0.9s ease forwards;
 }
 /* Shared interactive animated hardware diagram cards */
 .sgx-anim-card {
