@@ -4792,7 +4792,11 @@ body.has-3d-bg .cine-die-stage {
   pointer-events: none;
   transition: opacity 0.65s ease;
 }
-body.has-3d-bg .site-header,
+body.has-3d-bg .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
 body.has-3d-bg main,
 body.has-3d-bg .site-footer {
   position: relative;
