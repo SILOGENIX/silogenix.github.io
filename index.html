@@ -5,9 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Silogenix — Dark Silicon Lab &amp; Interactive ASIC Engineering Platform</title>
   <meta name="description" content="An interactive engineering workspace for RTL design, verification, timing analysis, semiconductor architecture and practical ASIC learning." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="canonical" href="https://silogenix.github.io/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Silogenix" />
+  <meta property="og:title" content="Silogenix — Dark Silicon Lab &amp; Interactive ASIC Engineering Platform" />
+  <meta property="og:description" content="An interactive engineering workspace for RTL design, verification, timing analysis, semiconductor architecture and practical ASIC learning." />
+  <meta property="og:url" content="https://silogenix.github.io/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Silogenix — Dark Silicon Lab &amp; Interactive ASIC Engineering Platform" />
+  <meta name="twitter:description" content="An interactive engineering workspace for RTL design, verification, timing analysis, semiconductor architecture and practical ASIC learning." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
   <div class="wafer-bg" aria-hidden="true"></div>
 
   <header class="site-header">
@@ -29,7 +43,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main-content">
     <section class="hero">
       <div class="container hero-grid">
         <div>
@@ -73,12 +87,15 @@
     <span class="kw">default</span>: cnt &lt;= cnt; <span class="cm">// Simultaneous RW invariant</span>
   <span class="kw">endcase</span>
 <span class="kw">end</span></code></pre>
-          <div class="gtkw-panel" style="background:var(--wave-bg);border:0;border-top:1px solid var(--border);border-radius:0;padding:0.65rem 0.9rem;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;font-family:var(--mono);font-size:0.68rem;">
+          <div class="gtkw-panel hero-wave-panel" style="background:var(--wave-bg);border:0;border-top:1px solid var(--border);border-radius:0;padding:0.65rem 0.9rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;font-family:var(--mono);font-size:0.68rem;">
               <span style="color:var(--wave-hi);font-weight:700;">GTKWAVE PREVIEW &bull; 0–60 ns</span>
-              <span style="color:var(--wave-muted);">1 HIGH / 0 LOW &bull; Theme-Synced</span>
+              <span style="display:inline-flex;align-items:center;gap:0.45rem;">
+                <span id="hero-wave-readout" class="hero-wave-readout">t=0 ns &bull; cnt=0x0</span>
+                <button id="hero-wave-toggle" class="hero-wave-toggle" type="button" aria-label="Pause waveform animation" aria-pressed="false">Pause</button>
+              </span>
             </div>
-            <svg class="gtkw-svg" viewBox="0 0 360 66" width="100%" style="display:block;font-family:var(--mono);background:var(--wave-bg);" aria-hidden="true">
+            <svg id="hero-wave-svg" class="gtkw-svg" viewBox="0 0 360 66" width="100%" style="display:block;font-family:var(--mono);background:var(--wave-bg);" aria-hidden="true">
               <line x1="72" y1="0" x2="72" y2="66" stroke="var(--wave-divider)" stroke-width="1"/>
               <text x="6" y="16" fill="var(--wave-sel)" font-size="8.5" font-weight="700">clk</text>
               <path d="M 78 19 V 8 H 104 V 19 H 130 V 8 H 156 V 19 H 182 V 8 H 208 V 19 H 234 V 8 H 260 V 19 H 286 V 8 H 312 V 19 H 352" fill="none" stroke="var(--wave-sel)" stroke-width="1.5"/>
@@ -86,16 +103,43 @@
               <path d="M 78 40 H 104 V 28 H 208 V 40 H 352" fill="none" stroke="var(--wave-lo)" stroke-width="1.6"/>
               <path d="M 104 28 H 208" fill="none" stroke="var(--wave-hi)" stroke-width="2"/>
               <text x="6" y="58" fill="var(--wave-text)" font-size="8.5">cnt[3:0]</text>
-              <rect x="78" y="46" width="52" height="14" rx="2" fill="var(--wave-bus-fill)" stroke="var(--wave-hi)"/><text x="104" y="56" fill="var(--wave-text)" font-size="7.5" text-anchor="middle">0x0</text>
-              <rect x="132" y="46" width="52" height="14" rx="2" fill="var(--wave-bus-fill)" stroke="var(--wave-hi)"/><text x="158" y="56" fill="var(--wave-text)" font-size="7.5" text-anchor="middle">0x1</text>
-              <rect x="186" y="46" width="164" height="14" rx="2" fill="var(--wave-bus-fill)" stroke="var(--wave-hi)"/><text x="268" y="56" fill="var(--wave-text)" font-size="7.5" text-anchor="middle">0x2 (HOLD)</text>
+              <rect id="hero-cnt-0" x="78" y="46" width="52" height="14" rx="2" fill="var(--wave-bus-fill)" stroke="var(--wave-hi)"/><text x="104" y="56" fill="var(--wave-text)" font-size="7.5" text-anchor="middle">0x0</text>
+              <rect id="hero-cnt-1" x="132" y="46" width="52" height="14" rx="2" fill="var(--wave-bus-fill)" stroke="var(--wave-hi)"/><text x="158" y="56" fill="var(--wave-text)" font-size="7.5" text-anchor="middle">0x1</text>
+              <rect id="hero-cnt-2" x="186" y="46" width="164" height="14" rx="2" fill="var(--wave-bus-fill)" stroke="var(--wave-hi)"/><text x="268" y="56" fill="var(--wave-text)" font-size="7.5" text-anchor="middle">0x2 (HOLD)</text>
+              <g id="hero-wave-cursor" transform="translate(78, 0)">
+                <rect x="-1" y="0" width="2" height="66" fill="var(--wave-sel)" opacity="0.9"/>
+                <polygon points="-4,0 4,0 0,5" fill="var(--wave-sel)"/>
+              </g>
             </svg>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section section-alt" id="engineering-studios">
+    <section class="section section-alt" id="foundation">
+      <div class="container">
+        <div class="fp-header-row">
+          <div class="section-head" style="margin-bottom:0;max-width:760px;">
+            <div class="pill">Foundation &bull; Beginner Guided Pathway</div>
+            <h2>Start Your VLSI Journey &mdash; Zero to RTL Engineer</h2>
+            <p>Build your VLSI fundamentals step by step. Learn digital hardware concepts, practice Verilog, understand how RTL becomes hardware, and develop the foundation needed for ASIC design and verification.</p>
+          </div>
+          <div class="fp-overall-box" id="fp-overall-box">
+            <div class="fp-overall-top">
+              <span>Fresher Path Progress</span>
+              <span id="fp-overall-text" style="font-family:var(--mono);color:var(--accent);">0 / 9 stages</span>
+            </div>
+            <div class="fp-prog-track"><div id="fp-overall-fill" class="fp-prog-fill" style="width:0%;"></div></div>
+          </div>
+        </div>
+
+        <div id="fp-seq-strip" class="fp-seq-strip" aria-label="Recommended Fresher Learning Progression"></div>
+        <div id="fp-stage-grid" class="fp-stage-grid"></div>
+        <div id="fp-workspace" class="fp-workspace" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section" id="engineering-studios">
       <div class="container">
         <div class="section-head">
           <h2>Engineering Workspaces</h2>
@@ -214,30 +258,7 @@
       </div>
     </section>
 
-    <section class="section" id="foundation">
-      <div class="container">
-        <div class="fp-header-row">
-          <div class="section-head" style="margin-bottom:0;max-width:760px;">
-            <div class="pill">Foundation &bull; Beginner Guided Pathway</div>
-            <h2>Start Your VLSI Journey &mdash; Zero to RTL Engineer</h2>
-            <p>Build your VLSI fundamentals step by step. Learn digital hardware concepts, practice Verilog, understand how RTL becomes hardware, and develop the foundation needed for ASIC design and verification.</p>
-          </div>
-          <div class="fp-overall-box" id="fp-overall-box">
-            <div class="fp-overall-top">
-              <span>Fresher Path Progress</span>
-              <span id="fp-overall-text" style="font-family:var(--mono);color:var(--accent);">0 / 9 stages</span>
-            </div>
-            <div class="fp-prog-track"><div id="fp-overall-fill" class="fp-prog-fill" style="width:0%;"></div></div>
-          </div>
-        </div>
-
-        <div id="fp-seq-strip" class="fp-seq-strip" aria-label="Recommended Fresher Learning Progression"></div>
-        <div id="fp-stage-grid" class="fp-stage-grid"></div>
-        <div id="fp-workspace" class="fp-workspace" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <section class="section">
+    <section class="section section-alt">
       <div class="container">
         <div class="section-head">
           <h2>Interactive Visual Labs, RTL Challenges &amp; Guided Silicon Projects</h2>

@@ -1,15 +1,34 @@
 # Silogenix (`silogenix.github.io`)
 
-Open-access VLSI engineering platform structured across the front-end ASIC flow:
+Open-access VLSI & ASIC engineering workstation spanning **21 interactive pages** across RTL design, verification, timing, low power, protocols, physical design, and interview preparation.
 
-1. **Simulate Logic Cells** (`logic-play.html`, `logic-play.js`) — Interactive schematic board with standard IEEE gate shapes, universal gates (NAND/NOR), XOR/XNOR, D/JK/T flip-flops, live wire simulation, smooth mini truth-table hover overlays, and SVG / Verilog `.v` export.
-2. **Verilog Play** (`verilog-play.html`, `verilog-sim.js`, `script.js`) — Side-by-side RTL & testbench workspace with pure topic presets (`Full Adder`, `Half Adder`, `Gate Logics`, `2:1 Multiplexer`, `D Flip-Flop`, `4-Bit Up-Counter`, `JK Flip-Flop`, `Custom RTL Sandbox`), schematic gate block diagrams, SVG waveforms, and `$monitor` console.
-3. **Lint** (`lint.html`, `lint.js`) — Real-time interactive RTL linter with the default All-Rules Lint Lab plus per-category presets (`Inferred Latch`, `Blocking in Sequential`, `Non-Blocking in Comb`, `Width & Case Default`, `Incomplete Sensitivity`, `Multi-Driven Signal`, `Clean Synthesizable RTL`) and immediate log output.
-4. **CDC** (`cdc.html`, `cdc.js`) — Interactive Clock Domain Crossing topology analyzer (`2-FF Control Sync`, `Unsynced Multi-Bit Bug`, `Toggle Pulse Sync`, `Async FIFO (Gray Code)`, `Reset Domain Crossing`).
-5. **Synthesis** (`synthesis.html`, `synthesis.js`) — RTL-to-Hardware diagram explorer, Genus/DC input/output & report guide, `.tcl` script generator, and downloadable `timing.rpt`.
-6. **Basic IPs** (`basic-ips.html`, `basic-ips.js`) — Testable digital IP & AMBA protocol projects (`AMBA APB`, `AMBA AHB-Lite`, `AMBA AXI4-Lite`, `SPI Master TX`, `UART Serial TX`, `Synchronous FIFO`, `PWM & Timer`, `Priority Arbiter`) with editable RTL, self-checking testbenches, waveforms, and `PASS`/`FAIL` logs.
-7. **Verification, Prep & Glossary** — `verification.html` (centralized DV/SVA/UVM hub), `interview.html` (difficulty-tiered Q&As + scored quiz), `topics.html` (searchable topic directory + VLSI glossary), and `roadmaps.html` (5-stage VLSI roadmap).
+## Platform Overview
 
-## Upload to GitHub Pages (`silogenix.github.io`)
+- **Learn**
+  - **Curriculum (`topics.html`)** — Searchable engineering documentation across 26 VLSI topics (6 categories) and glossary.
+  - **Learning Tracks (`roadmaps.html`)** — 9 structured progression tracks with local progress tracking.
+- **Design & Simulate**
+  - **Verilog RTL Workbench (`verilog-play.html`)** — Side-by-side RTL & testbench workspace with parameterized IPs, block diagrams, and GTKWave-style waveforms.
+  - **Logic Simulator (`logic-play.html`)** — Interactive schematic board with IEEE gates, flip-flops, live simulation, truth-table hover overlays, and SVG / Verilog `.v` export.
+  - **SoC Block Diagram Builder (`block-diagram.html`)** — Subsystem wiring, CDC checks, SVG export, and top-level RTL/TB generation.
+  - **Interactive Visual Labs (`labs.html`)** — CMOS VTC curves, clock/reset architecture, DFT scan chains & fault injection, and 5-stage CPU pipeline forwarding.
+  - **Basic IPs (`basic-ips.html`)** — Quick-launch hub for common digital IPs and serial/bus blocks.
+- **Debug & Analyze**
+  - **Silicon Debug Arena (`debug-arena.html`)** — 14 interactive buggy RTL cases with testbench reproduction, waveforms, and verified fixes.
+  - **RTL Lint (`lint.html`)** — Real-time static RTL linter covering latches, blocking/non-blocking assignments, width/case issues, and multi-driven signals.
+  - **CDC & RDC Studio (`cdc.html`)** — Synchronizer topology analyzer (2-FF, pulse sync, mux-hold, Gray-code async FIFO, RDC).
+  - **Synthesis (`synthesis.html`)** — RTL-to-gate exploration, Genus/DC flow guides, and Tcl/timing report tools.
+  - **Timing Analysis (`timing.html`)** — Interactive Setup/Hold slack calculators and STA closure diagrams.
+  - **Low Power & UPF (`power.html`)** — Dynamic/static/short-circuit CMOS power calculators, clock gating, Multi-Vt, and UPF reference.
+  - **AMBA Protocols (`protocols.html`)** — AXI4/AXI4-Lite/AXI-Stream timelines, AHB vs. AHB-Lite, and APB bridges.
+  - **ASIC Design Flow (`asic-flow.html`)** — 16-stage RTL-to-GDSII pipeline covering synthesis, floorplanning, CTS, routing, DFT, and signoff.
+- **Practice & Build**
+  - **RTL Challenge Arena (`challenges.html`)** — 20 beginner-to-expert coding challenges with sample and hidden corner-case checks.
+  - **Verification Studio (`verification.html`)** — SystemVerilog, OOP, randomization, SVA assertions, coverage, and UVM hub.
+  - **Interview Preparation (`interview.html`)** — 101+ Q&As with diagrams, experience-based mock rounds (0–3 to 8+ yrs), and timed challenges.
+  - **Guided Silicon Projects (`projects.html`)** — 5 milestone-driven end-to-end projects.
+  - **IP Portfolio (`portfolio.html`)** — Project showcase with exportable Markdown & JSON summaries.
 
-Upload and commit all files from `C:\Users\reddy\.gemini\antigravity\scratch\silogenix.github.io` to your `silogenix.github.io` repository on `main`, then visit `https://silogenix.github.io/`.
+## Deployment
+
+Hosted directly on GitHub Pages at [https://silogenix.github.io/](https://silogenix.github.io/) from the `main` branch of `silogenix.github.io`.

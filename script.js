@@ -2081,3 +2081,107 @@ quizOptions.forEach((btn) => {
     node.addEventListener("focus", activate);
   });
 })();
+
+// --- Homepage live GTKWave cursor & ASIC pipeline stage pulse ---
+(function initHeroLiveAnimations() {
+  const cursor = document.getElementById("hero-wave-cursor");
+  const readout = document.getElementById("hero-wave-readout");
+  const toggleBtn = document.getElementById("hero-wave-toggle");
+  const cntBoxes = [
+    document.getElementById("hero-cnt-0"),
+    document.getElementById("hero-cnt-1"),
+    document.getElementById("hero-cnt-2")
+  ];
+  const stagePills = Array.from(document.querySelectorAll("#home-flow-wrap .asic-stage-pill"));
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!cursor && !stagePills.length) return;
+
+  const START_X = 78;
+  const END_X = 350;
+  const SPAN_X = END_X - START_X;
+  const DURATION_NS = 60;
+  const SWEEP_MS = 6000;
+
+  let playing = !reducedMotion;
+  let hoverFlow = false;
+  let elapsed = 0;
+  let lastTs = null;
+  let stageIdx = 0;
+  let stageTimer = 0;
+
+  function renderWave(progress) {
+    if (!cursor) return;
+    const x = START_X + progress * SPAN_X;
+    cursor.setAttribute("transform", "translate(" + x.toFixed(1) + ", 0)");
+    const tNs = Math.round(progress * DURATION_NS);
+    let activeIdx = 0;
+    let cntLabel = "0x0";
+    if (x >= 186) {
+      activeIdx = 2;
+      cntLabel = "0x2 (HOLD)";
+    } else if (x >= 132) {
+      activeIdx = 1;
+      cntLabel = "0x1";
+    }
+    if (readout) {
+      readout.textContent = "t=" + tNs + " ns \u2022 cnt=" + cntLabel;
+    }
+    cntBoxes.forEach((box, i) => {
+      if (box) box.setAttribute("data-active", String(i === activeIdx));
+    });
+  }
+
+  function renderStagePulse(idx) {
+    stagePills.forEach((pill, i) => {
+      pill.classList.toggle("pulse-active", i === idx);
+    });
+  }
+
+  function updateToggleUI() {
+    if (!toggleBtn) return;
+    toggleBtn.textContent = playing ? "Pause" : "Play";
+    toggleBtn.setAttribute("aria-label", playing ? "Pause waveform animation" : "Play waveform animation");
+    toggleBtn.setAttribute("aria-pressed", String(!playing));
+  }
+
+  if (toggleBtn) {
+    updateToggleUI();
+    toggleBtn.addEventListener("click", () => {
+      playing = !playing;
+      lastTs = null;
+      updateToggleUI();
+    });
+  }
+
+  stagePills.forEach((pill) => {
+    pill.addEventListener("mouseenter", () => { hoverFlow = true; });
+    pill.addEventListener("mouseleave", () => { hoverFlow = false; });
+  });
+
+  renderWave(0);
+  if (stagePills.length) renderStagePulse(0);
+
+  function tick(ts) {
+    if (lastTs === null) lastTs = ts;
+    const dt = Math.min(ts - lastTs, 100);
+    lastTs = ts;
+
+    if (playing) {
+      elapsed = (elapsed + dt) % SWEEP_MS;
+      renderWave(elapsed / SWEEP_MS);
+
+      if (stagePills.length && !hoverFlow) {
+        stageTimer += dt;
+        if (stageTimer >= 1100) {
+          stageTimer = 0;
+          stageIdx = (stageIdx + 1) % stagePills.length;
+          renderStagePulse(stageIdx);
+        }
+      }
+    }
+    window.requestAnimationFrame(tick);
+  }
+
+  window.requestAnimationFrame(tick);
+})();
