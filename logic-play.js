@@ -590,6 +590,50 @@
     readoutEl.textContent = parts.length ? parts.join("   |   ") : "Canvas empty — add cells from the left palette.";
   }
 
+  function openRenameInput(node, def, hostEl) {
+    if (!hostEl || hostEl.querySelector(".lp-rename-input")) return;
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "lp-rename-input";
+    input.value = node.label || def.title;
+    input.maxLength = 24;
+    input.setAttribute("aria-label", "Rename logic cell");
+    hostEl.appendChild(input);
+    input.focus();
+    input.select();
+
+    let finished = false;
+    function commit() {
+      if (finished) return;
+      finished = true;
+      const trimmed = input.value.trim();
+      node.label = trimmed ? trimmed : def.title;
+      input.remove();
+      evaluateCircuit();
+      renderBoard();
+    }
+    function cancel() {
+      if (finished) return;
+      finished = true;
+      input.remove();
+    }
+
+    input.addEventListener("mousedown", (ev) => ev.stopPropagation());
+    input.addEventListener("click", (ev) => ev.stopPropagation());
+    input.addEventListener("dblclick", (ev) => ev.stopPropagation());
+    input.addEventListener("keydown", (ev) => {
+      ev.stopPropagation();
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        commit();
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        cancel();
+      }
+    });
+    input.addEventListener("blur", commit);
+  }
+
   function renderGateNode(n, def, el) {
     el.classList.add("lp-gate-node");
     const outHigh = n.outputs.Y === 1;
@@ -604,7 +648,7 @@
     const textFill = outHigh ? "#dcfce7" : "#e2e8f0";
 
     let html = `<div class="lp-gate-wrap">`;
-    html += `<button type="button" class="lp-del-node lp-gate-del" title="Remove cell" aria-label="Remove cell">&times;</button>`;
+    html += `<button type="button" class="lp-rename-node lp-gate-rename" title="Rename cell" aria-label="Rename cell">&#9998;</button><button type="button" class="lp-del-node lp-gate-del" title="Remove cell" aria-label="Remove cell">&times;</button>`;
     html += getGateSvg(n.type, stroke, fill, textFill);
 
     // Input pins positioned at exact SVG lead coordinates
@@ -631,7 +675,7 @@
 
     const wrap = el.querySelector(".lp-gate-wrap");
     wrap.addEventListener("mousedown", (e) => {
-      if (e.target.closest(".lp-pin") || e.target.closest(".lp-del-node")) return;
+      if (e.target.closest(".lp-pin") || e.target.closest(".lp-del-node") || e.target.closest(".lp-rename-node") || e.target.closest(".lp-rename-input")) return;
       dragState = {
         node: n,
         startX: e.clientX,
@@ -639,6 +683,18 @@
         origX: n.x,
         origY: n.y
       };
+    });
+    const renBtn = wrap.querySelector(".lp-gate-rename");
+    if (renBtn) {
+      renBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openRenameInput(n, def, wrap);
+      });
+    }
+    wrap.addEventListener("dblclick", (e) => {
+      if (e.target.closest(".lp-pin") || e.target.closest(".lp-del-node") || e.target.closest(".lp-rename-node")) return;
+      e.stopPropagation();
+      openRenameInput(n, def, wrap);
     });
   }
 
@@ -650,7 +706,7 @@
       (def.cat === "flop" && n.q === 1);
     if (isActiveHigh) el.classList.add("is-high");
 
-    let bodyHtml = `<div class="lp-node-head"><span>${escapeHtml(n.label)}</span><button type="button" class="lp-del-node" title="Remove cell" aria-label="Remove cell">&times;</button></div>`;
+    let bodyHtml = `<div class="lp-node-head"><span title="Double-click to rename">${escapeHtml(n.label)}</span><span class="lp-node-actions"><button type="button" class="lp-rename-node" title="Rename cell" aria-label="Rename cell">&#9998;</button><button type="button" class="lp-del-node" title="Remove cell" aria-label="Remove cell">&times;</button></span></div>`;
     bodyHtml += `<div class="lp-node-body">`;
 
     bodyHtml += `<div class="lp-pins-col left">`;
@@ -686,7 +742,7 @@
 
     const head = el.querySelector(".lp-node-head");
     head.addEventListener("mousedown", (e) => {
-      if (e.target.closest(".lp-del-node")) return;
+      if (e.target.closest(".lp-del-node") || e.target.closest(".lp-rename-node") || e.target.closest(".lp-rename-input")) return;
       dragState = {
         node: n,
         startX: e.clientX,
@@ -694,6 +750,19 @@
         origX: n.x,
         origY: n.y
       };
+    });
+
+    const boxRenBtn = head.querySelector(".lp-rename-node");
+    if (boxRenBtn) {
+      boxRenBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openRenameInput(n, def, el);
+      });
+    }
+    head.addEventListener("dblclick", (e) => {
+      if (e.target.closest(".lp-del-node") || e.target.closest(".lp-rename-node")) return;
+      e.stopPropagation();
+      openRenameInput(n, def, el);
     });
 
     const sw = el.querySelector("[data-toggle]");
@@ -735,7 +804,7 @@
           if (!ttPinnedNodeId) ttCard.classList.remove("visible");
         });
         el.addEventListener("click", (e) => {
-          if (e.target.closest(".lp-pin") || e.target.closest(".lp-del-node")) return;
+          if (e.target.closest(".lp-pin") || e.target.closest(".lp-del-node") || e.target.closest(".lp-rename-node") || e.target.closest(".lp-rename-input")) return;
           if (ttToggleCheckbox && !ttToggleCheckbox.checked) return;
           ttPinnedNodeId = n.id;
           renderTruthTableCard(n);
