@@ -323,18 +323,20 @@
     scene.add(gridLight);
 
     const DARK_FILLS = new Set([0x040914, 0x071121, 0x071427, 0x071529, 0x091a30, 0x0b1630, 0x0d213d, 0x0f2544, 0x0a2240]);
-    function applyTheme(light) {
+    function applyTheme() {
+      // Keep the 3D silicon background colors identical in both dark and light themes
       host.style.display = "block";
-      host.style.background = light ? "#F1F5FA" : "#030712";
-      host.style.opacity = light ? (T.heroOffset ? "0.78" : "0.52") : String(T.opacity);
+      host.style.background = "#030712";
+      host.style.opacity = String(T.opacity);
       document.body.classList.add("has-3d-bg");
-      renderer.setClearColor(light ? 0xf1f5fa : 0x030712, 1);
-      scene.fog.color.setHex(light ? 0xf1f5fa : 0x030712);
-      scene.fog.density = light ? 0.020 : 0.029;
-      ambient.color.setHex(light ? 0xffffff : 0x1e3a5f);
-      ambient.intensity = light ? 1.55 : 1.15;
-      grid.visible = !light;
-      gridLight.visible = light;
+      renderer.setClearColor(0x030712, 1);
+      scene.fog.color.setHex(0x030712);
+      scene.fog.density = 0.029;
+      ambient.color.setHex(0x1e3a5f);
+      ambient.intensity = 1.15;
+      grid.visible = true;
+      gridLight.visible = false;
+      const light = false;
       scene.traverse((obj) => {
         if (obj.userData && obj.userData.__sgxSkipTheme) return;
         const mats = Array.isArray(obj.material) ? obj.material : (obj.material ? [obj.material] : []);

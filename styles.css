@@ -4830,10 +4830,10 @@ body.has-3d-bg .sgx-anim-card {
   backdrop-filter: blur(6px);
 }
 html[data-theme="light"] .sgx-3d-layer {
-  background: #f1f5fa;
+  background: #030712;
 }
 html[data-theme="light"] body.has-3d-bg {
-  background-color: #f1f5fa;
+  background-color: #030712;
 }
 html[data-theme="light"] body.has-3d-bg .cine-hero {
   background: linear-gradient(90deg, rgba(248, 250, 252, 0.86) 0%, rgba(241, 245, 250, 0.48) 55%, rgba(241, 245, 250, 0.30) 100%);
