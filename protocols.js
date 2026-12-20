@@ -1,4 +1,4 @@
-/* Veltrix V2.1 — AMBA Protocol Studio: Interactive AXI4, AHB, APB Models & Bridge Debugger */
+/* Silogenix V2.1 — AMBA Protocol Studio: Interactive AXI4, AHB, APB Models & Bridge Debugger */
 (function () {
   // --- 1. Interactive AMBA Protocol Models (AXI4 / AHB / APB) ---
   const protoTabs = document.querySelectorAll("[data-proto-tab]");
@@ -216,8 +216,8 @@
       axiStatus.textContent = `PASS (${isFull ? "Full AHB" : "AHB-Lite"}): ${beats}-beat ${burst} pipelined across ${totalCycles} HCLK cycles with ${waits} wait state(s)/beat.`;
     }
 
-    if (window.VeltrixWave) {
-      window.VeltrixWave.render(axiWave, {
+    if (window.SilogenixWave) {
+      window.SilogenixWave.render(axiWave, {
         endTime: t,
         signals: [
           { name: "hclk", width: 1 },
@@ -306,8 +306,8 @@
       axiStatus.textContent = `PASS (APB4 Clean): ${txns} ${isWr ? `Write (PSTRB=${strb})` : "Read"} transfer(s) executed cleanly via SETUP (1 clk) -> ACCESS (${1 + waits} clk).`;
     }
 
-    if (window.VeltrixWave) {
-      window.VeltrixWave.render(axiWave, {
+    if (window.SilogenixWave) {
+      window.SilogenixWave.render(axiWave, {
         endTime: t,
         signals: [
           { name: "pclk", width: 1 },
@@ -481,8 +481,8 @@
   });
 
   const protoSpecMount = document.getElementById("proto-spec-doc");
-  if (protoSpecMount && window.VeltrixRenderSpecDoc) {
-    window.VeltrixRenderSpecDoc(protoSpecMount, {
+  if (protoSpecMount && window.SilogenixRenderSpecDoc) {
+    window.SilogenixRenderSpecDoc(protoSpecMount, {
       searchPlaceholder: "Search AXI, AHB, APB, PCIe, JTAG...",
       categories: [
         {

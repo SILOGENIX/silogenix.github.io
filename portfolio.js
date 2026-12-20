@@ -1,6 +1,6 @@
-/* Veltrix — IP Showcase & Engineering Portfolio Builder */
+/* Silogenix — IP Showcase & Engineering Portfolio Builder */
 (function () {
-  const STORAGE_KEY = "veltrix_ip_portfolio_v1";
+  const STORAGE_KEY = "silogenix_ip_portfolio_v1";
   const gridEl = document.getElementById("pf-grid");
   const mdArea = document.getElementById("pf-md-preview");
   const form = document.getElementById("pf-form");
@@ -76,7 +76,7 @@
   function updateMarkdown() {
     const md = [
       "# VLSI IP & SoC Engineering Portfolio",
-      `_Generated via Veltrix (veltrix-vlsi.github.io) — ${projects.length} Documented Projects_`,
+      `_Generated via Silogenix (silogenix.github.io) — ${projects.length} Documented Projects_`,
       ""
     ];
     projects.forEach((p, idx) => {
@@ -152,7 +152,7 @@
     const blob = new Blob([mdArea.value], { type: "text/markdown;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "VELTRIX_IP_PORTFOLIO.md";
+    a.download = "SILOGENIX_IP_PORTFOLIO.md";
     a.click();
     URL.revokeObjectURL(a.href);
   });
@@ -161,7 +161,7 @@
     const blob = new Blob([JSON.stringify(projects, null, 2)], { type: "application/json;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "veltrix_portfolio.json";
+    a.download = "silogenix_portfolio.json";
     a.click();
     URL.revokeObjectURL(a.href);
   });

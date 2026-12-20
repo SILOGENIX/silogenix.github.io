@@ -1,5 +1,5 @@
 /**
- * Veltrix Central RTL Engineering Workspace (Verilog Playground + Microarchitecture + IPs)
+ * Silogenix Central RTL Engineering Workspace (Verilog Playground + Microarchitecture + IPs)
  */
 (function () {
   "use strict";
@@ -7,10 +7,10 @@
   const rtlEditor = document.getElementById("rtl-editor");
   const tbEditor = document.getElementById("tb-editor");
   const ipTreeEl = document.getElementById("vp-ip-tree");
-  if (!rtlEditor || !tbEditor || !ipTreeEl || !window.VELTRIX_VP_IPS) return;
+  if (!rtlEditor || !tbEditor || !ipTreeEl || !window.SILOGENIX_VP_IPS) return;
 
-  const IPS = window.VELTRIX_VP_IPS;
-  const CATS = window.VELTRIX_VP_CATEGORIES || [];
+  const IPS = window.SILOGENIX_VP_IPS;
+  const CATS = window.SILOGENIX_VP_CATEGORIES || [];
 
   const ipSearchEl = document.getElementById("vp-ip-search");
   const headingEl = document.getElementById("example-heading");
@@ -51,7 +51,7 @@
   const panelDocs = document.getElementById("vp-sec-docs");
 
   try {
-    const saved = JSON.parse(localStorage.getItem("veltrix_custom_rtl") || "null");
+    const saved = JSON.parse(localStorage.getItem("silogenix_custom_rtl") || "null");
     if (saved && saved.rtl && saved.tb && IPS.custom) {
       IPS.custom.rtl = saved.rtl;
       IPS.custom.tb = saved.tb;
@@ -331,7 +331,7 @@
   function runSimulation() {
     const ip = IPS[currentKey] || IPS.full_adder;
     try {
-      const result = window.VeltrixVerilog.simulate(rtlEditor.value, tbEditor.value, { maxTime: 350 });
+      const result = window.SilogenixVerilog.simulate(rtlEditor.value, tbEditor.value, { maxTime: 350 });
       lastSimResult = result;
       const lines = result.logs.map((l) => l.text);
       const hasFail = lines.some((t) => /\bFAIL\b/i.test(t));
@@ -350,10 +350,10 @@
         }
       }
 
-      if (waveContainer && window.VeltrixWave) {
+      if (waveContainer && window.SilogenixWave) {
         const totalTime = Math.max(result.endTime || 0, result.timeline.length ? result.timeline[result.timeline.length - 1].time : 0, 10);
         if (waveRange) waveRange.textContent = `0 – ${totalTime} ns`;
-        window.VeltrixWave.render(waveContainer, result, {
+        window.SilogenixWave.render(waveContainer, result, {
           illustrative: false,
           maxSignals: 10,
           onHoverText: (txt) => {
@@ -469,7 +469,7 @@
         IPS.custom.tb = tbEditor.value;
       }
       try {
-        localStorage.setItem("veltrix_custom_rtl", JSON.stringify({ rtl: rtlEditor.value, tb: tbEditor.value }));
+        localStorage.setItem("silogenix_custom_rtl", JSON.stringify({ rtl: rtlEditor.value, tb: tbEditor.value }));
       } catch (_) {}
       if (simStatus) {
         simStatus.className = "sim-status ok";

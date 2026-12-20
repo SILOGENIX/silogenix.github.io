@@ -1,5 +1,5 @@
 /**
- * Lightweight client-side Verilog RTL + Testbench simulator for Veltrix.
+ * Lightweight client-side Verilog RTL + Testbench simulator for Silogenix.
  * Supports combinational (assign, always @(*)) and sequential
  * (always @(posedge/negedge ...)) RTL plus testbench initial/always/#delay/$display/$monitor.
  */
@@ -1106,5 +1106,5 @@
     };
   }
 
-  global.VeltrixVerilog = { simulate: simulateVerilog };
+  global.SilogenixVerilog = { simulate: simulateVerilog };
 })(window);

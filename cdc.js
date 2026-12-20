@@ -1,5 +1,5 @@
 /**
- * Veltrix CDC — Interactive multi-category (Single-Bit & Multi-Bit) CDC
+ * Silogenix CDC — Interactive multi-category (Single-Bit & Multi-Bit) CDC
  * problem + synchronizer placement lab with pass marks & auto-popup feedback.
  */
 (function () {
@@ -350,7 +350,7 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
   }
 
   function renderCdcWaveform(activeSrcMHz, activeDstMHz) {
-    if (!waveEl || !window.VeltrixWave) return;
+    if (!waveEl || !window.SilogenixWave) return;
     if (!waveHistory.length) {
       recordCdcWaveSample(activeSrcMHz, activeDstMHz);
     }
@@ -371,7 +371,7 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
     if (placedSync === "fifo" || placedSync === "gray_enc") {
       sigs.push({ name: "w_gray", width: 3 });
     }
-    window.VeltrixWave.render(waveEl, { signals: sigs, timeline: tl, endTime: endT }, {
+    window.SilogenixWave.render(waveEl, { signals: sigs, timeline: tl, endTime: endT }, {
       illustrative: true,
       maxSignals: 7,
       cursorTime: tl[tl.length - 1].time
@@ -429,10 +429,10 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
     const activeDstMHz = Math.max(10, Math.min(500, parseFloat(dstFreqInput ? dstFreqInput.value : sc.dstMHz) || sc.dstMHz));
     if (rtlEl) {
       const code = fits ? sc.rtlFixed : sc.rtlBroken;
-      if (window.VeltrixHighlightVerilog) {
+      if (window.SilogenixHighlightVerilog) {
         rtlEl.innerHTML = code
           .split("\n")
-          .map((ln, idx) => `<span style="color:rgba(148,163,184,0.52);user-select:none;">${String(idx + 1).padStart(2, " ")} | </span>` + window.VeltrixHighlightVerilog(ln))
+          .map((ln, idx) => `<span style="color:rgba(148,163,184,0.52);user-select:none;">${String(idx + 1).padStart(2, " ")} | </span>` + window.SilogenixHighlightVerilog(ln))
           .join("\n");
       } else {
         rtlEl.textContent = code
@@ -793,7 +793,7 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
       pStatus.textContent = `2-FF SAFE CAPTURE: Pulse width (${pulseNs.toFixed(1)} ns) exceeds Dst Period (${tD.toFixed(1)} ns), hitting ${capturedEdges} dst edge(s) cleanly.`;
     }
 
-    if (window.VeltrixWave) {
+    if (window.SilogenixWave) {
       const sampleSet = new Set([0, Math.round(spanNs)]);
       srcEdges.slice(0, 24).forEach((t) => { sampleSet.add(+t.toFixed(1)); sampleSet.add(+(t + tS * 0.5).toFixed(1)); });
       dstEdges.slice(0, 16).forEach((t) => { sampleSet.add(+t.toFixed(1)); sampleSet.add(+(t + tD * 0.5).toFixed(1)); });
@@ -816,7 +816,7 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
         else if (!(can2FFMiss && capturedEdges === 0) && t >= outStart && t < outEnd) dstOut = 1;
         return { time: t, values: { clk_src: clkSrc, clk_dst: clkDst, [mode === "toggle" ? "tog_lvl" : "src_pls"]: srcSig, dst_out: dstOut } };
       });
-      window.VeltrixWave.render(pWave, {
+      window.SilogenixWave.render(pWave, {
         endTime: +spanNs.toFixed(1),
         signals: [
           { name: "clk_src", width: 1 },

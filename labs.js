@@ -1,5 +1,5 @@
 /**
- * Veltrix V3 — Interactive Visual Engineering Labs
+ * Silogenix V3 — Interactive Visual Engineering Labs
  * 8.1 CMOS VTC & Noise Margins | 8.3 Clock & Reset | 8.6 DFT Scan & SA Faults | 8.7 Educational 5-Stage CPU Pipeline
  */
 (function () {
@@ -308,8 +308,8 @@
         <text x="190" y="160" fill="#FACC15" font-size="8" text-anchor="middle">${valPairs}</text>
       </svg>`;
     }
-    if (crWave && window.VeltrixWave) {
-      window.VeltrixWave.render(crWave, { signals: sc.signals, timeline: tl, endTime: tl[tl.length - 1].time + 10 }, { illustrative: true, cursorTime: pt.time });
+    if (crWave && window.SilogenixWave) {
+      window.SilogenixWave.render(crWave, { signals: sc.signals, timeline: tl, endTime: tl[tl.length - 1].time + 10 }, { illustrative: true, cursorTime: pt.time });
     }
   }
 
@@ -370,7 +370,7 @@
         <text x="190" y="172" fill="${detected ? "#F87171" : "#00FF66"}" font-size="9" font-weight="700" text-anchor="middle">${detected ? "ATE MISMATCH DETECTED!" : "SCAN SIGNATURE CLEAN"}</text>
       </svg>`;
     }
-    if (dftWave && window.VeltrixWave) {
+    if (dftWave && window.SilogenixWave) {
       const tl = DFT_SEQ.map((s, i) => {
         const v = fault === "sa0" ? s.sa0 : fault === "sa1" ? s.sa1 : s.gold;
         return {
@@ -383,7 +383,7 @@
           }
         };
       });
-      window.VeltrixWave.render(dftWave, {
+      window.SilogenixWave.render(dftWave, {
         signals: [{ name: "scan_clk", width: 1 }, { name: "scan_en", width: 1 }, { name: "q_bus", width: 4 }, { name: "fault_det", width: 1 }],
         timeline: tl,
         endTime: 40
@@ -447,7 +447,7 @@
         ${fwdArc}
       </svg>`;
     }
-    if (cpuWave && window.VeltrixWave) {
+    if (cpuWave && window.SilogenixWave) {
       const tl = CPU_PROGRAM.map((p, i) => ({
         time: i * 10,
         values: {
@@ -458,7 +458,7 @@
           stall: (!fwdOn && p.fwd) ? 1 : p.stall
         }
       }));
-      window.VeltrixWave.render(cpuWave, {
+      window.SilogenixWave.render(cpuWave, {
         signals: [{ name: "clk", width: 1 }, { name: "pc_idx", width: 8 }, { name: "alu_out", width: 8 }, { name: "fwd_bypass", width: 1 }, { name: "stall", width: 1 }],
         timeline: tl,
         endTime: 50

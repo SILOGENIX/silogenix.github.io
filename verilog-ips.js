@@ -1,10 +1,10 @@
 /**
- * Veltrix Central RTL & Microarchitecture IP Catalog (33 Synthesizable IPs)
+ * Silogenix Central RTL & Microarchitecture IP Catalog (33 Synthesizable IPs)
  * Every entry provides parameterized synthesizable RTL, configurable params,
  * self-checking TB, separated Control/Datapath microarchitecture spec,
  * multi-step cycle animation frames, and engineering debug documentation.
  */
-window.VELTRIX_VP_CATEGORIES = [
+window.SILOGENIX_VP_CATEGORIES = [
   { id: "comb", label: "1. Combinational IPs (ALU / Mux / Dec)", open: true },
   { id: "seq", label: "2. Sequential IPs (Flops / FSM / Div)", open: true },
   { id: "fifos", label: "3. FIFO, Skid & Pipeline Buffers", open: false },
@@ -16,7 +16,7 @@ window.VELTRIX_VP_CATEGORIES = [
   { id: "sandbox", label: "9. Customizable Sandbox", open: false }
 ];
 
-window.VELTRIX_VP_IPS = {
+window.SILOGENIX_VP_IPS = {
   full_adder: {
     cat: "comb",
     title: "Full Adder",

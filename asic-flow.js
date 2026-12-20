@@ -1,4 +1,4 @@
-/* Veltrix V2.1 — Interactive 16-Stage ASIC Flow Explorer (In-Card Hover Expansion + Animated Flow Pipes) */
+/* Silogenix V2.1 — Interactive 16-Stage ASIC Flow Explorer (In-Card Hover Expansion + Animated Flow Pipes) */
 (function () {
   const wrap = document.getElementById("asic-flow-wrap");
   const pipesSvg = document.getElementById("asic-flow-pipes");
@@ -50,8 +50,8 @@
   `).join("");
 
   function drawFlowPipes() {
-    if (window.VeltrixRenderPipes) {
-      window.VeltrixRenderPipes(wrap, pipesSvg, ".asic-stage-card", activeIdx);
+    if (window.SilogenixRenderPipes) {
+      window.SilogenixRenderPipes(wrap, pipesSvg, ".asic-stage-card", activeIdx);
     }
   }
 

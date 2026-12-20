@@ -1,5 +1,5 @@
 /**
- * Veltrix Learning Core — Documentation-Style Technical Explorer
+ * Silogenix Learning Core — Documentation-Style Technical Explorer
  * Searchable expandable left navigation, rich SVG diagrams, GVim RTL examples,
  * GTKWave waveforms, and Previous/Next topic traversal.
  */
@@ -796,13 +796,13 @@ endmodule`,
 <tr><td><strong>AMBA (APB/AHB/AXI)</strong></td><td>ARM on-chip bus family: APB (low-power registers), AHB (pipelined single-channel), and AXI (5-channel burst &amp; out-of-order).</td></tr>
 <tr><td><strong>ICG (Clock Gating)</strong></td><td>Standard cell combining a latch and AND gate to safely disable clocks to idle flip-flops and cut dynamic power.</td></tr>
 </tbody></table>
-<div class="lint-item" id="disclaimer" style="border-left:3px solid #F5B942;"><div class="lint-head"><span class="sev-badge warn">EDUCATIONAL SIMULATORS VS COMMERCIAL EDA</span></div><p class="lint-msg">Veltrix client-side simulators (Logic Play, Verilog Play, Lint, CDC/RDC, Synthesis/STA estimators, Power calculator, AMBA protocol visualizers, and Debug Arena) provide deterministic educational models in the browser for microarchitecture intuition and interview mastery. They do <strong>not</strong> invoke licensed commercial EDA compilers or sign-off engines (Synopsys VCS/DC/PrimeTime, Cadence Xcelium/Genus/Tempus, or Siemens Questa/SpyGlass).</p></div>`,
+<div class="lint-item" id="disclaimer" style="border-left:3px solid #F5B942;"><div class="lint-head"><span class="sev-badge warn">EDUCATIONAL SIMULATORS VS COMMERCIAL EDA</span></div><p class="lint-msg">Silogenix client-side simulators (Logic Play, Verilog Play, Lint, CDC/RDC, Synthesis/STA estimators, Power calculator, AMBA protocol visualizers, and Debug Arena) provide deterministic educational models in the browser for microarchitecture intuition and interview mastery. They do <strong>not</strong> invoke licensed commercial EDA compilers or sign-off engines (Synopsys VCS/DC/PrimeTime, Cadence Xcelium/Genus/Tempus, or Siemens Questa/SpyGlass).</p></div>`,
           rtlFile: "glossary_tb_dut.v",
           rtl: `module dut_icg_example (input wire clk, en, d, output reg q);
   wire gclk = clk & en; // Simplified conceptual gate (use latch ICG in silicon)
   always @(posedge gclk) q <= d;
 endmodule`,
-          svg: `<svg viewBox="0 0 560 95" width="100%"><rect x="20" y="15" width="520" height="65" rx="8" fill="#111D2E" stroke="#F5B942"/><text x="280" y="42" fill="#F5B942" font-size="10.5" font-weight="700" text-anchor="middle">Veltrix Documentation Reference &bull; Educational Simulation Scope</text><text x="280" y="61" fill="#9AAABD" font-size="9" text-anchor="middle">Deterministic in-browser models for intuition &amp; prep &bull; Use commercial EDA for silicon signoff</text></svg>`
+          svg: `<svg viewBox="0 0 560 95" width="100%"><rect x="20" y="15" width="520" height="65" rx="8" fill="#111D2E" stroke="#F5B942"/><text x="280" y="42" fill="#F5B942" font-size="10.5" font-weight="700" text-anchor="middle">Silogenix Documentation Reference &bull; Educational Simulation Scope</text><text x="280" y="61" fill="#9AAABD" font-size="9" text-anchor="middle">Deterministic in-browser models for intuition &amp; prep &bull; Use commercial EDA for silicon signoff</text></svg>`
         }
       ]
     }
@@ -852,8 +852,8 @@ endmodule`,
     if (svgEl) svgEl.innerHTML = t.svg;
     if (rtlFileEl) rtlFileEl.textContent = t.rtlFile;
     if (rtlPreEl) {
-      rtlPreEl.innerHTML = window.VeltrixHighlightVerilog
-        ? window.VeltrixHighlightVerilog(t.rtl)
+      rtlPreEl.innerHTML = window.SilogenixHighlightVerilog
+        ? window.SilogenixHighlightVerilog(t.rtl)
         : t.rtl;
     }
     if (designNotesEl) {
@@ -862,8 +862,8 @@ endmodule`,
     if (verifFileEl) verifFileEl.textContent = t.verifFile || `tb_${t.id}.sv`;
     if (verifPreEl) {
       const vSrc = t.verifRtl || `// Self-Checking Verification Harness (${t.rtlFile})\nmodule tb_${t.id};\n  // Drive constrained vectors + assert expected invariants\n  initial $display("PASS: Self-checking verification aligned to ${t.rtlFile}");\nendmodule`;
-      verifPreEl.innerHTML = window.VeltrixHighlightVerilog
-        ? window.VeltrixHighlightVerilog(vSrc)
+      verifPreEl.innerHTML = window.SilogenixHighlightVerilog
+        ? window.SilogenixHighlightVerilog(vSrc)
         : vSrc;
     }
     if (bugsIqEl) {
@@ -875,9 +875,9 @@ endmodule`,
     }
 
     if (waveEl) {
-      if (t.wave && window.VeltrixWave) {
+      if (t.wave && window.SilogenixWave) {
         if (waveSecEl) waveSecEl.classList.remove("hidden");
-        window.VeltrixWave.render(waveEl, t.wave, { illustrative: true, maxSignals: 6 });
+        window.SilogenixWave.render(waveEl, t.wave, { illustrative: true, maxSignals: 6 });
       } else if (waveSecEl) {
         waveSecEl.classList.add("hidden");
       }

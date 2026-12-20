@@ -1,4 +1,4 @@
-/* Veltrix V2.1 — Learning Progress, Bookmarks & Simulation-Graded Timed RTL Challenges */
+/* Silogenix V2.1 — Learning Progress, Bookmarks & Simulation-Graded Timed RTL Challenges */
 (function () {
   const sumEl = document.getElementById("rm-prog-summary");
   const bmEl = document.getElementById("rm-bookmarks-list");
@@ -12,15 +12,15 @@
   const dailyBtn = document.getElementById("daily-toggle-sol");
   const dailySol = document.getElementById("daily-sol");
 
-  if (sumEl && bmEl && window.VeltrixProgress) {
-    const done = window.VeltrixProgress.getCompleted();
-    const bm = window.VeltrixProgress.getBookmarks();
+  if (sumEl && bmEl && window.SilogenixProgress) {
+    const done = window.SilogenixProgress.getCompleted();
+    const bm = window.SilogenixProgress.getBookmarks();
     let dbgCount = 0;
     let chCount = 0;
     try {
-      const ds = JSON.parse(localStorage.getItem("veltrix_debug_solved") || "[]");
+      const ds = JSON.parse(localStorage.getItem("silogenix_debug_solved") || "[]");
       if (Array.isArray(ds)) dbgCount = ds.length;
-      const cs = JSON.parse(localStorage.getItem("veltrix_rtl_challenges_solved_v3") || "[]");
+      const cs = JSON.parse(localStorage.getItem("silogenix_rtl_challenges_solved_v3") || "[]");
       if (Array.isArray(cs)) chCount = cs.length;
     } catch (_) {}
 
@@ -219,9 +219,9 @@ endmodule`
   function runChallengeCheck() {
     const idx = parseInt(dailySel.value, 10) || 0;
     const c = CHALLENGES[idx] || CHALLENGES[0];
-    if (!window.VeltrixVerilog || !dailyEditor || !dailyStatus) return;
+    if (!window.SilogenixVerilog || !dailyEditor || !dailyStatus) return;
     try {
-      const res = window.VeltrixVerilog.simulate(dailyEditor.value, c.tb, { maxTime: 200 });
+      const res = window.SilogenixVerilog.simulate(dailyEditor.value, c.tb, { maxTime: 200 });
       const lines = res.logs.map((l) => l.text);
       const hasFail = lines.some((t) => /\bFAIL\b/i.test(t));
       const hasPass = lines.some((t) => /\bPASS\b/i.test(t));
@@ -247,8 +247,8 @@ endmodule`
       dailyEditor.dispatchEvent(new Event("input", { bubbles: true }));
     }
     if (dailySol) {
-      if (window.VeltrixHighlightVerilog) {
-        dailySol.innerHTML = window.VeltrixHighlightVerilog(c.sol);
+      if (window.SilogenixHighlightVerilog) {
+        dailySol.innerHTML = window.SilogenixHighlightVerilog(c.sol);
         dailySol.classList.add("vx-rtl-pre");
       } else {
         dailySol.textContent = c.sol;
@@ -264,7 +264,7 @@ endmodule`
   }
 
   const rmSpecMount = document.getElementById("rm-spec-doc");
-  if (rmSpecMount && window.VeltrixRenderSpecDoc) {
+  if (rmSpecMount && window.SilogenixRenderSpecDoc) {
     const mkTrack = (id, badge, title, prereq, obj, summary, modules, ctaHref, ctaTxt) => ({
       id, badge, title, summary,
       sections: [
@@ -281,7 +281,7 @@ endmodule`
       ]
     });
 
-    window.VeltrixRenderSpecDoc(rmSpecMount, {
+    window.SilogenixRenderSpecDoc(rmSpecMount, {
       searchPlaceholder: "Search 9 V3 Learning Tracks...",
       categories: [
         {

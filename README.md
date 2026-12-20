@@ -1,4 +1,4 @@
-# Veltrix (`veltrix-vlsi.github.io`)
+# Silogenix (`silogenix.github.io`)
 
 Open-access VLSI engineering platform structured across the front-end ASIC flow:
 
@@ -10,6 +10,6 @@ Open-access VLSI engineering platform structured across the front-end ASIC flow:
 6. **Basic IPs** (`basic-ips.html`, `basic-ips.js`) — Testable digital IP & AMBA protocol projects (`AMBA APB`, `AMBA AHB-Lite`, `AMBA AXI4-Lite`, `SPI Master TX`, `UART Serial TX`, `Synchronous FIFO`, `PWM & Timer`, `Priority Arbiter`) with editable RTL, self-checking testbenches, waveforms, and `PASS`/`FAIL` logs.
 7. **Verification, Prep & Glossary** — `verification.html` (centralized DV/SVA/UVM hub), `interview.html` (difficulty-tiered Q&As + scored quiz), `topics.html` (searchable topic directory + VLSI glossary), and `roadmaps.html` (5-stage VLSI roadmap).
 
-## Upload to GitHub Pages (`veltrix-vlsi.github.io`)
+## Upload to GitHub Pages (`silogenix.github.io`)
 
-Upload and commit all files from `C:\Users\reddy\.gemini\antigravity\scratch\veltrix-vlsi.github.io` to your `veltrix-vlsi.github.io` repository on `main`, then visit `https://veltrix-vlsi.github.io/`.
+Upload and commit all files from `C:\Users\reddy\.gemini\antigravity\scratch\silogenix.github.io` to your `silogenix.github.io` repository on `main`, then visit `https://silogenix.github.io/`.

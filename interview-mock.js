@@ -1,4 +1,4 @@
-/* Veltrix V2 — Experience Filter + Interactive Mock Interview Simulator */
+/* Silogenix V2 — Experience Filter + Interactive Mock Interview Simulator */
 (function () {
   // 1) Experience Level & Difficulty Filter (cooperates with existing tier/search filter cleanly)
   const expBtns = document.querySelectorAll("[data-exp-filter]");

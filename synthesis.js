@@ -1,5 +1,5 @@
 /**
- * Veltrix Synthesis — Real-time RTL-to-Hardware schematic generator,
+ * Silogenix Synthesis — Real-time RTL-to-Hardware schematic generator,
  * standard-cell mapper, timing estimator & Genus/DC script generator.
  */
 (function () {
@@ -1168,7 +1168,7 @@ write_sdf outputs/${modName}.sdf`;
         .join("\n");
       const rpt = `============================================================
 [SIMULATED EDUCATIONAL ESTIMATE — NOT COMMERCIAL GENUS / DC]
-Veltrix Client-Side Estimated Synthesis Timing & QoR Summary
+Silogenix Client-Side Estimated Synthesis Timing & QoR Summary
 Design       : ${res.modName}
 Target Clock : ${targetClk.toFixed(2)} ns
 Optimization : ${goal}
@@ -1203,8 +1203,8 @@ ${cellLines || "  (none)"}
   });
 
   const synSpecMount = document.getElementById("syn-spec-doc");
-  if (synSpecMount && window.VeltrixRenderSpecDoc) {
-    window.VeltrixRenderSpecDoc(synSpecMount, {
+  if (synSpecMount && window.SilogenixRenderSpecDoc) {
+    window.SilogenixRenderSpecDoc(synSpecMount, {
       searchPlaceholder: "Search Elaborate, SDC, Tech Map, LEC...",
       categories: [
         {

@@ -124,13 +124,13 @@ if (yearEl) {
   waferBg.appendChild(svg);
 })();
 
-// --- Veltrix V2 Phase 1: Unified Grouped Navigation, Breadcrumbs, Progress & Footers ---
+// --- Silogenix V2 Phase 1: Unified Grouped Navigation, Breadcrumbs, Progress & Footers ---
 (function initV2UnifiedChrome() {
   const file = (window.location.pathname.split("/").pop() || "index.html") || "index.html";
   const pageKey = file.replace(".html", "") || "index";
 
   const PAGE_META = {
-    "index": { cat: "Home", title: "Veltrix V3 Workstation", sim: false },
+    "index": { cat: "Home", title: "Silogenix V3 Workstation", sim: false },
     "topics": { cat: "Learn", title: "26-Topic Engineering Documentation", sim: false },
     "roadmaps": { cat: "Learn", title: "Learning Tracks, Progress & Weekly Labs", sim: false },
     "logic-play": { cat: "Design & Simulate", title: "Logic Simulator", sim: true },
@@ -207,15 +207,15 @@ if (yearEl) {
   ];
 
   // Progress & Bookmarks Store
-  const PROG_KEY = "veltrix_progress_v2";
-  const BM_KEY = "veltrix_bookmarks_v2";
+  const PROG_KEY = "silogenix_progress_v2";
+  const BM_KEY = "silogenix_bookmarks_v2";
   function readStore(k) {
     try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (_) { return []; }
   }
   function writeStore(k, arr) {
     try { localStorage.setItem(k, JSON.stringify(Array.from(new Set(arr)))); } catch (_) {}
   }
-  window.VeltrixProgress = {
+  window.SilogenixProgress = {
     getCompleted: () => readStore(PROG_KEY),
     getBookmarks: () => readStore(BM_KEY),
     toggleComplete: (id) => {
@@ -322,7 +322,7 @@ if (yearEl) {
   const meta = PAGE_META[pageKey];
   if (heroContainer && meta && pageKey !== "index") {
     const bc = document.createElement("nav");
-    bc.className = "veltrix-breadcrumb";
+    bc.className = "silogenix-breadcrumb";
     bc.setAttribute("aria-label", "Breadcrumb");
     bc.innerHTML = `<a href="index.html">Home</a> <span aria-hidden="true">&rsaquo;</span> <span>${meta.cat}</span> <span aria-hidden="true">&rsaquo;</span> <strong style="color:var(--text);">${meta.title}</strong>`;
     heroContainer.insertBefore(bc, heroContainer.firstChild);
@@ -337,8 +337,8 @@ if (yearEl) {
     bmBtn.className = "btn btn-sm btn-ghost";
 
     const syncBtns = () => {
-      const done = window.VeltrixProgress.getCompleted().includes(pageKey);
-      const saved = window.VeltrixProgress.getBookmarks().includes(pageKey);
+      const done = window.SilogenixProgress.getCompleted().includes(pageKey);
+      const saved = window.SilogenixProgress.getBookmarks().includes(pageKey);
       compBtn.textContent = done ? "✓ Completed Topic" : "Mark Topic Complete";
       compBtn.style.borderColor = done ? "var(--green)" : "";
       compBtn.style.color = done ? "var(--green)" : "";
@@ -346,8 +346,8 @@ if (yearEl) {
       bmBtn.style.borderColor = saved ? "var(--amber)" : "";
       bmBtn.style.color = saved ? "var(--amber)" : "";
     };
-    compBtn.addEventListener("click", () => { window.VeltrixProgress.toggleComplete(pageKey); syncBtns(); });
-    bmBtn.addEventListener("click", () => { window.VeltrixProgress.toggleBookmark(pageKey); syncBtns(); });
+    compBtn.addEventListener("click", () => { window.SilogenixProgress.toggleComplete(pageKey); syncBtns(); });
+    bmBtn.addEventListener("click", () => { window.SilogenixProgress.toggleBookmark(pageKey); syncBtns(); });
     syncBtns();
     progBar.appendChild(compBtn);
     progBar.appendChild(bmBtn);
@@ -365,13 +365,13 @@ if (yearEl) {
   const footerLinks = document.querySelector(".footer-links");
   if (footerLinks) {
     footerLinks.innerHTML = `
-      <a href="index.html">About Veltrix</a>
+      <a href="index.html">About Silogenix</a>
       <a href="topics.html">Documentation</a>
       <a href="debug-arena.html">Silicon Debug Arena</a>
       <a href="protocols.html">Protocols</a>
       <a href="asic-flow.html">ASIC Flow</a>
       <a href="roadmaps.html">Roadmaps</a>
-      <a href="https://github.com/veltrix-vlsi/veltrix-vlsi.github.io" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/silogenix/silogenix.github.io" target="_blank" rel="noopener">GitHub</a>
       <a href="topics.html#disclaimer">Disclaimer</a>
     `;
   }
@@ -396,7 +396,7 @@ if (navToggle && navLinks) {
 }
 
 // --- Shared GVim-Style Verilog Syntax Highlighter ---
-window.VeltrixHighlightVerilog = function (source) {
+window.SilogenixHighlightVerilog = function (source) {
   const esc = (s) =>
     String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const text = String(source || "");
@@ -466,7 +466,7 @@ window.VeltrixHighlightVerilog = function (source) {
       gutter.textContent = nums;
       gutter.style.height = ta.style.height || "";
       if (hlPre) {
-        hlPre.innerHTML = window.VeltrixHighlightVerilog(text);
+        hlPre.innerHTML = window.SilogenixHighlightVerilog(text);
         hlPre.scrollTop = ta.scrollTop;
         hlPre.scrollLeft = ta.scrollLeft;
       }
@@ -495,16 +495,16 @@ window.VeltrixHighlightVerilog = function (source) {
 })();
 
 // --- Global Static RTL / Testbench Syntax Highlighting Helper (Dark + Light Themes) ---
-window.VeltrixHighlightStaticRtl = function (rootEl) {
+window.SilogenixHighlightStaticRtl = function (rootEl) {
   const scope = rootEl || document;
-  if (!window.VeltrixHighlightVerilog) return;
+  if (!window.SilogenixHighlightVerilog) return;
   const verilogHintRe = /\b(?:module|endmodule|always|always_ff|always_comb|assign|wire|reg|logic|posedge|negedge|endcase)\b/;
 
   scope.querySelectorAll("pre.code-block, pre[data-lang='verilog'], #daily-sol").forEach((el) => {
     if (el.dataset.gvDone === "1" && !el.dataset.gvDynamic) return;
     const raw = el.textContent || "";
     if (!raw.trim()) return;
-    el.innerHTML = window.VeltrixHighlightVerilog(raw);
+    el.innerHTML = window.SilogenixHighlightVerilog(raw);
     el.classList.add("vx-rtl-pre");
     el.dataset.gvDone = "1";
   });
@@ -513,15 +513,15 @@ window.VeltrixHighlightStaticRtl = function (rootEl) {
     if (el.dataset.gvDone === "1" || el.children.length > 0) return;
     const raw = el.textContent || "";
     if (!verilogHintRe.test(raw)) return;
-    el.innerHTML = window.VeltrixHighlightVerilog(raw);
+    el.innerHTML = window.SilogenixHighlightVerilog(raw);
     el.classList.add("vx-rtl-pre");
     el.dataset.gvDone = "1";
   });
 };
-window.VeltrixHighlightStaticRtl(document);
+window.SilogenixHighlightStaticRtl(document);
 
-// --- Veltrix Shared GTKWave-Inspired Digital Waveform Viewer + Collapsible Workspace Helper ---
-window.VeltrixWave = (function () {
+// --- Silogenix Shared GTKWave-Inspired Digital Waveform Viewer + Collapsible Workspace Helper ---
+window.SilogenixWave = (function () {
   const esc = (s) =>
     String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -749,7 +749,7 @@ window.VeltrixWave = (function () {
 })();
 
 // Shared Specification Document Renderer (Left Searchable Contents + Right Expandable Spec Sheet)
-window.VeltrixRenderSpecDoc = function (mountEl, config) {
+window.SilogenixRenderSpecDoc = function (mountEl, config) {
   if (!mountEl || !config || !Array.isArray(config.categories)) return null;
   const uid = "spec_" + Math.random().toString(36).slice(2, 8);
   const allItems = [];
@@ -833,10 +833,10 @@ window.VeltrixRenderSpecDoc = function (mountEl, config) {
     }
     contentEl.innerHTML = html;
 
-    if (window.VeltrixHighlightStaticRtl) window.VeltrixHighlightStaticRtl(contentEl);
-    if (it.wave && window.VeltrixWave) {
+    if (window.SilogenixHighlightStaticRtl) window.SilogenixHighlightStaticRtl(contentEl);
+    if (it.wave && window.SilogenixWave) {
       const waveHost = contentEl.querySelector("[data-spec-wave]");
-      if (waveHost) window.VeltrixWave.render(waveHost, it.wave, { illustrative: true, maxSignals: 8 });
+      if (waveHost) window.SilogenixWave.render(waveHost, it.wave, { illustrative: true, maxSignals: 8 });
     }
     if (typeof config.onRenderItem === "function") config.onRenderItem(it, contentEl);
 
@@ -862,7 +862,7 @@ window.VeltrixRenderSpecDoc = function (mountEl, config) {
 };
 
 // Shared SVG Fluid-Conduit Pipe Renderer (used on Homepage Flow & 16-Stage ASIC Flow)
-window.VeltrixRenderPipes = function (wrap, svgEl, selector, activeIdx) {
+window.SilogenixRenderPipes = function (wrap, svgEl, selector, activeIdx) {
   if (!wrap || !svgEl) return;
   const nodes = Array.from(wrap.querySelectorAll(selector));
   if (!nodes.length) return;
@@ -906,7 +906,7 @@ window.VeltrixRenderPipes = function (wrap, svgEl, selector, activeIdx) {
   const wrap = document.getElementById("home-flow-wrap");
   const svg = document.getElementById("home-flow-pipes");
   if (!wrap || !svg) return;
-  const redraw = () => window.VeltrixRenderPipes(wrap, svg, ".asic-stage-pill", 6);
+  const redraw = () => window.SilogenixRenderPipes(wrap, svg, ".asic-stage-pill", 6);
   redraw();
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(redraw).observe(wrap);
   window.addEventListener("resize", redraw);
@@ -932,7 +932,7 @@ window.VeltrixRenderPipes = function (wrap, svgEl, selector, activeIdx) {
   labControls.insertBefore(toggle, labControls.firstChild);
 })();
 
-// --- Universal Interactive Panel Width Resizer across Veltrix Workspaces & 2-Column Grids ---
+// --- Universal Interactive Panel Width Resizer across Silogenix Workspaces & 2-Column Grids ---
 (function initResizableSplitters() {
   const containers = document.querySelectorAll(".lp-workspace, .editor-grid, .results-grid, .grid-2");
   containers.forEach((grid) => {
@@ -1549,7 +1549,7 @@ endmodule`
 const rtlEditor = document.getElementById("rtl-editor");
 const tbEditor = document.getElementById("tb-editor");
 
-if (rtlEditor && tbEditor && window.VeltrixVerilog && !rtlEditor.dataset.vpWorkspace) {
+if (rtlEditor && tbEditor && window.SilogenixVerilog && !rtlEditor.dataset.vpWorkspace) {
   const presetSelect = document.getElementById("preset-select");
   const selectButtons = document.querySelectorAll(".vp-select-btn");
   const exampleHeading = document.getElementById("example-heading");
@@ -1571,7 +1571,7 @@ if (rtlEditor && tbEditor && window.VeltrixVerilog && !rtlEditor.dataset.vpWorks
   let currentKey = "full_adder";
 
   try {
-    const saved = localStorage.getItem("veltrix_custom_rtl");
+    const saved = localStorage.getItem("silogenix_custom_rtl");
     if (saved) {
       const parsed = JSON.parse(saved);
       if (parsed.rtl && parsed.tb) {
@@ -1620,14 +1620,14 @@ if (rtlEditor && tbEditor && window.VeltrixVerilog && !rtlEditor.dataset.vpWorks
       .replace(/"/g, "&quot;");
 
   function renderWaveform(result) {
-    if (!waveContainer || !window.VeltrixWave) return;
+    if (!waveContainer || !window.SilogenixWave) return;
     if (!result || !result.signals || !result.signals.length) {
       waveContainer.innerHTML = "<p style='color:#9AAABD;font-size:0.86rem;padding:0.75rem;'>No waveform data generated.</p>";
       return;
     }
     const totalTime = Math.max(result.endTime || 0, (result.timeline && result.timeline.length ? result.timeline[result.timeline.length - 1].time : 0), 10);
     if (waveRange) waveRange.textContent = `0 – ${totalTime} ns`;
-    window.VeltrixWave.render(waveContainer, result, {
+    window.SilogenixWave.render(waveContainer, result, {
       illustrative: false,
       title: `${result.dutName || "DUT"} Simulation Waves`,
       onHoverText: (txt) => {
@@ -1638,7 +1638,7 @@ if (rtlEditor && tbEditor && window.VeltrixVerilog && !rtlEditor.dataset.vpWorks
 
   function runSimulation() {
     try {
-      const result = window.VeltrixVerilog.simulate(rtlEditor.value, tbEditor.value, { maxTime: 300 });
+      const result = window.SilogenixVerilog.simulate(rtlEditor.value, tbEditor.value, { maxTime: 300 });
       if (simStatus) {
         if (!result.timeline || result.timeline.length <= 1 && (result.endTime || 0) === 0) {
           simStatus.className = "sim-status warn";
@@ -1718,7 +1718,7 @@ if (rtlEditor && tbEditor && window.VeltrixVerilog && !rtlEditor.dataset.vpWorks
       PRESETS.custom.rtl = rtlEditor.value;
       PRESETS.custom.tb = tbEditor.value;
       try {
-        localStorage.setItem("veltrix_custom_rtl", JSON.stringify({ rtl: rtlEditor.value, tb: tbEditor.value }));
+        localStorage.setItem("silogenix_custom_rtl", JSON.stringify({ rtl: rtlEditor.value, tb: tbEditor.value }));
       } catch (_) {}
       if (simStatus) {
         simStatus.className = "sim-status ok";
@@ -1906,19 +1906,19 @@ quizOptions.forEach((btn) => {
   });
 
   const actionsWrap = document.createElement("div");
-  actionsWrap.className = "veltrix-nav-actions";
+  actionsWrap.className = "silogenix-nav-actions";
 
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.id = "veltrix-nav-search-btn";
-  btn.className = "veltrix-search-btn";
-  btn.setAttribute("aria-label", "Search all Veltrix topics");
-  btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Search</span><span class="veltrix-search-kbd">Ctrl+K</span>`;
+  btn.id = "silogenix-nav-search-btn";
+  btn.className = "silogenix-search-btn";
+  btn.setAttribute("aria-label", "Search all Silogenix topics");
+  btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Search</span><span class="silogenix-search-kbd">Ctrl+K</span>`;
 
   const themeBtn = document.createElement("button");
   themeBtn.type = "button";
-  themeBtn.id = "veltrix-theme-btn";
-  themeBtn.className = "veltrix-theme-btn";
+  themeBtn.id = "silogenix-theme-btn";
+  themeBtn.className = "silogenix-theme-btn";
   themeBtn.title = "Toggle Dark Silicon / CAD Light Theme";
   themeBtn.setAttribute("aria-label", "Toggle Light or Dark Theme");
 
@@ -1930,11 +1930,11 @@ quizOptions.forEach((btn) => {
       document.documentElement.removeAttribute("data-theme");
       themeBtn.innerHTML = "&#9790;";
     }
-    try { localStorage.setItem("veltrix_theme", theme); } catch (_) {}
+    try { localStorage.setItem("silogenix_theme", theme); } catch (_) {}
   }
 
   let savedTheme = "dark";
-  try { savedTheme = localStorage.getItem("veltrix_theme") || "dark"; } catch (_) {}
+  try { savedTheme = localStorage.getItem("silogenix_theme") || "dark"; } catch (_) {}
   applyTheme(savedTheme);
 
   themeBtn.addEventListener("click", () => {
@@ -1947,26 +1947,26 @@ quizOptions.forEach((btn) => {
   navInner.appendChild(actionsWrap);
 
   const modal = document.createElement("div");
-  modal.id = "veltrix-search-modal";
-  modal.className = "veltrix-search-modal";
+  modal.id = "silogenix-search-modal";
+  modal.className = "silogenix-search-modal";
   modal.setAttribute("role", "dialog");
   modal.setAttribute("aria-modal", "true");
-  modal.setAttribute("aria-label", "Global Veltrix topic search");
+  modal.setAttribute("aria-label", "Global Silogenix topic search");
   modal.innerHTML = `
-    <div class="veltrix-search-dialog">
-      <div class="veltrix-search-head">
+    <div class="silogenix-search-dialog">
+      <div class="silogenix-search-head">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input type="search" id="veltrix-search-input" class="veltrix-search-input" placeholder="Search any VLSI topic (e.g. PMBus, AXI4, Div-by-3, Setup/Hold, CDC, UVM)..." autocomplete="off" />
-        <button type="button" id="veltrix-search-close" class="btn btn-sm btn-ghost">Esc</button>
+        <input type="search" id="silogenix-search-input" class="silogenix-search-input" placeholder="Search any VLSI topic (e.g. PMBus, AXI4, Div-by-3, Setup/Hold, CDC, UVM)..." autocomplete="off" />
+        <button type="button" id="silogenix-search-close" class="btn btn-sm btn-ghost">Esc</button>
       </div>
-      <div id="veltrix-search-results" class="veltrix-search-results"></div>
+      <div id="silogenix-search-results" class="silogenix-search-results"></div>
     </div>
   `;
   document.body.appendChild(modal);
 
-  const inp = document.getElementById("veltrix-search-input");
-  const resultsEl = document.getElementById("veltrix-search-results");
-  const closeBtn = document.getElementById("veltrix-search-close");
+  const inp = document.getElementById("silogenix-search-input");
+  const resultsEl = document.getElementById("silogenix-search-results");
+  const closeBtn = document.getElementById("silogenix-search-close");
   let activeIdx = 0;
   let currentMatches = INDEX.slice(0, 10);
 
@@ -1981,12 +1981,12 @@ quizOptions.forEach((btn) => {
       return;
     }
     resultsEl.innerHTML = currentMatches.map((m, i) => `
-      <a href="${m.url || "#"}" data-action="${m.action || ""}" class="veltrix-search-item${i === activeIdx ? " active" : ""}">
+      <a href="${m.url || "#"}" data-action="${m.action || ""}" class="silogenix-search-item${i === activeIdx ? " active" : ""}">
         <div>
           <strong>${m.title}</strong>
           <small>${m.desc}</small>
         </div>
-        <span class="veltrix-search-badge">${m.tag}</span>
+        <span class="silogenix-search-badge">${m.tag}</span>
       </a>
     `).join("");
 
@@ -2019,7 +2019,7 @@ quizOptions.forEach((btn) => {
   inp.addEventListener("input", () => renderResults(inp.value));
 
   inp.addEventListener("keydown", (e) => {
-    const items = resultsEl.querySelectorAll(".veltrix-search-item");
+    const items = resultsEl.querySelectorAll(".silogenix-search-item");
     if (e.key === "ArrowDown" && items.length) {
       e.preventDefault();
       activeIdx = (activeIdx + 1) % items.length;

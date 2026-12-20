@@ -1,4 +1,4 @@
-/* Veltrix — Interactive SoC Block Diagram Builder with Plug-and-Play Ports & Custom IP Support */
+/* Silogenix — Interactive SoC Block Diagram Builder with Plug-and-Play Ports & Custom IP Support */
 (function () {
   const svgEl = document.getElementById("bd-svg");
   const presetSel = document.getElementById("bd-preset");
@@ -323,12 +323,12 @@
   }
 
   function runConnectedSimulation() {
-    if (!window.VeltrixVerilog || !rtlArea || !tbArea) return;
+    if (!window.SilogenixVerilog || !rtlArea || !tbArea) return;
     try {
-      const res = window.VeltrixVerilog.simulate(rtlArea.value, tbArea.value, { maxTime: 300 });
+      const res = window.SilogenixVerilog.simulate(rtlArea.value, tbArea.value, { maxTime: 300 });
       const lines = res.logs.map((l) => l.text);
-      if (waveEl && window.VeltrixWave) {
-        window.VeltrixWave.render(waveEl, res, { illustrative: false, maxSignals: 10 });
+      if (waveEl && window.SilogenixWave) {
+        window.SilogenixWave.render(waveEl, res, { illustrative: false, maxSignals: 10 });
       }
       if (simConsoleEl) {
         simConsoleEl.textContent = lines.length ? lines.join("\n") : `Completed (${res.timeline.length} timesteps, 0–${res.endTime} ns).`;
@@ -839,7 +839,7 @@
     const blob = new Blob([src], { type: "image/svg+xml;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "veltrix_soc_architecture.svg";
+    a.download = "silogenix_soc_architecture.svg";
     a.click();
     URL.revokeObjectURL(a.href);
   });

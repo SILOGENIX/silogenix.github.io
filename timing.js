@@ -1,5 +1,5 @@
 /**
- * Veltrix Timing (STA) — Interactive Setup/Hold calculator, visual launch/capture
+ * Silogenix Timing (STA) — Interactive Setup/Hold calculator, visual launch/capture
  * path schematic, and timing waveform diagram.
  */
 (function () {
@@ -192,8 +192,8 @@
   if (resetBtn) resetBtn.addEventListener("click", () => loadPreset(presetEl ? presetEl.value : "nominal"));
 
   const staSpecMount = document.getElementById("sta-spec-doc");
-  if (staSpecMount && window.VeltrixRenderSpecDoc) {
-    window.VeltrixRenderSpecDoc(staSpecMount, {
+  if (staSpecMount && window.SilogenixRenderSpecDoc) {
+    window.SilogenixRenderSpecDoc(staSpecMount, {
       searchPlaceholder: "Search Setup, Hold, LVT, PVT...",
       onRenderItem: (_it, contentEl) => {
         contentEl.querySelectorAll("[data-sta-load]").forEach((btn) => {

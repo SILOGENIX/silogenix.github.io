@@ -1,6 +1,6 @@
 /**
- * Veltrix — Fresher Learning Path (Homepage #foundation)
- * 9-stage beginner-to-RTL progression reusing window.VeltrixProgress and window.VeltrixWave.
+ * Silogenix — Fresher Learning Path (Homepage #foundation)
+ * 9-stage beginner-to-RTL progression reusing window.SilogenixProgress and window.SilogenixWave.
  */
 (function () {
   "use strict";
@@ -15,16 +15,16 @@
   const esc = (s) =>
     String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-  const getCompleted = () => (window.VeltrixProgress ? window.VeltrixProgress.getCompleted() : []);
-  const toggleDone = (id) => (window.VeltrixProgress ? window.VeltrixProgress.toggleComplete(id) : false);
+  const getCompleted = () => (window.SilogenixProgress ? window.SilogenixProgress.getCompleted() : []);
+  const toggleDone = (id) => (window.SilogenixProgress ? window.SilogenixProgress.toggleComplete(id) : false);
   const markDoneOnly = (id) => {
-    if (!window.VeltrixProgress) return;
-    if (!getCompleted().includes(id)) window.VeltrixProgress.toggleComplete(id);
+    if (!window.SilogenixProgress) return;
+    if (!getCompleted().includes(id)) window.SilogenixProgress.toggleComplete(id);
   };
 
   const getSolvedChallenges = () => {
     try {
-      const a = JSON.parse(localStorage.getItem("veltrix_rtl_challenges_solved_v3") || "[]");
+      const a = JSON.parse(localStorage.getItem("silogenix_rtl_challenges_solved_v3") || "[]");
       return Array.isArray(a) ? a : [];
     } catch (_) { return []; }
   };
@@ -181,7 +181,7 @@ endmodule`,
           id: "fp_s2_l2", title: "Gates, Boolean Algebra, SOP/POS & K-Maps",
           concept: "AND, OR, NOT, NAND, NOR, and XOR form all combinational logic. De Morgan's laws (`~(A&B) = ~A|~B`, `~(A|B) = ~A&~B`) and Karnaugh maps (K-maps) simplify Sum-of-Products (SOP) and Product-of-Sums (POS) expressions into minimal gates.",
           diagram: `<svg viewBox="0 0 460 100" width="100%" style="font-family:var(--mono);"><rect x="16" y="20" width="130" height="60" rx="7" fill="#111D2E" stroke="#22C5E5"/><text x="81" y="45" fill="#22C5E5" font-size="9.5" font-weight="700" text-anchor="middle">Truth Table</text><text x="81" y="63" fill="#9AAABD" font-size="8" text-anchor="middle">SOP / POS Minterms</text><line x1="146" y1="50" x2="180" y2="50" stroke="#F5B942" stroke-width="1.8"/><rect x="180" y="20" width="120" height="60" rx="7" fill="#17263A" stroke="#F5B942"/><text x="240" y="45" fill="#F5B942" font-size="9.5" font-weight="700" text-anchor="middle">K-Map Group</text><text x="240" y="63" fill="#9AAABD" font-size="8" text-anchor="middle">Power-of-2 Pairs</text><line x1="300" y1="50" x2="332" y2="50" stroke="#00FF66" stroke-width="1.8"/><rect x="332" y="20" width="114" height="60" rx="7" fill="#0D261C" stroke="#00FF66"/><text x="389" y="45" fill="#00FF66" font-size="9.5" font-weight="700" text-anchor="middle">Minimal Gates</text><text x="389" y="63" fill="#9AAABD" font-size="8" text-anchor="middle">Less Area &amp; Delay</text></svg>`,
-          example: "Try building AND, NAND, and a 2:1 MUX interactively in the Veltrix Logic Simulator (`logic-play.html`) with live truth-table verification.",
+          example: "Try building AND, NAND, and a 2:1 MUX interactively in the Silogenix Logic Simulator (`logic-play.html`) with live truth-table verification.",
           takeaways: ["NAND and NOR are universal gates.", "K-maps group adjacent 1s in powers of 2 (1, 2, 4, 8) to eliminate variables."],
           quiz: { q: "By De Morgan's theorem, ~(A | B) equals:", opts: ["~A | ~B", "~A & ~B", "A & B"], ans: 1, exp: "Inverting an OR produces AND of inverted inputs: ~(A | B) = ~A & ~B." }
         },
@@ -263,7 +263,7 @@ end`,
       lessons: [
         {
           id: "fp_s5_l1", title: "12 Progressive RTL Exercises (Reusing Playground & Arena)",
-          concept: "Master RTL design by writing and simulating 12 classic hardware blocks in increasing difficulty. Each exercise opens directly in Veltrix's existing RTL Playground or RTL Challenge Arena with starter RTL, self-checking testbench, simulation output, waveform, and reference explanation.",
+          concept: "Master RTL design by writing and simulating 12 classic hardware blocks in increasing difficulty. Each exercise opens directly in Silogenix's existing RTL Playground or RTL Challenge Arena with starter RTL, self-checking testbench, simulation output, waveform, and reference explanation.",
           interactive: "rtl_12",
           takeaways: ["Always simulate edge cases (reset, zero, overflow, simultaneous read/write).", "Compare your waveform against the specification before checking the reference solution."],
           quiz: { q: "Which design combines both a combinational ALU/mux and sequential pointer registers?", opts: ["Half Adder", "Synchronous FIFO", "2-Input AND Gate"], ans: 1, exp: "A Synchronous FIFO combines write/read pointers, occupancy counter, memory array, and full/empty flag logic." }
@@ -341,7 +341,7 @@ create_clock -name sys_clk -period $clk_period [get_ports clk]`,
           concept: "Entry-level ASIC/RTL interviews test three pillars: (1) Digital fundamentals (setup/hold, FSMs, frequency division, gate sizing), (2) Clean synthesizable Verilog coding without latches, and (3) Explaining one end-to-end project clearly—architecture, verification strategy, bugs fixed, and trade-offs.",
           diagram: `<svg viewBox="0 0 460 100" width="100%" style="font-family:var(--mono);"><rect x="16" y="20" width="130" height="60" rx="7" fill="#111D2E" stroke="#22C5E5"/><text x="81" y="45" fill="#22C5E5" font-size="9" font-weight="700" text-anchor="middle">Beginner</text><text x="81" y="63" fill="#9AAABD" font-size="8" text-anchor="middle">Gates, = vs &lt;=, Mux</text><rect x="165" y="20" width="130" height="60" rx="7" fill="#17263A" stroke="#F5B942"/><text x="230" y="45" fill="#F5B942" font-size="9" font-weight="700" text-anchor="middle">Intermediate</text><text x="230" y="63" fill="#9AAABD" font-size="8" text-anchor="middle">FSM, FIFO, Setup/Hold</text><rect x="314" y="20" width="130" height="60" rx="7" fill="#0D261C" stroke="#00FF66"/><text x="379" y="45" fill="#00FF66" font-size="9" font-weight="700" text-anchor="middle">Advanced</text><text x="379" y="63" fill="#9AAABD" font-size="8" text-anchor="middle">CDC, AXI, Debug, Flow</text></svg>`,
           example: "When explaining a Sync/Async FIFO project on your resume: state the parameters (DEPTH, DATA_W), explain full/empty pointer logic, describe how your testbench tested corner cases, and share one bug you caught in waveforms.",
-          takeaways: ["Practice drawing waveforms on paper/whiteboard before coding.", "Use Veltrix Guided Projects + IP Portfolio to export clean project summaries."],
+          takeaways: ["Practice drawing waveforms on paper/whiteboard before coding.", "Use Silogenix Guided Projects + IP Portfolio to export clean project summaries."],
           quiz: { q: "What makes a fresher RTL project stand out most in an interview?", opts: ["Copying unverified code without a testbench", "Explaining architecture, verification corner cases, waveforms, and trade-offs", "Memorizing tool GUI button names"], ans: 1, exp: "Interviewers look for clear architecture understanding, verification discipline, and debugging insight." }
         }
       ],
@@ -670,7 +670,7 @@ create_clock -name sys_clk -period $clk_period [get_ports clk]`,
       updateNum();
     }
 
-    // Wire Stage 4 Hardware Thinking Simulator + VeltrixWave
+    // Wire Stage 4 Hardware Thinking Simulator + SilogenixWave
     wsEl.querySelectorAll("[data-ht-key]").forEach((b) => {
       b.addEventListener("click", () => {
         activeHtKey = b.dataset.htKey;
@@ -678,9 +678,9 @@ create_clock -name sys_clk -period $clk_period [get_ports clk]`,
       });
     });
     const htWaveEl = document.getElementById("fp-ht-wave");
-    if (htWaveEl && window.VeltrixWave) {
+    if (htWaveEl && window.SilogenixWave) {
       const ex = HT_EXAMPLES[activeHtKey] || HT_EXAMPLES.mux2;
-      window.VeltrixWave.render(htWaveEl, ex.wave, { illustrative: true, maxSignals: 6 });
+      window.SilogenixWave.render(htWaveEl, ex.wave, { illustrative: true, maxSignals: 6 });
     }
 
     // Wire Stage 8 TCL Command Check
@@ -698,7 +698,7 @@ create_clock -name sys_clk -period $clk_period [get_ports clk]`,
       });
     }
 
-    if (window.VeltrixHighlightStaticRtl) window.VeltrixHighlightStaticRtl(wsEl);
+    if (window.SilogenixHighlightStaticRtl) window.SilogenixHighlightStaticRtl(wsEl);
     if (scrollIntoView) wsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 

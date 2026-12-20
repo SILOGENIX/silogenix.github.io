@@ -1,4 +1,4 @@
-/* Veltrix V2.1 — Flagship Silicon Debug Arena (10 Real-World Scenarios with Live Verilog Execution) */
+/* Silogenix V2.1 — Flagship Silicon Debug Arena (10 Real-World Scenarios with Live Verilog Execution) */
 (function () {
   const selectorEl = document.getElementById("dbg-selector");
   const titleEl = document.getElementById("dbg-title");
@@ -40,7 +40,7 @@
 
   const solvedSet = new Set();
   try {
-    const parsedSolved = JSON.parse(localStorage.getItem("veltrix_debug_solved") || "[]");
+    const parsedSolved = JSON.parse(localStorage.getItem("silogenix_debug_solved") || "[]");
     if (Array.isArray(parsedSolved)) parsedSolved.forEach((id) => solvedSet.add(id));
   } catch (_) {}
 
@@ -976,12 +976,12 @@ endmodule`,
   }
 
   function renderLiveWave(res) {
-    if (!waveSvgEl || !window.VeltrixWave) return;
-    window.VeltrixWave.render(waveSvgEl, res, { illustrative: false, maxSignals: 9 });
+    if (!waveSvgEl || !window.SilogenixWave) return;
+    window.SilogenixWave.render(waveSvgEl, res, { illustrative: false, maxSignals: 9 });
   }
 
   function renderConceptualWave(s) {
-    if (!waveSvgEl || !window.VeltrixWave) return;
+    if (!waveSvgEl || !window.SilogenixWave) return;
     const isRst = s.id === "s9_rst";
     const conceptRes = {
       endTime: 40,
@@ -1021,7 +1021,7 @@ endmodule`,
             { time: 35, values: { clk: 1, d_in: 0, safe_q: 0, viol_q: 0 } }
           ]
     };
-    window.VeltrixWave.render(waveSvgEl, conceptRes, { illustrative: true });
+    window.SilogenixWave.render(waveSvgEl, conceptRes, { illustrative: true });
     const wrapNote = document.createElement("div");
     wrapNote.style.cssText = "margin-top:0.45rem;font-size:0.78rem;color:#F5B942;";
     wrapNote.textContent = `${s.conceptLabel} — ${s.waveFail}`;
@@ -1030,13 +1030,13 @@ endmodule`,
 
   function runDebugSimulation() {
     const s = SCENARIOS[activeIdx];
-    if (!window.VeltrixVerilog || !tbRtlEl) return;
+    if (!window.SilogenixVerilog || !tbRtlEl) return;
     if (s.simMode === "conceptual") {
       waveTitleEl.textContent = "Conceptual Timing Window + Functional Run";
       waveBadgeEl.textContent = "Conceptual STA / Recovery";
       renderConceptualWave(s);
       try {
-        const res = window.VeltrixVerilog.simulate(bugRtlEl.value, tbRtlEl.value, { maxTime: 250 });
+        const res = window.SilogenixVerilog.simulate(bugRtlEl.value, tbRtlEl.value, { maxTime: 250 });
         const lines = res.logs.map((l) => l.text);
         if (logCountEl) logCountEl.textContent = `${lines.length} lines`;
         if (simLogEl) simLogEl.textContent = lines.length ? lines.join("\n") : "Functional simulation ran with 0-ns cycle accuracy.";
@@ -1059,7 +1059,7 @@ endmodule`,
     waveTitleEl.textContent = "Live Verilog Simulation Waveform";
     waveBadgeEl.textContent = "Executed Browser Sim";
     try {
-      const res = window.VeltrixVerilog.simulate(bugRtlEl.value, tbRtlEl.value, { maxTime: 260 });
+      const res = window.SilogenixVerilog.simulate(bugRtlEl.value, tbRtlEl.value, { maxTime: 260 });
       renderLiveWave(res);
       const lines = res.logs.map((l) => l.text);
       const hasFail = lines.some((t) => /\bFAIL\b/i.test(t));
@@ -1155,7 +1155,7 @@ endmodule`,
   function revealFix() {
     solPanel.classList.remove("hidden");
     solvedSet.add(SCENARIOS[activeIdx].id);
-    try { localStorage.setItem("veltrix_debug_solved", JSON.stringify(Array.from(solvedSet))); } catch (_) {}
+    try { localStorage.setItem("silogenix_debug_solved", JSON.stringify(Array.from(solvedSet))); } catch (_) {}
     renderSelector();
   }
 
@@ -1177,15 +1177,15 @@ endmodule`,
   });
   if (regressBtn) {
     regressBtn.addEventListener("click", () => {
-      if (!window.VeltrixVerilog || !regressSummaryEl) return;
+      if (!window.SilogenixVerilog || !regressSummaryEl) return;
       const results = SCENARIOS.map((sc) => {
         if (sc.simMode === "conceptual") {
-          const rFix = window.VeltrixVerilog.simulate(sc.fixRtl, sc.tbRtl, { maxTime: 260 });
+          const rFix = window.SilogenixVerilog.simulate(sc.fixRtl, sc.tbRtl, { maxTime: 260 });
           return { num: sc.num, ok: rFix.timeline.length > 1, detail: "Conceptual STA/Recovery + Functional OK" };
         }
-        const rBug = window.VeltrixVerilog.simulate(sc.bugRtl, sc.tbRtl, { maxTime: 260 });
+        const rBug = window.SilogenixVerilog.simulate(sc.bugRtl, sc.tbRtl, { maxTime: 260 });
         const bugFailed = rBug.logs.some((l) => /\bFAIL\b/i.test(l.text));
-        const rFix = window.VeltrixVerilog.simulate(sc.fixRtl, sc.tbRtl, { maxTime: 260 });
+        const rFix = window.SilogenixVerilog.simulate(sc.fixRtl, sc.tbRtl, { maxTime: 260 });
         const fixPassed = rFix.logs.some((l) => /\bPASS\b/i.test(l.text)) && !rFix.logs.some((l) => /\bFAIL\b/i.test(l.text));
         return { num: sc.num, ok: bugFailed && fixPassed, detail: bugFailed && fixPassed ? "Bug->FAIL / Fix->PASS" : "Check mismatch" };
       });
@@ -1198,7 +1198,7 @@ endmodule`,
 
   function initDebugArena() {
     try {
-      if (!window.VeltrixVerilog) throw new Error("Verilog simulation engine unavailable.");
+      if (!window.SilogenixVerilog) throw new Error("Verilog simulation engine unavailable.");
       loadScenario();
     } catch (err) {
       if (simStatusEl) {

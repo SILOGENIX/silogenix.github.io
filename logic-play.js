@@ -1,5 +1,5 @@
 /**
- * Veltrix Simulate Logic Cells — Interactive schematic gate, universal gate,
+ * Silogenix Simulate Logic Cells — Interactive schematic gate, universal gate,
  * XOR/XNOR, and flip-flop (D-FF, JK-FF, T-FF) canvas & live wire simulator.
  */
 (function () {
@@ -497,8 +497,8 @@
     const lastT = timeline[timeline.length - 1].time;
     const endTime = Math.max(10, lastT + getHalfPeriodNs());
 
-    if (window.VeltrixWave) {
-      window.VeltrixWave.render(waveSvgEl, {
+    if (window.SilogenixWave) {
+      window.SilogenixWave.render(waveSvgEl, {
         endTime,
         signals: waveSigs.map((s) => ({ name: s.name, width: 1 })),
         timeline
@@ -1006,7 +1006,7 @@
       }
     }
     out += `</svg>`;
-    downloadTextFile("veltrix-schematic.svg", out, "image/svg+xml");
+    downloadTextFile("silogenix-schematic.svg", out, "image/svg+xml");
   }
 
   function generateVerilogCode() {
@@ -1070,10 +1070,10 @@
     };
     const isWired = (nodeId, pin) => wires.some((x) => x.toNode === nodeId && x.toPin === pin);
 
-    let v = `// Generated from Veltrix Simulate Logic Cells (${nodes.length} cells, ${wires.length} wires)\n`;
+    let v = `// Generated from Silogenix Simulate Logic Cells (${nodes.length} cells, ${wires.length} wires)\n`;
     v += portDecls.length
-      ? `module veltrix_circuit (\n${portDecls.join(",\n")}\n);\n`
-      : `module veltrix_circuit ();\n`;
+      ? `module silogenix_circuit (\n${portDecls.join(",\n")}\n);\n`
+      : `module silogenix_circuit ();\n`;
 
     if (internalWires.length) v += `  wire ${internalWires.join(", ")};\n`;
     if (regDecls.length) v += `  reg  ${regDecls.map((r) => `${r.regName} = 1'b0`).join(", ")};\n`;
@@ -1164,7 +1164,7 @@
   }
 
   function exportVerilogCode() {
-    downloadTextFile("veltrix_circuit.v", generateVerilogCode(), "text/plain");
+    downloadTextFile("silogenix_circuit.v", generateVerilogCode(), "text/plain");
   }
 
   function getRefFlopSvg(type, stroke) {
@@ -1290,7 +1290,7 @@
     if (ttLabelEl) ttLabelEl.textContent = enabled ? "Truth Table: ON" : "Truth Table: OFF";
     if (ttPillEl) ttPillEl.classList.toggle("is-on", enabled);
     if (savePref) {
-      try { localStorage.setItem("veltrix_tt_enabled", enabled ? "1" : "0"); } catch (_) {}
+      try { localStorage.setItem("silogenix_tt_enabled", enabled ? "1" : "0"); } catch (_) {}
     }
     if (!enabled) {
       ttPinnedNodeId = null;
@@ -1301,7 +1301,7 @@
 
   if (ttToggleCheckbox) {
     try {
-      ttToggleCheckbox.checked = localStorage.getItem("veltrix_tt_enabled") === "1";
+      ttToggleCheckbox.checked = localStorage.getItem("silogenix_tt_enabled") === "1";
     } catch (_) {
       ttToggleCheckbox.checked = false;
     }

@@ -1,12 +1,12 @@
 /**
- * Veltrix Basic IPs — Testable digital IP RTL projects & browser testbench runner.
+ * Silogenix Basic IPs — Testable digital IP RTL projects & browser testbench runner.
  */
 (function () {
   "use strict";
 
   const rtlEditor = document.getElementById("ip-rtl-editor");
   const tbEditor = document.getElementById("ip-tb-editor");
-  if (!rtlEditor || !tbEditor || !window.VeltrixVerilog) return;
+  if (!rtlEditor || !tbEditor || !window.SilogenixVerilog) return;
 
   const headingEl = document.getElementById("ip-heading");
   const descEl = document.getElementById("ip-desc");
@@ -958,11 +958,11 @@ endmodule`
 
   function renderWave(result) {
     if (!waveEl) return;
-    if (window.VeltrixWave) {
+    if (window.SilogenixWave) {
       const totalTime = Math.max(result.endTime || 0, (result.timeline && result.timeline.length ? result.timeline[result.timeline.length - 1].time : 0), 10);
       if (waveRangeEl) waveRangeEl.textContent = `0 – ${totalTime} ns`;
       if (waveHoverEl) waveHoverEl.textContent = `GTKWave Viewer • ${(result.signals || []).length} signals`;
-      window.VeltrixWave.render(waveEl, result, {
+      window.SilogenixWave.render(waveEl, result, {
         illustrative: false,
         maxSignals: 10,
         onHoverText: (txt) => {
@@ -974,7 +974,7 @@ endmodule`
 
   function runIpSim() {
     try {
-      const res = window.VeltrixVerilog.simulate(rtlEditor.value, tbEditor.value, { maxTime: 300 });
+      const res = window.SilogenixVerilog.simulate(rtlEditor.value, tbEditor.value, { maxTime: 300 });
       renderWave(res);
       const logLines = res.logs.map((l) => l.text);
       const hasFail = logLines.some((t) => /\bFAIL\b/i.test(t));

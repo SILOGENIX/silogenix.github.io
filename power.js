@@ -1,5 +1,5 @@
 /**
- * Veltrix Power — Interactive CMOS Dynamic/Internal/Leakage Power Calculator,
+ * Silogenix Power — Interactive CMOS Dynamic/Internal/Leakage Power Calculator,
  * quick Vdd/activity toggles, and IEEE 1801 UPF Power Domain Generator.
  */
 (function () {
@@ -289,8 +289,8 @@
   }
 
   const pwrSpecMount = document.getElementById("pwr-spec-doc");
-  if (pwrSpecMount && window.VeltrixRenderSpecDoc) {
-    window.VeltrixRenderSpecDoc(pwrSpecMount, {
+  if (pwrSpecMount && window.SilogenixRenderSpecDoc) {
+    window.SilogenixRenderSpecDoc(pwrSpecMount, {
       searchPlaceholder: "Search ICG, Multi-Vt, DVFS, UPF, PrimeTime...",
       categories: [
         {

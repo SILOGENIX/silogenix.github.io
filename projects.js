@@ -1,5 +1,5 @@
 /**
- * Veltrix V3 — 5 Guided End-to-End Silicon Engineering Projects
+ * Silogenix V3 — 5 Guided End-to-End Silicon Engineering Projects
  * Milestone-driven synthesis-clean RTL, verification testbenches & live waveforms.
  */
 (function () {
@@ -26,7 +26,7 @@
   const resetBtn = document.getElementById("pj-reset-btn");
   const projBtns = document.querySelectorAll("[data-proj]");
 
-  const MS_KEY = "veltrix_project_milestones_v3";
+  const MS_KEY = "silogenix_project_milestones_v3";
   let doneMap = {};
   try {
     const p = JSON.parse(localStorage.getItem(MS_KEY) || "{}");
@@ -419,13 +419,13 @@ endmodule`
   }
 
   function runProjectSim() {
-    if (!window.VeltrixVerilog) return;
+    if (!window.SilogenixVerilog) return;
     try {
-      const res = window.VeltrixVerilog.simulate(rtlEl.value, tbEl.value, { maxTime: 300 });
+      const res = window.SilogenixVerilog.simulate(rtlEl.value, tbEl.value, { maxTime: 300 });
       const lines = res.logs.map((l) => l.text);
       const passed = lines.some((l) => /\bPASS\b/i.test(l)) && !lines.some((l) => /\bFAIL\b/i.test(l));
-      if (waveEl && window.VeltrixWave) {
-        window.VeltrixWave.render(waveEl, res, { illustrative: false, maxSignals: 8 });
+      if (waveEl && window.SilogenixWave) {
+        window.SilogenixWave.render(waveEl, res, { illustrative: false, maxSignals: 8 });
       }
       if (consoleEl) consoleEl.textContent = lines.length ? lines.join("\n") : `Completed (${res.timeline.length} steps).`;
       if (logCntEl) logCntEl.textContent = `${lines.length} lines`;
@@ -466,7 +466,7 @@ endmodule`
 
   function initProjects() {
     try {
-      if (!window.VeltrixVerilog) throw new Error("Verilog simulation engine unavailable.");
+      if (!window.SilogenixVerilog) throw new Error("Verilog simulation engine unavailable.");
       loadProject("riscv");
     } catch (err) {
       if (statusEl) {
@@ -498,7 +498,7 @@ endmodule`
     });
   });
 
-  const CF_KEY = "veltrix_v4_connected_fifo_v1";
+  const CF_KEY = "silogenix_v4_connected_fifo_v1";
   const DATA_W_SEL = document.getElementById("cf-dataw");
   const ADDR_W_SEL = document.getElementById("cf-addrw");
   const SYNC_SEL = document.getElementById("cf-sync");
@@ -685,9 +685,9 @@ endmodule`;
   }
 
   function runConnectedSim() {
-    if (!window.VeltrixVerilog) return;
+    if (!window.SilogenixVerilog) return;
     try {
-      const res = window.VeltrixVerilog.simulate(cfState.rtl, cfState.tb, { maxTime: 220 });
+      const res = window.SilogenixVerilog.simulate(cfState.rtl, cfState.tb, { maxTime: 220 });
       const logs = res.logs.map((l) => l.text);
       const passed = logs.some((t) => /\bPASS\b/i.test(t)) && !logs.some((t) => /\bFAIL\b/i.test(t));
       cfState.simOk = passed;
@@ -793,7 +793,7 @@ endmodule`;
         </div>`;
       const rb = document.getElementById("cf-rtl-box");
       rb.value = cfState.rtl;
-      if (window.VeltrixAttachCodeEditor) window.VeltrixAttachCodeEditor(rb);
+      if (window.SilogenixAttachCodeEditor) window.SilogenixAttachCodeEditor(rb);
       rb.addEventListener("input", () => { cfState.rtl = rb.value; cfState.rtlCustomized = true; saveCf(); });
       document.getElementById("cf-sync-rtl").addEventListener("click", () => {
         cfState.rtlCustomized = false;
@@ -809,7 +809,7 @@ endmodule`;
         </div>`;
       const tb = document.getElementById("cf-tb-box");
       tb.value = cfState.tb;
-      if (window.VeltrixAttachCodeEditor) window.VeltrixAttachCodeEditor(tb);
+      if (window.SilogenixAttachCodeEditor) window.SilogenixAttachCodeEditor(tb);
       tb.addEventListener("input", () => { cfState.tb = tb.value; cfState.tbCustomized = true; saveCf(); });
       document.getElementById("cf-sync-tb").addEventListener("click", () => {
         cfState.tbCustomized = false;
@@ -827,8 +827,8 @@ endmodule`;
           <div class="result-pane"><div class="pane-bar"><div class="pane-title"><strong>GTKWave Simulation Output</strong></div></div><div id="cf-wave-box" class="waveform-container"></div></div>
           <div class="result-pane"><div class="pane-bar"><div class="pane-title"><strong>Simulation Console (${cfState.simLogs.length} lines)</strong></div></div><pre class="sim-console">${escHtml(cfState.simLogs.join("\n"))}</pre></div>
         </div>`;
-      if (cfState.simRes && window.VeltrixWave) {
-        window.VeltrixWave.render(document.getElementById("cf-wave-box"), cfState.simRes, { illustrative: false, maxSignals: 9 });
+      if (cfState.simRes && window.SilogenixWave) {
+        window.SilogenixWave.render(document.getElementById("cf-wave-box"), cfState.simRes, { illustrative: false, maxSignals: 9 });
       }
       document.getElementById("cf-rerun-sim").addEventListener("click", renderConnectedStage);
       const jbtn = document.getElementById("cf-fix-rtl-jump");
@@ -851,7 +851,7 @@ assert property (p_gray_1bit);`;
         <div class="sim-status ${isPass ? "ok" : "err"}" style="margin-bottom:0.65rem;">${isPass ? "PASS: All 3 FIFO invariants satisfied (overflow=0, underflow=0, 1-bit Gray steps)." : "SVA COUNTEREXAMPLE: wr_en=1 asserted while wfull=1 -> p_no_overflow violated!"}</div>
         <pre id="cf-sva-pre" class="vx-rtl-pre"></pre>`;
       const sp = document.getElementById("cf-sva-pre");
-      sp.innerHTML = window.VeltrixHighlightVerilog ? window.VeltrixHighlightVerilog(svaCode) : svaCode;
+      sp.innerHTML = window.SilogenixHighlightVerilog ? window.SilogenixHighlightVerilog(svaCode) : svaCode;
       document.getElementById("cf-sva-p").addEventListener("click", () => { cfState.svaMode = "pass"; renderConnectedStage(); });
       document.getElementById("cf-sva-f").addEventListener("click", () => { cfState.svaMode = "fail"; renderConnectedStage(); });
     } else if (st.id === "lint") {
@@ -915,7 +915,7 @@ set_bus_skew  ${m.sdcMaxDelay} -from [get_cells *rgray_reg*] -to [get_cells *rq1
       runConnectedSim();
       const lintCnt = computeLintIssues().length;
       const md = [
-        `# Veltrix V4 Connected ASIC Engineering Report`,
+        `# Silogenix V4 Connected ASIC Engineering Report`,
         `**Project:** Parameterized Asynchronous FIFO (async_fifo_v4)`,
         `**Configuration:** DATA_W=${cfState.dataW}, ADDR_W=${cfState.addrW} (DEPTH=${m.depth}), SYNC_FF=${cfState.syncFf}, WCLK=${cfState.wclkMhz} MHz, RCLK=${cfState.rclkMhz} MHz`,
         ``,

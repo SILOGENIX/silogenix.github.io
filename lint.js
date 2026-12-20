@@ -1,5 +1,5 @@
 /**
- * Veltrix Lint — Interactive client-side static Verilog RTL lint checker & logger.
+ * Silogenix Lint — Interactive client-side static Verilog RTL lint checker & logger.
  */
 (function () {
   "use strict";
@@ -638,7 +638,7 @@ endmodule`
   presetBtns.forEach((btn) => btn.addEventListener("click", () => loadPreset(btn.dataset.lint)));
 
   const lintSpecMount = document.getElementById("lint-spec-doc");
-  if (lintSpecMount && window.VeltrixRenderSpecDoc) {
+  if (lintSpecMount && window.SilogenixRenderSpecDoc) {
     const mkRule = (id, badge, title, summary, why, bugRtl, fixRtl, presetKey, notes, iq) => ({
       id,
       badge,
@@ -663,7 +663,7 @@ endmodule`
       ]
     });
 
-    window.VeltrixRenderSpecDoc(lintSpecMount, {
+    window.SilogenixRenderSpecDoc(lintSpecMount, {
       searchPlaceholder: "Search LINT-001, SpyGlass, Latch...",
       onRenderItem: (_it, contentEl) => {
         contentEl.querySelectorAll("[data-lint-load]").forEach((btn) => {

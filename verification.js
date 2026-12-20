@@ -1,4 +1,4 @@
-/* Veltrix — UVM Testbench Templates & SVA Assertion Generator */
+/* Silogenix — UVM Testbench Templates & SVA Assertion Generator */
 (function () {
   const protoSel = document.getElementById("uvm-proto");
   const clkInp = document.getElementById("uvm-clk");
@@ -666,17 +666,17 @@ cover  property (@(posedge clk) req0 && req1 ##1 gnt1);`,
       if (svaWaveBadge) svaWaveBadge.textContent = c.exec ? "Live Simulated Trace" : "Conceptual Trace";
 
       const rtlShown = isPass ? c.rtlPass : c.rtlFail;
-      svaRtlPre.innerHTML = window.VeltrixHighlightVerilog ? window.VeltrixHighlightVerilog(rtlShown) : rtlShown;
-      svaPropPre.innerHTML = window.VeltrixHighlightVerilog ? window.VeltrixHighlightVerilog(c.prop) : c.prop;
+      svaRtlPre.innerHTML = window.SilogenixHighlightVerilog ? window.SilogenixHighlightVerilog(rtlShown) : rtlShown;
+      svaPropPre.innerHTML = window.SilogenixHighlightVerilog ? window.SilogenixHighlightVerilog(c.prop) : c.prop;
       if (svaFixPre) {
-        svaFixPre.innerHTML = window.VeltrixHighlightVerilog ? window.VeltrixHighlightVerilog(c.fix) : c.fix;
+        svaFixPre.innerHTML = window.SilogenixHighlightVerilog ? window.SilogenixHighlightVerilog(c.fix) : c.fix;
         svaFixPre.classList.toggle("hidden", !showFix);
       }
 
-      if (c.exec && window.VeltrixVerilog && window.VeltrixWave) {
+      if (c.exec && window.SilogenixVerilog && window.SilogenixWave) {
         try {
           const tb = isPass ? c.tbPass : c.tbFail;
-          const res = window.VeltrixVerilog.simulate(rtlShown, tb, { maxTime: 140 });
+          const res = window.SilogenixVerilog.simulate(rtlShown, tb, { maxTime: 140 });
           const logs = res.logs.map((l) => l.text);
           const passLog = logs.find((t) => /PASS_SVA/i.test(t));
           const failLog = logs.find((t) => /FAIL_SVA/i.test(t));
@@ -686,11 +686,11 @@ cover  property (@(posedge clk) req0 && req1 ##1 gnt1);`,
               ? `SIMULATED ASSERTION PASS: ${passLog}`
               : `ASSERTION FAILURE / CEX: ${failLog || logs.join(" | ")}`;
           }
-          window.VeltrixWave.render(svaWaveEl, res, { illustrative: false, maxSignals: 8 });
+          window.SilogenixWave.render(svaWaveEl, res, { illustrative: false, maxSignals: 8 });
         } catch (err) {
           if (svaStatusEl) { svaStatusEl.className = "sim-status err"; svaStatusEl.textContent = `SVA Lab Sim Error: ${err.message}`; }
         }
-      } else if (window.VeltrixWave) {
+      } else if (window.SilogenixWave) {
         const tl = isPass ? c.timelinePass : c.timelineFail;
         if (svaStatusEl) {
           svaStatusEl.className = isPass ? "sim-status ok" : "sim-status err";
@@ -698,7 +698,7 @@ cover  property (@(posedge clk) req0 && req1 ##1 gnt1);`,
             ? "CONCEPTUAL FORMAL PASS: Proof holds cleanly under mapped initial state & constraints."
             : "CONCEPTUAL CEX FOUND: Counterexample trace triggered at highlighted boundary.";
         }
-        window.VeltrixWave.render(svaWaveEl, { endTime: tl[tl.length - 1].time + 10, signals: c.signals, timeline: tl }, { illustrative: true });
+        window.SilogenixWave.render(svaWaveEl, { endTime: tl[tl.length - 1].time + 10, signals: c.signals, timeline: tl }, { illustrative: true });
       }
       if (svaExplainEl) svaExplainEl.innerHTML = isPass ? c.explainPass : c.explainFail;
     }

@@ -1,5 +1,5 @@
 /**
- * Veltrix V3 — Dedicated RTL Challenge Arena (20 Graded Challenges across Levels 1–4)
+ * Silogenix V3 — Dedicated RTL Challenge Arena (20 Graded Challenges across Levels 1–4)
  * Visible sample TB + sealed Hidden Corner-Case TB + Educational Static Lint + Post-Submit Reference Unlock.
  */
 (function () {
@@ -32,7 +32,7 @@
   const resetBtn = document.getElementById("ch-reset-btn");
 
   const WEEKLY_IDS = ["c5_dff_cntr", "c10_rr_arb", "c13_skid", "c17_axi_lite"];
-  const SOLVED_KEY = "veltrix_rtl_challenges_solved_v3";
+  const SOLVED_KEY = "silogenix_rtl_challenges_solved_v3";
   const solvedSet = new Set();
   try {
     const arr = JSON.parse(localStorage.getItem(SOLVED_KEY) || "[]");
@@ -343,18 +343,18 @@
   function executeSuite(useHidden) {
     const c = CHALLENGES[activeIdx];
     const code = rtlEl.value;
-    if (!window.VeltrixVerilog) return;
+    if (!window.SilogenixVerilog) return;
 
     const tbToRun = useHidden ? c.tbHid : c.tbVis;
     try {
-      const res = window.VeltrixVerilog.simulate(code, tbToRun, { maxTime: 300 });
+      const res = window.SilogenixVerilog.simulate(code, tbToRun, { maxTime: 300 });
       const lines = res.logs.map((l) => l.text);
       const passedSim = lines.some((l) => /PASS_/i.test(l)) && !lines.some((l) => /FAIL_/i.test(l));
       const staticIssues = runStaticEducationalChecks(code);
 
       if (waveModeEl) waveModeEl.textContent = useHidden ? "Hidden Grader Trace" : "Sample Sim";
-      if (waveEl && window.VeltrixWave) {
-        window.VeltrixWave.render(waveEl, res, { illustrative: false, maxSignals: 8 });
+      if (waveEl && window.SilogenixWave) {
+        window.SilogenixWave.render(waveEl, res, { illustrative: false, maxSignals: 8 });
       }
       if (consoleEl) consoleEl.textContent = lines.length ? lines.join("\n") : `Completed (${res.timeline.length} steps).`;
       if (logCountEl) logCountEl.textContent = `${lines.length} lines`;
@@ -381,7 +381,7 @@
           solPanel.classList.remove("hidden");
           if (refExplainEl) refExplainEl.textContent = c.explain;
           if (refRtlEl) {
-            refRtlEl.innerHTML = window.VeltrixHighlightVerilog ? window.VeltrixHighlightVerilog(c.refRtl) : c.refRtl;
+            refRtlEl.innerHTML = window.SilogenixHighlightVerilog ? window.SilogenixHighlightVerilog(c.refRtl) : c.refRtl;
           }
         }
       } else if (passedSim) {
@@ -420,7 +420,7 @@
       if (solvedSet.has(c.id)) {
         solPanel.classList.remove("hidden");
         if (refExplainEl) refExplainEl.textContent = c.explain;
-        if (refRtlEl) refRtlEl.innerHTML = window.VeltrixHighlightVerilog ? window.VeltrixHighlightVerilog(c.refRtl) : c.refRtl;
+        if (refRtlEl) refRtlEl.innerHTML = window.SilogenixHighlightVerilog ? window.SilogenixHighlightVerilog(c.refRtl) : c.refRtl;
       } else {
         solPanel.classList.add("hidden");
       }
@@ -448,7 +448,7 @@
   } catch (_) {}
   function initChallengeArena() {
     try {
-      if (!window.VeltrixVerilog) throw new Error("Verilog simulation engine unavailable.");
+      if (!window.SilogenixVerilog) throw new Error("Verilog simulation engine unavailable.");
       loadChallenge(initIdx);
     } catch (err) {
       if (statusEl) {
