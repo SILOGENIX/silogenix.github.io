@@ -2278,3 +2278,47 @@ quizOptions.forEach((btn) => {
   else if (hash === "engineering-studios") openPane("workspaces", false);
   else if (hash === "practice-build") openPane("practice", false);
 })();
+// --- Homepage ASIC Flow Hover/Focus Substages (short labels) ---
+(function initHomeFlowSubstages() {
+  const wrap = document.getElementById("home-flow-wrap");
+  const subbar = document.getElementById("home-flow-subbar");
+  const subTitle = document.getElementById("home-flow-sub-title");
+  const subChips = document.getElementById("home-flow-sub-chips");
+  if (!wrap || !subbar || !subTitle || !subChips) return;
+
+  const SUBSTAGES = {
+    rtl: { label: "RTL", items: ["Spec", "Block Diagram", "Microarch", "RTL Coding", "Smoke Test", "Code Review"] },
+    verification: { label: "Verification", items: ["Verif Plan", "Directed TB", "UVM", "SVA", "Coverage", "Regression"] },
+    lint: { label: "Lint", items: ["Latches", "Blocking", "Width", "Multi-Drive", "Combo Loops", "SpyGlass"] },
+    cdc: { label: "CDC", items: ["Domains", "2-FF / Pulse", "Async FIFO", "MTBF", "Glitch", "RDC"] },
+    synthesis: { label: "Synthesis", items: ["Elaboration", "SDC", "GTECH", "Tech Map", "DFT Scan", "Netlist & Rpt"] },
+    sta: { label: "STA", items: ["Launch/Capture", "Setup / Hold", "Skew / Jitter", "MMMC", "OCV / CRPR", "ECO"] },
+    power: { label: "Power", items: ["Dyn / Leak", "ICG", "Multi-Vt", "UPF", "DVFS / Ret", "IR / EM"] },
+    pd: { label: "PD", items: ["Floorplan", "Power Plan", "Placement", "CTS", "Routing", "DRC / LVS / GDS"] }
+  };
+
+  function showStage(key) {
+    const info = SUBSTAGES[key];
+    if (!info) return;
+    subTitle.textContent = info.label + " \u2192";
+    subChips.innerHTML = info.items
+      .map((name) => `<span class="asic-sub-chip">${name}</span>`)
+      .join("");
+    subbar.hidden = false;
+  }
+
+  function hideStages() {
+    subbar.hidden = true;
+  }
+
+  wrap.querySelectorAll(".asic-stage-pill[data-stage]").forEach((pill) => {
+    const key = pill.getAttribute("data-stage");
+    pill.addEventListener("mouseenter", () => showStage(key));
+    pill.addEventListener("focus", () => showStage(key));
+  });
+
+  wrap.addEventListener("mouseleave", hideStages);
+  wrap.addEventListener("focusout", (e) => {
+    if (!wrap.contains(e.relatedTarget)) hideStages();
+  });
+})();
