@@ -4766,3 +4766,49 @@ html[data-theme="light"] .cine-scene-visual {
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   Living Silicon Universe — Three.js 3D Background Layer & Readability Rules
+   ========================================================================== */
+.sgx-3d-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #030712;
+}
+.sgx-3d-layer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+body.has-3d-bg {
+  background-color: #030712;
+}
+body.has-3d-bg .wafer-bg,
+body.has-3d-bg .cine-die-stage {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s ease;
+}
+body.has-3d-bg .site-header,
+body.has-3d-bg main,
+body.has-3d-bg .site-footer {
+  position: relative;
+  z-index: 2;
+}
+/* Let the living 3D silicon universe breathe clearly behind the hero */
+body.has-3d-bg .cine-hero {
+  background: linear-gradient(90deg, rgba(3, 7, 18, 0.78) 0%, rgba(3, 7, 18, 0.34) 55%, rgba(3, 7, 18, 0.22) 100%);
+}
+body.has-3d-bg .cine-story-section {
+  background: linear-gradient(180deg, rgba(3, 7, 18, 0.56) 0%, rgba(5, 9, 20, 0.80) 100%);
+}
+body.has-3d-bg #hub-section {
+  background: rgba(5, 9, 20, 0.78);
+  backdrop-filter: blur(4px);
+}
+html[data-theme="light"] .sgx-3d-layer {
+  display: none !important;
+}
