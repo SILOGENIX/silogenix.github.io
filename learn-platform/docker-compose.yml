@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-silogenix_learn}
+      POSTGRES_USER: ${POSTGRES_USER:-silogenix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-silogenix_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema_postgres.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-silogenix} -d ${POSTGRES_DB:-silogenix_learn}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-silogenix}:${POSTGRES_PASSWORD:-silogenix_dev_password}@db:5432/${POSTGRES_DB:-silogenix_learn}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-secret-change-in-production-32bytes}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000,https://learn.silogenix.com}
+      EXISTING_SITE_URL: ${EXISTING_SITE_URL:-https://silogenix.github.io}
+      SEED_ON_STARTUP: ${SEED_ON_STARTUP:-true}
+      AUTO_CREATE_TABLES: "true"
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000/api/v1}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:

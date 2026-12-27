@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-image: radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.08), transparent 36%),
+      radial-gradient(circle at 88% 20%, rgba(59, 130, 246, 0.08), transparent 36%);
+    min-height: 100vh;
+  }
+}
+
+.sgx-card {
+  @apply rounded-xl border border-silicon-700/70 bg-silicon-900/80 backdrop-blur-sm;
+}
+
+.sgx-input {
+  @apply w-full rounded-lg border border-silicon-700 bg-silicon-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-silicon-accent focus:outline-none focus:ring-1 focus:ring-silicon-accent;
+}
+
+.sgx-btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.sgx-btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-silicon-700 bg-silicon-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-cyan-500/60 hover:text-cyan-300 disabled:opacity-50;
+}
