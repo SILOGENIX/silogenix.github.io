@@ -2454,3 +2454,42 @@ quizOptions.forEach((btn) => {
   btn.addEventListener("click", () => { const on = document.body.classList.toggle("reading-mode"); try { localStorage.setItem("silogenix-reading-mode", on ? "light" : "dark"); } catch (e) {} sync(); });
   sync(); nav.appendChild(btn);
 })();
+
+// Light-theme VLSI backdrop: topic-tinted chip / power-grid / transistor scene
+(function () {
+  if (document.querySelector(".vlsi-light-bg")) return;
+  var page = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
+  var groups = {
+    power: ["#d97706", "POWER GRID · VDD/VSS MESH"], timing: ["#7c3aed", "STA · CLOCK TREE"],
+    cdc: ["#db2777", "CDC · DUAL CLOCK DOMAINS"], protocols: ["#0891b2", "AMBA BUS · AXI/AHB/APB"],
+    synthesis: ["#059669", "SYNTHESIS · STANDARD CELLS"], lint: ["#dc2626", "RTL LINT · RULE CHECKS"],
+    verification: ["#2563eb", "UVM · SCOREBOARD"], "asic-flow": ["#0f766e", "ASIC FLOW · RTL TO GDSII"],
+    "verilog-play": ["#0284c7", "RTL · MODULES & TESTBENCH"], "logic-play": ["#65a30d", "LOGIC GATES · TRUTH TABLES"],
+    "basic-ips": ["#9333ea", "IP BLOCKS · FIFO/UART/SPI"], "block-diagram": ["#ea580c", "SoC · BLOCK DIAGRAM"]
+  };
+  var g = groups[page] || ["#2563eb", "SILOGENIX · ASIC DESIGN"];
+  var c = g[0];
+  var pins = "", grid = "", traces = "", mos = "", cells = "";
+  for (var i = 0; i < 12; i++) { var p = 90 + i * 34;
+    pins += '<line x1="' + p + '" y1="60" x2="' + p + '" y2="96"/><line x1="' + p + '" y1="404" x2="' + p + '" y2="440"/><line x1="54" y1="' + (p - 30) + '" x2="90" y2="' + (p - 30) + '"/><line x1="510" y1="' + (p - 30) + '" x2="546" y2="' + (p - 30) + '"/>'; }
+  for (var x = 0; x <= 1200; x += 80) grid += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="800"/>';
+  for (var y = 0; y <= 800; y += 80) grid += '<line x1="0" y1="' + y + '" x2="1200" y2="' + y + '"/>';
+  for (var t = 0; t < 9; t++) { var ty = 70 + t * 82;
+    traces += '<path d="M0 ' + ty + ' H' + (260 + t * 60) + ' l40 40 H1200"/><circle cx="' + (300 + t * 60) + '" cy="' + (ty + 40) + '" r="5"/>'; }
+  for (var m = 0; m < 5; m++) { var mx = 720 + m * 92, my = 560 + (m % 2) * 90;
+    mos += '<g transform="translate(' + mx + ' ' + my + ')"><line x1="0" y1="-34" x2="0" y2="34"/><line x1="0" y1="0" x2="-34" y2="0"/><line x1="14" y1="-26" x2="14" y2="26"/><line x1="14" y1="-26" x2="44" y2="-26"/><line x1="14" y1="26" x2="44" y2="26"/><text x="-6" y="-42">G</text><text x="48" y="-22">D</text><text x="48" y="30">S</text></g>'; }
+  for (var r = 0; r < 4; r++) for (var q = 0; q < 5; q++)
+    cells += '<rect x="' + (130 + q * 74) + '" y="' + (140 + r * 62) + '" width="58" height="42" rx="5"/>';
+  var el = document.createElement("div");
+  el.className = "vlsi-light-bg"; el.setAttribute("aria-hidden", "true");
+  el.innerHTML = '<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">'
+    + '<g class="vlsi-grid" stroke="' + c + '">' + grid + '</g>'
+    + '<g class="vlsi-traces" stroke="' + c + '" fill="' + c + '">' + traces + '</g>'
+    + '<g class="vlsi-chip" stroke="' + c + '"><rect x="90" y="96" width="420" height="308" rx="18"/><rect x="112" y="118" width="376" height="264" rx="12"/>' + pins + '</g>'
+    + '<g class="vlsi-cells" stroke="' + c + '">' + cells + '</g>'
+    + '<g class="vlsi-mos" stroke="' + c + '" fill="' + c + '">' + mos + '</g>'
+    + '<path class="vlsi-wave" stroke="' + c + '" d="M660 150 h70 v-56 h70 v56 h70 v-56 h70 v56 h70 v-56 h70"/>'
+    + '<text class="vlsi-label" x="112" y="478" fill="' + c + '">' + g[1] + '</text>'
+    + '<text class="vlsi-label2" x="700" y="520" fill="' + c + '">MOSFET · NMOS/PMOS</text></svg>';
+  document.body.prepend(el);
+})();
