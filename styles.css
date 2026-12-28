@@ -4551,3 +4551,17 @@ body.reading-mode .sim-status.success,body.reading-mode [class*="pass"]{backgrou
 body.reading-mode .sim-status.error,body.reading-mode .sim-status.fail,body.reading-mode [class*="fail"]{background:#FEE2E2!important;color:#991B1B!important}
 body.reading-mode .sim-status.ok{background:#DCFCE7!important;color:#065F46!important}
 body.reading-mode .sim-status.err{background:#FEE2E2!important;color:#991B1B!important}
+
+/* Light theme interactive panels: IP tree, diagrams, cine scenes (2026-12-28) */
+body.reading-mode .lp-palette,body.reading-mode #vp-ip-tree,body.reading-mode .doc-cat-group{background:#FFFFFF!important;color:#10233B!important}
+body.reading-mode .doc-cat-summary{background:#EAF1F8!important;color:#10233B!important;border-color:#C4D6E8!important}
+body.reading-mode .doc-cat-count{color:#0369A1!important}
+body.reading-mode .diagram-container{background:#FFFFFF!important}
+body.reading-mode .diagram-container svg rect,body.reading-mode .cine-scene-visual svg rect,body.reading-mode .sgx-anim-svg rect{fill:#EAF1F8!important;stroke:#7FA8C9!important}
+body.reading-mode .diagram-container svg text,body.reading-mode .cine-scene-visual svg text,body.reading-mode .sgx-anim-svg text{fill:#10233B!important}
+body.reading-mode .cine-scene,body.reading-mode .cine-scene-finale{background:#FFFFFF!important;color:#10233B;box-shadow:0 6px 22px rgba(16,35,59,.07)}
+body.reading-mode .cine-scene-visual{background:#F4F8FC!important}
+body.reading-mode .cine-die-svg{opacity:.18}
+body.reading-mode .asic-flow-strip{background:#FFFFFF!important}
+body.reading-mode .asic-stage-arrow{color:#0369A1!important}
+body.reading-mode .asic-stage-pill{background:#FFFFFF!important;color:#10233B!important}
