@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Expression Judge | SILOGENIX</title>
-  <meta name="description" content="SILOGENIX online judge: write a Verilog-style Boolean expression and get judged against hidden test vectors with first-failure feedback." />
+  <title>Verilog Judge — Expressions &amp; Modules | SILOGENIX</title>
+  <meta name="description" content="SILOGENIX online judge: Boolean expressions and full Verilog modules judged against hidden test vectors with first-failure feedback, simulated in your browser." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="canonical" href="https://silogenix.github.io/judge.html" />
   <meta property="og:type" content="website" />
@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261228o" />
+  <link rel="stylesheet" href="styles.css?v=20261228p" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -78,7 +78,14 @@
   </noscript>
 
   <main id="main-content"><section class="section"><div class="container">
-<h1>Expression Judge</h1><p>Write a Verilog-style Boolean expression for <code>y</code>. It is judged against all input combinations (hidden vectors) with a first-failure diff table — like HDLBits, for combinational logic. Operators: <code>&amp; | ^ ~ ! ? : ( )</code> and constants 0/1.</p>
+<h1>Verilog Judge</h1>
+<p>Two modes: quick Boolean <strong>expressions</strong>, and full <strong>modules</strong> simulated against hidden test vectors with first-failure feedback — like HDLBits. Module simulation runs on SILOGENIX's own in-browser Verilog engine, a teaching subset of Verilog (not a full commercial simulator): single module, the constructs used across this site's workspaces.</p>
+<div class="judge-tabs" role="tablist" aria-label="Judge mode">
+  <button id="judge-tab-expr" type="button" role="tab" aria-selected="true" class="btn btn-ghost judge-tab active">Expressions</button>
+  <button id="judge-tab-mod" type="button" role="tab" aria-selected="false" class="btn btn-ghost judge-tab">Modules</button>
+</div>
+<div id="judge-pane-expr">
+<p>Write a Verilog-style Boolean expression for <code>y</code>. It is judged against all input combinations. Operators: <code>&amp; | ^ ~ ! ? : ( )</code> and constants 0/1.</p>
 <label for="judge-problem">Problem</label> <select id="judge-problem"></select>
 <p id="judge-desc"></p>
 <label for="judge-code">Your expression for y</label><br/>
@@ -86,7 +93,22 @@
 <button id="judge-run" type="button" class="btn btn-primary">Judge</button>
 <button id="judge-hint-btn" type="button" class="btn btn-ghost">Hint</button>
 <p id="judge-hint"></p><div id="judge-out" aria-live="polite"></div>
-<p><small>Judge v1 covers combinational expressions. Full-module judging with a real simulator is on the roadmap; meanwhile use the <a href="challenges.html">RTL challenges</a> and <a href="verilog-play.html">RTL workbench</a>.</small></p>
+</div>
+<div id="judge-pane-mod" hidden>
+<p>Write the complete module. It is simulated against hidden vectors (combinational and clocked); you see the first failing step with expected vs actual. Sequential problems get a generated clock — drive only the listed inputs.</p>
+<label for="judge-mod-problem">Module problem</label> <select id="judge-mod-problem"></select>
+<p id="judge-mod-desc"></p>
+<label for="judge-mod-code">Your module</label><br/>
+<textarea id="judge-mod-code" class="judge-mod-code" rows="12" spellcheck="false" aria-label="Your Verilog module"></textarea>
+<div class="judge-mod-actions">
+<button id="judge-mod-run" type="button" class="btn btn-primary">Judge module</button>
+<button id="judge-mod-hint-btn" type="button" class="btn btn-ghost">Hint</button>
+<button id="judge-mod-reset" type="button" class="btn btn-ghost">Reset starter</button>
+<button id="judge-mod-share" type="button" class="btn btn-ghost">Copy share link</button>
+</div>
+<p id="judge-mod-hint"></p><p id="judge-mod-score"></p><div id="judge-mod-out" aria-live="polite"></div>
+<p><small>Module simulation runs on SILOGENIX's own in-browser Verilog engine, a teaching subset of Verilog (not a full commercial simulator). Share links encode the problem and your code in the URL hash — nothing is uploaded. Progress is saved in your browser.</small></p>
+</div>
 </div></section></main>
 <footer class="site-footer"><div class="container footer-inner"><p>&copy; <span id="year"></span> Silogenix. Last updated 28 Dec 2026.</p><div class="footer-links"></div></div></footer>
-<script src="script.js?v=20261228o"></script><script src="judge.js"></script><script src="topics-anim.js?v=20261228o" defer></script></body></html>
+<script src="script.js?v=20261228p"></script><script src="verilog-sim.js?v=20261228p"></script><script src="judge.js?v=20261228p"></script><script src="topics-anim.js?v=20261228p" defer></script></body></html>

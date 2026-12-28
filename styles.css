@@ -4634,3 +4634,13 @@ body.reading-mode [data-quick-vdd].active,body.reading-mode [data-quick-alpha].a
 .ml-complete{display:flex;gap:.6rem;align-items:center;margin:1rem 0;font-weight:600}
 .ml-complete input{width:1.2rem;height:1.2rem}
 @media (max-width:680px){.ml-nav{flex-direction:column}.ml-meta{margin-left:0}}
+
+/* Judge v2 module mode */
+.judge-tabs{display:flex;gap:.5rem;margin:1rem 0;flex-wrap:wrap}
+.judge-tab.active{outline:2px solid var(--accent,#38bdf8);outline-offset:1px}
+.judge-mod-code{width:100%;max-width:860px;font-family:"JetBrains Mono",monospace;font-size:.92rem;line-height:1.5;padding:.75rem;border-radius:10px}
+.judge-mod-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.judge-table-wrap{overflow-x:auto}
+.judge-fail-row td{font-weight:700}
+body.reading-mode .judge-mod-code{background:#fff;color:#0f172a;border:1px solid #cbd5e1}
+@media (max-width:680px){.judge-mod-code{font-size:.85rem}.judge-mod-actions .btn{flex:1 1 42%}}
