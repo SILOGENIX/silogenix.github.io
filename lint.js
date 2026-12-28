@@ -309,6 +309,25 @@ endmodule`
       }
     });
 
+    // Semantic check: assignments to undeclared signals (implicit nets hide typos)
+    const declared = new Set(Object.keys(widths));
+    lines.forEach((raw) => {
+      const m = raw.replace(/\/\/.*$/, "").match(/\b(?:parameter|localparam|genvar|integer)\b\s+(?:\[[^\]]+\]\s*)?([a-zA-Z_]\w*)/);
+      if (m) declared.add(m[1]);
+    });
+    const reportedUndeclared = new Set();
+    lines.forEach((raw, idx) => {
+      const line = raw.replace(/\/\/.*$/, "").trim();
+      const lhs = line.match(/^(?:assign\s+)?([a-zA-Z_]\w*)\s*(?:\[[^\]]+\])?\s*(?:<=|=(?!=))/);
+      if (lhs && !declared.has(lhs[1]) && !reportedUndeclared.has(lhs[1]) &&
+          !/^(if|else|for|while|case|always|module|begin|end|default)$/.test(lhs[1])) {
+        reportedUndeclared.add(lhs[1]);
+        findings.push({ sev: "ERR", rule: "LINT-SEM-01", line: idx + 1,
+          title: `Assignment to undeclared signal '${lhs[1]}' (implicit net / possible typo)`,
+          fix: `Declare '${lhs[1]}' as wire/reg/logic, or fix the spelling to match a declared signal.` });
+      }
+    });
+
     let mode = null;
     let depth = 0;
     let combHasIf = false;

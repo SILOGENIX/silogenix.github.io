@@ -4590,3 +4590,18 @@ body.reading-mode .ta-wave{background:#FFFFFF}
 @media (prefers-reduced-motion: reduce){.ta-block,.ta-cursor{transition:none}}
 [data-quick-vdd].active,[data-quick-alpha].active{background:var(--accent)!important;color:#06121E!important;border-color:var(--accent)!important}
 body.reading-mode [data-quick-vdd].active,body.reading-mode [data-quick-alpha].active{background:#0369A1!important;color:#fff!important}
+
+/* Open-items pass 2026-12-28: mobile light hero + block-diagram palette */
+@media (max-width: 820px) {
+  body.reading-mode, body.reading-mode main, body.reading-mode .hero,
+  body.reading-mode .cine-hero, body.reading-mode .page-hero,
+  body.reading-mode .hub-hero, body.reading-mode section {
+    background-color: #f4f7fb !important;
+    background-image: none !important;
+  }
+  body.reading-mode .hero h1, body.reading-mode .cine-hero h1,
+  body.reading-mode .page-hero h1, body.reading-mode .hero p,
+  body.reading-mode .cine-hero p, body.reading-mode .page-hero p { color: #0f172a !important; }
+  body.reading-mode .sgx-3d-layer, body.reading-mode .sgx-3d-layer canvas { display: none !important; }
+}
+.bd-palette button, .block-palette button { white-space: normal; word-break: break-word; text-align: left; line-height: 1.25; }

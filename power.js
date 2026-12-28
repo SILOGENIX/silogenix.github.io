@@ -49,6 +49,11 @@
 
   function calculatePower() {
     syncQuickButtons();
+    if (presetEl && PWR_PRESETS[presetEl.value]) {
+      const pr = PWR_PRESETS[presetEl.value];
+      const edited = Object.keys(pr).some((k) => Math.abs(nVal(inputs[k], pr[k]) - pr[k]) > 1e-9);
+      if (edited) presetEl.value = "custom";
+    }
     const vdd = Math.max(0.1, nVal(inputs.vdd, 0.90));
     const freqMHz = Math.max(1, nVal(inputs.freq, 500));
     const alpha = Math.max(0.005, Math.min(1, nVal(inputs.alpha, 0.18)));
@@ -218,6 +223,8 @@
     upf += `add_power_state ${dom}.default -state RUN {-supply_expr {power == \`{FULL_ON, ${vddVal}}}}\n`;
     if (useSw) upf += `add_power_state ${dom}.default -state OFF {-supply_expr {power == \`{OFF}}}\n`;
 
+    if (useSw && !useIso) upf = "# WARNING: switched domain without isolation \u2014 outputs float/X when powered off and can corrupt always-on logic. Enable Isolation (ISO).\n" + upf;
+    if (upfChip && useSw && !useIso) upfChip.textContent += " \u26a0 NO ISO";
     upfCode.value = upf;
 
     const swStroke = useSw ? "#f59e0b" : "#475569";
