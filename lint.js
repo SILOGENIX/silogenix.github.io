@@ -242,6 +242,10 @@ endmodule`
 
   function analyzeRtl(source) {
     const findings = [];
+    if (window.SilogenixVerilog && window.SilogenixVerilog.parse) {
+      try { window.SilogenixVerilog.parse(source); }
+      catch (e) { findings.push({ sev: "ERR", rule: "LINT-SYN-00", line: 1, title: "Syntax error: " + e.message, fix: "Fix the syntax error (often a missing ';' or 'end') and re-run lint." }); }
+    }
     const lines = source.split(/\r?\n/);
 
     let inPortHeader = false;

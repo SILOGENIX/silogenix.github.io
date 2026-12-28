@@ -926,6 +926,10 @@ endmodule`
 
   function checkPreSynthTraps(src) {
     const traps = [];
+    if (window.SilogenixVerilog && window.SilogenixVerilog.parse) {
+      try { window.SilogenixVerilog.parse(src); }
+      catch (e) { traps.push({ sev: "err", msg: "Syntax error: " + e.message + " — fix before synthesis (often a missing ';')." }); }
+    }
     const lines = src.split(/\r?\n/);
     if (!/\bmodule\b/.test(src) || !/\bendmodule\b/.test(src)) {
       traps.push({ sev: "err", msg: "Missing 'module' or 'endmodule' wrapper." });
