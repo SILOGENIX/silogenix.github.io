@@ -59,6 +59,12 @@
   } catch (_) {}
 
   const ANIM_SCRIPTS = {
+    comb: [
+      { title: "Step 0/3 \u2022 Inputs Applied", activeZone: "ctrl", note: "Combinational inputs settle; there is no clock, valid, or ready handshake in this design." },
+      { title: "Step 1/3 \u2022 Logic Propagates", activeZone: "data", note: "Signals ripple through the gate network (XOR/AND/OR trees) after a short propagation delay." },
+      { title: "Step 2/3 \u2022 Outputs Settle", activeZone: "out", note: "Outputs reach their final values for the current input vector; glitches may appear while paths reconverge." },
+      { title: "Step 3/3 \u2022 Next Vector", activeZone: "both", note: "Change any input and the outputs recompute immediately \u2014 pure combinational behaviour, no state is stored." }
+    ],
     fifo: [
       { title: "Step 0/3 • Reset & Empty", activeZone: "ctrl", note: "rst clears wptr=0, rptr=0, count=0; Empty Flag (empty=1) prevents illegal underflow reads." },
       { title: "Step 1/3 • Write Push (wr_en=1)", activeZone: "data", note: "Incoming din[7:0] writes into Storage Array[wptr], Control advances wptr+1 & increments fill count." },

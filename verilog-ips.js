@@ -28,7 +28,7 @@ window.SILOGENIX_VP_IPS = {
     ports: "Inputs: a, b, cin | Outputs: sum, cout",
     docs: "Combines two half-adders (`a ^ b` and carry OR). Chaining N stages produces a Ripple-Carry Adder; Carry-Lookahead (G=a&b, P=a^b) cuts O(N) carry delay.",
     debugTips: "Check carry-out logic covers all three pairs `(a&b)|(b&cin)|(a&cin)`. Ensure testbench waits `#delay` before checking combinational output.",
-    anim: "pipeline",
+    anim: "comb",
     ctrlBlocks: [["Truth Decode", "3-Input XOR Tree"], ["Carry Lookahead", "G = a&b, P = a^b"]],
     dataBlocks: [["SUM XOR", "sum = a ^ b ^ cin"], ["CARRY OR", "cout = ab | bc | ac"]],
     rtl: `module full_adder #(parameter DELAY_UNIT = 1) (
@@ -63,7 +63,7 @@ endmodule`
     ports: "Inputs: a, b | Outputs: sum, carry",
     docs: "Fundamental 2-input arithmetic building block (`sum = a ^ b`, `carry = a & b`).",
     debugTips: "Half adder has no carry-in; use Full Adder for multi-bit LSB+1 stages.",
-    anim: "pipeline",
+    anim: "comb",
     ctrlBlocks: [["XOR Parity", "Odd-bit sum"]],
     dataBlocks: [["SUM Gate", "a ^ b"], ["CARRY Gate", "a & b"]],
     rtl: `module half_adder #(parameter WIDTH = 1) (
@@ -97,7 +97,7 @@ endmodule`
     ports: "Inputs: a, b | Outputs: y_and, y_or, y_xor, y_nand, y_nor",
     docs: "Illustrates single-stage CMOS NAND/NOR inverting outputs versus AND/OR/XOR combinational gates.",
     debugTips: "Remember NAND outputs 0 only when both inputs are 1; NOR outputs 1 only when both are 0.",
-    anim: "pipeline",
+    anim: "comb",
     ctrlBlocks: [["Input Fanout", "a, b distribution"]],
     dataBlocks: [["AND/OR/XOR", "Non-inverting"], ["NAND/NOR", "Universal CMOS"]],
     rtl: `module gate_logics #(parameter INV_OUT = 0) (
@@ -133,7 +133,7 @@ endmodule`
     ports: "Inputs: d0[W-1:0], d1[W-1:0], sel | Output: y[W-1:0]",
     docs: "Glitch-free combinational selector steering d1 when sel=1 and d0 when sel=0.",
     debugTips: "Never connect mux output directly to a clock pin without synchronization.",
-    anim: "pipeline",
+    anim: "comb",
     ctrlBlocks: [["Select Decode", "sel=0 -> d0 | sel=1 -> d1"]],
     dataBlocks: [["2:1 MUX Array", "WIDTH-bit transmission gates"]],
     rtl: `module mux2 #(parameter WIDTH = 4) (

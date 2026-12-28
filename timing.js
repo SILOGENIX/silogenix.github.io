@@ -40,7 +40,7 @@
     const v = el ? parseFloat(el.value) : NaN;
     if (!Number.isFinite(v)) return d;
     const clamped = Math.max(min, v);
-    if (el && v < min) el.value = clamped;
+    if (el && v < min) { el.value = clamped; el.title = `Adjusted to minimum ${min} ns`; el.setAttribute("aria-invalid","true"); } else if (el) { el.removeAttribute("aria-invalid"); }
     return clamped;
   };
 
