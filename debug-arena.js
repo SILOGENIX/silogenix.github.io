@@ -410,7 +410,7 @@ endmodule`,
       rootCause: "12 of the 16 codes in a 4-bit one-hot FSM are invalid. Retaining `next = state` or relying on synthesis `full_case` pragmas traps corrupted FSMs permanently instead of returning to `S_IDLE`.",
       verif: "Fault-injection TB forces `state = 4'b0110` for 1 cycle and asserts `state == 4'b0001` cleanly after release.",
       lesson: "Always drive explicit `default: next = IDLE` without synthesis-hiding `full_case` pragmas.",
-      iqHref: "interview.html#iq-latch",
+      iqHref: "interview.html#iq-encodings",
       iqText: "FSM Encoding & Safe State Recovery"
     },
     {
@@ -546,7 +546,7 @@ endmodule`,
       rootCause: "Hold validates that newly launched data from edge `N` does not race through fast silicon and overwrite edge `N`'s capture at the downstream flop (`Arrival_min >= Hold + Skew`). `T_clk` does not appear in the equation.",
       verif: "Signoff across FF + High-Vdd early corners (`set_fix_hold`, PrimeTime `check_timing` & SDF min-delay GLS).",
       lesson: "Hold failures kill silicon permanently at every frequency — close Hold cleanly in CTS/Route + min-corner SDF GLS.",
-      iqHref: "timing.html#sta-calculator",
+      iqHref: "timing.html#sta-lab",
       iqText: "STA Hold Violation Math & Timing Analyzer"
     },
     {

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page Not Found | SILOGENIX</title>
+  <meta name="description" content="The page you requested could not be found on Silogenix. Head back to the semiconductor engineering platform, curriculum, roadmaps and RTL workspaces." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    :root { color-scheme: dark; --ink: #edf6ff; --muted: #a3b5ca; --cyan: #22c5e5; --line: #263c51; --panel: #0b1522; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+           background: radial-gradient(900px 520px at 50% -10%, rgba(0,217,255,.14), transparent 60%), #050914;
+           color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 640px; text-align: center; }
+    .brand { font-weight: 800; letter-spacing: .14em; font-size: 14px; }
+    .brand span, .code { color: var(--cyan); }
+    .code { font: 700 clamp(64px, 14vw, 120px)/1 ui-monospace, Consolas, monospace; margin: 28px 0 4px; }
+    h1 { font-size: clamp(26px, 5vw, 40px); letter-spacing: -.03em; margin: 0 0 12px; }
+    p { color: var(--muted); margin: 0 auto 28px; max-width: 46ch; }
+    nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    nav a { color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: var(--panel);
+            border-radius: 10px; padding: 10px 18px; font-weight: 600; }
+    nav a:hover, nav a:focus-visible { border-color: var(--cyan); outline: none; }
+    nav a.primary { background: var(--cyan); border-color: var(--cyan); color: #04222b; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">SILO<span>GENIX</span></div>
+    <div class="code" aria-hidden="true">404</div>
+    <h1>This signal didn't route.</h1>
+    <p>The page you're looking for doesn't exist or may have moved. Jump back into the engineering platform from one of these starting points.</p>
+    <nav aria-label="Popular pages">
+      <a class="primary" href="/">Home</a>
+      <a href="/topics.html">Curriculum</a>
+      <a href="/roadmaps.html">Roadmaps</a>
+      <a href="/verilog-play.html">Verilog Workbench</a>
+      <a href="/debug-arena.html">Debug Arena</a>
+    </nav>
+  </main>
+</body>
+</html>
