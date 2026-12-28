@@ -12,7 +12,11 @@
   <meta property="og:title" content="Waveform Debugging Studio (VCD) — Silogenix" />
   <meta property="og:description" content="Client-side VCD waveform viewer supporting signal selection, zoom, cursor markers, and Binary/Decimal/Hex radix formatting." />
   <meta property="og:url" content="https://silogenix.github.io/vcd-viewer.html" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="https://silogenix.github.io/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="https://silogenix.github.io/og-image.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
@@ -76,7 +80,7 @@
               <button type="button" id="vcd-load-sample" class="btn btn-sm btn-primary">Load Async FIFO Sample</button>
               <label class="btn btn-sm btn-ghost" style="cursor:pointer;">
                 Import .vcd File
-                <input type="file" id="vcd-file-input" accept=".vcd,.txt" style="display:none;" />
+                <input type="file" id="vcd-file-input" accept=".vcd,.txt" style="display:none;" aria-label="Vcd File Input" />
               </label>
               <select id="vcd-radix" class="select-input" aria-label="Bus display radix" style="padding:0.26rem 0.5rem;font-size:0.76rem;">
                 <option value="hex" selected>Hex (0x)</option>
@@ -85,7 +89,7 @@
               </select>
               <label style="display:inline-flex;align-items:center;gap:0.35rem;font-family:var(--mono);font-size:0.72rem;color:var(--muted);">
                 Zoom
-                <input type="range" id="vcd-zoom" min="1" max="4" step="0.5" value="1" style="width:76px;accent-color:var(--accent);" />
+                <input type="range" id="vcd-zoom" min="1" max="4" step="0.5" value="1" style="width:76px;accent-color:var(--accent);" aria-label="Vcd Zoom" />
               </label>
             </div>
           </div>

@@ -12,7 +12,11 @@
   <meta property="og:title" content="Interactive Visual Engineering Labs — Silogenix (CMOS, Clock/Reset, DFT &amp; CPU)" />
   <meta property="og:description" content="Connected visual engineering labs for CMOS Semiconductor VTC, Clock &amp; Reset Architecture, DFT Scan Chains &amp; Fault Detection, and 5-Stage Educational Processor Pipelines with synchronized waveforms." />
   <meta property="og:url" content="https://silogenix.github.io/labs.html" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="https://silogenix.github.io/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="https://silogenix.github.io/og-image.svg" />
   <meta name="twitter:title" content="Interactive Visual Engineering Labs — Silogenix (CMOS, Clock/Reset, DFT &amp; CPU)" />
   <meta name="twitter:description" content="Connected visual engineering labs for CMOS Semiconductor VTC, Clock &amp; Reset Architecture, DFT Scan Chains &amp; Fault Detection, and 5-Stage Educational Processor Pipelines with synchronized waveforms." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -122,12 +126,12 @@
             <div class="lab-controls">
               <label class="select-wrap" for="cmos-vin">
                 <span>V<sub>in</sub> (V):</span>
-                <input type="range" id="cmos-vin" min="0" max="1.0" step="0.02" value="0.20" />
+                <input type="range" id="cmos-vin" min="0" max="1.0" step="0.02" value="0.20" aria-label="Cmos Vin" />
                 <strong id="cmos-vin-val" style="color:#22C5E5;">0.20 V</strong>
               </label>
               <label class="select-wrap" for="cmos-ratio">
                 <span>&beta; Ratio (W<sub>p</sub>/W<sub>n</sub>):</span>
-                <select id="cmos-ratio">
+                <select id="cmos-ratio" aria-label="Cmos Ratio">
                   <option value="1.0">1.0 (Unbalanced / Low Vth)</option>
                   <option value="2.2" selected>2.2 (Matched &mu;n/&mu;p Symmetric)</option>
                   <option value="3.5">3.5 (PMOS-Strong / High Vth)</option>
@@ -135,7 +139,7 @@
               </label>
               <label class="select-wrap" for="cmos-tech">
                 <span>Architecture:</span>
-                <select id="cmos-tech">
+                <select id="cmos-tech" aria-label="Cmos Tech">
                   <option value="planar">Planar Bulk (28nm)</option>
                   <option value="finfet" selected>FinFET Tri-Gate (5nm)</option>
                   <option value="gaafet">GAAFET Nanosheet (2nm)</option>
@@ -143,7 +147,7 @@
               </label>
               <label class="select-wrap" for="cmos-alpha">
                 <span>Activity (&alpha;):</span>
-                <input type="range" id="cmos-alpha" min="0.10" max="1.00" step="0.05" value="0.35" style="width:78px;" />
+                <input type="range" id="cmos-alpha" min="0.10" max="1.00" step="0.05" value="0.35" style="width:78px;" aria-label="Cmos Alpha" />
                 <strong id="cmos-alpha-val" style="color:var(--accent);">0.35</strong>
               </label>
             </div>
@@ -176,7 +180,7 @@
             <div class="lab-controls">
               <label class="select-wrap" for="cr-mode">
                 <span>Scenario:</span>
-                <select id="cr-mode">
+                <select id="cr-mode" aria-label="Cr Mode">
                   <option value="safe_mux">Glitch-Free 2:1 Clock Mux (Cross-Coupled Negedge)</option>
                   <option value="bad_mux">Unsafe Raw Combo Mux (sel ? clk1 : clk0)</option>
                   <option value="icg">Latch-Based ICG (en + scan_en Bypass)</option>
@@ -185,7 +189,7 @@
               </label>
               <label class="select-wrap" for="cr-speed">
                 <span>Speed:</span>
-                <select id="cr-speed">
+                <select id="cr-speed" aria-label="Cr Speed">
                   <option value="1300">0.5&times;</option>
                   <option value="750" selected>1&times;</option>
                   <option value="350">2&times;</option>
@@ -220,7 +224,7 @@
             <div class="lab-controls">
               <label class="select-wrap" for="dft-fault">
                 <span>Fault Injection:</span>
-                <select id="dft-fault">
+                <select id="dft-fault" aria-label="Dft Fault">
                   <option value="none">Fault-Free Silicon (Golden)</option>
                   <option value="sa0">Inject SA0 on Node G1 (Stuck-At-0)</option>
                   <option value="sa1">Inject SA1 on Node G1 (Stuck-At-1)</option>
@@ -228,7 +232,7 @@
               </label>
               <label class="select-wrap" for="dft-speed">
                 <span>Speed:</span>
-                <select id="dft-speed">
+                <select id="dft-speed" aria-label="Dft Speed">
                   <option value="1300">0.5&times;</option>
                   <option value="750" selected>1&times;</option>
                   <option value="350">2&times;</option>
@@ -261,10 +265,10 @@
               <p><em>Educational RISC-V-Style Model (not a commercial CPU):</em> Inspect IF/ID/EX/MEM/WB stages, ALU forwarding bypass, load-use stall &amp; branch flush.</p>
             </div>
             <div class="lab-controls">
-              <label class="auto-toggle"><input type="checkbox" id="cpu-fwd" checked /><span>EX Forwarding</span></label>
+              <label class="auto-toggle"><input type="checkbox" id="cpu-fwd" checked aria-label="Cpu Fwd" /><span>EX Forwarding</span></label>
               <label class="select-wrap" for="cpu-speed">
                 <span>Speed:</span>
-                <select id="cpu-speed">
+                <select id="cpu-speed" aria-label="Cpu Speed">
                   <option value="1400">0.5&times;</option>
                   <option value="850" selected>1&times;</option>
                   <option value="400">2&times;</option>

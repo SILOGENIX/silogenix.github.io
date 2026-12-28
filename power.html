@@ -12,7 +12,11 @@
   <meta property="og:title" content="Power Analysis &amp; Low-Power Design — Silogenix" />
   <meta property="og:description" content="VLSI Power Analysis: interactive Dynamic/Static/Short-Circuit CMOS power calculator, formulas, Multi-Vt & Clock Gating techniques, UPF, and power sign-off reports." />
   <meta property="og:url" content="https://silogenix.github.io/power.html" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="https://silogenix.github.io/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="https://silogenix.github.io/og-image.svg" />
   <meta name="twitter:title" content="Power Analysis &amp; Low-Power Design — Silogenix" />
   <meta name="twitter:description" content="VLSI Power Analysis: interactive Dynamic/Static/Short-Circuit CMOS power calculator, formulas, Multi-Vt & Clock Gating techniques, UPF, and power sign-off reports." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -118,27 +122,27 @@
             <div class="param-grid">
               <div class="param-field">
                 <label for="pwr-vdd">Supply Voltage Vdd (V)</label>
-                <input type="number" id="pwr-vdd" step="0.05" min="0.4" max="2.5" value="0.90" />
+                <input type="number" id="pwr-vdd" step="0.05" min="0.4" max="2.5" value="0.90" aria-label="Pwr Vdd" />
               </div>
               <div class="param-field">
                 <label for="pwr-freq">Clock Frequency F (MHz)</label>
-                <input type="number" id="pwr-freq" step="25" min="10" max="5000" value="500" />
+                <input type="number" id="pwr-freq" step="25" min="10" max="5000" value="500" aria-label="Pwr Freq" />
               </div>
               <div class="param-field">
                 <label for="pwr-alpha">Activity Factor &alpha; (0.01–1.0)</label>
-                <input type="number" id="pwr-alpha" step="0.02" min="0.01" max="1" value="0.18" />
+                <input type="number" id="pwr-alpha" step="0.02" min="0.01" max="1" value="0.18" aria-label="Pwr Alpha" />
               </div>
               <div class="param-field">
                 <label for="pwr-cap">Total Switched Cap C_load (pF)</label>
-                <input type="number" id="pwr-cap" step="5" min="1" max="2000" value="120" />
+                <input type="number" id="pwr-cap" step="5" min="1" max="2000" value="120" aria-label="Pwr Cap" />
               </div>
               <div class="param-field">
                 <label for="pwr-ileak">Static Leakage I_leak (mA)</label>
-                <input type="number" id="pwr-ileak" step="0.5" min="0" max="500" value="8.5" />
+                <input type="number" id="pwr-ileak" step="0.5" min="0" max="500" value="8.5" aria-label="Pwr Ileak" />
               </div>
               <div class="param-field">
                 <label for="pwr-icg">Clock Gating Reduction (%)</label>
-                <input type="number" id="pwr-icg" step="5" min="0" max="75" value="25" />
+                <input type="number" id="pwr-icg" step="5" min="0" max="75" value="25" aria-label="Pwr Icg" />
               </div>
             </div>
 
@@ -214,10 +218,10 @@
                 <option value="1.10">1.10V (Turbo Island)</option>
               </select>
             </label>
-            <label class="auto-toggle"><input type="checkbox" id="upf-sw" checked /><span>Power Switch</span></label>
-            <label class="auto-toggle"><input type="checkbox" id="upf-iso" checked /><span>Isolation (ISO)</span></label>
-            <label class="auto-toggle"><input type="checkbox" id="upf-ret" checked /><span>Retention (RET)</span></label>
-            <label class="auto-toggle"><input type="checkbox" id="upf-ls" checked /><span>Level Shifter</span></label>
+            <label class="auto-toggle"><input type="checkbox" id="upf-sw" checked aria-label="Upf Sw" /><span>Power Switch</span></label>
+            <label class="auto-toggle"><input type="checkbox" id="upf-iso" checked aria-label="Upf Iso" /><span>Isolation (ISO)</span></label>
+            <label class="auto-toggle"><input type="checkbox" id="upf-ret" checked aria-label="Upf Ret" /><span>Retention (RET)</span></label>
+            <label class="auto-toggle"><input type="checkbox" id="upf-ls" checked aria-label="Upf Ls" /><span>Level Shifter</span></label>
           </div>
         </div>
 

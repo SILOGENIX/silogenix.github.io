@@ -12,7 +12,11 @@
   <meta property="og:title" content="Synthesis — Silogenix Educational RTL-to-Gate Visualizer &amp; Genus / DC Reference" />
   <meta property="og:description" content="Educational client-side RTL-to-gate synthesis visualization plus reference ASIC synthesis flow, input/output files, and Genus / Design Compiler Tcl scripts on Silogenix." />
   <meta property="og:url" content="https://silogenix.github.io/synthesis.html" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="https://silogenix.github.io/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="https://silogenix.github.io/og-image.svg" />
   <meta name="twitter:title" content="Synthesis — Silogenix Educational RTL-to-Gate Visualizer &amp; Genus / DC Reference" />
   <meta name="twitter:description" content="Educational client-side RTL-to-gate synthesis visualization plus reference ASIC synthesis flow, input/output files, and Genus / Design Compiler Tcl scripts on Silogenix." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -94,7 +98,7 @@
           <div class="lab-controls">
             <label class="select-wrap" for="syn-goal">
               <span>Goal:</span>
-              <select id="syn-goal">
+              <select id="syn-goal" aria-label="Syn Goal">
                 <option value="balanced" selected>Balanced</option>
                 <option value="area">Area Optimized</option>
                 <option value="speed">Speed Optimized</option>
@@ -102,7 +106,7 @@
             </label>
             <label class="select-wrap" for="syn-clk">
               <span>Target Clk (ns):</span>
-              <input type="number" id="syn-clk" value="5" min="1" max="50" style="width:52px;background:transparent;border:0;color:var(--text);font-weight:600;outline:none;" />
+              <input type="number" id="syn-clk" value="5" min="1" max="50" style="width:52px;background:transparent;border:0;color:var(--text);font-weight:600;outline:none;" aria-label="Syn Clk" />
             </label>
             <button type="button" id="syn-run" class="btn btn-primary btn-sm">Synthesize</button>
           </div>
@@ -303,13 +307,13 @@
           <div class="lab-controls">
             <label class="select-wrap" for="syn-tool">
               <span>Tool:</span>
-              <select id="syn-tool">
+              <select id="syn-tool" aria-label="Syn Tool">
                 <option value="genus" selected>Cadence Genus</option>
                 <option value="dc">Synopsys DC</option>
               </select>
             </label>
             <label class="auto-toggle">
-              <input type="checkbox" id="syn-icg-opt" checked />
+              <input type="checkbox" id="syn-icg-opt" checked aria-label="Syn Icg Opt" />
               <span>Clock Gating</span>
             </label>
             <button type="button" id="syn-copy-tcl" class="btn btn-ghost btn-sm">Copy Script</button>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050914"/><stop offset="1" stop-color="#0A1E3A"/></linearGradient>
+<linearGradient id="chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12365E"/><stop offset="1" stop-color="#06101F"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<g stroke="#00D9FF" stroke-opacity="0.35" fill="none"><path d="M760 120h220v90h140M820 510h200v-80h120M700 315h120"/></g>
+<g><rect x="800" y="185" width="260" height="260" rx="24" fill="url(#chip)" stroke="#00D9FF" stroke-width="3"/>
+<rect x="865" y="250" width="130" height="130" rx="12" fill="none" stroke="#22C5E5" stroke-width="2"/>
+<g stroke="#9ADFFF" stroke-width="5"><path d="M830 185v-34M880 185v-34M930 185v-34M980 185v-34M1030 185v-34M830 445v34M880 445v34M930 445v34M980 445v34M1030 445v34M800 225h-34M800 285h-34M800 345h-34M800 405h-34M1060 225h34M1060 285h34M1060 345h34M1060 405h34"/></g></g>
+<text x="80" y="300" font-family="Arial,Helvetica,sans-serif" font-size="92" font-weight="800" fill="#F2F7FF">SILOGENIX</text>
+<text x="84" y="360" font-family="Arial,Helvetica,sans-serif" font-size="34" fill="#A9B8CC">ASIC &#8226; Verilog &#8226; Digital Design</text>
+<rect x="84" y="392" width="300" height="4" fill="#00D9FF"/>
+</svg>

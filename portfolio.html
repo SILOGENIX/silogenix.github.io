@@ -12,7 +12,11 @@
   <meta property="og:title" content="IP Showcase &amp; Portfolio Builder — Silogenix VLSI Projects" />
   <meta property="og:description" content="Document and showcase your RTL, CPUSS, AMBA, CDC, Synthesis, and UVM VLSI engineering projects with exportable Markdown &amp; JSON summaries." />
   <meta property="og:url" content="https://silogenix.github.io/portfolio.html" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="https://silogenix.github.io/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="https://silogenix.github.io/og-image.svg" />
   <meta name="twitter:title" content="IP Showcase &amp; Portfolio Builder — Silogenix VLSI Projects" />
   <meta name="twitter:description" content="Document and showcase your RTL, CPUSS, AMBA, CDC, Synthesis, and UVM VLSI engineering projects with exportable Markdown &amp; JSON summaries." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -120,10 +124,10 @@
             <form id="pf-form" class="pf-form">
               <div class="pf-row">
                 <label>IP / Project Title
-                  <input type="text" id="pf-title" class="text-input" placeholder="e.g. AXI4-to-APB Low-Power Bridge" required />
+                  <input type="text" id="pf-title" class="text-input" placeholder="e.g. AXI4-to-APB Low-Power Bridge" required aria-label="e.g. AXI4-to-APB Low-Power Bridge" />
                 </label>
                 <label>Primary Role
-                  <select id="pf-role" class="select-input">
+                  <select id="pf-role" class="select-input" aria-label="Pf Role">
                     <option value="RTL Design">RTL Design</option>
                     <option value="Lint / CDC / STA">Lint / CDC / STA</option>
                     <option value="DV / UVM">DV / UVM</option>
@@ -134,24 +138,24 @@
 
               <div class="pf-row">
                 <label>Bus / Protocols
-                  <input type="text" id="pf-proto" class="text-input" placeholder="e.g. APB, PMBus, I2C, AXI4" required />
+                  <input type="text" id="pf-proto" class="text-input" placeholder="e.g. APB, PMBus, I2C, AXI4" required aria-label="e.g. APB, PMBus, I2C, AXI4" />
                 </label>
                 <label>Clock Domains &amp; F_max
-                  <input type="text" id="pf-clk" class="text-input" placeholder="e.g. 100 MHz APB / 400 kHz SCL" required />
+                  <input type="text" id="pf-clk" class="text-input" placeholder="e.g. 100 MHz APB / 400 kHz SCL" required aria-label="e.g. 100 MHz APB / 400 kHz SCL" />
                 </label>
               </div>
 
               <div class="pf-row">
                 <label>EDA Tools &amp; Tech
-                  <input type="text" id="pf-tools" class="text-input" placeholder="e.g. SpyGlass, Design Compiler, PrimeTime, VCS" required />
+                  <input type="text" id="pf-tools" class="text-input" placeholder="e.g. SpyGlass, Design Compiler, PrimeTime, VCS" required aria-label="e.g. SpyGlass, Design Compiler, PrimeTime, VCS" />
                 </label>
                 <label>Signoff / Coverage Metric
-                  <input type="text" id="pf-metric" class="text-input" placeholder="e.g. 0 Lint/CDC Waivers, 98.4% Cov" required />
+                  <input type="text" id="pf-metric" class="text-input" placeholder="e.g. 0 Lint/CDC Waivers, 98.4% Cov" required aria-label="e.g. 0 Lint/CDC Waivers, 98.4% Cov" />
                 </label>
               </div>
 
               <label style="display:block;margin-top:0.55rem;">Architecture Summary &amp; Key Challenges Solved
-                <textarea id="pf-summary" class="text-input" rows="4" placeholder="Describe FSM design, CDC synchronizer choices (Toggle/Mux/Async FIFO), STA fixes, or UVM scoreboard architecture..." required></textarea>
+                <textarea id="pf-summary" class="text-input" rows="4" placeholder="Describe FSM design, CDC synchronizer choices (Toggle/Mux/Async FIFO), STA fixes, or UVM scoreboard architecture..." required aria-label="Describe FSM design, CDC synchronizer choices (Toggle/Mux/Async FIFO), STA fixes, or UVM scoreboard architecture..."></textarea>
               </label>
 
               <button type="submit" class="btn btn-primary" style="margin-top:0.8rem;">Save Project to Portfolio</button>

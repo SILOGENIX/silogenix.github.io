@@ -12,7 +12,11 @@
   <meta property="og:title" content="Build Projects — Silogenix 5 Guided End-to-End Silicon Projects" />
   <meta property="og:description" content="5 milestone-driven ASIC engineering projects: Educational RISC-V Core, Memory Subsystem, AMBA APB Subsystem, Ready/Valid Datapath, and Clock/Reset Subsystem with live Verilog simulation." />
   <meta property="og:url" content="https://silogenix.github.io/projects.html" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="https://silogenix.github.io/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="https://silogenix.github.io/og-image.svg" />
   <meta name="twitter:title" content="Build Projects — Silogenix 5 Guided End-to-End Silicon Projects" />
   <meta name="twitter:description" content="5 milestone-driven ASIC engineering projects: Educational RISC-V Core, Memory Subsystem, AMBA APB Subsystem, Ready/Valid Datapath, and Clock/Reset Subsystem with live Verilog simulation." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -90,19 +94,19 @@
               </div>
               <div class="lab-controls">
                 <label class="select-wrap" for="cf-dataw"><span>DATA_W:</span>
-                  <select id="cf-dataw"><option value="8" selected>8-bit</option><option value="16">16-bit</option><option value="32">32-bit</option></select>
+                  <select id="cf-dataw" aria-label="Cf Dataw"><option value="8" selected>8-bit</option><option value="16">16-bit</option><option value="32">32-bit</option></select>
                 </label>
                 <label class="select-wrap" for="cf-addrw"><span>ADDR_W (Depth):</span>
-                  <select id="cf-addrw"><option value="2" selected>2 (4-deep)</option><option value="3">3 (8-deep)</option><option value="4">4 (16-deep)</option></select>
+                  <select id="cf-addrw" aria-label="Cf Addrw"><option value="2" selected>2 (4-deep)</option><option value="3">3 (8-deep)</option><option value="4">4 (16-deep)</option></select>
                 </label>
                 <label class="select-wrap" for="cf-sync"><span>SYNC_FF:</span>
-                  <select id="cf-sync"><option value="2" selected>2-FF Sync</option><option value="3">3-FF MTBF</option></select>
+                  <select id="cf-sync" aria-label="Cf Sync"><option value="2" selected>2-FF Sync</option><option value="3">3-FF MTBF</option></select>
                 </label>
                 <label class="select-wrap" for="cf-fclk-w"><span>WCLK (MHz):</span>
-                  <input type="number" id="cf-fclk-w" value="120" min="10" max="1000" style="width:56px;background:transparent;border:0;color:var(--accent);font-weight:700;outline:none;" />
+                  <input type="number" id="cf-fclk-w" value="120" min="10" max="1000" style="width:56px;background:transparent;border:0;color:var(--accent);font-weight:700;outline:none;" aria-label="Cf Fclk W" />
                 </label>
                 <label class="select-wrap" for="cf-fclk-r"><span>RCLK (MHz):</span>
-                  <input type="number" id="cf-fclk-r" value="80" min="10" max="1000" style="width:56px;background:transparent;border:0;color:var(--green);font-weight:700;outline:none;" />
+                  <input type="number" id="cf-fclk-r" value="80" min="10" max="1000" style="width:56px;background:transparent;border:0;color:var(--green);font-weight:700;outline:none;" aria-label="Cf Fclk R" />
                 </label>
                 <button type="button" id="cf-reset-all" class="btn btn-sm btn-ghost">Reset FIFO Project</button>
               </div>

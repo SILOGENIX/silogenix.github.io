@@ -12,7 +12,11 @@
   <meta property="og:title" content="Timing (STA) — Setup, Hold &amp; Cell Delays | Silogenix" />
   <meta property="og:description" content="Static Timing Analysis (STA): interactive setup/hold slack calculator, visual clock diagrams, worked examples, and gate/combo/flop Clock-to-Q delay references." />
   <meta property="og:url" content="https://silogenix.github.io/timing.html" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="https://silogenix.github.io/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="https://silogenix.github.io/og-image.svg" />
   <meta name="twitter:title" content="Timing (STA) — Setup, Hold &amp; Cell Delays | Silogenix" />
   <meta name="twitter:description" content="Static Timing Analysis (STA): interactive setup/hold slack calculator, visual clock diagrams, worked examples, and gate/combo/flop Clock-to-Q delay references." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -141,35 +145,35 @@
             <div class="param-grid">
               <div class="param-field">
                 <label for="sta-tclk">Clock Period T_clk (ns)</label>
-                <input type="number" id="sta-tclk" step="0.1" min="0.5" max="50" value="5.0" />
+                <input type="number" id="sta-tclk" step="0.1" min="0.5" max="50" value="5.0" aria-label="Sta Tclk" />
               </div>
               <div class="param-field">
                 <label for="sta-uncert">Clock Uncertainty / Jitter (ns)</label>
-                <input type="number" id="sta-uncert" step="0.05" min="0" max="5" value="0.15" />
+                <input type="number" id="sta-uncert" step="0.05" min="0" max="5" value="0.15" aria-label="Sta Uncert" />
               </div>
               <div class="param-field">
                 <label for="sta-tclk1">Launch Clock Delay T_clk1 (ns)</label>
-                <input type="number" id="sta-tclk1" step="0.05" min="0" max="10" value="0.40" />
+                <input type="number" id="sta-tclk1" step="0.05" min="0" max="10" value="0.40" aria-label="Sta Tclk1" />
               </div>
               <div class="param-field">
                 <label for="sta-tclk2">Capture Clock Delay T_clk2 (ns)</label>
-                <input type="number" id="sta-tclk2" step="0.05" min="0" max="10" value="0.60" />
+                <input type="number" id="sta-tclk2" step="0.05" min="0" max="10" value="0.60" aria-label="Sta Tclk2" />
               </div>
               <div class="param-field">
                 <label for="sta-tc2q">Flop Clock-to-Q T_c2q (ns)</label>
-                <input type="number" id="sta-tc2q" step="0.05" min="0.05" max="5" value="0.35" />
+                <input type="number" id="sta-tc2q" step="0.05" min="0.05" max="5" value="0.35" aria-label="Sta Tc2Q" />
               </div>
               <div class="param-field">
                 <label for="sta-tcomb">Combo Logic Delay T_comb (ns)</label>
-                <input type="number" id="sta-tcomb" step="0.05" min="0" max="30" value="3.50" />
+                <input type="number" id="sta-tcomb" step="0.05" min="0" max="30" value="3.50" aria-label="Sta Tcomb" />
               </div>
               <div class="param-field">
                 <label for="sta-tsetup">Capture Setup Time T_setup (ns)</label>
-                <input type="number" id="sta-tsetup" step="0.05" min="0" max="5" value="0.25" />
+                <input type="number" id="sta-tsetup" step="0.05" min="0" max="5" value="0.25" aria-label="Sta Tsetup" />
               </div>
               <div class="param-field">
                 <label for="sta-thold">Capture Hold Time T_hold (ns)</label>
-                <input type="number" id="sta-thold" step="0.05" min="0" max="5" value="0.18" />
+                <input type="number" id="sta-thold" step="0.05" min="0" max="5" value="0.18" aria-label="Sta Thold" />
               </div>
             </div>
 
