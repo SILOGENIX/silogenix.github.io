@@ -451,6 +451,9 @@ if (yearEl) {
       <a href="roadmaps.html">Roadmaps</a>
       <a href="concepts/silicon-motion.html">Motion Studio</a>
       <a href="https://github.com/silogenix/silogenix.github.io" target="_blank" rel="noopener">GitHub</a>
+      <a href="careers.html">Careers</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="judge.html">Judge</a>
       <a href="search.html">Search</a>
       <a href="flashcards.html">Flashcards</a>
       <a href="cheat-sheets.html">Cheat Sheets</a>
