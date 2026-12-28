@@ -259,7 +259,14 @@
       })();
     </script>
 
-  </main>
+  <section class="section" data-guide="roadmap-phase2" aria-label="RTL Design Workbench Guide"><div class="container">
+<h2>RTL Design Workbench Guide</h2><p>Synthesizable RTL describes hardware structure, not a software program: every always block infers registers or combinational logic, and every signal needs a defined driver in all branches.</p>
+<h3>Worked example</h3><p>A 4-bit counter with synchronous reset and enable: on each rising edge, if reset then count&lt;=0, else if enable then count&lt;=count+1. Simulate reset, enable-low hold, and wrap-around from 15 to 0.</p>
+<h3>Common mistakes</h3><ul><li>Using blocking assignments in sequential logic, creating simulation/synthesis mismatch</li><li>Incomplete sensitivity or missing else branches inferring unintended latches</li><li>Multi-driving a signal from two always blocks</li></ul>
+<h3>Check yourself</h3><p>Test this material in the <a href="debug-arena.html">Debug Arena</a>, the <a href="challenges.html">RTL challenges</a>, and the matching <a href="interview.html">interview questions</a>. Then continue with the <a href="topics.html">curriculum</a> or your <a href="roadmaps.html">roadmap</a>.</p>
+<p><small>Last updated 28 Dec 2026. Found an error? <a href="https://github.com/SILOGENIX/silogenix.github.io/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>.</small></p>
+</div></section>
+</main>
 
   <footer class="site-footer">
     <div class="container footer-inner">

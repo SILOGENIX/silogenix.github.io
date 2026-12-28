@@ -182,7 +182,14 @@
         <div id="lint-spec-doc"></div>
       </div>
     </section>
-  </main>
+  <section class="section" data-guide="roadmap-phase2" aria-label="RTL Lint Guide"><div class="container">
+<h2>RTL Lint Guide</h2><p>Lint catches structural RTL bugs before simulation: width mismatches, undriven nets, latch inference, blocking/non-blocking misuse and clock/reset domain mixing. Clean lint is a precondition for trustworthy synthesis.</p>
+<h3>Worked example</h3><p>Run lint on a module with a 3-bit signal assigned from a 4-bit expression; fix by explicit truncation or resizing, then re-run until zero warnings remain — not waived.</p>
+<h3>Common mistakes</h3><ul><li>Waiving warnings without a written justification</li><li>Fixing width warnings by padding the wrong side (sign vs zero extension)</li><li>Ignoring latch warnings until timing closure</li></ul>
+<h3>Check yourself</h3><p>Test this material in the <a href="debug-arena.html">Debug Arena</a>, the <a href="challenges.html">RTL challenges</a>, and the matching <a href="interview.html">interview questions</a>. Then continue with the <a href="topics.html">curriculum</a> or your <a href="roadmaps.html">roadmap</a>.</p>
+<p><small>Last updated 28 Dec 2026. Found an error? <a href="https://github.com/SILOGENIX/silogenix.github.io/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>.</small></p>
+</div></section>
+</main>
 
   <footer class="site-footer">
     <div class="container footer-inner">

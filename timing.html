@@ -300,7 +300,14 @@ Hold After CTS Insertion:  +0.06 ns  (Min Corner Met w/ CRPR)</div>
         </div>
       </div>
     </section>
-  </main>
+  <section class="section" data-guide="roadmap-phase2" aria-label="Static Timing Analysis Guide"><div class="container">
+<h2>Static Timing Analysis Guide</h2><p>STA checks setup and hold on every path across process, voltage and temperature corners. Slack = required time − arrival time; negative slack is a violation that must be fixed by logic, placement, or constraint correction.</p>
+<h3>Worked example</h3><p>Clock period 2 ns, clock-to-Q 0.2 ns, logic 1.5 ns, setup 0.1 ns, skew 0.05 ns: slack = 2 − (0.2+1.5+0.1) + 0.05 = 0.25 ns, met with margin.</p>
+<h3>Common mistakes</h3><ul><li>Forgetting clock uncertainty and jitter in the budget</li><li>Fixing hold violations by slowing the clock (hold is period-independent)</li><li>Applying false-path exceptions to real functional paths</li></ul>
+<h3>Check yourself</h3><p>Test this material in the <a href="debug-arena.html">Debug Arena</a>, the <a href="challenges.html">RTL challenges</a>, and the matching <a href="interview.html">interview questions</a>. Then continue with the <a href="topics.html">curriculum</a> or your <a href="roadmaps.html">roadmap</a>.</p>
+<p><small>Last updated 28 Dec 2026. Found an error? <a href="https://github.com/SILOGENIX/silogenix.github.io/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>.</small></p>
+</div></section>
+</main>
 
   <footer class="site-footer">
     <div class="container footer-inner">

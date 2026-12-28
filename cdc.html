@@ -760,7 +760,14 @@
         </div>
       </div>
     </section>
-  </main>
+  <section class="section" data-guide="roadmap-phase2" aria-label="Clock Domain Crossing Guide"><div class="container">
+<h2>Clock Domain Crossing Guide</h2><p>Signals crossing asynchronous clock domains can go metastable. Single-bit controls use two-flop synchronizers; multi-bit data uses async FIFOs or handshake protocols; resets need recovery/removal checks.</p>
+<h3>Worked example</h3><p>A 50 MHz to 200 MHz flag crossing: synchronize the level with two flops in the destination domain, and budget 2 destination cycles of latency in the protocol.</p>
+<h3>Common mistakes</h3><ul><li>Synchronizing a multi-bit bus bit-by-bit without coherency protection</li><li>Using a pulse narrower than the destination period without a toggle/pulse stretcher</li><li>Forgetting reset-domain crossing (RDC) checks</li></ul>
+<h3>Check yourself</h3><p>Test this material in the <a href="debug-arena.html">Debug Arena</a>, the <a href="challenges.html">RTL challenges</a>, and the matching <a href="interview.html">interview questions</a>. Then continue with the <a href="topics.html">curriculum</a> or your <a href="roadmaps.html">roadmap</a>.</p>
+<p><small>Last updated 28 Dec 2026. Found an error? <a href="https://github.com/SILOGENIX/silogenix.github.io/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>.</small></p>
+</div></section>
+</main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
