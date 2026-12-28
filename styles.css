@@ -4685,3 +4685,9 @@ body.reading-mode .vlsi-light-bg {
 .vlsi-label { opacity: .28; }
 .vlsi-label2 { opacity: .32; }
 .vlsi-wave { opacity: .25; }
+
+/* V6 topic template + execution-transparency labels (both themes via vars) */
+.v6-exec-label{font-size:.82rem;color:var(--muted);border:1px dashed var(--border);border-radius:8px;padding:.45rem .6rem;margin:.5rem 0}
+.v6-topic-template{margin-top:1rem}
+.vp-param-warn{color:var(--amber,#d97706);font-size:.78rem;font-weight:600}
+body.reading-mode .v6-exec-label{background:rgba(255,255,255,.65)}

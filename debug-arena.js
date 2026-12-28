@@ -31,6 +31,8 @@
   const runBtn = document.getElementById("dbg-run-btn");
   const loadFixBtn = document.getElementById("dbg-load-fix-btn");
   const revealBtn = document.getElementById("dbg-reveal-btn");
+  const hintBtn = document.getElementById("dbg-hint-btn");
+  let attempted = false; // solution stays hidden until quiz attempt or hint
   const resetBtn = document.getElementById("dbg-reset-btn");
   const regressBtn = document.getElementById("dbg-regress-btn");
   const regressSummaryEl = document.getElementById("dbg-regress-summary");
@@ -1095,7 +1097,8 @@ endmodule`,
     const s = SCENARIOS[activeIdx];
     renderSelector();
     catBadgeEl.textContent = `Scenario ${s.num} • ${s.cat}`;
-    diffBadgeEl.textContent = s.diff;
+    attempted = false;
+    diffBadgeEl.textContent = s.diff + " · " + (/expert|advanced/i.test(s.diff) ? "L4–L5" : /intermediate/i.test(s.diff) ? "L3" : "L1–L2");
     titleEl.textContent = `${s.num}. ${s.title}`;
     problemEl.textContent = s.problem;
     expActEl.textContent = s.expAct;
@@ -1127,6 +1130,7 @@ endmodule`,
 
     optionsEl.querySelectorAll("[data-dbg-opt]").forEach((optBtn) => {
       optBtn.addEventListener("click", () => {
+        attempted = true;
         const isOk = optBtn.dataset.dbgOpt === "true";
         optionsEl.querySelectorAll(".quiz-opt").forEach((b) => {
           b.classList.remove("correct", "wrong");
@@ -1162,6 +1166,7 @@ endmodule`,
   if (runBtn) runBtn.addEventListener("click", runDebugSimulation);
   if (loadFixBtn) {
     loadFixBtn.addEventListener("click", () => {
+      if (!attempted) { feedbackEl.textContent = "Attempt the root-cause question (or take a Hint) first — diagnose before viewing the fix."; feedbackEl.classList.remove("hidden"); return; }
       const s = SCENARIOS[activeIdx];
       bugRtlEl.value = s.fixRtl;
       bugRtlEl.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1170,7 +1175,16 @@ endmodule`,
       runDebugSimulation();
     });
   }
-  if (revealBtn) revealBtn.addEventListener("click", revealFix);
+  if (revealBtn) revealBtn.addEventListener("click", () => {
+    if (!attempted) { feedbackEl.textContent = "Attempt the root-cause question (or take a Hint) first — the solution unlocks after your attempt."; feedbackEl.classList.remove("hidden"); return; }
+    revealFix();
+  });
+  if (hintBtn) hintBtn.addEventListener("click", () => {
+    attempted = true;
+    const s = SCENARIOS[activeIdx];
+    feedbackEl.textContent = "Hint: focus on " + s.cat + " — suspect block: " + s.arch + " Compare expected vs actual in the waveform, then answer below.";
+    feedbackEl.classList.remove("hidden");
+  });
   if (resetBtn) resetBtn.addEventListener("click", () => {
     if (regressSummaryEl) regressSummaryEl.classList.add("hidden");
     loadScenario();

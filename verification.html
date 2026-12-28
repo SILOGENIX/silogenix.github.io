@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261228r" />
+  <link rel="stylesheet" href="styles.css?v=20261228w" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -319,6 +319,46 @@
         </div>
       </div>
     </section>
+    <section class="section" id="v6-verif-methods">
+      <div class="container">
+        <h2>Verification Methods in Practice</h2>
+        <p style="color:var(--muted);">How the pieces fit: stimulus drives the DUT, a monitor observes pins, a scoreboard checks against a reference model, coverage measures what was exercised, and assertions check protocol rules every cycle. Passing tests without coverage is not closure.</p>
+        <div class="grid-3" style="gap:0.75rem;font-size:0.86rem;">
+          <div class="card"><strong>Directed testing</strong><p>Hand-written vectors for known corners: reset values, boundary addresses, full/empty. Deterministic and debuggable; poor at finding unanticipated interactions.</p><pre class="vx-rtl-pre">write_reg(ADDR_CTRL, 32'h1);
+read_check(ADDR_CTRL, 32'h1);</pre></div>
+          <div class="card"><strong>Constrained-random</strong><p>Randomize legal transactions; constraints encode the spec, seeds make failures reproducible. Always log the seed.</p><pre class="vx-rtl-pre">class txn; rand bit [7:0] addr;
+  rand bit wr; rand bit [31:0] data;
+  constraint c { addr[1:0]==2'b00; }
+endclass</pre></div>
+          <div class="card"><strong>Monitor + scoreboard</strong><p>Monitor passively samples handshakes into transactions; scoreboard predicts expected read data from a golden model and flags mismatches in order.</p><pre class="vx-rtl-pre">if (rvalid &amp;&amp; rready)
+  sb.check(rdata, model.pop_front());</pre></div>
+          <div class="card"><strong>Functional + cross coverage</strong><p>Bins for meaningful scenarios; crosses catch combinations (e.g. write × FIFO-full). Exclude illegal bins explicitly, never delete holes to fake closure.</p><pre class="vx-rtl-pre">covergroup cg @(posedge clk);
+  cp_op: coverpoint op;
+  cp_full: coverpoint full;
+  x_op_full: cross cp_op, cp_full;
+endgroup</pre></div>
+          <div class="card"><strong>Assertions (SVA)</strong><p>Cycle-accurate protocol rules checked continuously, including in formal.</p><pre class="vx-rtl-pre">a_stable: assert property (
+  @(posedge clk) awvalid &amp;&amp; !awready
+  |=&gt; $stable(awaddr));</pre></div>
+          <div class="card"><strong>Formal: assume vs guarantee</strong><p><code>assume</code> constrains inputs (environment contract); <code>assert</code> is the guarantee to prove. Over-strong assumptions prove nothing — audit them, and distinguish bounded (BMC) results from full proofs.</p><pre class="vx-rtl-pre">assume property (!awvalid || awready
+  ##[0:4] awready); // env fairness
+assert property (bvalid |-&gt;
+  $past(awvalid &amp;&amp; awready));</pre></div>
+        </div>
+        <div class="card" style="margin-top:1rem;">
+          <h3 style="margin-top:0;">Worked example: AXI4-Lite register slave verification</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">Spec &rarr; testbench &rarr; assertion &rarr; coverage &rarr; failure, end to end. Educational example — run it in a real simulator (Icarus/Verilator/commercial) for sign-off.</p>
+          <ol style="font-size:0.88rem;line-height:1.6;">
+            <li><strong>Specification:</strong> 4 word-aligned RW registers; AW/W may arrive in either order; BVALID only after both handshakes; RVALID held until RREADY; unmapped address returns SLVERR.</li>
+            <li><strong>Testbench:</strong> directed tests per register + constrained-random addr/data/order with a queue-based scoreboard predicting read data and BRESP/RRESP.</li>
+            <li><strong>Assertions:</strong> payload stable while VALID &amp;&amp; !READY on AW/W/AR; BVALID never before AW+W complete; RVALID stable until accepted.</li>
+            <li><strong>Coverage:</strong> coverpoint on channel order (AW-first/W-first/simultaneous), response type (OKAY/SLVERR), cross of order × response.</li>
+            <li><strong>Failure example:</strong> scoreboard flags read data mismatch only in W-first order &rarr; root cause: slave latches WDATA only when AWVALID is high &rarr; fix: independent AW/W capture registers &rarr; regression: add directed W-first test + keep the failing seed in the regression list.</li>
+          </ol>
+          <p style="font-size:0.88rem;"><strong>Regression triage:</strong> reproduce with the logged seed first; classify (RTL bug / TB bug / spec ambiguity / tool issue); minimize the failing sequence; fix at the root; add the minimized case as a directed regression test before closing.</p>
+        </div>
+      </div>
+    </section>
     <section class="section section-alt" id="v5-fifo-verif">
       <div class="container">
         <div class="card">
@@ -369,7 +409,7 @@
   </footer>
 
   <script src="verilog-sim.js"></script>
-  <script src="script.js?v=20261228r"></script>
+  <script src="script.js?v=20261228w"></script>
   <script src="verification.js"></script>
-<script src="topics-anim.js?v=20261228r" defer></script></body>
+<script src="topics-anim.js?v=20261228w" defer></script></body>
 </html>

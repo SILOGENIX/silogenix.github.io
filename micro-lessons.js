@@ -18,6 +18,27 @@
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  var QKEY = "silogenix-quiz-progress";
+  var qprog = { byTopic: {}, incorrect: [] };
+  try { qprog = JSON.parse(localStorage.getItem(QKEY) || "null") || qprog; } catch (e) {}
+  function saveQ() { try { localStorage.setItem(QKEY, JSON.stringify(qprog)); } catch (e) {} }
+  function levelOf(l) {
+    var base = l.difficulty === "Advanced" ? 4 : l.difficulty === "Intermediate" ? 3 : 1;
+    if (l.kind === "debug") base = Math.min(5, base + 1);
+    if (l.kind === "concept" && base === 1) base = 1; else if (l.kind === "rtl" && base === 1) base = 2;
+    return "L" + base;
+  }
+  function weakHtml() {
+    var rows = Object.keys(qprog.byTopic).map(function (t) {
+      var s = qprog.byTopic[t]; return { t: t, n: s.n, ok: s.ok, pct: s.n ? Math.round(100 * s.ok / s.n) : 0 };
+    }).filter(function (r) { return r.n > 0; }).sort(function (a, b) { return a.pct - b.pct; });
+    if (!rows.length) return '<p class="ml-meta">Quiz progress (topic accuracy, incorrect answers, weak areas) is stored only in this browser on this device — it is not cloud-synchronized.</p>';
+    var weak = rows.filter(function (r) { return r.pct < 70; });
+    return '<section class="ml-quiz"><h2>Your quiz progress</h2><p class="ml-meta">Stored only in this browser on this device — not cloud-synchronized.</p><ul>' +
+      rows.map(function (r) { return "<li>" + esc(r.t) + ": " + r.ok + "/" + r.n + " (" + r.pct + "%)</li>"; }).join("") + "</ul>" +
+      (weak.length ? "<p><strong>Weak areas to revisit:</strong> " + weak.map(function (r) { return esc(r.t); }).join(", ") + "</p>" : "<p>No weak areas below 70% yet.</p>") +
+      (qprog.incorrect.length ? "<p><strong>Recently incorrect:</strong> " + qprog.incorrect.slice(-5).map(function (x) { return esc(x.title); }).join("; ") + "</p>" : "") + "</section>";
+  }
   function doneCount() { return lessons.filter(function (l) { return done[l.id]; }).length; }
   function progressHtml() {
     var n = doneCount(), pct = Math.round((n / lessons.length) * 100);
@@ -38,14 +59,14 @@
       " bite-size lessons split from the 26 curriculum topics — concept, deep dive, " +
       "RTL worked example, design notes, verification and debug/interview check. " +
       "Each lesson has its own shareable URL, a check-yourself question, and a link " +
-      "into the matching workspace.</p>" + progressHtml();
+      "into the matching workspace. Difficulty is tagged L1 (fundamentals) to L5 (senior trade-offs).</p>" + progressHtml() + weakHtml();
     Object.keys(groups).forEach(function (cat) {
       html += '<h2 class="ml-cat">' + esc(cat) + '</h2><ol class="ml-list">';
       groups[cat].forEach(function (l) {
         html += '<li class="ml-item' + (done[l.id] ? " is-done" : "") + '">' +
           '<span class="ml-check" aria-hidden="true">' + (done[l.id] ? "✓" : "○") + "</span>" +
           '<a href="micro-lessons.html?lesson=' + encodeURIComponent(l.id) + '">' +
-          esc(l.title) + '</a><span class="ml-meta">' + esc(l.difficulty) +
+          esc(l.title) + '</a><span class="ml-meta">' + levelOf(l) + " · " + esc(l.difficulty) +
           " · " + l.minutes + " min</span></li>";
       });
       html += "</ol>";
@@ -70,7 +91,7 @@
     " · Lesson " + (lesson.index + 1) + " of " + lessons.length + "</p>" +
     "<h1>" + esc(lesson.title) + "</h1>" +
     '<p class="ml-meta-line"><span class="ml-badge">' + esc(lesson.badge) + "</span> " +
-    esc(lesson.difficulty) + " · ~" + lesson.minutes + " min · Prerequisite: " +
+    levelOf(lesson) + " · " + esc(lesson.difficulty) + " · ~" + lesson.minutes + " min · Prerequisite: " +
     esc(lesson.prerequisite) + "</p>" + progressHtml() + nav +
     '<article class="ml-body">' + lesson.bodyHtml +
     (lesson.code ? '<p class="ml-code-file">' + esc(lesson.code.file) + "</p><pre class=\"ml-code\"><code>" +
@@ -94,8 +115,19 @@
         b.classList.toggle("is-correct", i === lesson.quiz.answer);
         b.classList.toggle("is-wrong", i === picked && picked !== lesson.quiz.answer);
       });
-      fb.textContent = (picked === lesson.quiz.answer ? "✓ Correct. " : "✗ Not quite. ") +
-        lesson.quiz.explain;
+      var correct = picked === lesson.quiz.answer;
+      var t = qprog.byTopic[lesson.topicTitle] || (qprog.byTopic[lesson.topicTitle] = { n: 0, ok: 0 });
+      t.n++; if (correct) t.ok++;
+      if (!correct) qprog.incorrect.push({ id: lesson.id, title: lesson.title, at: Date.now() });
+      qprog.incorrect = qprog.incorrect.slice(-50); saveQ();
+      fb.innerHTML = (correct ? "✓ Correct. " : "✗ Not quite. ") + esc(lesson.quiz.explain) +
+        "<br><strong>Why the others are wrong:</strong> " +
+        lesson.quiz.options.map(function (o, i) {
+          return i === lesson.quiz.answer ? "" :
+            "“" + esc(o) + "” describes a different concept than " + esc(lesson.topicTitle) + ", so it does not answer this question.";
+        }).filter(Boolean).join(" ") +
+        "<br><span class=\"ml-meta\">Topic accuracy so far: " + t.ok + "/" + t.n +
+        " · progress saved on this device only.</span>";
     });
   });
   var box = document.getElementById("ml-done");

@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261228r" />
+  <link rel="stylesheet" href="styles.css?v=20261228w" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -93,6 +93,7 @@
         <div class="lab-header">
           <div>
             <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+              <p id="vp-breadcrumb" class="pane-hint" aria-label="IP hierarchy breadcrumb">RTL Playground › IP Library</p>
               <h2 id="example-heading" style="margin:0;">Synchronous FIFO (4x8)</h2>
               <span class="file-chip" id="vp-arch-chip">Storage &amp; Buffering</span>
             </div>
@@ -158,6 +159,7 @@
               </div>
             </div>
 
+            <p class="v6-exec-label">▶ Executed simulation: in-browser educational Verilog engine (teaching subset — not Icarus Verilog/VCS) · 🔍 Static inspection: parse/lint feedback · 📘 Reference: IP docs & diagram</p>
             <div id="sim-status" class="sim-status ok" role="status" aria-live="polite">
               Ready — edit either pane to re-simulate.
             </div>
@@ -246,7 +248,7 @@
         btn.addEventListener("click", function () {
           var rtlEl = document.getElementById("rtl-editor") || document.querySelector("textarea");
           var tbEl = document.getElementById("tb-editor");
-          var content = "// Silogenix V5 Exported RTL Source Bundle\n// Compile locally: iverilog -g2012 -o sim.out bundle.v && vvp sim.out\n\n";
+          var content = "// ===== README (SILOGENIX project bundle) =====\n// Files in this single-file bundle: design RTL + self-checking testbench.\n// Browser run was an educational in-browser simulation; verify with a real simulator:\n//   iverilog -g2012 -o sim.out silogenix_rtl_bundle.v && vvp sim.out\n// Check PASS/FAIL in console, then inspect waveforms in GTKWave/VCD viewer.\n\n";
           if (rtlEl) content += "// === RTL ===\n" + (rtlEl.value || "") + "\n\n";
           if (tbEl) content += "// === TESTBENCH ===\n" + (tbEl.value || "") + "\n";
           var blob = new Blob([content], { type: "text/plain" });
@@ -276,8 +278,8 @@
   </footer>
 
   <script src="verilog-sim.js"></script>
-  <script src="script.js?v=20261228r"></script>
+  <script src="script.js?v=20261228w"></script>
   <script src="verilog-ips.js"></script>
   <script src="verilog-play.js"></script>
-<script src="topics-anim.js?v=20261228r" defer></script></body>
+<script src="topics-anim.js?v=20261228w" defer></script></body>
 </html>
