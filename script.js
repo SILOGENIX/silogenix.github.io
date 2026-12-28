@@ -453,6 +453,7 @@ if (yearEl) {
       <a href="https://github.com/silogenix/silogenix.github.io" target="_blank" rel="noopener">GitHub</a>
       <a href="careers.html">Careers</a>
       <a href="lessons.html">Lessons</a>
+      <a href="micro-lessons.html">Micro-Lessons</a>
       <a href="judge.html">Judge</a>
       <a href="search.html">Search</a>
       <a href="flashcards.html">Flashcards</a>
