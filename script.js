@@ -2446,8 +2446,9 @@ quizOptions.forEach((btn) => {
   const nav = document.querySelector(".nav-inner");
   if (!nav || document.getElementById("reading-mode-toggle")) return;
   const btn = document.createElement("button");
-  btn.id = "reading-mode-toggle"; btn.type = "button"; btn.className = "btn btn-ghost";
-  const sync = () => { const on = document.body.classList.contains("reading-mode"); btn.textContent = on ? "Dark" : "Reading"; btn.setAttribute("aria-pressed", String(on)); btn.setAttribute("aria-label", "Toggle light reading mode"); };
+  btn.id = "reading-mode-toggle"; btn.type = "button"; btn.className = "theme-bulb-switch";
+  btn.innerHTML = '<span class="bulb-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><span class="bulb-track" aria-hidden="true"><span class="bulb-knob"></span></span><span class="bulb-label">Light</span>';
+  const sync = () => { const on = document.body.classList.contains("reading-mode"); btn.querySelector(".bulb-label").textContent = on ? "Dark" : "Light"; btn.setAttribute("aria-pressed", String(on)); btn.setAttribute("aria-label", on ? "Switch to dark theme" : "Switch to light theme"); btn.title = on ? "Switch to dark theme" : "Switch to light theme"; };
   btn.addEventListener("click", () => { const on = document.body.classList.toggle("reading-mode"); try { localStorage.setItem("silogenix-reading-mode", on ? "light" : "dark"); } catch (e) {} sync(); });
   sync(); nav.appendChild(btn);
 })();
