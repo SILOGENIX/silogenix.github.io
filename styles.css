@@ -4525,3 +4525,13 @@ body.reading-mode .tag{color:#0369A1;background:rgba(3,105,161,.10)}
 body.reading-mode .code-wrap,body.reading-mode .code-stage,body.reading-mode .code-hl,body.reading-mode .asic-card-meta{background:#EEF4FA!important;color:#10233B}
 body.reading-mode .code-gutter{background:#E2ECF6!important;color:#41597A}
 body.reading-mode .gv-kw{color:#BE185D}body.reading-mode .gv-ty{color:#0369A1}body.reading-mode .gv-num{color:#6D28D9}body.reading-mode .gv-cmt{color:#64748B}body.reading-mode .gv-str{color:#B45309}body.reading-mode .gv-dir{color:#047857}body.reading-mode .gv-sys{color:#C2410C}
+
+/* Light theme vs 3D background layer + editor overlay (2026-12-28) */
+body.reading-mode{background-color:#F4F8FC!important}
+body.reading-mode .sgx-3d-layer{display:none!important}
+body.reading-mode.has-3d-bg .wafer-bg{opacity:1}
+body.reading-mode.has-3d-bg .cine-hero,body.reading-mode.has-3d-bg .cine-story-section,body.reading-mode.has-3d-bg #hub-section,body.reading-mode.has-3d-bg .page-hero,body.reading-mode.has-3d-bg .section,body.reading-mode.has-3d-bg .section.section-alt{background:transparent!important;backdrop-filter:none}
+body.reading-mode.has-3d-bg .card,body.reading-mode.has-3d-bg .sgx-anim-card{background:#FFFFFF!important}
+body.reading-mode .code-hl,body.reading-mode .code-editor{color:#10233B!important;caret-color:#10233B}
+body.reading-mode .btn-primary{color:#FFFFFF;background:linear-gradient(135deg,#0369A1,#1D6FE0)}
+body.reading-mode .active,body.reading-mode [aria-selected="true"]{color:#10233B}
