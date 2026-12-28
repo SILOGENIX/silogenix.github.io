@@ -194,7 +194,7 @@
     const host = document.createElement("div");
     host.className = "sgx-3d-layer";
     host.setAttribute("aria-hidden", "true");
-    host.style.opacity = String(T.opacity);
+    host.style.opacity = String(T.opacity); if (document.body.classList.contains("reading-mode")) host.style.display = "none";
     document.body.prepend(host);
 
     const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, alpha: true, powerPreference: "high-performance" });
