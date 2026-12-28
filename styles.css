@@ -4588,3 +4588,5 @@ body.reading-mode .ta-block.active .ta-num{color:#FFFFFF}
 body.reading-mode .ta-block.done{color:#10233B}
 body.reading-mode .ta-wave{background:#FFFFFF}
 @media (prefers-reduced-motion: reduce){.ta-block,.ta-cursor{transition:none}}
+[data-quick-vdd].active,[data-quick-alpha].active{background:var(--accent)!important;color:#06121E!important;border-color:var(--accent)!important}
+body.reading-mode [data-quick-vdd].active,body.reading-mode [data-quick-alpha].active{background:#0369A1!important;color:#fff!important}
