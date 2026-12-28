@@ -142,13 +142,19 @@
         <label class="select-wrap" title="${esc(p.desc)}">
           <span>${esc(p.name)}:</span>
           <input type="number" class="vp-param-inp" data-param-name="${esc(p.name)}" value="${curVal}" min="${p.min}" max="${p.max}" style="width:54px;background:transparent;border:0;color:#22C5E5;font-weight:700;outline:none;" />
-        </label>`;
+          <span class="pane-hint">legal ${p.min}–${p.max}, default ${p.def}</span>
+        </label><span class="vp-param-warn" data-warn-for="${esc(p.name)}" role="status"></span>`;
     }).join("");
 
     paramBarEl.querySelectorAll(".vp-param-inp").forEach((inp) => {
       inp.addEventListener("input", () => {
         const pname = inp.dataset.paramName;
-        const pval = Math.max(0, parseInt(inp.value, 10) || 0);
+        const spec = (ip.params || []).find((x) => x.name === pname) || {};
+        const raw = parseInt(inp.value, 10);
+        const warn = paramBarEl.querySelector(`[data-warn-for="${pname}"]`);
+        const outOfRange = !Number.isFinite(raw) || raw < spec.min || raw > spec.max;
+        const pval = outOfRange ? Math.min(spec.max ?? raw, Math.max(spec.min ?? 0, raw || spec.def || 0)) : raw;
+        if (warn) warn.textContent = outOfRange ? `⚠ ${pname}=${inp.value} outside legal ${spec.min}–${spec.max}; using ${pval} (boundary values can break pointer/width math — test min & max).` : "";
         const re = new RegExp(`(parameter\\s+${pname}\\s*=\\s*)\\d+`);
         if (re.test(rtlEditor.value)) {
           rtlEditor.value = rtlEditor.value.replace(re, `$1${pval}`);
@@ -312,8 +318,21 @@
     if (!docsBoxEl) return;
     const tradeoffs = ip.tradeoffs || `Trades register pipeline/area overhead against higher operating frequency (F_max), glitch-free outputs, and simpler STA signoff margins.`;
     const iq = ip.iq || `How would you parameterize ${ip.title} cleanly across bit widths, prevent X-propagation on reset, and verify corner cases with assertions?`;
+    const pl = getPortLists(ip.ports);
+    const paramRows = (ip.params || []).map((p) => `<tr><td><code>${esc(p.name)}</code></td><td>${p.def}</td><td>${p.min}–${p.max}</td><td>${esc(p.desc)}</td></tr>`).join("");
     docsBoxEl.innerHTML = `
+      <p class="v6-exec-label"><strong>Execution transparency:</strong> ▶ Executed simulation = SILOGENIX in-browser educational Verilog engine (teaching subset, not Icarus/VCS) · 🔍 Static inspection = lint/parse checks · 📘 Reference = docs/diagram below. Download the bundle to run a real simulator locally.</p>
       <details class="spec-subsec" open style="margin-top:0;">
+        <summary>0. Structured IP Panel — spec, interface, parameters, corner cases</summary>
+        <div class="spec-subsec-inner">
+          <p><strong>Functional spec:</strong> ${esc(ip.desc)}</p>
+          <p><strong>Interface:</strong> clock/reset <code>${esc(pl.clkRst.join(", "))}</code> · inputs <code>${esc(pl.inPins.join(", "))}</code> · outputs <code>${esc(pl.outPins.join(", "))}</code><br/><code>${esc(ip.ports)}</code></p>
+          ${paramRows ? `<div class="judge-table-wrap"><table><thead><tr><th>Parameter</th><th>Default</th><th>Legal range</th><th>Meaning</th></tr></thead><tbody>${paramRows}</tbody></table></div>` : "<p>No parameters — fixed-function/sandbox IP.</p>"}
+          <p><strong>Corner cases to test:</strong> reset asserted mid-operation, min/max parameter values, simultaneous input changes/backpressure, boundary counts (empty/full, wrap-around), X-propagation before first reset.</p>
+          <p><strong>Common bugs & trade-offs:</strong> see debugging checklist and trade-offs sections below.</p>
+        </div>
+      </details>
+      <details class="spec-subsec" open>
         <summary>1. Functional Specification &amp; Interface Signals (${esc(ip.arch)})</summary>
         <div class="spec-subsec-inner">
           <p style="margin:0 0 0.55rem;">${esc(ip.docs)}</p>
@@ -352,7 +371,7 @@
           simStatus.textContent = `Testbench reported FAIL on ${result.dutName} — inspect console & GTKWave trace.`;
         } else {
           simStatus.className = "sim-status ok";
-          simStatus.textContent = `Simulation passed — ${result.dutName} verified by ${result.tbName} (${result.timeline.length} timesteps, 0–${result.endTime} ns).`;
+          simStatus.textContent = `Educational simulation passed (in-browser engine, not Icarus/VCS) — — ${result.dutName} verified by ${result.tbName} (${result.timeline.length} timesteps, 0–${result.endTime} ns).`;
         }
       }
 
@@ -397,6 +416,8 @@
     rtlEditor.value = ip.rtl;
     tbEditor.value = ip.tb;
     if (headingEl) headingEl.textContent = ip.title;
+    const crumb = document.getElementById("vp-breadcrumb");
+    if (crumb) { const cat = CATS.find((c) => c.id === ip.cat); crumb.textContent = `RTL Playground › ${cat ? cat.label.replace(/^\d+\.\s*/, "") : ip.cat} › ${ip.title} (${ip.rtlFile})`; }
     if (descEl) descEl.textContent = ip.desc;
     if (archChipEl) archChipEl.textContent = ip.arch;
     if (rtlFilename) rtlFilename.textContent = ip.rtlFile;

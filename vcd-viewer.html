@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261228r" />
+  <link rel="stylesheet" href="styles.css?v=20261228w" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -66,7 +66,7 @@
         <div class="pill">V5 Studio &bull; VCD Subset Parser (Client-Side)</div>
         <h1>Waveform <span class="accent">Debugging Studio</span></h1>
         <p class="lead">
-          Import a standard IEEE 1364 <code>.vcd</code> file (max 2 MB) or load the built-in Async FIFO sample trace. Inspect signals, toggle Binary/Decimal/Hex radices, zoom the timeline, and scrub cursor values. Supports basic value-change VCD subsets (<code>$var</code>, <code>#time</code>, scalar <code>0/1/x/z</code>, vector <code>b...</code>).
+          Import a standard IEEE 1364 <code>.vcd</code> file (max 2 MB) or load the built-in Async FIFO sample trace. Inspect signals, toggle Binary/Decimal/Hex radices, zoom the timeline, and scrub cursor values. Supported subset: <code>$timescale</code>, <code>$scope/$upscope</code>, <code>$var</code>, <code>#time</code>, scalar <code>0/1/x/z</code> and vector <code>b...</code> value changes. Not supported: real-number (<code>r...</code>) values, <code>$dumpvars/$dumpon/$dumpoff</code> blocks, and extended VCD — such lines are counted and reported, never silently treated as data. This is an educational viewer, not a full IEEE 1364 implementation.
         </p>
       </div>
     </section>
@@ -100,12 +100,17 @@
           <div class="grid-2" style="grid-template-columns:230px minmax(0,1fr);gap:1rem;">
             <div class="card" style="padding:0.75rem;">
               <h3 style="font-size:0.86rem;margin:0 0 0.5rem;">Signals</h3>
+              <input type="search" id="vcd-sig-search" placeholder="Filter signals…" aria-label="Filter signals by name" style="width:100%;margin-bottom:0.5rem;padding:0.35rem 0.5rem;" />
+              <div style="display:flex;gap:0.35rem;margin-bottom:0.5rem;">
+                <button type="button" id="vcd-edge-prev" class="btn btn-sm btn-ghost" aria-label="Previous transition of first selected signal">◀ Edge</button>
+                <button type="button" id="vcd-edge-next" class="btn btn-sm btn-ghost" aria-label="Next transition of first selected signal">Edge ▶</button>
+              </div>
               <div id="vcd-sig-list" style="display:flex;flex-direction:column;gap:0.3rem;font-family:var(--mono);font-size:0.74rem;"></div>
             </div>
             <div style="overflow-x:auto;background:var(--wave-bg);border:1px solid var(--border);border-radius:8px;padding:0.65rem;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;font-family:var(--mono);font-size:0.7rem;color:var(--wave-sel);">
                 <span id="vcd-cursor-readout">Cursor: t = 0</span>
-                <span style="color:var(--wave-muted);">Click waveform to place cursor</span>
+                <span style="color:var(--wave-muted);">Click = marker A · Shift-click = marker B (Δ shown)</span>
               </div>
               <svg id="vcd-svg" viewBox="0 0 760 220" style="width:100%;min-width:600px;display:block;font-family:var(--mono);cursor:crosshair;"></svg>
             </div>
@@ -135,7 +140,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261228r"></script>
+  <script src="script.js?v=20261228w"></script>
   <script>
   (function () {
     "use strict";
@@ -193,7 +198,7 @@ b0110 $
     const radixEl = document.getElementById("vcd-radix");
     const zoomEl = document.getElementById("vcd-zoom");
     const cursorOut = document.getElementById("vcd-cursor-readout");
-    let state = { signals: [], changes: {}, endTime: 0, selected: new Set(), cursorTime: 0 };
+    let state = { signals: [], changes: {}, endTime: 0, selected: new Set(), cursorTime: 0, markerB: null, filter: "" };
 
     function setStatus(msg, ok) {
       statusEl.textContent = msg;
@@ -225,6 +230,9 @@ b0110 $
       signals.forEach((s) => (changes[s.id] = []));
       let t = 0;
       let endTime = 0;
+      let unsupported = 0;
+      const tsM = text.match(/\$timescale\s+([^$]+)\$end/);
+      const timescale = tsM ? tsM[1].trim() : "";
       const lines = body.split(/\r?\n/);
       for (const raw of lines) {
         const line = raw.trim();
@@ -237,10 +245,10 @@ b0110 $
           if (changes[id]) changes[id].push({ t, val: bits.toLowerCase() });
         } else if (/^([01xXzZ])(\S+)$/.test(line)) {
           const [, bit, id] = line.match(/^([01xXzZ])(\S+)$/);
-          if (changes[id]) changes[id].push({ t, val: bit.toLowerCase() });
-        }
+          if (changes[id]) changes[id].push({ t, val: bit.toLowerCase() }); else unsupported++;
+        } else { unsupported++; }
       }
-      return { signals, changes, endTime: Math.max(endTime, 10) };
+      return { signals, changes, endTime: Math.max(endTime, 10), unsupported, timescale };
     }
 
     function fmtVal(val, width, radix) {
@@ -263,7 +271,8 @@ b0110 $
     }
 
     function renderSignalList() {
-      sigListEl.innerHTML = state.signals.map((s) => {
+      const shown = state.signals.filter((s) => !state.filter || s.name.toLowerCase().includes(state.filter));
+      sigListEl.innerHTML = (shown.length ? "" : '<span style="color:var(--muted);">No signals match filter.</span>') + shown.map((s) => {
         const checked = state.selected.has(s.id) ? "checked" : "";
         const nm = s.name.toLowerCase();
         const role = nm.includes("clk") || nm.includes("clock")
@@ -349,10 +358,13 @@ b0110 $
 
       const cx = xOf(state.cursorTime);
       parts.push(`<line x1="${cx}" y1="${topPad}" x2="${cx}" y2="${totalH}" stroke="var(--wave-sel)" stroke-width="1.6"/>`);
+      if (state.markerB !== null) { const bx = xOf(state.markerB);
+        parts.push(`<line x1="${bx}" y1="${topPad}" x2="${bx}" y2="${totalH}" stroke="var(--wave-x, #f59e0b)" stroke-width="1.6" stroke-dasharray="5 3"/>`); }
       svgEl.innerHTML = parts.join("");
 
       const summary = active.slice(0, 4).map((s) => `${s.name}=${fmtVal(valueAt(s.id, state.cursorTime), s.width, radix)}`).join(" | ");
-      cursorOut.textContent = `Cursor: t = ${state.cursorTime}${summary ? " • " + summary : ""}`;
+      const delta = state.markerB !== null ? ` • B: t = ${state.markerB} • Δ = ${Math.abs(state.markerB - state.cursorTime)}` : "";
+      cursorOut.textContent = `Cursor A: t = ${state.cursorTime}${delta}${summary ? " • " + summary : ""}`;
     }
 
     function loadText(text, label) {
@@ -363,11 +375,11 @@ b0110 $
           changes: parsed.changes,
           endTime: parsed.endTime,
           selected: new Set(parsed.signals.slice(0, 8).map((s) => s.id)),
-          cursorTime: 0
+          cursorTime: 0, markerB: null, filter: state.filter || ""
         };
         renderSignalList();
         renderWaves();
-        setStatus(`Loaded ${label}: ${parsed.signals.length} signals, 0–${parsed.endTime} (VCD subset parser).`, true);
+        setStatus(`Loaded ${label}: ${parsed.signals.length} signals, 0–${parsed.endTime}${parsed.timescale ? " (" + parsed.timescale + "/unit)" : ""}.${parsed.unsupported ? " " + parsed.unsupported + " unsupported line(s) skipped (e.g. real values / $dump blocks)." : ""}`, !parsed.unsupported);
       } catch (err) {
         setStatus(err.message, false);
       }
@@ -395,12 +407,29 @@ b0110 $
       const plotW = Math.round(630 * zoom);
       const x = ((e.clientX - rect.left) / rect.width) * vbW;
       const rel = Math.max(0, Math.min(1, (x - 110) / plotW));
-      state.cursorTime = Math.round(rel * state.endTime);
+      const tHit = Math.round(rel * state.endTime);
+      if (e.shiftKey) state.markerB = tHit; else state.cursorTime = tHit;
       renderWaves();
     });
+
+    document.getElementById("vcd-sig-search").addEventListener("input", (e) => {
+      state.filter = e.target.value.trim().toLowerCase(); renderSignalList();
+    });
+    function edgeNav(dir) {
+      const first = state.signals.find((s) => state.selected.has(s.id));
+      if (!first) { setStatus("Select a signal first for edge navigation.", false); return; }
+      const times = [...new Set((state.changes[first.id] || []).map((ev) => ev.t))].sort((a, b) => a - b);
+      const target = dir > 0 ? times.find((t) => t > state.cursorTime)
+                             : [...times].reverse().find((t) => t < state.cursorTime);
+      if (target === undefined) { setStatus(`No ${dir > 0 ? "next" : "previous"} transition for ${first.name}.`, false); return; }
+      state.cursorTime = target; renderWaves();
+      setStatus(`${first.name} transition at t = ${target}.`, true);
+    }
+    document.getElementById("vcd-edge-next").addEventListener("click", () => edgeNav(1));
+    document.getElementById("vcd-edge-prev").addEventListener("click", () => edgeNav(-1));
 
     loadText(SAMPLE_VCD, "Async FIFO sample");
   })();
   </script>
-<script src="topics-anim.js?v=20261228r" defer></script></body>
+<script src="topics-anim.js?v=20261228w" defer></script></body>
 </html>

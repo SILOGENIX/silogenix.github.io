@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261228r" />
+  <link rel="stylesheet" href="styles.css?v=20261228w" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -750,16 +750,68 @@
             <span class="tag amber">Reset Domain Crossing (RDC) &amp; Clock Mux</span>
             <h3>RDC Hazards, SDC Constraints &amp; Waivers</h3>
             <ul style="margin:0.35rem 0 0 1.15rem;color:var(--muted);line-height:1.58;font-size:0.86rem;">
-              <li><strong>What is RDC?</strong> When Reset of Launch FF (<code>rst_a</code>) asserts asynchronously while Capture FF runs on an un-reset active clock (<code>clk_b</code>)&mdash;producing a metastable transition on the Capture FF even inside the <em>same</em> clock domain! Unlike conventional synchronous data setup/hold crossing, RDC is triggered by an asynchronous reset edge rather than a launch clock edge.</li>
+              <li><strong>What is RDC?</strong> When Reset of Launch FF (<code>rst_a</code>) asserts asynchronously while Capture FF runs on an un-reset active clock (<code>clk_b</code>)&mdash;so the capture flop can exit reset metastably or on a different cycle than its peers. Unlike a data CDC (launch clock edge vs capture clock edge), RDC is triggered by an asynchronous reset edge relative to a running clock; deassertion must be synchronized per receiving clock (recovery/removal checks).</li>
               <li><strong>RDC Fixes &amp; Reset Reconvergence:</strong> Synchronize reset release using an <strong>asynchronous assertion, synchronous deassertion</strong> reset synchronizer (AASD), check recovery/removal on the deasserting edge, guard against <em>reset reconvergence</em> where two differently synchronized reset branches drive the same logic, and sequence resets cleanly via PMU or isolation clamps.</li>
               <li><strong>Glitch-Free Clock Mux Switching:</strong> Never switch 2 async clocks with a raw combo <code>sel ? clk1 : clk0</code> mux or a standalone 2-FF synchronizer on <code>sel</code>; cross-gate mutual feedback enables (<code>~en1</code> / <code>~en0</code>) through negative-edge enable flops per clock branch so the active clock disables low before the incoming clock turns on.</li>
-              <li><strong>SDC Precedence &amp; Gray-Bus Skew:</strong> Blanket <code>set_clock_groups -asynchronous</code> (or <code>set_false_path</code>) can override <code>set_max_delay</code> and disable inter-clock timing checks—exact exception precedence is <strong>tool-specific</strong> (always verify with <code>report_exceptions</code> / <code>check_timing</code>). Use <code>set_clock_groups -asynchronous</code> only for isolated 1-bit syncs; constrain multi-bit Gray FIFO pointers with <code>set_max_delay -datapath_only &lt; min(T_src, T_dst)</code> plus <code>set_bus_skew &lt; min(T_src, T_dst)</code> so pointer bit-skew stays under 1 clock period.</li>
+              <li><strong>SDC Precedence &amp; Gray-Bus Skew:</strong> Blanket <code>set_clock_groups -asynchronous</code> (or <code>set_false_path</code>) can override <code>set_max_delay</code> and disable inter-clock timing checks—exact exception precedence is <strong>tool-specific</strong> (always verify with <code>report_exceptions</code> / <code>check_timing</code>). Use <code>set_clock_groups -asynchronous</code> only for isolated 1-bit syncs; constrain multi-bit Gray FIFO pointers with <code>set_max_delay -datapath_only &lt; min(T_src, T_dst)</code> plus <code>set_bus_skew</code> to a small fraction of the destination period (per CDC methodology) so successive Gray values cannot overlap at the synchronizer inputs.</li>
               <li><strong>MTBF &amp; Placement:</strong> <code>MTBF = exp(t_r / &tau;) / (T_w &times; f_clk &times; f_data)</code>, where resolution time <code>t_r = (N_sync &minus; 1)&middot;T_dst &minus; t_su &minus; t_route</code> shrinks directly with interconnect delay—tag sync chains with <code>ASYNC_REG</code> / <code>DONT_TOUCH</code> for adjacent placement, and compute chip-wide MTBF across all synchronizers (<code>1 / &Sigma;(1/MTBF_i)</code>).</li>
             </ul>
           </div>
         </div>
       </div>
     </section>
+
+  <section class="section" data-v6="cdc-rdc-accuracy" aria-label="CDC and RDC engineering accuracy"><div class="container">
+    <h2>CDC vs RDC — Engineering Accuracy Notes (V6)</h2>
+    <p><strong>CDC</strong> = data/control sampled by a clock unrelated (asynchronous) to the launching clock. <strong>RDC</strong> = an asynchronous reset asserted/deasserted relative to a clock that keeps running, or reset release crossing into another reset/clock domain. They need different checks: CDC structural/protocol analysis vs recovery/removal + reset-tree analysis. A reset synchronizer does not fix a data CDC, and a data synchronizer does not make reset release safe.</p>
+    <div class="formula-box">Metastability / MTBF (illustrative model, not a foundry sign-off number):
+MTBF = exp(t_r / tau) / (T_w x f_dst x f_data)
+t_r  = resolution time left for FF1 to settle before FF2 samples
+     ~ (N_sync - 1) x T_dst - t_setup(FF2) - t_route(FF1-&gt;FF2) - skew/jitter margin
+tau  = flop resolution time constant (technology/cell dependent)
+T_w  = metastability window constant (technology/cell dependent)
+f_dst = destination clock rate, f_data = asynchronous transition rate
+Assumptions: independent random phase, single synchronizer, constants from
+characterization. Chip MTBF combines all synchronizers: 1/MTBF = sum(1/MTBF_i).
+Adding a stage buys ~one T_dst of t_r, i.e. exponential MTBF gain - it never
+makes failure probability zero.</div>
+    <h3>Choosing the right crossing structure</h3>
+    <table><thead><tr><th>Signal</th><th>Correct structure</th><th>Why / limit</th></tr></thead><tbody>
+    <tr><td>Single-bit level (slow)</td><td>2-FF (or 3-FF for MTBF) synchronizer, no logic between stages</td><td>Level must stay stable long enough to be sampled; latency 2-3 dst cycles</td></tr>
+    <tr><td>Single-cycle pulse</td><td>Toggle synchronizer + edge detect, or pulse stretcher</td><td>Plain 2-FF can miss pulses narrower than T_dst; toggles closer than ~2xT_dst can be lost - use handshake/counter for bursts</td></tr>
+    <tr><td>Multi-bit data, low rate</td><td>Req/ack handshake with data held stable (mux-hold)</td><td>Only req/ack single bits cross through synchronizers; data sampled after it is known stable</td></tr>
+    <tr><td>Multi-bit stream</td><td>Async FIFO, Gray-coded pointers</td><td>Data stays in dual-port memory; only Gray pointers (1 bit changes/step) cross</td></tr>
+    <tr><td>Arbitrary multi-bit bus</td><td><strong>Never</strong> per-bit 2-FF synchronizers</td><td>Bits resolve in different dst cycles (incoherency): destination can capture a mix of old/new values that never existed</td></tr>
+    <tr><td>Clock selection</td><td>Glitch-free clock mux (cross-coupled enables), <em>not</em> a data synchronizer</td><td>A clock mux switches a clock network; synchronizing <code>sel</code> alone still glitches/runt-pulses the output clock</td></tr>
+    </tbody></table>
+    <h3>Gray-code FIFO: the physical assumption people forget</h3>
+    <p>Gray coding guarantees one <em>logical</em> bit changes per increment, but the destination can still sample a wrong pointer if bit-to-bit routing skew lets two successive Gray values overlap at the synchronizer inputs. Constrain the crossing physically: bound datapath delay and bus skew (e.g. <code>set_max_delay -datapath_only</code> below the destination period and <code>set_bus_skew</code> to a small fraction of it, per your CDC methodology), place synchronizer flops adjacently (<code>ASYNC_REG</code>-style attributes), and keep combinational logic out of the Gray path. Exact limits are methodology/tool dependent - a Gray bus with unconstrained routing is not automatically safe.</p>
+    <h3>Reconvergence</h3>
+    <p>Two separately synchronized copies of related signals can emerge one dst cycle apart; recombining them (AND/OR/compare) creates a transient wrong value. Fix by synchronizing once and fanning out in the destination domain, or by using a protocol (handshake/FIFO) that tolerates the skew. Same hazard applies to reset reconvergence from differently synchronized reset branches.</p>
+    <h3>Reset: asynchronous assert, synchronous deassert</h3>
+    <div class="formula-box">// Reset synchronizer (per clock domain): async assert, sync deassert
+always @(posedge clk_dst or negedge rst_n_async)
+  if (!rst_n_async) {rst_sync_n, rst_meta_n} &lt;= 2'b00;
+  else              {rst_sync_n, rst_meta_n} &lt;= {rst_meta_n, 1'b1};</div>
+    <p>Assertion may be asynchronous (immediate, clock-independent). Deassertion must be synchronous to each receiving clock, otherwise flops can exit reset on different cycles or go metastable. STA checks this with <strong>recovery</strong> (reset deasserts at least t_recovery before the clock edge - setup-like) and <strong>removal</strong> (reset stays asserted at least t_removal after the edge - hold-like). Sequence multi-domain reset release with the power/clock controller; do not release a domain whose clock is not yet stable.</p>
+    <h3>SDC exceptions: no universal false-path recipe</h3>
+    <p>Whether <code>set_false_path</code> / <code>set_clock_groups -asynchronous</code> overrides a <code>set_max_delay</code> or bus-skew constraint on the same path is <strong>tool- and version-dependent</strong>. Blanket asynchronous clock groups can silently disable the very max-delay/skew checks a Gray bus or handshake needs. Prefer targeted exceptions on the synchronizer first stage, keep datapath-only max-delay/skew bounds on multi-bit crossings, and always audit with <code>report_exceptions</code>/<code>check_timing</code> in your tool instead of trusting a copied recipe.</p>
+    <h3>Practical example: event flag, 50 MHz src -&gt; 200 MHz dst</h3>
+    <div class="formula-box">Clocks: clk_src 50 MHz (T=20ns), clk_dst 200 MHz (T=5ns), asynchronous.
+Failure: src sends a 1-cycle (20ns) pulse; per-bit 2-FF on a 4-bit event code
+  -&gt; dst samples mixed old/new code (incoherency) and may double-count.
+Correct (single event): toggle in src, 2-FF sync level in dst, XOR edge-detect.
+// src domain
+always @(posedge clk_src) if (event) evt_tgl &lt;= ~evt_tgl;
+// dst domain
+always @(posedge clk_dst) {evt_sync, evt_meta} &lt;= {evt_meta, evt_tgl};
+assign evt_pulse_dst = evt_sync ^ evt_sync_d; // registered edge detect
+Timing assumption: events spaced &gt; ~2 dst cycles + sync latency apart;
+  faster bursts need a Gray counter or async FIFO instead.
+Verification: CDC structural tool (no unsynchronized crossings, no reconvergence),
+  formal/protocol check that no event is lost at max rate, gate-level sim with
+  randomized clock phase, MTBF budget review for the synchronizer chain.</div>
+  </div></section>
   <section class="section" data-guide="roadmap-phase2" aria-label="Clock Domain Crossing Guide"><div class="container">
 <h2>Clock Domain Crossing Guide</h2><p>Signals crossing asynchronous clock domains can go metastable. Single-bit controls use two-flop synchronizers; multi-bit data uses async FIFOs or handshake protocols; resets need recovery/removal checks.</p>
 <h3>Worked example</h3><p>A 50 MHz to 200 MHz flag crossing: synchronize the level with two flops in the destination domain, and budget 2 destination cycles of latency in the protocol.</p>
@@ -786,8 +838,8 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261228r"></script>
+  <script src="script.js?v=20261228w"></script>
   <script src="cdc.js"></script>
   <script src="sgx-diagrams.js"></script>
-<script src="topics-anim.js?v=20261228r" defer></script></body>
+<script src="topics-anim.js?v=20261228w" defer></script></body>
 </html>

@@ -843,12 +843,48 @@ endmodule`,
     });
   }
 
+
+  // V6 standard topic template: maps existing fields, adds category checklist + depth notes
+  const DEPTH_NOTES = {
+    cdc_sync: "FIFO depth: binary pointers stay local; only Gray-coded pointers cross domains through 2-FF synchronizers. Full/empty compare the synchronized pointer, so flags are conservative (may assert early, never late). Size depth for burst + synchronizer latency; verify wraparound and simultaneous read/write at full/empty.",
+    bus_interconnect: "Arbitration depth: fixed priority is simple but can starve low requesters; round-robin bounds wait time at the cost of a rotating mask/pointer. Check grant one-hotness, no grant without request, and fairness under persistent contention.",
+    seq_flops_fsm: "FSM depth: choose encoding deliberately (binary=area, one-hot=speed/observability, Gray=low switching). Decode outputs from state (Moore) or state+inputs (Mealy) consciously, add a safe default/recovery state for illegal encodings, and reset to a known state.",
+    uarch_pipe_skid: "Pipeline depth: name each hazard (RAW/WAR/WAW, control, structural), decide forwarding vs stall vs flush per hazard, and keep ready/valid skid buffering so backpressure never drops a beat. Throughput = 1/cycle only when stalls are bubble-free.",
+    soc_protocols: "AMBA depth: AXI channels are independent — never wait for AW before accepting W, respect VALID-until-READY, burst boundary (4KB) and outstanding-transaction ordering rules. APB is simple/non-pipelined; AHB pipelines address/data phases.",
+    mem_arch: "Memory depth: SRAM inference needs synchronous read templates; read-during-write collision behavior is vendor/mode dependent — specify it. Banking trades ports for area/routing; ECC adds check bits, scrubbing, and correctable/uncorrectable error handling.",
+    dft_scan: "DFT depth: scan replaces flops with mux-D scan cells, ATPG targets stuck-at then transition-delay faults; coverage is measured on the fault list, not lines. MBIST covers SRAM arrays; JTAG boundary scan tests interconnect. Watch scan shift power and clock-domain test control.",
+    pd_flow: "Physical-design depth: floorplan sets macro placement and power grid first; CTS balances skew vs insertion delay; congestion and IR-drop are checked before signoff STA/DRC/LVS. Every stage's output (DEF/LEF/GDS) feeds the next — no stage is verified in isolation."
+  };
+  const CAT_CHECKLIST = [
+    ["Digital", "Widths/sign explicit? Overflow & truncation checked? Truth table/K-map verified?"],
+    ["Verilog", "Blocking vs non-blocking correct? No latches/multi-drivers? Parameters at min/max tested?"],
+    ["SystemVerilog", "Spec -> testbench -> assertion -> coverage traceable? Seeds reproducible?"],
+    ["Clock", "Reset assertion/deassertion scheme stated? CDC paths identified, not false-pathed blindly?"],
+    ["Physical", "Power grid, CTS, congestion, DRC/LVS and signoff STA all in the loop?"],
+    ["Open-Source", "Tool version + liberty/LEF assumptions recorded? Results labelled educational vs signoff?"]
+  ];
+  function standardTemplate(t) {
+    const chk = (CAT_CHECKLIST.find(([k]) => (t.catTitle || "").includes(k)) || [,"State assumptions, corner cases, and how you verified them."])[1];
+    const depth = DEPTH_NOTES[t.id] ? `<p><strong>Depth focus:</strong> ${DEPTH_NOTES[t.id]}</p>` : "";
+    const sec = (n, title, body) => `<details class="spec-subsec v6-topic-sec"><summary>${n}. ${title}</summary><div class="spec-subsec-inner">${body}</div></details>`;
+    return `<div class="v6-topic-template" aria-label="Standard engineering topic structure">
+      <p class="v6-exec-label">Standard topic structure — sections below map this topic's existing material; RTL/testbench/waveform panels follow.</p>
+      ${sec(1,"Fundamentals & why it is needed", `<p>${t.lead}</p>${depth}`)}
+      ${sec(2,"Architecture & signal definitions", `<p>Use the block diagram below; name every interface signal, its direction, width, clock/reset domain and polarity before reading RTL.</p>`)}
+      ${sec(3,"Operating principle & cycle-by-cycle", `<p>Trace one normal transaction cycle by cycle, then the corner case (backpressure, reset mid-operation, boundary values). The waveform panel is an illustrative educational trace, not a professional simulator output.</p>`)}
+      ${sec(4,"Timing, area & power", `<p>Identify the critical combinational cone, register boundaries and clock-gating opportunities. Any numbers on this page are illustrative teaching values, not EDA signoff reports.</p>`)}
+      ${sec(5,"Synthesizable RTL & testbench", `<p>Reference RTL (<code>${t.rtlFile || "design.v"}</code>) and verification example are in the panels below — check reset behavior, parameter limits and synthesizability (no delays/initial blocks in RTL).</p>`)}
+      ${sec(6,"Failure scenarios & debugging", `<p>Start from the common-bugs panel below: reproduce, isolate to one signal/cycle, fix root cause, add a regression check.</p>`)}
+      ${sec(7,"Trade-offs, interview & exercises", `<p>Be ready to state the area/timing/power/latency trade-off and one alternative architecture. Practice in the linked studio${t.studio ? ` (<a href="${t.studio[0]}">${t.studio[1]}</a>)` : ""}, then the Debug Arena.</p><p><strong>Engineering checklist:</strong> ${chk}</p>`)}
+    </div>`;
+  }
+
   function renderTopic() {
     const t = ALL_TOPICS[activeIdx] || ALL_TOPICS[0];
     if (badgeEl) badgeEl.textContent = `${t.catTitle} • ${t.badge}`;
     if (titleEl) titleEl.textContent = t.title;
     if (leadEl) leadEl.textContent = t.lead;
-    if (bodyEl) bodyEl.innerHTML = t.body;
+    if (bodyEl) bodyEl.innerHTML = t.body + standardTemplate(t);
     if (svgEl) svgEl.innerHTML = t.svg;
     if (rtlFileEl) rtlFileEl.textContent = t.rtlFile;
     if (rtlPreEl) {

@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261228r" />
+  <link rel="stylesheet" href="styles.css?v=20261228w" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -85,6 +85,7 @@
         <p class="lead">
           Calculate setup and hold slacks interactively, visualize launch-to-capture clock waveforms, study worked numerical examples, and inspect relative gate, combinational block, and flop Clock-to-Q delay categories.
         </p>
+        <p class="lead" style="font-size:0.85rem;"><small>Educational model: values in ns, simplified single-path setup/hold equations with lumped skew/uncertainty — not a signoff STA report; real closure needs extracted parasitics, OCV/POCV, MMMC corners and tool CRPR.</small></p>
       </div>
     </section>
 
@@ -292,7 +293,7 @@
               <li><strong>Post-CTS (Propagated Skew + Hold Exposed):</strong> Real clock tree reveals positive skew &rarr; zero-combo paths show <code>Hold = -0.28 ns</code>; tools run hold buffer insertion + Useful Skew borrowing.</li>
               <li><strong>Post-Route (Extracted SPEF + SI Crosstalk):</strong> Metal detours &amp; Miller coupling shift Setup/Hold by +/-100 ps &rarr; close via VT-swap (<code>HVT -> LVT</code> on Setup, <code>LVT -> HVT</code> + <code>DELBUF</code> on Hold), ECO cell upsizing, and NDR routing.</li>
             </ul>
-            <div class="formula-box" style="margin:0;">Example Closure Progression:
+            <div class="formula-box" style="margin:0;">Example Closure Progression (illustrative teaching values, not an EDA report):
 WNS Before Opt (Pre-CTS):  -0.82 ns  (MAC 1-cycle cone)
 WNS After Retime + LVT:    +0.24 ns  (Setup Met!)
 Hold After CTS Insertion:  +0.06 ns  (Min Corner Met w/ CRPR)</div>
@@ -300,10 +301,75 @@ Hold After CTS Insertion:  +0.06 ns  (Min Corner Met w/ CRPR)</div>
         </div>
       </div>
     </section>
+
+  <section class="section" data-v6="sta-accuracy" aria-label="STA engineering accuracy"><div class="container">
+    <h2>STA Accuracy Notes (V6) — Equations, Exceptions, Variation</h2>
+    <p>All numbers on this page are <strong>illustrative teaching values</strong>, not EDA sign-off reports. Slack = required time - arrival time; positive slack meets timing for that check/corner.</p>
+    <div class="formula-box">Launch flop FF1 (clk1), capture flop FF2 (clk2), same clock, period T:
+Setup: T + skew - uncertainty &gt;= t_cq + t_logic_max + t_setup
+  slack_setup = T + (lat2 - lat1) - uncert - t_cq - t_logic_max - t_setup
+Hold (same-edge): t_cq_min + t_logic_min &gt;= skew + t_hold
+  slack_hold  = t_cq_min + t_logic_min - (lat2 - lat1) - t_hold
+skew = capture clock arrival - launch clock arrival (lat2 - lat1).
+Positive skew helps setup, hurts hold. Uncertainty (jitter + margin) is
+subtracted from setup; hold uncertainty is applied per methodology.
+Source latency = delay before clock definition point; network latency =
+insertion delay through the clock tree to the flop pin. STA uses both.</div>
+    <h3>Worked example (illustrative)</h3>
+    <div class="formula-box">T = 2.00ns, lat1 = 0.40, lat2 = 0.55 (skew = +0.15), uncert = 0.05
+t_cq = 0.12, t_logic_max = 1.60, t_setup = 0.06
+slack_setup = 2.00 + 0.15 - 0.05 - 0.12 - 1.60 - 0.06 = +0.32ns (met)
+Hold: t_cq_min = 0.08, t_logic_min = 0.10, t_hold = 0.04
+slack_hold = 0.08 + 0.10 - 0.15 - 0.04 = -0.01ns (VIOLATION)
+Fix hold with delay buffers / less skew - slowing the clock does not help
+this same-edge hold check. (Half-cycle, multicycle and generated-clock
+paths can make hold period/duty-cycle dependent - check the actual edges.)</div>
+    <h3>Exceptions and clock definitions</h3>
+    <table><thead><tr><th>Construct</th><th>Correct use</th><th>Trap</th></tr></thead><tbody>
+    <tr><td>Half-cycle path</td><td>Launch posedge, capture negedge (or vice versa); budget ~T/2, duty cycle matters</td><td>Assuming 50% duty cycle when the PLL/clock mux does not guarantee it</td></tr>
+    <tr><td><code>set_multicycle_path N</code></td><td>Data genuinely stable for N cycles; pair with <code>-hold N-1</code> adjustment</td><td>Setup-only multicycle silently moves the hold edge and creates false hold failures (or masks real ones)</td></tr>
+    <tr><td><code>set_false_path</code></td><td>Functionally impossible or properly synchronized crossings only</td><td>Masking a real violation; precedence vs max-delay is tool-dependent - audit exceptions</td></tr>
+    <tr><td><code>create_generated_clock</code></td><td>Divided/multiplied/muxed clocks derived from a source pin</td><td>Defining the divided clock as independent loses source latency/phase relationship</td></tr>
+    <tr><td><code>set_clock_groups</code></td><td>Declare truly asynchronous/logically exclusive clock sets</td><td>Blanket async groups disable needed max-delay/skew checks on CDC buses</td></tr>
+    <tr><td>Recovery / removal</td><td>Async reset deassertion vs clock edge (setup-like / hold-like)</td><td>Constraining resets as false paths everywhere hides RDC metastability</td></tr>
+    </tbody></table>
+    <div class="formula-box"># SDC example (illustrative values)
+create_clock -name clk -period 2.0 [get_ports clk]
+set_clock_uncertainty -setup 0.05 [get_clocks clk]
+create_generated_clock -name clk_div2 -source [get_ports clk] -divide_by 2 \
+  [get_pins u_div/q]
+set_multicycle_path 2 -setup -from [get_cells u_slow/*] -to [get_cells u_cap/*]
+set_multicycle_path 1 -hold  -from [get_cells u_slow/*] -to [get_cells u_cap/*]
+# Audit, do not assume: report_exceptions; check_timing -verbose</div>
+    <h3>Variation: OCV, AOCV, POCV, CRPR, MMMC</h3>
+    <ul>
+      <li><strong>OCV</strong>: flat early/late derates on launch vs capture - simple, pessimistic on deep paths.</li>
+      <li><strong>AOCV</strong>: derate tables by stage depth/distance - random variation averages out over depth.</li>
+      <li><strong>POCV</strong>: statistical (mean/sigma) per cell/net, slack reported at a sigma point - least pessimistic, needs characterized libraries.</li>
+      <li><strong>CRPR</strong>: removes pessimism from the clock path portion common to launch and capture - only the common part, not real skew.</li>
+      <li><strong>MMMC</strong>: sign off across multiple modes (functional/test/low-power) x corners (PVT + RC) simultaneously; setup is usually worst at slow/low-V, hold at fast/high-V, but clock-tree and SI effects can move the worst corner - check, do not assume.</li>
+    </ul>
+    <h3>Closure methodology by stage</h3>
+    <ul>
+      <li><strong>Pre-CTS</strong>: ideal clocks, estimated RC. Fix architecture/logic depth, false/multicycle intent, clock definitions. Hold numbers are not meaningful yet.</li>
+      <li><strong>Post-CTS</strong>: propagated clocks, real skew. Fix hold with buffers/useful skew, re-balance setup; watch clock-tree power and latency.</li>
+      <li><strong>Post-route</strong>: extracted parasitics + SI/crosstalk. ECO sizing/VT swaps, detour/congestion fixes, final MMMC sign-off incl. recovery/removal and CDC exception audit.</li>
+    </ul>
+    <h3>Debug scenario</h3>
+    <p>Setup passes at the slow corner but silicon fails at high voltage: suspect hold/min-delay or a multicycle hold-edge error, not setup. Reproduce in STA at the fast corner, inspect the exact launch/capture edges in the report, check for a missing <code>-hold</code> multicycle adjustment and for CRPR being double-counted, then fix with delay insertion - not by relaxing the clock period.</p>
+    <h3>Interview questions</h3>
+    <ul>
+      <li>Why does positive skew help setup but hurt hold? When would you deliberately add useful skew?</li>
+      <li>A path has +0.3ns setup slack and -0.05ns hold slack. List three fixes and their side effects.</li>
+      <li>When is a false path legitimate, and how do you prove an exception is not masking a real path?</li>
+      <li>OCV vs AOCV vs POCV: what pessimism does each remove, and what library data does each need?</li>
+      <li>Why must a divide-by-2 flop output use <code>create_generated_clock</code> instead of a new <code>create_clock</code>?</li>
+    </ul>
+  </div></section>
   <section class="section" data-guide="roadmap-phase2" aria-label="Static Timing Analysis Guide"><div class="container">
 <h2>Static Timing Analysis Guide</h2><p>STA checks setup and hold on every path across process, voltage and temperature corners. Slack = required time − arrival time; negative slack is a violation that must be fixed by logic, placement, or constraint correction.</p>
 <h3>Worked example</h3><p>Clock period 2 ns, clock-to-Q 0.2 ns, logic 1.5 ns, setup 0.1 ns, skew 0.05 ns: slack = 2 − (0.2+1.5+0.1) + 0.05 = 0.25 ns, met with margin.</p>
-<h3>Common mistakes</h3><ul><li>Forgetting clock uncertainty and jitter in the budget</li><li>Fixing hold violations by slowing the clock (hold is period-independent)</li><li>Applying false-path exceptions to real functional paths</li></ul>
+<h3>Common mistakes</h3><ul><li>Forgetting clock uncertainty and jitter in the budget</li><li>Fixing same-edge hold violations by slowing the clock (that hold check is period-independent; half-cycle/multicycle/generated-clock holds can depend on period and duty cycle)</li><li>Applying false-path exceptions to real functional paths</li></ul>
 <h3>Check yourself</h3><p>Test this material in the <a href="debug-arena.html">Debug Arena</a>, the <a href="challenges.html">RTL challenges</a>, and the matching <a href="interview.html">interview questions</a>. Then continue with the <a href="topics.html">curriculum</a> or your <a href="roadmaps.html">roadmap</a>.</p>
 <p><small>Last updated 28 Dec 2026. Found an error? <a href="https://github.com/SILOGENIX/silogenix.github.io/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>.</small></p>
 </div></section>
@@ -327,8 +393,8 @@ Hold After CTS Insertion:  +0.06 ns  (Min Corner Met w/ CRPR)</div>
     </div>
   </footer>
 
-  <script src="script.js?v=20261228r"></script>
+  <script src="script.js?v=20261228w"></script>
   <script src="timing.js"></script>
   <script src="sgx-diagrams.js"></script>
-<script src="topics-anim.js?v=20261228r" defer></script></body>
+<script src="topics-anim.js?v=20261228w" defer></script></body>
 </html>

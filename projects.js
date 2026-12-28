@@ -640,17 +640,17 @@ endmodule`;
   if (RCLK_INP) RCLK_INP.value = String(cfState.rclkMhz);
 
   const CF_STAGES = [
-    { id: "spec", title: "1. Spec & Arch", mode: "ARCHITECTURE MODEL", head: "Stage 1: Project Specification & Dual-Clock Architecture" },
-    { id: "rtl", title: "2. RTL & Params", mode: "SYNTHESIZABLE VERILOG RTL", head: "Stage 2: RTL Design & Parameter Configuration" },
-    { id: "tb", title: "3. Testbench", mode: "VERILOG TESTBENCH", head: "Stage 3: Dual-Clock Testbench Development" },
-    { id: "sim", title: "4. Functional Sim", mode: "EXECUTABLE BROWSER SIM", head: "Stage 4: Live Functional Simulation & GTKWave" },
-    { id: "sva", title: "5. Assertion ABV", mode: "EXEC CHECK + SVA SPEC", head: "Stage 5: Assertion-Based Verification (SVA)" },
-    { id: "lint", title: "6. Lint Analysis", mode: "REAL-TIME RTL CHECKER", head: "Stage 6: Static RTL Lint Analysis (Connected to Stage 2)" },
-    { id: "cdc", title: "7. CDC Analysis", mode: "CONNECTED CDC AUDIT", head: "Stage 7: Clock-Domain Crossing & MTBF Analysis" },
-    { id: "synth", title: "8. Synthesis Est.", mode: "EDUCATIONAL ESTIMATE", head: "Stage 8: Elaboration, Generic Netlist & Area Estimate" },
-    { id: "sta", title: "9. STA Analysis", mode: "EDUCATIONAL ESTIMATE", head: "Stage 9: Static Timing & CDC Delay Constraints" },
-    { id: "power", title: "10. Power Est.", mode: "EDUCATIONAL ESTIMATE", head: "Stage 10: Dual-Clock Dynamic & Leakage Power Model" },
-    { id: "report", title: "11. Eng. Report", mode: "CONSOLIDATED REPORT", head: "Stage 11: Final Connected Engineering Report & Export" }
+    { id: "spec", title: "1. Spec & Arch", mode: "ARCHITECTURE MODEL", head: "Stage 1: Project Specification & Dual-Clock Architecture", inArt: "Project brief (requirements)", outArt: "spec.md — requirements & architecture", validate: "Parameters frozen; clock/reset domains named", limit: "Educational model — no silicon sign-off" },
+    { id: "rtl", title: "2. RTL & Params", mode: "SYNTHESIZABLE VERILOG RTL", head: "Stage 2: RTL Design & Parameter Configuration", inArt: "spec.md", outArt: "async_fifo.v — parameterized RTL", validate: "RTL elaborates; Gray pointers + synchronizers present", limit: "Browser subset of Verilog" },
+    { id: "tb", title: "3. Testbench", mode: "VERILOG TESTBENCH", head: "Stage 3: Dual-Clock Testbench Development", inArt: "async_fifo.v + spec.md", outArt: "tb_async_fifo.v — dual-clock testbench", validate: "TB drives both domains, checks data order", limit: "Directed checks, not full UVM" },
+    { id: "sim", title: "4. Functional Sim", mode: "EXECUTABLE BROWSER SIM", head: "Stage 4: Live Functional Simulation & GTKWave", inArt: "async_fifo.v + tb_async_fifo.v", outArt: "sim.log + waveform — functional result", validate: "PASS in browser sim; no overflow/underflow", limit: "Educational behavioral simulation, not a commercial simulator" },
+    { id: "sva", title: "5. Assertion ABV", mode: "EXEC CHECK + SVA SPEC", head: "Stage 5: Assertion-Based Verification (SVA)", inArt: "sim.log + spec.md", outArt: "assertions.sva — property set", validate: "Properties match spec; failures reproducible", limit: "SVA shown as reference; exec check is simplified" },
+    { id: "lint", title: "6. Lint Analysis", mode: "REAL-TIME RTL CHECKER", head: "Stage 6: Static RTL Lint Analysis (Connected to Stage 2)", inArt: "async_fifo.v", outArt: "lint.rpt — static findings", validate: "No blocking-in-clocked / missing-guard errors", limit: "Parser lint subset, not a sign-off linter" },
+    { id: "cdc", title: "7. CDC Analysis", mode: "CONNECTED CDC AUDIT", head: "Stage 7: Clock-Domain Crossing & MTBF Analysis", inArt: "async_fifo.v + lint.rpt", outArt: "cdc.rpt — CDC audit + MTBF estimate", validate: "Only Gray pointers cross; synchronizer depth justified", limit: "MTBF is an illustrative model with assumed constants" },
+    { id: "synth", title: "8. Synthesis Est.", mode: "EDUCATIONAL ESTIMATE", head: "Stage 8: Elaboration, Generic Netlist & Area Estimate", inArt: "async_fifo.v + cdc.rpt", outArt: "netlist-est.txt — cell/area estimate", validate: "Estimate labeled educational; no fabricated QoR", limit: "Generic estimate — not synthesis-tool output" },
+    { id: "sta", title: "9. STA Analysis", mode: "EDUCATIONAL ESTIMATE", head: "Stage 9: Static Timing & CDC Delay Constraints", inArt: "netlist-est.txt + cdc.rpt", outArt: "timing-est.txt — slack estimate + SDC sketch", validate: "Assumptions stated; CDC max-delay noted", limit: "Illustrative numbers — not STA sign-off" },
+    { id: "power", title: "10. Power Est.", mode: "EDUCATIONAL ESTIMATE", head: "Stage 10: Dual-Clock Dynamic & Leakage Power Model", inArt: "timing-est.txt + netlist-est.txt", outArt: "power-est.txt — dynamic/leakage estimate", validate: "Activity/voltage assumptions stated", limit: "Educational power model only" },
+    { id: "report", title: "11. Eng. Report", mode: "CONSOLIDATED REPORT", head: "Stage 11: Final Connected Engineering Report & Export", inArt: "All stage artifacts", outArt: "final-report.md — consolidated report", validate: "Every claim traces to a stage artifact; limitations listed", limit: "Report of educational models, not EDA sign-off" }
   ];
 
   function saveCf() {
@@ -948,6 +948,18 @@ set_bus_skew  ${m.sdcMaxDelay} -from [get_cells *rgray_reg*] -to [get_cells *rq1
         a.click();
         URL.revokeObjectURL(a.href);
       });
+    }
+
+    if (STAGE_BODY && st.inArt) {
+      var next = CF_STAGES[cfState.stage + 1];
+      var bar = document.createElement("div");
+      bar.className = "formula-box"; bar.style.marginBottom = "0.85rem";
+      bar.innerHTML = "<strong>Artifact flow:</strong> Input: <code>" + escHtml(st.inArt) + "</code> &rarr; Activity: " +
+        escHtml(st.head.replace(/^Stage \d+: /, "")) + " &rarr; Output: <code>" + escHtml(st.outArt) + "</code>" +
+        "<br><strong>Validation:</strong> " + escHtml(st.validate) +
+        " · <strong>Limitations:</strong> " + escHtml(st.limit) +
+        (next ? "<br><strong>Next stage consumes:</strong> <code>" + escHtml(st.outArt.split(" — ")[0]) + "</code> as input to " + escHtml(next.title) + "." : "<br><strong>Final stage:</strong> report closes the artifact chain.");
+      STAGE_BODY.prepend(bar);
     }
   }
 
