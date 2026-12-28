@@ -1106,5 +1106,5 @@
     };
   }
 
-  global.SilogenixVerilog = { simulate: simulateVerilog };
+  global.SilogenixVerilog = { simulate: simulateVerilog, parse: parseProgram };
 })(window);
