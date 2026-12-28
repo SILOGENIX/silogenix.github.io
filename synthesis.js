@@ -548,7 +548,7 @@ endmodule`
     const gateDelayNs = Number((Math.max(1, maxDepth) * delayPerLvl).toFixed(2));
     const slackNs = Number((targetClkNs - gateDelayNs).toFixed(2));
 
-    return { modName, inputs, outputs, ports: [...inputs.map((name)=>({dir:"input",name})), ...outputs.map((name)=>({dir:"output",name}))], units, counts, totalCells, combDepth: maxDepth, gateDelayNs, slackNs, goal };
+    return { modName, inputs, outputs, ports: [...inputs.map((p)=>({dir:"input",name:p.name})), ...outputs.map((p)=>({dir:"output",name:p.name}))], units, counts, totalCells, combDepth: maxDepth, gateDelayNs, slackNs, goal };
   }
 
   // --- Clear Hierarchical Gate / Flop Schematic SVG Layout Engine ---
