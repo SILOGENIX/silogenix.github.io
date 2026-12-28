@@ -4544,3 +4544,10 @@ body.reading-mode .cine-story-section,body.reading-mode .cine-story-grid>*,body.
 body.reading-mode [class*="chip"]{background:#EAF1F8!important;color:#10233B!important;border-color:#C4D6E8!important}
 body.reading-mode [class*="sidebar"],body.reading-mode .lp-palette{background:#FFFFFF!important;color:#10233B}
 body.reading-mode .nav-links a{color:#334155!important}
+
+/* Light theme status banners (2026-12-28) */
+body.reading-mode .sim-status,body.reading-mode [class*="status"],body.reading-mode [class*="banner"]{color:#10233B!important}
+body.reading-mode .sim-status.success,body.reading-mode [class*="pass"]{background:#DCFCE7!important;color:#065F46!important}
+body.reading-mode .sim-status.error,body.reading-mode .sim-status.fail,body.reading-mode [class*="fail"]{background:#FEE2E2!important;color:#991B1B!important}
+body.reading-mode .sim-status.ok{background:#DCFCE7!important;color:#065F46!important}
+body.reading-mode .sim-status.err{background:#FEE2E2!important;color:#991B1B!important}
