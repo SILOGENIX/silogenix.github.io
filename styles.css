@@ -4535,3 +4535,12 @@ body.reading-mode.has-3d-bg .card,body.reading-mode.has-3d-bg .sgx-anim-card{bac
 body.reading-mode .code-hl,body.reading-mode .code-editor{color:#10233B!important;caret-color:#10233B}
 body.reading-mode .btn-primary{color:#FFFFFF;background:linear-gradient(135deg,#0369A1,#1D6FE0)}
 body.reading-mode .active,body.reading-mode [aria-selected="true"]{color:#10233B}
+
+/* Light theme editor/buttons/chips hard overrides (2026-12-28) */
+body.reading-mode .code-hl{background:#EEF4FA!important;color:#10233B!important}
+body.reading-mode .code-editor.has-gvim-hl{background:transparent!important;color:transparent!important;-webkit-text-fill-color:transparent;caret-color:#0369A1!important}
+body.reading-mode button:not(.btn-primary):not(.theme-bulb-switch){background:#FFFFFF!important;color:#10233B!important;border-color:#C4D6E8!important}
+body.reading-mode .cine-story-section,body.reading-mode .cine-story-grid>*,body.reading-mode [class*="cine-"]{background-color:transparent;color:#10233B}
+body.reading-mode [class*="chip"]{background:#EAF1F8!important;color:#10233B!important;border-color:#C4D6E8!important}
+body.reading-mode [class*="sidebar"],body.reading-mode .lp-palette{background:#FFFFFF!important;color:#10233B}
+body.reading-mode .nav-links a{color:#334155!important}
