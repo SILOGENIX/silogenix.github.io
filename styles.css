@@ -4671,3 +4671,17 @@ body.reading-mode header, body.reading-mode main, body.reading-mode footer { pos
   body.reading-mode .vlsi-label { font-size: 19px; }
   body.reading-mode main, body.reading-mode section { background-color: transparent !important; }
 }
+
+/* Light VLSI backdrop: keep it subtle so content dominates */
+body.reading-mode .vlsi-light-bg svg { opacity: .38; }
+body.reading-mode .vlsi-light-bg {
+  background:
+    radial-gradient(900px 520px at 82% -10%, rgba(56,189,248,.10), transparent 60%),
+    radial-gradient(760px 480px at -10% 88%, rgba(167,139,250,.09), transparent 60%),
+    linear-gradient(160deg, #f2f8ff 0%, #fbfdff 45%, #f4f6ff 100%);
+}
+.vlsi-chip rect { fill: rgba(255,255,255,.35); opacity: .45; }
+.vlsi-cells rect { opacity: .4; }
+.vlsi-label { opacity: .28; }
+.vlsi-label2 { opacity: .32; }
+.vlsi-wave { opacity: .25; }
