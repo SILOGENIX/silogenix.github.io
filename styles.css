@@ -4441,3 +4441,10 @@ body.has-3d-bg .cine-hero {
     background: rgba(3, 7, 18, 0.82);
   }
 }
+
+/* Light reading mode */
+body.reading-mode{--bg:#F7FAFC;--bg-alt:#EDF3F8;--surface:#FFFFFF;--surface-hover:#F0F6FB;--code-bg:#0B1526;--border:#C9D8E6;--text:#10233B;--muted:#43597A;background-color:var(--bg);color:var(--text)}
+body.reading-mode .wafer-bg{display:none}
+body.reading-mode .hub-choice-card,body.reading-mode .card{background:var(--surface);color:var(--text)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media print{.site-header,.site-footer,.wafer-bg,.nav-toggle,#reading-mode-toggle{display:none!important}body{background:#fff;color:#000}}

@@ -12,7 +12,11 @@
   <meta property="og:title" content="Block Diagram Builder — Silogenix SoC Architecture &amp; RTL Wrapper" />
   <meta property="og:description" content="Interactive SoC/IP Block Diagram Builder: wire hardware subsystems, detect clock-domain crossings automatically, export SVG diagrams, and auto-generate Verilog top-level wrappers." />
   <meta property="og:url" content="https://silogenix.github.io/block-diagram.html" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="https://silogenix.github.io/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="https://silogenix.github.io/og-image.svg" />
   <meta name="twitter:title" content="Block Diagram Builder — Silogenix SoC Architecture &amp; RTL Wrapper" />
   <meta name="twitter:description" content="Interactive SoC/IP Block Diagram Builder: wire hardware subsystems, detect clock-domain crossings automatically, export SVG diagrams, and auto-generate Verilog top-level wrappers." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -152,18 +156,18 @@
             <div class="lp-pal-group" style="margin-top:0.55rem;">Create Custom IP</div>
             <div class="bd-inspector" style="margin-bottom:0.45rem;">
               <label>IP Name
-                <input type="text" id="bd-cust-name" class="text-input" placeholder="e.g. fft_accel" />
+                <input type="text" id="bd-cust-name" class="text-input" placeholder="e.g. fft_accel" aria-label="e.g. fft_accel" />
               </label>
               <div style="display:grid;grid-template-columns:1fr 64px;gap:0.35rem;">
                 <label>Clock
-                  <input type="text" id="bd-cust-clk" class="text-input" value="clk_100m" />
+                  <input type="text" id="bd-cust-clk" class="text-input" value="clk_100m" aria-label="Bd Cust Clk" />
                 </label>
                 <label>Bits
-                  <input type="number" id="bd-cust-width" class="text-input" value="32" min="1" max="512" />
+                  <input type="number" id="bd-cust-width" class="text-input" value="32" min="1" max="512" aria-label="Bd Cust Width" />
                 </label>
               </div>
               <label>Description
-                <textarea id="bd-cust-desc" class="text-input" rows="2" placeholder="Describe IP function, latency &amp; ports..." style="resize:vertical;min-height:48px;font-size:0.78rem;"></textarea>
+                <textarea id="bd-cust-desc" class="text-input" rows="2" placeholder="Describe IP function, latency &amp; ports..." style="resize:vertical;min-height:48px;font-size:0.78rem;" aria-label="Describe IP function, latency &amp; ports..."></textarea>
               </label>
               <button type="button" id="bd-cust-add" class="btn btn-sm btn-primary">+ Add Custom IP to Canvas</button>
             </div>
@@ -171,19 +175,19 @@
             <div class="lp-pal-group" style="margin-top:0.55rem;">Selected Block Inspector</div>
             <div id="bd-inspector" class="bd-inspector">
               <label>Block Name
-                <input type="text" id="bd-prop-name" class="text-input" placeholder="Select a block..." disabled />
+                <input type="text" id="bd-prop-name" class="text-input" placeholder="Select a block..." disabled aria-label="Select a block..." />
               </label>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.35rem;">
                 <label>Clock Domain
-                  <input type="text" id="bd-prop-clk" class="text-input" placeholder="clk_100m" disabled />
+                  <input type="text" id="bd-prop-clk" class="text-input" placeholder="clk_100m" disabled aria-label="clk_100m" />
                 </label>
                 <label>Reset Signal
-                  <input type="text" id="bd-prop-rst" class="text-input" placeholder="rst_n" disabled />
+                  <input type="text" id="bd-prop-rst" class="text-input" placeholder="rst_n" disabled aria-label="rst_n" />
                 </label>
               </div>
               <div style="display:grid;grid-template-columns:1fr 68px;gap:0.35rem;">
                 <label>Interface
-                  <select id="bd-prop-iface" class="text-input" disabled>
+                  <select id="bd-prop-iface" class="text-input" disabled aria-label="Bd Prop Iface">
                     <option value="AXI4">AXI4</option>
                     <option value="AHB-Lite">AHB-Lite</option>
                     <option value="APB">APB</option>
@@ -196,22 +200,22 @@
                   </select>
                 </label>
                 <label>Bits
-                  <input type="number" id="bd-prop-width" class="text-input" value="32" min="1" max="512" disabled />
+                  <input type="number" id="bd-prop-width" class="text-input" value="32" min="1" max="512" disabled aria-label="Bd Prop Width" />
                 </label>
               </div>
               <label>Parameters
-                <input type="text" id="bd-prop-params" class="text-input" placeholder="e.g. DEPTH=16" disabled />
+                <input type="text" id="bd-prop-params" class="text-input" placeholder="e.g. DEPTH=16" disabled aria-label="e.g. DEPTH=16" />
               </label>
               <div style="display:grid;grid-template-columns:1fr 68px;gap:0.35rem;">
                 <label>Base Addr (Hex)
-                  <input type="text" id="bd-prop-base" class="text-input" placeholder="0x40000000" disabled />
+                  <input type="text" id="bd-prop-base" class="text-input" placeholder="0x40000000" disabled aria-label="0x40000000" />
                 </label>
                 <label>Size (KB)
-                  <input type="number" id="bd-prop-size" class="text-input" value="64" min="1" max="65536" disabled />
+                  <input type="number" id="bd-prop-size" class="text-input" value="64" min="1" max="65536" disabled aria-label="Bd Prop Size" />
                 </label>
               </div>
               <label>Description
-                <textarea id="bd-prop-desc" class="text-input" rows="2" placeholder="IP functional description..." style="resize:vertical;min-height:44px;font-size:0.78rem;" disabled></textarea>
+                <textarea id="bd-prop-desc" class="text-input" rows="2" placeholder="IP functional description..." style="resize:vertical;min-height:44px;font-size:0.78rem;" disabled aria-label="IP functional description..."></textarea>
               </label>
               <div style="display:flex;gap:0.45rem;margin-top:0.45rem;">
                 <button type="button" id="bd-prop-apply" class="btn btn-sm btn-primary" disabled>Apply</button>

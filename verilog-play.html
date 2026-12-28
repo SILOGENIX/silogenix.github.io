@@ -12,7 +12,11 @@
   <meta property="og:title" content="Verilog Play — Silogenix Interactive RTL &amp; Testbench Lab" />
   <meta property="og:description" content="Select or customize Verilog RTL examples and testbenches with visual block diagrams and live waveforms on Silogenix." />
   <meta property="og:url" content="https://silogenix.github.io/verilog-play.html" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="https://silogenix.github.io/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="https://silogenix.github.io/og-image.svg" />
   <meta name="twitter:title" content="Verilog Play — Silogenix Interactive RTL &amp; Testbench Lab" />
   <meta name="twitter:description" content="Select or customize Verilog RTL examples and testbenches with visual block diagrams and live waveforms on Silogenix." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -96,7 +100,7 @@
           </div>
           <div class="lab-controls">
             <label class="auto-toggle">
-              <input type="checkbox" id="auto-run" checked />
+              <input type="checkbox" id="auto-run" checked aria-label="Auto Run" />
               <span>Auto-Run</span>
             </label>
             <button type="button" id="vp-dl-rtl" class="btn btn-ghost btn-sm">Download .v</button>
@@ -167,7 +171,7 @@
                 <div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
                   <label class="select-wrap" for="vp-anim-speed" title="Animation playback speed">
                     <span>Speed:</span>
-                    <select id="vp-anim-speed">
+                    <select id="vp-anim-speed" aria-label="Vp Anim Speed">
                       <option value="2000">0.5&times;</option>
                       <option value="1200" selected>1&times;</option>
                       <option value="550">2&times;</option>

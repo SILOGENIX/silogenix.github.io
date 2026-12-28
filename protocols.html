@@ -12,7 +12,11 @@
   <meta property="og:title" content="AMBA Protocols &amp; Architecture Studio — Silogenix AXI4, AHB &amp; APB" />
   <meta property="og:description" content="Interactive AXI4, AXI4-Lite &amp; AXI-Stream transaction visualizer, Full AHB vs AHB-Lite SPLIT/RETRY debugger, AHB/AXI-to-APB bridges, ACE, CHI, PCIe, SPI, I2C, UART, and JTAG." />
   <meta property="og:url" content="https://silogenix.github.io/protocols.html" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="https://silogenix.github.io/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="https://silogenix.github.io/og-image.svg" />
   <meta name="twitter:title" content="AMBA Protocols &amp; Architecture Studio — Silogenix AXI4, AHB &amp; APB" />
   <meta name="twitter:description" content="Interactive AXI4, AXI4-Lite &amp; AXI-Stream transaction visualizer, Full AHB vs AHB-Lite SPLIT/RETRY debugger, AHB/AXI-to-APB bridges, ACE, CHI, PCIe, SPI, I2C, UART, and JTAG." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -136,7 +140,7 @@
             <option value="2">Backpressure: 2 Wait Cycles</option>
           </select>
           <input type="text" id="axi-addr" class="text-input" value="0x1000_0FFC" style="width:130px;" aria-label="Start address hex" />
-          <label class="tt-switch-pill"><input type="checkbox" id="axi-ooo" checked /><span>Unique IDs (OOO)</span></label>
+          <label class="tt-switch-pill"><input type="checkbox" id="axi-ooo" checked aria-label="Axi Ooo" /><span>Unique IDs (OOO)</span></label>
         </div>
 
         <div id="ctrl-group-ahb" class="lab-controls hidden" style="margin-bottom:0.85rem;">
@@ -184,7 +188,7 @@
             <option value="0x3">PSTRB=4'b0011 (Lower Halfword)</option>
             <option value="0x1">PSTRB=4'b0001 (Byte Lane 0)</option>
           </select>
-          <label class="tt-switch-pill"><input type="checkbox" id="apb-slverr" /><span>Inject PSLVERR=1</span></label>
+          <label class="tt-switch-pill"><input type="checkbox" id="apb-slverr" aria-label="Apb Slverr" /><span>Inject PSLVERR=1</span></label>
         </div>
 
         <div id="axi-status" class="sim-status ok">Evaluating AMBA transaction timeline...</div>

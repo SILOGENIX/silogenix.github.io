@@ -12,7 +12,11 @@
   <meta property="og:title" content="Engineering Report Analyzer — Silogenix" />
   <meta property="og:description" content="Deterministic educational report analyzer for Lint, Synthesis, STA, CDC, and Formal sample reports." />
   <meta property="og:url" content="https://silogenix.github.io/report-analyzer.html" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="https://silogenix.github.io/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="https://silogenix.github.io/og-image.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
@@ -83,13 +87,13 @@
               <button type="button" id="rpt-load-sample" class="btn btn-sm btn-ghost">Load Sample</button>
               <label class="btn btn-sm btn-ghost" style="cursor:pointer;">
                 Upload .rpt/.txt
-                <input type="file" id="rpt-file" accept=".rpt,.txt,.log" style="display:none;" />
+                <input type="file" id="rpt-file" accept=".rpt,.txt,.log" style="display:none;" aria-label="Rpt File" />
               </label>
               <button type="button" id="rpt-analyze" class="btn btn-sm btn-primary">Analyze Report</button>
             </div>
           </div>
 
-          <textarea id="rpt-input" class="code-editor" rows="9" style="width:100%;font-size:0.78rem;padding:0.75rem;" placeholder="Load a sample report or paste report text here..."></textarea>
+          <textarea id="rpt-input" class="code-editor" rows="9" style="width:100%;font-size:0.78rem;padding:0.75rem;" placeholder="Load a sample report or paste report text here..." aria-label="Load a sample report or paste report text here..."></textarea>
         </div>
 
         <div id="rpt-summary" class="grid-3" style="margin-bottom:1.1rem;"></div>

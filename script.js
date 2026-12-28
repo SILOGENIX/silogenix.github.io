@@ -442,7 +442,7 @@ if (yearEl) {
   const footerLinks = document.querySelector(".footer-links");
   if (footerLinks) {
     footerLinks.innerHTML = `
-      <a href="index.html">About Silogenix</a>
+      <a href="about.html">About Silogenix</a>
       <a href="topics.html">Documentation</a>
       <a href="debug-arena.html">Silicon Debug Arena</a>
       <a href="vcd-viewer.html">VCD Viewer</a>
@@ -451,6 +451,8 @@ if (yearEl) {
       <a href="roadmaps.html">Roadmaps</a>
       <a href="concepts/silicon-motion.html">Motion Studio</a>
       <a href="https://github.com/silogenix/silogenix.github.io" target="_blank" rel="noopener">GitHub</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="https://github.com/SILOGENIX/silogenix.github.io/issues/new" target="_blank" rel="noopener">Report an error</a>
       <a href="topics.html#disclaimer">Disclaimer</a>
     `;
   }
@@ -2428,4 +2430,17 @@ quizOptions.forEach((btn) => {
   s.src = "sgx-3d-bg.js";
   s.defer = true;
   document.body.appendChild(s);
+})();
+// Reading mode (light theme) toggle, persisted locally
+(function () {
+  try {
+    if (localStorage.getItem("silogenix-reading-mode") === "light") document.body.classList.add("reading-mode");
+  } catch (e) {}
+  const nav = document.querySelector(".nav-inner");
+  if (!nav || document.getElementById("reading-mode-toggle")) return;
+  const btn = document.createElement("button");
+  btn.id = "reading-mode-toggle"; btn.type = "button"; btn.className = "btn btn-ghost";
+  const sync = () => { const on = document.body.classList.contains("reading-mode"); btn.textContent = on ? "Dark" : "Reading"; btn.setAttribute("aria-pressed", String(on)); btn.setAttribute("aria-label", "Toggle light reading mode"); };
+  btn.addEventListener("click", () => { const on = document.body.classList.toggle("reading-mode"); try { localStorage.setItem("silogenix-reading-mode", on ? "light" : "dark"); } catch (e) {} sync(); });
+  sync(); nav.appendChild(btn);
 })();

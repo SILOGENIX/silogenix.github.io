@@ -31,9 +31,7 @@ Additive-only education platform built inside `learn-platform/` alongside the fr
 
 ## Seeded Demo Accounts (Local Dev Only)
 
-- **Administrator:** `admin@silogenix.local` / `Admin@12345`
-- **Instructor:** `instructor@silogenix.local` / `Teach@12345`
-- **Student:** `student@silogenix.local` / `Learn@12345`
+Seeded demo accounts (administrator, instructor and student) are created by the local seed script. Their passwords are intentionally not published here: set them in your local `.env` / seed configuration, and never enable seeded accounts in a deployed environment.
 
 ## Quick Start (Local)
 

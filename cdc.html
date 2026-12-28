@@ -12,7 +12,11 @@
   <meta property="og:title" content="CDC — Silogenix Diagram-Based Clock Domain Crossing" />
   <meta property="og:description" content="Explore diagram-based CDC violations and synchronizer mechanisms interactively on Silogenix: 2-FF, Toggle Pulse, Mux-Hold Handshake, Gray Async FIFO, and Reset Sync." />
   <meta property="og:url" content="https://silogenix.github.io/cdc.html" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="https://silogenix.github.io/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="https://silogenix.github.io/og-image.svg" />
   <meta name="twitter:title" content="CDC — Silogenix Diagram-Based Clock Domain Crossing" />
   <meta name="twitter:description" content="Explore diagram-based CDC violations and synchronizer mechanisms interactively on Silogenix: 2-FF, Toggle Pulse, Mux-Hold Handshake, Gray Async FIFO, and Reset Sync." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -321,15 +325,15 @@
             <span class="file-chip cdc-score-chip" id="cdc-score-badge">Marks: 0 / 8 Passed</span>
             <label class="select-wrap" for="cdc-src-freq" title="Source clock frequency (MHz)">
               <span>SRC MHz:</span>
-              <input type="number" id="cdc-src-freq" value="100" min="10" max="500" style="width:52px;background:transparent;border:0;color:#22C5E5;font-weight:700;outline:none;" />
+              <input type="number" id="cdc-src-freq" value="100" min="10" max="500" style="width:52px;background:transparent;border:0;color:#22C5E5;font-weight:700;outline:none;" aria-label="Cdc Src Freq" />
             </label>
             <label class="select-wrap" for="cdc-dst-freq" title="Destination clock frequency (MHz)">
               <span>DST MHz:</span>
-              <input type="number" id="cdc-dst-freq" value="150" min="10" max="500" style="width:52px;background:transparent;border:0;color:var(--green);font-weight:700;outline:none;" />
+              <input type="number" id="cdc-dst-freq" value="150" min="10" max="500" style="width:52px;background:transparent;border:0;color:var(--green);font-weight:700;outline:none;" aria-label="Cdc Dst Freq" />
             </label>
             <label class="select-wrap" for="cdc-anim-speed" title="CDC Animation playback speed">
               <span>Speed:</span>
-              <select id="cdc-anim-speed">
+              <select id="cdc-anim-speed" aria-label="Cdc Anim Speed">
                 <option value="1500">0.5&times;</option>
                 <option value="900" selected>1&times;</option>
                 <option value="420">2&times;</option>
@@ -716,8 +720,8 @@
             <p>Tune Source vs. Destination frequencies, pulse widths, phase offsets, and synchronizer stages to inspect captured vs. missed pulses. <em>(Digital sampling model — illustrates capture probability conceptually without analog SPICE metastability.)</em></p>
           </div>
           <div class="lab-controls">
-            <label class="tt-switch-pill">Src MHz: <input type="number" id="cdc-p-srcf" value="200" min="10" max="500" style="width:62px;margin-left:4px;background:transparent;color:var(--text);border:0;"/></label>
-            <label class="tt-switch-pill">Dst MHz: <input type="number" id="cdc-p-dstf" value="50" min="10" max="500" style="width:62px;margin-left:4px;background:transparent;color:var(--text);border:0;"/></label>
+            <label class="tt-switch-pill">Src MHz: <input type="number" id="cdc-p-srcf" value="200" min="10" max="500" style="width:62px;margin-left:4px;background:transparent;color:var(--text);border:0;" aria-label="Cdc P Srcf" /></label>
+            <label class="tt-switch-pill">Dst MHz: <input type="number" id="cdc-p-dstf" value="50" min="10" max="500" style="width:62px;margin-left:4px;background:transparent;color:var(--text);border:0;" aria-label="Cdc P Dstf" /></label>
             <select id="cdc-p-pw" class="select-input" aria-label="Source pulse width">
               <option value="1" selected>Pulse Width: 1 Src Cycle</option>
               <option value="2">Pulse Width: 2 Src Cycles</option>
