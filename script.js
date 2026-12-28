@@ -449,6 +449,7 @@ if (yearEl) {
       <a href="report-analyzer.html">Report Analyzer</a>
       <a href="asic-flow.html">ASIC Flow</a>
       <a href="roadmaps.html">Roadmaps</a>
+      <a href="concepts/silicon-motion.html">Motion Studio</a>
       <a href="https://github.com/silogenix/silogenix.github.io" target="_blank" rel="noopener">GitHub</a>
       <a href="topics.html#disclaimer">Disclaimer</a>
     `;
