@@ -4691,3 +4691,16 @@ body.reading-mode .vlsi-light-bg {
 .v6-topic-template{margin-top:1rem}
 .vp-param-warn{color:var(--amber,#d97706);font-size:.78rem;font-weight:600}
 body.reading-mode .v6-exec-label{background:rgba(255,255,255,.65)}
+
+/* Light theme cinematic refinement: depth, glow, motion — still behind content */
+body.reading-mode .vlsi-light-bg svg { opacity: .5; transition: transform .35s ease-out; will-change: transform; animation: vlsiFloat 14s ease-in-out infinite alternate; }
+@keyframes vlsiFloat { from { margin-top: 0; } to { margin-top: -12px; } }
+.vlsi-pulse { opacity: .75; filter: drop-shadow(0 0 6px currentColor); }
+body.reading-mode .vlsi-chip rect { filter: drop-shadow(0 18px 28px rgba(37,99,235,.14)); }
+body.reading-mode .vlsi-cells rect { filter: drop-shadow(0 4px 8px rgba(15,23,42,.08)); }
+body.reading-mode .vlsi-wave { stroke-dasharray: 10 7; animation: vlsiDash 3.2s linear infinite; }
+@keyframes vlsiDash { to { stroke-dashoffset: -68; } }
+@media (prefers-reduced-motion: reduce) {
+  body.reading-mode .vlsi-light-bg svg, body.reading-mode .vlsi-wave { animation: none; }
+  .vlsi-pulse { display: none; }
+}

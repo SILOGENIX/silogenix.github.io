@@ -2492,4 +2492,30 @@ quizOptions.forEach((btn) => {
     + '<text class="vlsi-label" x="112" y="478" fill="' + c + '">' + g[1] + '</text>'
     + '<text class="vlsi-label2" x="700" y="520" fill="' + c + '">MOSFET · NMOS/PMOS</text></svg>';
   document.body.prepend(el);
+  // Cinematic light mode: signal pulses travelling the traces + mouse parallax (subtle)
+  try {
+    var svg = el.querySelector("svg");
+    var NS = "http://www.w3.org/2000/svg";
+    for (var k = 0; k < 7; k++) {
+      var dot = document.createElementNS(NS, "circle");
+      dot.setAttribute("r", "4.5"); dot.setAttribute("fill", c); dot.setAttribute("class", "vlsi-pulse");
+      var anim = document.createElementNS(NS, "animateMotion");
+      var ty = 70 + k * 82;
+      anim.setAttribute("path", "M0 " + ty + " H" + (260 + k * 60) + " l40 40 H1200");
+      anim.setAttribute("dur", (7 + k) + "s"); anim.setAttribute("begin", (-k * 1.7) + "s");
+      anim.setAttribute("repeatCount", "indefinite");
+      dot.appendChild(anim); svg.appendChild(dot);
+    }
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      var raf = null;
+      document.addEventListener("pointermove", function (e) {
+        if (!document.body.classList.contains("reading-mode") || raf) return;
+        raf = requestAnimationFrame(function () {
+          raf = null;
+          var dx = (e.clientX / window.innerWidth - 0.5), dy = (e.clientY / window.innerHeight - 0.5);
+          svg.style.transform = "translate(" + (dx * -14) + "px," + (dy * -10) + "px) scale(1.04)";
+        });
+      }, { passive: true });
+    }
+  } catch (e) {}
 })();
