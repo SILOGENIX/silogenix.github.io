@@ -269,7 +269,14 @@
         <div id="proto-spec-doc"></div>
       </div>
     </section>
-  </main>
+  <section class="section" data-guide="roadmap-phase2" aria-label="Bus Protocol Guide"><div class="container">
+<h2>Bus Protocol Guide</h2><p>AMBA APB, AHB and AXI trade simplicity for performance. AXI's independent read/write channels with VALID/READY handshakes allow outstanding transactions, but demand careful deadlock and ordering analysis.</p>
+<h3>Worked example</h3><p>An AXI write burst: AW handshake, four W beats with WLAST on the last, then B response. Stall READY mid-burst and confirm data remains stable while VALID is high.</p>
+<h3>Common mistakes</h3><ul><li>Dropping VALID before READY completes the handshake</li><li>Changing payload while VALID is asserted and READY is low</li><li>Assuming read and write ordering across different IDs</li></ul>
+<h3>Check yourself</h3><p>Test this material in the <a href="debug-arena.html">Debug Arena</a>, the <a href="challenges.html">RTL challenges</a>, and the matching <a href="interview.html">interview questions</a>. Then continue with the <a href="topics.html">curriculum</a> or your <a href="roadmaps.html">roadmap</a>.</p>
+<p><small>Last updated 28 Dec 2026. Found an error? <a href="https://github.com/SILOGENIX/silogenix.github.io/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>.</small></p>
+</div></section>
+</main>
 
   <footer class="site-footer">
     <div class="container footer-inner">

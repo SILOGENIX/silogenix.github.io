@@ -254,7 +254,14 @@
         </div>
       </div>
     </section>
-  </main>
+  <section class="section" data-guide="roadmap-phase2" aria-label="Low Power Design Guide"><div class="container">
+<h2>Low Power Design Guide</h2><p>Dynamic power scales with activity × capacitance × V² × frequency; leakage grows with area and temperature. Clock gating, power gating, DVFS and operand isolation attack different terms and need UPF intent plus isolation/retention cells.</p>
+<h3>Worked example</h3><p>Gate the clock of an idle block at 80% idle duty: dynamic power of that block falls roughly 5×, while leakage remains unless power gating is added.</p>
+<h3>Common mistakes</h3><ul><li>Clock gating without glitch-free enable synchronization</li><li>Power gating without isolation cells corrupting always-on logic</li><li>Ignoring wake-up latency and inrush current</li></ul>
+<h3>Check yourself</h3><p>Test this material in the <a href="debug-arena.html">Debug Arena</a>, the <a href="challenges.html">RTL challenges</a>, and the matching <a href="interview.html">interview questions</a>. Then continue with the <a href="topics.html">curriculum</a> or your <a href="roadmaps.html">roadmap</a>.</p>
+<p><small>Last updated 28 Dec 2026. Found an error? <a href="https://github.com/SILOGENIX/silogenix.github.io/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>.</small></p>
+</div></section>
+</main>
 
   <footer class="site-footer">
     <div class="container footer-inner">

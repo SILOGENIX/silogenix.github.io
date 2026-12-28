@@ -113,7 +113,14 @@
         </div>
       </div>
     </section>
-  </main>
+  <section class="section" data-guide="roadmap-phase2" aria-label="Waveform Debugging Guide"><div class="container">
+<h2>Waveform Debugging Guide</h2><p>VCD waveforms record signal transitions over time. Effective debug starts from the failing checker or output, walks backwards to the first wrong transition, and correlates with RTL source and clock edges.</p>
+<h3>Worked example</h3><p>Load the async FIFO sample, find the first cycle full asserts, and check whether write-enable was still high on the previous edge.</p>
+<h3>Common mistakes</h3><ul><li>Debugging from time zero instead of from the first failure</li><li>Misreading X/Z states as real data</li><li>Forgetting timescale units when comparing delays</li></ul>
+<h3>Check yourself</h3><p>Test this material in the <a href="debug-arena.html">Debug Arena</a>, the <a href="challenges.html">RTL challenges</a>, and the matching <a href="interview.html">interview questions</a>. Then continue with the <a href="topics.html">curriculum</a> or your <a href="roadmaps.html">roadmap</a>.</p>
+<p><small>Last updated 28 Dec 2026. Found an error? <a href="https://github.com/SILOGENIX/silogenix.github.io/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>.</small></p>
+</div></section>
+</main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
