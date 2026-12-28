@@ -4605,3 +4605,32 @@ body.reading-mode [data-quick-vdd].active,body.reading-mode [data-quick-alpha].a
   body.reading-mode .sgx-3d-layer, body.reading-mode .sgx-3d-layer canvas { display: none !important; }
 }
 .bd-palette button, .block-palette button { white-space: normal; word-break: break-word; text-align: left; line-height: 1.25; }
+
+/* Micro-lessons (Step 2) */
+.ml-progress{height:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:1rem 0 .35rem}
+.ml-progress-bar{height:100%;background:var(--accent);transition:width .3s ease}
+.ml-progress-text{color:var(--muted);margin:.25rem 0 1rem}
+.ml-cat{margin-top:1.75rem}
+.ml-list{list-style:none;padding:0;display:grid;gap:.4rem}
+.ml-item{display:flex;gap:.6rem;align-items:baseline;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.55rem .8rem;flex-wrap:wrap}
+.ml-item.is-done{opacity:.75}
+.ml-check{color:var(--accent);font-weight:700}
+.ml-meta{color:var(--muted);font-size:.85rem;margin-left:auto}
+.ml-crumb,.ml-meta-line{color:var(--muted)}
+.ml-badge{border:1px solid var(--border);border-radius:999px;padding:.1rem .6rem;color:var(--accent)}
+.ml-nav{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:space-between;margin:1rem 0}
+.ml-nav-off{opacity:.5}
+.ml-body{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.25rem;line-height:1.65}
+.ml-lead{font-size:1.05rem}
+.ml-code{overflow-x:auto;background:var(--bg-alt);border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:"JetBrains Mono",monospace;font-size:.85rem}
+.ml-code-file{color:var(--muted);font-family:"JetBrains Mono",monospace;margin-bottom:.3rem}
+.ml-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.ml-quiz{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.25rem;margin:1rem 0}
+.ml-options{display:grid;gap:.5rem}
+.ml-option{text-align:left;background:var(--bg-alt);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:.7rem .9rem;cursor:pointer;font:inherit}
+.ml-option:hover{border-color:var(--accent)}
+.ml-option.is-correct{border-color:#22c55e;outline:2px solid #22c55e55}
+.ml-option.is-wrong{border-color:#ef4444;outline:2px solid #ef444455}
+.ml-complete{display:flex;gap:.6rem;align-items:center;margin:1rem 0;font-weight:600}
+.ml-complete input{width:1.2rem;height:1.2rem}
+@media (max-width:680px){.ml-nav{flex-direction:column}.ml-meta{margin-left:0}}
