@@ -226,7 +226,8 @@ if (yearEl) {
     "verification": { cat: "Practice", title: "Verification, SystemVerilog, SVA & UVM Studio", sim: true },
     "interview": { cat: "Practice", title: "Interview Preparation & Technical Quizzes", sim: false },
     "projects": { cat: "Build Projects", title: "5 Guided End-to-End Silicon Projects", sim: true },
-    "portfolio": { cat: "Build Projects", title: "IP Showcase & Portfolio", sim: false }
+    "portfolio": { cat: "Build Projects", title: "IP Showcase & Portfolio", sim: false },
+    "real-time-projects": { cat: "Build Projects", title: "Real-Time Projects (10 Industry Scenarios)", sim: false }
   };
 
   const NAV_GROUPS = [
@@ -275,9 +276,10 @@ if (yearEl) {
     },
     {
       label: "Build Projects",
-      keys: ["projects", "portfolio"],
+      keys: ["projects", "portfolio", "real-time-projects"],
       items: [
         ["projects.html", "5 Guided End-to-End Projects", "Educational RISC-V CPU, Memory, AMBA Periph, RV Datapath & Clk/Rst"],
+        ["real-time-projects.html", "Real-Time Projects (10 Industry Scenarios)", "AXI DMA, camera FIFO, peripherals, image pipeline, sensor hub, BIST & more"],
         ["portfolio.html", "IP Showcase & Portfolio Builder", "Export structured VLSI projects to PORTFOLIO.md, JSON, or PDF"]
       ]
     }
@@ -454,6 +456,7 @@ if (yearEl) {
       <a href="careers.html">Careers</a>
       <a href="lessons.html">Lessons</a>
       <a href="micro-lessons.html">Micro-Lessons</a>
+      <a href="real-time-projects.html">Real-Time Projects</a>
       <a href="judge.html">Judge</a>
       <a href="search.html">Search</a>
       <a href="flashcards.html">Flashcards</a>
@@ -1939,6 +1942,7 @@ quizOptions.forEach((btn) => {
     { title: "RTL Challenge Arena (Levels 1–4 Beginner to Expert)", desc: "Write synthesizable RTL, pass sample + hidden corner-case tests, inspect waveforms & solutions", tag: "Practice", url: "challenges.html" },
     { title: "Interactive Visual Labs (CMOS, Clk/Rst, DFT, RISC-V CPU)", desc: "VTC CMOS inverter, Glitch-free clock/reset lab, Scan/Stuck-at DFT lab & 5-stage pipeline visualizer", tag: "Visual Labs", url: "labs.html" },
     { title: "Guided End-to-End Silicon Projects (5 Projects)", desc: "Connected 11-stage Async FIFO plus RISC-V CPU, Memory, APB, Ready/Valid & Clk/Rst Subsystems", tag: "Projects", url: "projects.html" },
+    { title: "Real-Time Projects (10 Industry-Scenario VLSI Projects)", desc: "AXI DMA, camera async FIFO, UART/SPI/I2C, RISC-V timer, image pipeline, Ethernet MAC-lite, low-power sensor hub, SRAM BIST, link layer, I2S audio", tag: "Projects", url: "real-time-projects.html" },
     { title: "Silicon Debug Arena (14 Real Failure Cases)", desc: "Debug FIFO overflow/underflow, reset release, CDC pulse loss, FSM stuck, Ready/Valid deadlock & signedness", tag: "Debug Arena", url: "debug-arena.html" },
     { title: "Waveform Debugging Studio (VCD Viewer)", desc: "Client-side VCD subset parser, Async FIFO sample trace, signal selection, Hex/Bin/Dec radix, zoom & cursor", tag: "V5 Tool", url: "vcd-viewer.html" },
     { title: "Engineering Report Analyzer", desc: "Deterministic parser for Lint, Synthesis, STA, CDC & Formal text reports with severity counts & guidance", tag: "V5 Tool", url: "report-analyzer.html" },
