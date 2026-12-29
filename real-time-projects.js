@@ -43,7 +43,7 @@
       blocks: ["APB decode", "UART TX/RX + baud gen", "SPI shift engine", "I2C bit engine", "IRQ aggregator"],
       signals: ["pclk, presetn, PSEL/PENABLE/PWRITE", "uart_tx/rx", "sclk, mosi, miso, cs_n", "scl, sda (open-drain)"],
       skills: ["Serial protocols", "APB timing", "open-drain signalling", "register-map design"],
-      rtl: "module uart_tx #(parameter DIV=868) (input wire clk, rst_n, start,\n  input wire [7:0] data, output reg tx, busy);\n  reg [9:0] sh; reg [15:0] cnt; reg [3:0] bits;\n  always @(posedge clk or negedge rst_n)\n    if (!rst_n) begin tx<=1; busy<=0; cnt<=0; bits<=0; sh<=10'h3FF; end\n    else if (!busy && start) begin sh<={1'b1,data,1'b0}; busy<=1; cnt<=0; bits<=0; end\n    else if (busy) begin\n      if (cnt==DIV-1) begin cnt<=0; tx<=sh[0]; sh<={1'b1,sh[9:1]};\n        bits<=bits+1; if (bits==9) begin busy<=0; tx<=1; end end\n      else cnt<=cnt+1;\n    end\nendmodule",
+      rtl: "module uart_tx #(parameter DIV=4) (input wire clk, rst_n, start,\n  input wire [7:0] data, output reg tx, busy);\n  reg [9:0] sh; reg [15:0] cnt; reg [3:0] bits;\n  always @(posedge clk or negedge rst_n)\n    if (!rst_n) begin tx<=1; busy<=0; cnt<=0; bits<=0; sh<=10'h3FF; end\n    else if (!busy && start) begin sh<={1'b1,data,1'b0}; busy<=1; cnt<=0; bits<=0; end\n    else if (busy) begin\n      if (cnt==DIV-1) begin cnt<=0; tx<=sh[0]; sh<={1'b1,sh[9:1]};\n        bits<=bits+1; if (bits==9) begin busy<=0; tx<=1; end end\n      else cnt<=cnt+1;\n    end\nendmodule // DIV scaled for simulation; 868 = 100MHz/115200 in hardware",
       tb: "Loopback UART TX→RX at two baud rates; SPI slave model per mode; I2C slave ACK/NACK; APB protocol checker (setup/access phases).",
       pitfalls: ["I2C SDA driven push-pull instead of open-drain", "SPI sample edge off by half cycle", "Baud divisor rounding error budget"],
       links: [["basic-ips.html","Basic IPs"],["protocols.html","Protocol Studio"],["lint.html","Lint"]] },
@@ -63,7 +63,7 @@
       blocks: ["Line buffer RAM ×2", "Window register array", "MAC tree", "Saturation/clamp", "Stream control"],
       signals: ["clk, rst_n", "s_valid/s_ready, s_data[7:0], s_sof, s_eol", "m_valid/m_ready, m_data[7:0]"],
       skills: ["Streaming datapaths", "SRAM inference", "fixed-point arithmetic", "throughput analysis"],
-      rtl: "module mac3x3 (input wire clk, input wire signed [7:0] p0,p1,p2,p3,p4,p5,p6,p7,p8,\n  output reg [7:0] y);\n  wire signed [12:0] acc = -p0 - p1 - p2 - p3 + (p4<<<3) + p4 - p5 - p6 - p7 - p8; // sharpen: 9*center - neighbours (educational)\n  always @(posedge clk)\n    y <= (acc < 0) ? 8'd0 : (acc > 255) ? 8'd255 : acc[7:0];\nendmodule",
+      rtl: "module mac3x3 (input wire clk, input wire [7:0] p0,p1,p2,p3,p4,p5,p6,p7,p8,\n  output reg [7:0] y);\n  wire [12:0] center9 = (p4 << 3) + p4; // 9*center, sharpen kernel\n  wire [12:0] neigh = p0+p1+p2+p3+p5+p6+p7+p8;\n  wire [12:0] diff = center9 - neigh;\n  always @(posedge clk)\n    y <= (center9 <= neigh) ? 8'd0 : (diff > 255) ? 8'd255 : diff[7:0];\nendmodule",
       tb: "Golden-model image in Python-style arrays in TB; impulse/step patterns; backpressure stalls mid-line; first/last line border behaviour.",
       pitfalls: ["Window misalignment by one pixel", "Unsigned/signed mix in MAC", "Line buffer read/write same address collision"],
       links: [["basic-ips.html","Basic IPs"],["synthesis.html","Synthesis"],["timing.html","STA Lab"]] },
@@ -93,7 +93,7 @@
       blocks: ["SRAM macro wrapper", "March FSM", "Comparator + fail capture", "Mode mux", "Status registers"],
       signals: ["clk, rst_n", "req, we, addr, wdata, rdata, ready", "bist_start, bist_done, bist_fail, fail_addr"],
       skills: ["March algorithms", "DFT concepts", "memory timing", "FSM sequencing"],
-      rtl: "module march_fsm #(parameter AW=10) (input wire clk, rst_n, start,\n  output reg [AW-1:0] addr, output reg we, done);\n  reg [2:0] phase; // 0: w0 up, 1: r0w1 up, 2: r1w0 up, 3: r0 down, 4: done\n  always @(posedge clk or negedge rst_n)\n    if (!rst_n) begin addr<=0; we<=0; done<=0; phase<=0; end\n    else if (start && !done) begin\n      we <= (phase==0 || phase==1 || phase==2);\n      if (addr == {AW{1'b1}}) begin addr<=0; phase<=phase+1;\n        if (phase==3) begin done<=1; we<=0; end end\n      else addr <= addr + 1;\n    end\nendmodule // educational skeleton: add read-compare + down-count phases per March C-",
+      rtl: "module march_fsm #(parameter AW=3) (input wire clk, rst_n, start,\n  output reg [AW-1:0] addr, output reg we, done);\n  reg [2:0] phase; // 0: w0 up, 1: r0w1 up, 2: r1w0 up, 3: r0 down, 4: done\n  always @(posedge clk or negedge rst_n)\n    if (!rst_n) begin addr<=0; we<=0; done<=0; phase<=0; end\n    else if (start && !done) begin\n      we <= (phase==0 || phase==1 || phase==2);\n      if (addr == ((1 << AW) - 1)) begin addr<=0; phase<=phase+1;\n        if (phase==3) begin done<=1; we<=0; end end\n      else addr <= addr + 1;\n    end\nendmodule // educational skeleton: add read-compare + down-count phases per March C-",
       tb: "Fault injection (stuck-at-0/1 cell) must be caught with correct fail address; clean memory passes; BIST/normal mode switch isolation.",
       pitfalls: ["March element order/direction errors missing coupling faults", "Read data sampled same cycle as address (SRAM latency)", "BIST disturbing live data without save/restore plan"],
       links: [["labs.html","Visual Labs"],["basic-ips.html","Basic IPs"],["verification.html","Verification Hub"]] },
@@ -118,6 +118,171 @@
       pitfalls: ["WS/MSB alignment off by one BCK (classic I2S bug)", "Jitter from non-integer clock division", "Channel swap L/R"],
       links: [["basic-ips.html","Basic IPs"],["verilog-play.html","RTL Workbench"],["judge.html","Judge"]] }
   ];
+  var SIM = {
+    "axi-dma": { micro: ["FSM", ["IDLE","READ","WRITE","DONE"], "start → rd_req until rd_done → wr_req until wr_done → irq pulse; busy spans READ+WRITE."],
+      tb: `module tb_dma_ctrl;
+  reg clk, rst_n, start, rd_done, wr_done; wire rd_req, wr_req, busy, irq;
+  dma_ctrl dut (.clk(clk),.rst_n(rst_n),.start(start),.rd_done(rd_done),.wr_done(wr_done),.rd_req(rd_req),.wr_req(wr_req),.busy(busy),.irq(irq));
+  initial clk=0; always #5 clk=~clk;
+  initial begin
+    rst_n=0; start=0; rd_done=0; wr_done=0; #12; rst_n=1;
+    #10; start=1; #10; start=0;
+    #1; if (!rd_req || !busy) $display("FAIL: rd_req/busy not asserted");
+    #10; rd_done=1; #10; rd_done=0;
+    #1; if (!wr_req) $display("FAIL: wr_req not asserted after read");
+    #10; wr_done=1; #10; wr_done=0;
+    #10; #1;
+    if (irq && !busy) $display("PASS: DMA READ->WRITE->DONE with irq");
+    else $display("FAIL: irq=%b busy=%b", irq, busy);
+    $finish;
+  end
+endmodule` },
+    "camera-async-fifo": { micro: ["Datapath", ["Binary ptr","Gray encode","2-FF sync","Full/empty compare"], "Only Gray pointers cross domains; one bit changes per increment, flags are conservative."],
+      tb: `module tb_gray_ptr;
+  reg clk, rst_n, inc; wire [6:0] bin, gray;
+  gray_ptr dut (.clk(clk),.rst_n(rst_n),.inc(inc),.bin(bin),.gray(gray));
+  initial clk=0; always #5 clk=~clk;
+  initial begin
+    rst_n=0; inc=0; #12; rst_n=1; inc=1;
+    #40; #1;
+    if (bin==4 && gray==6) $display("PASS: bin=4 gray=110 (one-bit steps)");
+    else $display("FAIL: bin=%0d gray=%0d", bin, gray);
+    inc=0; #10; #1;
+    if (bin==4) $display("PASS: pointer holds when inc=0");
+    else $display("FAIL: pointer moved without inc");
+    $finish;
+  end
+endmodule` },
+    "peripheral-subsystem": { micro: ["FSM", ["IDLE","START bit","DATA[0..7] LSB first","STOP bit"], "Baud divider (scaled to DIV=4 here) shifts {stop,data,start}; tx idles high."],
+      tb: `module tb_uart_tx;
+  reg clk, rst_n, start; reg [7:0] data; wire tx, busy;
+  uart_tx #(.DIV(4)) dut (.clk(clk),.rst_n(rst_n),.start(start),.data(data),.tx(tx),.busy(busy));
+  initial clk=0; always #5 clk=~clk;
+  initial begin
+    rst_n=0; start=0; data=8'hA5; #12; rst_n=1;
+    #10; start=1; #10; start=0;
+    #1; if (!busy) $display("FAIL: busy not asserted");
+    #540; #1;
+    if (!busy && tx==1) $display("PASS: UART frame sent, tx back to idle high");
+    else $display("FAIL: busy=%b tx=%b", busy, tx);
+    $finish;
+  end
+endmodule` },
+    "riscv-timer-irq": { micro: ["Datapath", ["mtime counter","mtimecmp reg","Comparator","MTIP"], "mtip asserts when mtime >= mtimecmp; firmware rewrites compare to clear/rearm."],
+      tb: `module tb_mtimer;
+  reg clk, rst_n, wr_en; reg [63:0] cmp_in; wire mtip;
+  mtimer dut (.clk(clk),.rst_n(rst_n),.wr_en(wr_en),.cmp_in(cmp_in),.mtip(mtip));
+  initial clk=0; always #5 clk=~clk;
+  initial begin
+    rst_n=0; wr_en=0; cmp_in=6; #12; rst_n=1;
+    #10; wr_en=1; #10; wr_en=0;
+    #80; #1;
+    if (mtip) $display("PASS: MTIP asserted after mtime reached compare");
+    else $display("FAIL: MTIP not asserted");
+    cmp_in=1000; wr_en=1; #10; wr_en=0; #1;
+    if (!mtip) $display("PASS: MTIP clears when compare moved ahead");
+    else $display("FAIL: MTIP stuck");
+    $finish;
+  end
+endmodule` },
+    "image-line-buffer": { micro: ["Datapath", ["Line buffers","3x3 window","MAC tree 9*ctr-neighbours","Saturate 0..255"], "One pixel per clock streaming; signed MAC then clamp."],
+      tb: `module tb_mac3x3;
+  reg clk; reg [7:0] p0,p1,p2,p3,p4,p5,p6,p7,p8; wire [7:0] y;
+  mac3x3 dut (.clk(clk),.p0(p0),.p1(p1),.p2(p2),.p3(p3),.p4(p4),.p5(p5),.p6(p6),.p7(p7),.p8(p8),.y(y));
+  initial clk=0; always #5 clk=~clk;
+  initial begin
+    p0=10;p1=10;p2=10;p3=10;p4=10;p5=10;p6=10;p7=10;p8=10;
+    #10; #1;
+    if (y==10) $display("PASS: flat field passes through (y=10)");
+    else $display("FAIL: flat field y=%0d", y);
+    p4=100; #10; #1;
+    if (y==255) $display("PASS: impulse saturates to 255");
+    else $display("FAIL: impulse y=%0d", y);
+    p4=0; #10; #1;
+    if (y==0) $display("PASS: dark center clamps to 0");
+    else $display("FAIL: clamp y=%0d", y);
+    $finish;
+  end
+endmodule` },
+    "eth-mac-fifo": { micro: ["Datapath", ["GMII RX","CRC-32 step","Length queue","Packet FIFO","Drop control"], "CRC updates per byte; whole frame dropped on overflow, never partial."],
+      tb: `module tb_crc32_step;
+  reg [31:0] crc; reg [7:0] data; wire [31:0] crc_next;
+  crc32_step dut (.crc(crc),.data(data),.crc_next(crc_next));
+  initial begin
+    crc=32'hFFFFFFFF; data=8'h31; #10;
+    if (crc_next==32'h50FA8EC3) $display("PASS: CRC step vector matches");
+    else $display("FAIL: crc_next=%h", crc_next);
+    crc=crc_next; data=8'h32; #10;
+    $display("INFO: second byte crc=%h", crc_next);
+    $finish;
+  end
+endmodule` },
+    "sensor-hub-lp": { micro: ["Flow", ["Wake event","Latch enable (clk low)","Gated clock runs","Idle: gate off"], "Enable latched on negedge so gclk never glitches."],
+      tb: `module tb_icg;
+  reg clk, en, test_en; wire gclk;
+  icg dut (.clk(clk),.en(en),.test_en(test_en),.gclk(gclk));
+  initial clk=0; always #5 clk=~clk;
+  initial begin
+    en=0; test_en=0; #22;
+    if (gclk==0) $display("PASS: clock gated when en=0");
+    else $display("FAIL: gclk toggling while gated");
+    en=1; #35;
+    if (gclk==clk) $display("PASS: gated clock follows clk when enabled");
+    else $display("FAIL: gclk=%b clk=%b when enabled", gclk, clk);
+    en=0; #30;
+    if (gclk==0) $display("PASS: clock gated again after en=0");
+    else $display("FAIL: gclk still active");
+    $finish;
+  end
+endmodule` },
+    "sram-bist": { micro: ["FSM", ["w0 up","r0/w1 up","r1/w0 up","r0 down","DONE"], "March phases sweep addresses; AW=3 (8 words) in starter, scale up for real SRAM for simulation."],
+      tb: `module tb_march_fsm;
+  reg clk, rst_n, start; wire [2:0] addr; wire we, done;
+  march_fsm #(.AW(3)) dut (.clk(clk),.rst_n(rst_n),.start(start),.addr(addr),.we(we),.done(done));
+  initial clk=0; always #5 clk=~clk;
+  initial begin
+    rst_n=0; start=0; #12; rst_n=1; start=1;
+    #400; #1;
+    if (done && !we) $display("PASS: March sweep completed, done asserted");
+    else $display("FAIL: done=%b we=%b addr=%0d", done, we, addr);
+    $finish;
+  end
+endmodule` },
+    "link-layer-lite": { micro: ["Flow", ["Frame+seq","Replay buffer","ACK retire","NAK/timeout retry"], "next_seq advances on send; oldest_unacked retires on ACK."],
+      tb: `module tb_seq_tracker;
+  reg clk, rst_n, pkt_sent, ack_rx; reg [2:0] ack_seq;
+  wire [2:0] next_seq, oldest_unacked;
+  seq_tracker dut (.clk(clk),.rst_n(rst_n),.pkt_sent(pkt_sent),.ack_rx(ack_rx),.ack_seq(ack_seq),.next_seq(next_seq),.oldest_unacked(oldest_unacked));
+  initial clk=0; always #5 clk=~clk;
+  initial begin
+    rst_n=0; pkt_sent=0; ack_rx=0; ack_seq=0; #12; rst_n=1;
+    #10; pkt_sent=1; #10; #10; pkt_sent=0; #1;
+    if (next_seq==2) $display("PASS: two packets sent, next_seq=2");
+    else $display("FAIL: next_seq=%0d", next_seq);
+    ack_seq=1; ack_rx=1; #10; ack_rx=0; #1;
+    if (oldest_unacked==2) $display("PASS: ACK retired seq 0..1");
+    else $display("FAIL: oldest_unacked=%0d", oldest_unacked);
+    $finish;
+  end
+endmodule` },
+    "i2s-audio": { micro: ["Flow", ["Load L/R sample","Shift MSB first","WS toggles","Underrun: silence"], "32 BCK per channel slot; WS marks left/right."],
+      tb: `module tb_i2s_tx;
+  reg bck, rst_n, load; reg [31:0] sample; wire ws, sdata;
+  i2s_tx dut (.bck(bck),.rst_n(rst_n),.sample(sample),.load(load),.ws(ws),.sdata(sdata));
+  initial bck=0; always #5 bck=~bck;
+  initial begin
+    rst_n=0; load=0; sample=32'h80000000; #12; rst_n=1; load=1;
+    #340; #1;
+    if (ws==1) $display("PASS: WS toggled after 32-bit slot");
+    else $display("FAIL: ws=%b after slot", ws);
+    #340; #1;
+    if (ws==0) $display("PASS: WS toggled back for next channel");
+    else $display("FAIL: ws=%b", ws);
+    $finish;
+  end
+endmodule` }
+  };
+  PROJECTS.forEach(function (p) { if (SIM[p.id]) { p.tbCode = SIM[p.id].tb; p.micro = SIM[p.id].micro; } });
   PROJECTS.forEach(function (p) { p.milestones = milestones(p.id); });
 
   var KEY = "silogenix-rtp-progress";
@@ -157,30 +322,113 @@
       }).join("") : '<p>No projects match these filters.</p>';
       renderSummary(state);
     }
+    function svgBox(x,y,w,h,label,cls){return '<g class="'+(cls||"rtp-svg-box")+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="8"/><text x="'+(x+w/2)+'" y="'+(y+h/2)+'" text-anchor="middle" dominant-baseline="middle">'+esc(label)+'</text></g>';}
+    function wrapLabel(s,n){var words=s.split(" "),lines=[],cur="";words.forEach(function(w){if((cur+" "+w).trim().length>n&&cur){lines.push(cur);cur=w;}else cur=(cur+" "+w).trim();});if(cur)lines.push(cur);return lines.slice(0,3);}
+    function blockDiagram(p){
+      var n=p.blocks.length,w=150,gap=26,W=n*(w+gap)+gap,H=190,boxes="",arrows="";
+      p.blocks.forEach(function(b,i){var x=gap+i*(w+gap);
+        var lines=wrapLabel(b,18).map(function(l,j,arr){return '<tspan x="'+(x+w/2)+'" dy="'+(j===0?(-(arr.length-1)*8):16)+'">'+esc(l)+'</tspan>';}).join("");
+        boxes+='<g class="rtp-svg-box"><rect x="'+x+'" y="55" width="'+w+'" height="80" rx="10"/><text x="'+(x+w/2)+'" y="95" text-anchor="middle" dominant-baseline="middle">'+lines+'</text></g>';
+        if(i<n-1)arrows+='<path class="rtp-svg-arrow" d="M'+(x+w+3)+' 95 H'+(x+w+gap-3)+'" marker-end="url(#rtpArr)"/>';
+      });
+      return '<svg class="rtp-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Top-level block diagram"><defs><marker id="rtpArr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" class="rtp-svg-arrowhead"/></marker></defs>'+
+        '<text class="rtp-svg-title" x="'+(W/2)+'" y="28" text-anchor="middle">'+esc(p.title)+' — top level</text>'+arrows+boxes+
+        '<text class="rtp-svg-note" x="'+(W/2)+'" y="168" text-anchor="middle">Interfaces: '+esc(p.signals.join("  |  "))+'</text></svg>';
+    }
+    function microDiagram(p){
+      var m=p.micro||["Flow",p.blocks,""];var items=m[1],n=items.length,w=170,gap=34,W=n*(w+gap)+gap,H=210,els="";
+      items.forEach(function(s,i){var x=gap+i*(w+gap);
+        var lines=wrapLabel(s,20).map(function(l,j,arr){return '<tspan x="'+(x+w/2)+'" dy="'+(j===0?(-(arr.length-1)*8):16)+'">'+esc(l)+'</tspan>';}).join("");
+        els+='<g class="rtp-svg-state"><rect x="'+x+'" y="60" width="'+w+'" height="72" rx="36"/><text x="'+(x+w/2)+'" y="96" text-anchor="middle" dominant-baseline="middle">'+lines+'</text></g>';
+        if(i<n-1)els+='<path class="rtp-svg-arrow" d="M'+(x+w+3)+' 96 H'+(x+w+gap-3)+'" marker-end="url(#rtpArr2)"/>';
+      });
+      return '<svg class="rtp-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Microarchitecture diagram"><defs><marker id="rtpArr2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" class="rtp-svg-arrowhead"/></marker></defs>'+
+        '<text class="rtp-svg-title" x="'+(W/2)+'" y="30" text-anchor="middle">Microarchitecture / '+esc(m[0])+'</text>'+els+
+        '<text class="rtp-svg-note" x="'+(W/2)+'" y="172" text-anchor="middle">'+esc(m[2])+'</text></svg>';
+    }
+    function waveformSvg(res){
+      var sigs=(res.signals||[]).slice(0,10),tl=res.timeline||[];
+      if(!tl.length||!sigs.length)return '<p>No timeline recorded.</p>';
+      var tMax=Math.max(1,res.endTime||tl[tl.length-1].time),labelW=110,W=860,rowH=34,H=sigs.length*rowH+36,plotW=W-labelW-16;
+      var X=function(t){return labelW+8+(t/tMax)*plotW;};
+      var out='<svg class="rtp-svg rtp-wave" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Simulation waveform">';
+      sigs.forEach(function(s,i){var y0=18+i*rowH,hi=y0+4,lo=y0+rowH-10;
+        out+='<text class="rtp-wave-label" x="4" y="'+(y0+rowH/2)+'" dominant-baseline="middle">'+esc(s.name)+(s.width>1?"["+(s.width-1)+":0]":"")+'</text>';
+        out+='<line class="rtp-wave-grid" x1="'+labelW+'" y1="'+lo+'" x2="'+(W-8)+'" y2="'+lo+'"/>';
+        if(s.width===1){var d="",prev=null;
+          tl.forEach(function(pt){var v=pt.values[s.name]?1:0,y=v?hi:lo,x=X(pt.time);
+            if(prev===null)d+="M"+x+" "+y;else d+=" H"+x+" V"+y;prev=v;});
+          d+=" H"+X(tMax);out+='<path class="rtp-wave-trace" d="'+d+'"/>';
+        }else{var last=null,lastX=labelW+8;
+          tl.forEach(function(pt){var v=pt.values[s.name];
+            if(v!==last){if(last!==null)out+='<text class="rtp-wave-val" x="'+((lastX+X(pt.time))/2)+'" y="'+(y0+rowH/2)+'" text-anchor="middle" dominant-baseline="middle">'+esc(String(last))+'</text>';
+              out+='<path class="rtp-wave-bus" d="M'+X(pt.time)+' '+hi+' V'+lo+'"/>';last=v;lastX=X(pt.time);}});
+          out+='<text class="rtp-wave-val" x="'+((lastX+X(tMax))/2)+'" y="'+(y0+rowH/2)+'" text-anchor="middle" dominant-baseline="middle">'+esc(String(last))+'</text>';
+          out+='<path class="rtp-wave-bus" d="M'+labelW+' '+hi+' H'+(W-8)+' M'+labelW+' '+lo+' H'+(W-8)+'"/>';
+        }});
+      out+='<text class="rtp-svg-note" x="'+labelW+'" y="'+(H-4)+'">0 ns</text><text class="rtp-svg-note" x="'+(W-8)+'" y="'+(H-4)+'" text-anchor="end">'+tMax+' ns</text></svg>';
+      return out;
+    }
     function renderDetail(p) {
       var state = load();
+      var idx = PROJECTS.indexOf(p);
       detail.innerHTML =
         '<p><a href="real-time-projects.html">&larr; All real-time projects</a></p>'+
-        '<span class="tag green">'+esc(p.domain)+' &bull; '+p.level+' &bull; '+esc(p.duration)+'</span>'+
-        '<h2>'+esc(p.title)+'</h2><h3>Real-world scenario</h3><p>'+esc(p.scenario)+'</p>'+
-        '<h3>Specification summary</h3><p>'+esc(p.spec)+'</p>'+
-        '<h3>Architecture blocks</h3><ul>'+p.blocks.map(function(b){return '<li>'+esc(b)+'</li>';}).join("")+'</ul>'+
-        '<h3>Interface signals</h3><ul>'+p.signals.map(function(s){return '<li><code>'+esc(s)+'</code></li>';}).join("")+'</ul>'+
-        '<h3>Milestones &amp; artifacts</h3><p><small>Synthesis/STA stages use educational models in this site — not professional EDA signoff.</small></p>'+
+        '<label>Project <select id="rtp-switch" aria-label="Select project">'+PROJECTS.map(function(q){return '<option value="'+q.id+'"'+(q.id===p.id?" selected":"")+'>'+esc(q.title)+' ('+q.level+')</option>';}).join("")+'</select></label> '+
+        (idx>0?'<a class="btn btn-ghost btn-sm" href="real-time-projects.html?project='+PROJECTS[idx-1].id+'">&larr; Prev</a> ':"")+
+        (idx<PROJECTS.length-1?'<a class="btn btn-ghost btn-sm" href="real-time-projects.html?project='+PROJECTS[idx+1].id+'">Next &rarr;</a>':"")+
+        '<p><span class="tag green">'+esc(p.domain)+' &bull; '+p.level+' &bull; '+esc(p.duration)+'</span></p>'+
+        '<h2>'+esc(p.title)+'</h2><p>'+esc(p.scenario)+'</p>'+
+        '<h3>1. Top-level block diagram</h3><div class="rtp-diagram">'+blockDiagram(p)+'</div>'+
+        '<h3>2. Microarchitecture / flow / FSM</h3><div class="rtp-diagram">'+microDiagram(p)+'</div>'+
+        '<h3>3. RTL + testbench simulation</h3>'+
+        '<p><small>Educational in-browser Verilog engine (teaching subset) — not Icarus/VCS or signoff EDA. Edit RTL or TB, then Run. Starter is a core sub-block of the full project where noted.</small></p>'+
+        '<div class="rtp-sim-grid"><label>RTL (editable)<textarea id="rtp-rtl" class="rtp-editor" rows="16" spellcheck="false" aria-label="Editable RTL">'+esc(p.rtl)+'</textarea></label>'+
+        '<label>Testbench (editable — fix/extend checks here)<textarea id="rtp-tb" class="rtp-editor" rows="16" spellcheck="false" aria-label="Editable testbench">'+esc(p.tbCode||"")+'</textarea></label></div>'+
+        '<p><button type="button" class="btn btn-primary btn-sm" id="rtp-run">▶ Run simulation</button> '+
+        '<button type="button" class="btn btn-ghost btn-sm" id="rtp-reset">Reset starter RTL/TB</button></p>'+
+        '<div id="rtp-sim-out" aria-live="polite"><p class="rtp-meta">Press Run simulation to see PASS/FAIL, console output and waveform.</p></div>'+
+        '<h3>4. Specification &amp; remaining details</h3>'+
+        '<h4>Specification summary</h4><p>'+esc(p.spec)+'</p>'+
+        '<h4>Interface signals</h4><ul>'+p.signals.map(function(s){return '<li><code>'+esc(s)+'</code></li>';}).join("")+'</ul>'+
+        '<h4>Skills</h4><p>'+esc(p.skills.join(", "))+'</p>'+
+        '<h4>Milestones &amp; artifacts</h4><p><small>Synthesis/STA stages use educational models in this site — not professional EDA signoff.</small></p>'+
         p.milestones.map(function(m,i){
           var k=p.id+":"+i;
           return '<label class="rtp-milestone"><input type="checkbox" data-rtp-check="'+k+'"'+(state[k]?" checked":"")+' />'+
             '<span><strong>'+(i+1)+'. '+esc(m.title)+'</strong><br/><small>Input: <code>'+esc(m.input)+'</code> &rarr; Output: <code>'+esc(m.output)+'</code><br/>Validation: '+esc(m.validation)+'</small></span></label>';
         }).join("")+
-        '<h3>Deliverables</h3><p>spec.md, architecture note, synthesizable RTL, self-checking testbench, lint/CDC notes, educational synthesis/STA notes, final report with waveforms and limitations.</p>'+
-        '<h3>Starter RTL (synthesizable skeleton)</h3><pre class="rtp-code">'+esc(p.rtl)+'</pre>'+
-        '<h3>Testbench checks</h3><p>'+esc(p.tb)+'</p>'+
-        '<h3>Common pitfalls</h3><ul>'+p.pitfalls.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>'+
-        '<h3>Practice in existing workspaces</h3><p>'+p.links.map(function(l){return '<a class="btn btn-ghost btn-sm" href="'+l[0]+'">'+esc(l[1])+'</a>';}).join(" ")+'</p>';
+        '<h4>Deliverables</h4><p>spec.md, architecture note, synthesizable RTL, self-checking testbench, lint/CDC notes, educational synthesis/STA notes, final report with waveforms and limitations.</p>'+
+        '<h4>Testbench checks to add</h4><p>'+esc(p.tb)+'</p>'+
+        '<h4>Common pitfalls</h4><ul>'+p.pitfalls.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>'+
+        '<h4>Practice in existing workspaces</h4><p>'+p.links.map(function(l){return '<a class="btn btn-ghost btn-sm" href="'+l[0]+'">'+esc(l[1])+'</a>';}).join(" ")+'</p>';
       detail.querySelectorAll("[data-rtp-check]").forEach(function(cb){
         cb.addEventListener("change", function(){
           var s=load(); s[cb.getAttribute("data-rtp-check")]=cb.checked; save(s); renderSummary(s);
         });
+      });
+      document.getElementById("rtp-switch").addEventListener("change",function(e){location.search="?project="+e.target.value;});
+      document.getElementById("rtp-reset").addEventListener("click",function(){
+        document.getElementById("rtp-rtl").value=p.rtl;
+        document.getElementById("rtp-tb").value=p.tbCode||"";
+        document.getElementById("rtp-sim-out").innerHTML='<p class="rtp-meta">Starter restored. Press Run simulation.</p>';
+      });
+      document.getElementById("rtp-run").addEventListener("click",function(){
+        var out=document.getElementById("rtp-sim-out");
+        if(!window.SilogenixVerilog||!window.SilogenixVerilog.simulate){out.innerHTML='<p class="rtp-status err">Simulation engine not loaded — reload the page.</p>';return;}
+        try{
+          var res=window.SilogenixVerilog.simulate(document.getElementById("rtp-rtl").value,document.getElementById("rtp-tb").value,{maxTime:1000});
+          var lines=(res.logs||[]).map(function(l){return l.text;});
+          var hasFail=lines.some(function(t){return /\bFAIL\b/i.test(t);});
+          var hasPass=lines.some(function(t){return /\bPASS\b/i.test(t);});
+          var status=hasFail?'<p class="rtp-status err">✗ FAIL — testbench reported failures (see console)</p>':
+            hasPass?'<p class="rtp-status ok">✓ PASS — all testbench checks passed ('+res.timeline.length+' timesteps, 0–'+res.endTime+' ns, educational engine)</p>':
+            '<p class="rtp-status warn">Simulation finished with no PASS/FAIL checks — add $display PASS/FAIL checks in the TB.</p>';
+          out.innerHTML=status+'<h4>Waveform</h4><div class="rtp-diagram">'+waveformSvg(res)+'</div>'+
+            '<h4>Console output</h4><pre class="rtp-code rtp-console">'+esc(lines.join("\n")||"(no $display output)")+'</pre>';
+        }catch(e){
+          out.innerHTML='<p class="rtp-status err">✗ Compile/sim error: '+esc(e.message)+'</p><p class="rtp-meta">Fix the syntax (often a missing ; or end) in RTL/TB and run again.</p>';
+        }
       });
       grid.style.display="none";
       document.getElementById("rtp-filters").style.display="none";
