@@ -346,28 +346,97 @@ endmodule` }
         '<text class="rtp-svg-title" x="'+(W/2)+'" y="30" text-anchor="middle">Microarchitecture / '+esc(m[0])+'</text>'+els+
         '<text class="rtp-svg-note" x="'+(W/2)+'" y="172" text-anchor="middle">'+esc(m[2])+'</text></svg>';
     }
-    function waveformSvg(res){
-      var sigs=(res.signals||[]).slice(0,10),tl=res.timeline||[];
+    var WAVE_COLORS=["#22d3ee","#a3e635","#fbbf24","#f472b6","#818cf8","#34d399","#fb923c","#e879f9","#38bdf8","#facc15"];
+    var lastWave=null;
+    function waveVal(v,w){ if(v===undefined||v===null)return "x"; return w>1?("0x"+Number(v).toString(16).toUpperCase()):String(v?1:0); }
+    function waveformSvg(res,zoom){
+      var sigs=(res.signals||[]).slice(0,12),tl=res.timeline||[];
       if(!tl.length||!sigs.length)return '<p>No timeline recorded.</p>';
-      var tMax=Math.max(1,res.endTime||tl[tl.length-1].time),labelW=110,W=860,rowH=34,H=sigs.length*rowH+36,plotW=W-labelW-16;
+      zoom=zoom||1;
+      var tMax=Math.max(1,res.endTime||tl[tl.length-1].time),labelW=150,plotW=Math.round(720*zoom),W=labelW+plotW+16,rowH=36,rulerH=24,H=sigs.length*rowH+rulerH+8;
       var X=function(t){return labelW+8+(t/tMax)*plotW;};
-      var out='<svg class="rtp-svg rtp-wave" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Simulation waveform">';
-      sigs.forEach(function(s,i){var y0=18+i*rowH,hi=y0+4,lo=y0+rowH-10;
-        out+='<text class="rtp-wave-label" x="4" y="'+(y0+rowH/2)+'" dominant-baseline="middle">'+esc(s.name)+(s.width>1?"["+(s.width-1)+":0]":"")+'</text>';
-        out+='<line class="rtp-wave-grid" x1="'+labelW+'" y1="'+lo+'" x2="'+(W-8)+'" y2="'+lo+'"/>';
-        if(s.width===1){var d="",prev=null;
-          tl.forEach(function(pt){var v=pt.values[s.name]?1:0,y=v?hi:lo,x=X(pt.time);
+      var step=Math.pow(10,Math.floor(Math.log10(tMax/8))||0); if(tMax/step>16)step*=2;
+      var out='<div class="rtp-wave-tools"><button type="button" class="btn btn-ghost btn-sm" data-wave-zoom="in" aria-label="Zoom in">＋ Zoom</button>'+
+        '<button type="button" class="btn btn-ghost btn-sm" data-wave-zoom="out" aria-label="Zoom out">－</button>'+
+        '<button type="button" class="btn btn-ghost btn-sm" data-wave-zoom="fit">Fit</button>'+
+        '<span class="rtp-wave-readout" id="rtp-wave-readout">Hover waveform for cursor values</span></div>'+
+        '<div class="rtp-wave-scroll"><svg class="rtp-wave-svg" id="rtp-wave-svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Simulation waveform">';
+      out+='<rect class="rtp-wave-bg" x="0" y="0" width="'+W+'" height="'+H+'"/>';
+      for(var gt=0;gt<=tMax;gt+=step){var gx=X(gt);
+        out+='<line class="rtp-wave-vgrid" x1="'+gx+'" y1="'+rulerH+'" x2="'+gx+'" y2="'+H+'"/><text class="rtp-wave-ruler" x="'+gx+'" y="15" text-anchor="middle">'+gt+'ns</text>';}
+      sigs.forEach(function(sg,i){var y0=rulerH+i*rowH,hi=y0+6,lo=y0+rowH-8,col=WAVE_COLORS[i%WAVE_COLORS.length];
+        out+='<rect class="rtp-wave-rowbg'+(i%2?" alt":"")+'" x="0" y="'+y0+'" width="'+W+'" height="'+rowH+'"/>';
+        out+='<text class="rtp-wave-label" fill="'+col+'" x="8" y="'+(y0+15)+'">'+esc(sg.name)+(sg.width>1?"["+(sg.width-1)+":0]":"")+'</text>';
+        out+='<text class="rtp-wave-cur" data-wave-cur="'+esc(sg.name)+'" x="8" y="'+(y0+30)+'">= '+esc(waveVal(tl[tl.length-1].values[sg.name],sg.width))+'</text>';
+        if(sg.width===1){var d="",prev=null;
+          tl.forEach(function(pt){var v=pt.values[sg.name]?1:0,y=v?hi:lo,x=X(pt.time);
             if(prev===null)d+="M"+x+" "+y;else d+=" H"+x+" V"+y;prev=v;});
-          d+=" H"+X(tMax);out+='<path class="rtp-wave-trace" d="'+d+'"/>';
-        }else{var last=null,lastX=labelW+8;
-          tl.forEach(function(pt){var v=pt.values[s.name];
-            if(v!==last){if(last!==null)out+='<text class="rtp-wave-val" x="'+((lastX+X(pt.time))/2)+'" y="'+(y0+rowH/2)+'" text-anchor="middle" dominant-baseline="middle">'+esc(String(last))+'</text>';
-              out+='<path class="rtp-wave-bus" d="M'+X(pt.time)+' '+hi+' V'+lo+'"/>';last=v;lastX=X(pt.time);}});
-          out+='<text class="rtp-wave-val" x="'+((lastX+X(tMax))/2)+'" y="'+(y0+rowH/2)+'" text-anchor="middle" dominant-baseline="middle">'+esc(String(last))+'</text>';
-          out+='<path class="rtp-wave-bus" d="M'+labelW+' '+hi+' H'+(W-8)+' M'+labelW+' '+lo+' H'+(W-8)+'"/>';
+          d+=" H"+X(tMax);out+='<path class="rtp-wave-trace" stroke="'+col+'" d="'+d+'"/>';
+        }else{var last=null,lastX=X(0);
+          tl.forEach(function(pt){var v=pt.values[sg.name];
+            if(v!==last){if(last!==null){var mid=(lastX+X(pt.time))/2;
+              out+='<path class="rtp-wave-bus" stroke="'+col+'" d="M'+lastX+' '+(y0+rowH/2)+' L'+(lastX+5)+' '+hi+' H'+(X(pt.time)-5)+' L'+X(pt.time)+' '+(y0+rowH/2)+' L'+(X(pt.time)-5)+' '+lo+' H'+(lastX+5)+' Z"/>';
+              if(X(pt.time)-lastX>34)out+='<text class="rtp-wave-val" fill="'+col+'" x="'+mid+'" y="'+(y0+rowH/2)+'" text-anchor="middle" dominant-baseline="middle">'+esc(waveVal(last,sg.width))+'</text>';}
+              last=v;lastX=X(pt.time);}});
+          out+='<path class="rtp-wave-bus" stroke="'+col+'" d="M'+lastX+' '+(y0+rowH/2)+' L'+(lastX+5)+' '+hi+' H'+(X(tMax)-5)+' L'+X(tMax)+' '+(y0+rowH/2)+' L'+(X(tMax)-5)+' '+lo+' H'+(lastX+5)+' Z"/>';
+          if(X(tMax)-lastX>34)out+='<text class="rtp-wave-val" fill="'+col+'" x="'+((lastX+X(tMax))/2)+'" y="'+(y0+rowH/2)+'" text-anchor="middle" dominant-baseline="middle">'+esc(waveVal(last,sg.width))+'</text>';
         }});
-      out+='<text class="rtp-svg-note" x="'+labelW+'" y="'+(H-4)+'">0 ns</text><text class="rtp-svg-note" x="'+(W-8)+'" y="'+(H-4)+'" text-anchor="end">'+tMax+' ns</text></svg>';
+      out+='<line class="rtp-wave-cursor" id="rtp-wave-cursor" x1="-10" y1="'+rulerH+'" x2="-10" y2="'+H+'"/></svg></div>';
       return out;
+    }
+    function wireWave(res){
+      lastWave={res:res,zoom:1};
+      function render(){var host=document.getElementById("rtp-wave-host");if(!host)return;
+        host.innerHTML=waveformSvg(lastWave.res,lastWave.zoom);bind();}
+      function bind(){
+        document.querySelectorAll("[data-wave-zoom]").forEach(function(b){b.addEventListener("click",function(){
+          var a=b.getAttribute("data-wave-zoom");
+          lastWave.zoom=a==="fit"?1:Math.min(8,Math.max(0.5,lastWave.zoom*(a==="in"?1.6:0.625)));render();});});
+        var svg=document.getElementById("rtp-wave-svg");if(!svg)return;
+        var sigs=(res.signals||[]).slice(0,12),tl=res.timeline||[],tMax=Math.max(1,res.endTime||tl[tl.length-1].time);
+        svg.addEventListener("pointermove",function(e){
+          var r=svg.getBoundingClientRect(),labelW=150,plotW=720*lastWave.zoom;
+          var x=(e.clientX-r.left)*(svg.viewBox.baseVal.width/r.width);
+          var t=Math.max(0,Math.min(tMax,(x-labelW-8)/plotW*tMax));
+          var cur=document.getElementById("rtp-wave-cursor");
+          if(cur){cur.setAttribute("x1",x);cur.setAttribute("x2",x);}
+          var pt=tl[0];tl.forEach(function(q){if(q.time<=t)pt=q;});
+          var ro=document.getElementById("rtp-wave-readout");
+          if(ro)ro.textContent="t = "+Math.round(t)+" ns";
+          sigs.forEach(function(sg){var el=document.querySelector('[data-wave-cur="'+sg.name+'"]');
+            if(el)el.textContent="= "+waveVal(pt.values[sg.name],sg.width);});
+        });
+      }
+      bind();
+    }
+    function gvimEditor(id,label,file,code){
+      return '<div class="rtp-gvim"><div class="rtp-gvim-tab"><span class="rtp-gvim-dot"></span>'+esc(file)+
+        '<span class="rtp-gvim-lang">Verilog · GVim</span></div>'+
+        '<label class="rtp-gvim-label" for="'+id+'">'+esc(label)+'</label>'+
+        '<div class="rtp-gvim-stage"><div class="rtp-gvim-gutter" aria-hidden="true">1</div>'+
+        '<pre class="code-hl rtp-gvim-hl" aria-hidden="true"></pre>'+
+        '<textarea id="'+id+'" class="rtp-editor code-editor has-gvim-hl" rows="16" spellcheck="false" aria-label="'+esc(label)+'">'+esc(code)+'</textarea></div></div>';
+    }
+    function initGvim(scope){
+      (scope||document).querySelectorAll(".rtp-gvim").forEach(function(box){
+        var ta=box.querySelector("textarea"),pre=box.querySelector(".rtp-gvim-hl"),gut=box.querySelector(".rtp-gvim-gutter");
+        if(!ta||ta.dataset.gvim)return;ta.dataset.gvim="1";
+        function sync(){
+          var text=ta.value;
+          pre.innerHTML=(window.SilogenixHighlightVerilog?window.SilogenixHighlightVerilog(text):esc(text))+"\n";
+          var n=text.split("\n").length,nums="";
+          for(var i=1;i<=n;i++)nums+=i+"\n";
+          gut.textContent=nums;
+          pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft;gut.scrollTop=ta.scrollTop;
+        }
+        ta.addEventListener("input",sync);
+        ta.addEventListener("scroll",sync);
+        ta.addEventListener("keydown",function(e){
+          if(e.key==="Tab"){e.preventDefault();
+            var a=ta.selectionStart;ta.setRangeText("  ",a,ta.selectionEnd,"end");sync();}
+        });
+        sync();
+      });
     }
     function renderDetail(p) {
       var state = load();
@@ -383,8 +452,8 @@ endmodule` }
         '<h3>2. Microarchitecture / flow / FSM</h3><div class="rtp-diagram">'+microDiagram(p)+'</div>'+
         '<h3>3. RTL + testbench simulation</h3>'+
         '<p><small>Educational in-browser Verilog engine (teaching subset) — not Icarus/VCS or signoff EDA. Edit RTL or TB, then Run. Starter is a core sub-block of the full project where noted.</small></p>'+
-        '<div class="rtp-sim-grid"><label>RTL (editable)<textarea id="rtp-rtl" class="rtp-editor" rows="16" spellcheck="false" aria-label="Editable RTL">'+esc(p.rtl)+'</textarea></label>'+
-        '<label>Testbench (editable — fix/extend checks here)<textarea id="rtp-tb" class="rtp-editor" rows="16" spellcheck="false" aria-label="Editable testbench">'+esc(p.tbCode||"")+'</textarea></label></div>'+
+        '<div class="rtp-sim-grid">'+gvimEditor("rtp-rtl","RTL (editable)",p.id.replace(/-/g,"_")+".v",p.rtl)+
+        gvimEditor("rtp-tb","Testbench (editable — fix/extend checks here)","tb_"+p.id.replace(/-/g,"_")+".v",p.tbCode||"")+'</div>'+
         '<p><button type="button" class="btn btn-primary btn-sm" id="rtp-run">▶ Run simulation</button> '+
         '<button type="button" class="btn btn-ghost btn-sm" id="rtp-reset">Reset starter RTL/TB</button></p>'+
         '<div id="rtp-sim-out" aria-live="polite"><p class="rtp-meta">Press Run simulation to see PASS/FAIL, console output and waveform.</p></div>'+
@@ -412,6 +481,7 @@ endmodule` }
         document.getElementById("rtp-rtl").value=p.rtl;
         document.getElementById("rtp-tb").value=p.tbCode||"";
         document.getElementById("rtp-sim-out").innerHTML='<p class="rtp-meta">Starter restored. Press Run simulation.</p>';
+        document.querySelectorAll(".rtp-gvim textarea").forEach(function(t){t.dispatchEvent(new Event("input"));});
       });
       document.getElementById("rtp-run").addEventListener("click",function(){
         var out=document.getElementById("rtp-sim-out");
@@ -424,12 +494,14 @@ endmodule` }
           var status=hasFail?'<p class="rtp-status err">✗ FAIL — testbench reported failures (see console)</p>':
             hasPass?'<p class="rtp-status ok">✓ PASS — all testbench checks passed ('+res.timeline.length+' timesteps, 0–'+res.endTime+' ns, educational engine)</p>':
             '<p class="rtp-status warn">Simulation finished with no PASS/FAIL checks — add $display PASS/FAIL checks in the TB.</p>';
-          out.innerHTML=status+'<h4>Waveform</h4><div class="rtp-diagram">'+waveformSvg(res)+'</div>'+
+          out.innerHTML=status+'<h4>Waveform</h4><div class="rtp-diagram rtp-wave-panel" id="rtp-wave-host">'+waveformSvg(res)+'</div>'+
             '<h4>Console output</h4><pre class="rtp-code rtp-console">'+esc(lines.join("\n")||"(no $display output)")+'</pre>';
+          wireWave(res);
         }catch(e){
           out.innerHTML='<p class="rtp-status err">✗ Compile/sim error: '+esc(e.message)+'</p><p class="rtp-meta">Fix the syntax (often a missing ; or end) in RTL/TB and run again.</p>';
         }
       });
+      initGvim(detail);
       grid.style.display="none";
       document.getElementById("rtp-filters").style.display="none";
     }
