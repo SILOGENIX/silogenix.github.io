@@ -4704,3 +4704,13 @@ body.reading-mode .vlsi-wave { stroke-dasharray: 10 7; animation: vlsiDash 3.2s 
   body.reading-mode .vlsi-light-bg svg, body.reading-mode .vlsi-wave { animation: none; }
   .vlsi-pulse { display: none; }
 }
+
+/* Real-Time Projects */
+.rtp-card{display:flex;flex-direction:column;gap:.45rem}
+.rtp-card .btn{margin-top:auto;align-self:flex-start}
+.rtp-meta{color:var(--muted);font-size:.88rem}
+.rtp-milestone{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .7rem;border:1px solid var(--border);border-radius:10px;margin:.45rem 0;background:var(--surface,transparent)}
+.rtp-milestone input{margin-top:.25rem;width:1.1rem;height:1.1rem;flex:none}
+.rtp-code{overflow-x:auto;padding:.8rem;border-radius:10px;font-size:.86rem;line-height:1.5}
+#rtp-detail:empty{display:none}
+@media (max-width:680px){.rtp-milestone{padding:.5rem}}

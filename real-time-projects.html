@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-Time Projects — Silogenix Industry-Scenario VLSI Projects</title>
+  <meta name="description" content="10 industry-scenario real-time VLSI projects: AXI DMA, camera async FIFO, peripherals, RISC-V timer, image pipeline, Ethernet MAC-lite, low-power sensor hub, SRAM BIST, link layer and I2S audio." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="canonical" href="https://silogenix.github.io/real-time-projects.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Silogenix" />
+  <meta property="og:title" content="Real-Time Projects — Silogenix Industry-Scenario VLSI Projects" />
+  <meta property="og:description" content="10 industry-scenario real-time VLSI projects: AXI DMA, camera async FIFO, peripherals, RISC-V timer, image pipeline, Ethernet MAC-lite, low-power sensor hub, SRAM BIST, link layer and I2S audio." />
+  <meta property="og:url" content="https://silogenix.github.io/real-time-projects.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:image" content="https://silogenix.github.io/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="https://silogenix.github.io/og-image.svg" />
+  <meta name="twitter:title" content="Real-Time Projects — Silogenix Industry-Scenario VLSI Projects" />
+  <meta name="twitter:description" content="10 industry-scenario real-time VLSI projects: AXI DMA, camera async FIFO, peripherals, RISC-V timer, image pipeline, Ethernet MAC-lite, low-power sensor hub, SRAM BIST, link layer and I2S audio." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="styles.css?v=20261229a" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="wafer-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Silogenix home">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="5" stroke="currentColor" stroke-width="2" />
+          <path d="M12 13L18 24L24 13" stroke="#22C5E5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 3V7M18 3V7M23 3V7M13 29V33M18 29V33M23 29V33M3 13H7M3 18H7M3 23H7M29 13H33M29 18H33M29 23H33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Silo<span>genix</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="nav-links" aria-label="Primary"></nav>
+    </div>
+  </header>
+  <noscript>
+    <style>
+      .nav-toggle, .nav-links { display: none !important; }
+      .noscript-navigation { padding: 1rem; border-bottom: 1px solid var(--border); }
+      .noscript-navigation ul { display: flex; flex-wrap: wrap; gap: .5rem 1rem; list-style: none; margin: .5rem 0 1rem; }
+      .noscript-navigation a { color: var(--accent); }
+    </style>
+    <nav class="noscript-navigation" aria-label="Site navigation without JavaScript">
+      <p>Some interactive tools require JavaScript. Browse the available pages below.</p>
+      <strong>Learn</strong>
+      <ul><li><a href="topics.html">Curriculum</a></li><li><a href="roadmaps.html">Roadmaps</a></li></ul>
+      <strong>Design and simulate</strong>
+      <ul><li><a href="verilog-play.html">Verilog Workbench</a></li><li><a href="logic-play.html">Logic Simulator</a></li><li><a href="basic-ips.html">Basic IPs</a></li><li><a href="block-diagram.html">Block Diagrams</a></li><li><a href="protocols.html">AMBA Protocols</a></li><li><a href="labs.html">Visual Labs</a></li></ul>
+      <strong>Debug and analyze</strong>
+      <ul><li><a href="lint.html">RTL Lint</a></li><li><a href="cdc.html">CDC</a></li><li><a href="synthesis.html">Synthesis</a></li><li><a href="timing.html">Timing</a></li><li><a href="power.html">Power</a></li><li><a href="asic-flow.html">ASIC Flow</a></li><li><a href="debug-arena.html">Debug Arena</a></li><li><a href="vcd-viewer.html">VCD Viewer</a></li><li><a href="report-analyzer.html">Report Analyzer</a></li></ul>
+      <strong>Practice and build</strong>
+      <ul><li><a href="challenges.html">RTL Challenges</a></li><li><a href="verification.html">Verification</a></li><li><a href="interview.html">Interview Prep</a></li><li><a href="real-time-projects.html">Projects</a></li><li><a href="portfolio.html">Portfolio</a></li></ul>
+    </nav>
+  </noscript>
+
+  <main id="main-content">
+    <section class="page-hero"><div class="container">
+      <div class="pill">Real-Time Projects &bull; Industry Scenarios &bull; Spec to Report</div>
+      <h1>Real-Time <span class="accent">VLSI Projects</span></h1>
+      <p class="lead">Build what real SoC teams build: DMA engines, camera FIFOs, peripheral subsystems, image pipelines and low-power sensor hubs — each with a scenario, spec, architecture, starter RTL, testbench checks and milestone artifacts. Simulations and synthesis/STA stages here are <strong>educational models</strong>, not professional EDA signoff.</p>
+    </div></section>
+    <section class="section section-alt"><div class="container">
+      <div class="toolbar" id="rtp-filters" style="margin-bottom:1rem;">
+        <label>Domain <select id="rtp-domain" aria-label="Filter by domain"></select></label>
+        <label>Difficulty <select id="rtp-level" aria-label="Filter by difficulty level"></select></label>
+      </div>
+      <p id="rtp-summary" aria-live="polite"></p>
+      <div id="rtp-grid" class="grid-3"></div>
+      <article id="rtp-detail" class="card"></article>
+      <noscript><p>Enable JavaScript to browse the 10 real-time projects and track milestones. Project list: AXI DMA Engine, Camera Async FIFO, UART/SPI/I2C Subsystem, RISC-V Timer &amp; Interrupt Controller, Image Line-Buffer Filter, Ethernet MAC-Lite, Low-Power Sensor Hub, SRAM BIST, Serial Link Layer-Lite, I2S Audio.</p></noscript>
+    </div></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Silogenix (<code>silogenix.github.io</code>).</p>
+      <div class="footer-links"></div>
+    </div>
+  </footer>
+
+  <script src="script.js?v=20261229a"></script>
+  <script src="real-time-projects.js?v=20261229a"></script>
+<script src="topics-anim.js?v=20261229a" defer></script></body>
+</html>
