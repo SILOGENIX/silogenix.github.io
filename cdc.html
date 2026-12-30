@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261229c" />
+  <link rel="stylesheet" href="styles.css?v=20261230a" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -202,9 +202,9 @@
                 <text x="36" y="81" fill="#f87171" font-size="7.5" font-weight="700">RST_N</text>
                 <text x="40" y="40" fill="var(--accent)" font-size="8" font-weight="700">tie 1'b1</text>
                 <rect x="98" y="30" width="60" height="30" rx="5" fill="var(--surface)" stroke="var(--green)" stroke-width="1.5"/>
-                <text x="128" y="48" fill="var(--text)" font-size="8" text-anchor="middle">FF1 (PRE)</text>
+                <text x="128" y="48" fill="var(--text)" font-size="8" text-anchor="middle">FF1 (CLR)</text>
                 <rect class="sgx-sync-glow" x="192" y="30" width="60" height="30" rx="5" fill="var(--surface)" stroke="var(--green)" stroke-width="1.5"/>
-                <text x="222" y="48" fill="var(--text)" font-size="8" text-anchor="middle">FF2 (PRE)</text>
+                <text x="222" y="48" fill="var(--text)" font-size="8" text-anchor="middle">FF2 (CLR)</text>
                 <rect x="278" y="30" width="62" height="30" rx="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"/>
                 <text x="309" y="48" fill="var(--text)" font-size="7.5" text-anchor="middle">SYNC RST</text>
                 <circle class="sgx-sync-dot-fast" r="3.8" fill="#f87171" style="offset-path: path('M 52 78 L 222 78 L 222 60');"/>
@@ -625,7 +625,7 @@
           <article class="card">
             <span class="tag violet">Mechanism 4 &bull; High-Throughput Data</span>
             <h3>Gray-Coded Asynchronous FIFO</h3>
-            <p>Converts read/write pointers to Gray code (1-bit transition per step) before 2-FF syncing across domains while data stays stationary in dual-port SRAM. <strong>Key Assumptions:</strong> (1) depth is a power of 2 (<code>2<sup>N</sup></code>) so wraparound (<code>111&rarr;000</code>) changes only 1 bit, (2) pointers increment strictly by <code>&plusmn;1</code> per cycle (no multi-word jumps), (3) Gray pointers are registered cleanly before synchronization (zero upstream combo glitches), (4) bit-to-bit routing skew stays <code>&lt; min(T_src, T_dst)</code> (if 2 Gray bits skew &ge; 1 cycle, multi-bit corruption returns!), and (5) synchronized flags are pessimistic by 2&ndash;3 cycles (never optimistic).</p>
+            <p>Converts read/write pointers to Gray code (1-bit transition per step) before 2-FF syncing across domains while data stays stationary in dual-port SRAM. <strong>Key Assumptions:</strong> (1) depth is a power of 2 (<code>2<sup>N</sup></code>) so Gray wraparound (<code>100&rarr;000</code> for binary <code>111&rarr;000</code>) changes only 1 bit, (2) pointers increment strictly by <code>+1</code> per cycle (no multi-word jumps), (3) Gray pointers are registered cleanly before synchronization (zero upstream combo glitches), (4) bit-to-bit routing skew stays <code>&lt; min(T_src, T_dst)</code> (if 2 Gray bits skew &ge; 1 cycle, multi-bit corruption returns!), and (5) synchronized flags are pessimistic by 2&ndash;3 cycles (never optimistic).</p>
             <svg viewBox="0 0 380 110" width="100%" style="margin-top:0.6rem;font-family:ui-monospace,Menlo,monospace;" aria-label="Gray-coded async FIFO diagram">
               <rect x="12" y="20" width="72" height="34" rx="6" fill="#111b2e" stroke="#38bdf8" stroke-width="1.5"/>
               <text x="48" y="41" fill="#e2e8f0" font-size="8.5" text-anchor="middle" font-weight="700">WR PTR</text>
@@ -750,9 +750,9 @@
             <span class="tag amber">Reset Domain Crossing (RDC) &amp; Clock Mux</span>
             <h3>RDC Hazards, SDC Constraints &amp; Waivers</h3>
             <ul style="margin:0.35rem 0 0 1.15rem;color:var(--muted);line-height:1.58;font-size:0.86rem;">
-              <li><strong>What is RDC?</strong> When Reset of Launch FF (<code>rst_a</code>) asserts asynchronously while Capture FF runs on an un-reset active clock (<code>clk_b</code>)&mdash;so the capture flop can exit reset metastably or on a different cycle than its peers. Unlike a data CDC (launch clock edge vs capture clock edge), RDC is triggered by an asynchronous reset edge relative to a running clock; deassertion must be synchronized per receiving clock (recovery/removal checks).</li>
+              <li><strong>What is RDC?</strong> When Reset of Launch FF (<code>rst_a</code>) asserts asynchronously while Capture FF runs on an un-reset active clock (<code>clk_b</code>)&mdash;causing the launch flop's Q output to transition asynchronously to <code>clk_b</code> and induce data-input metastability at the capture flop (whereas recovery/removal governs a flop exiting its own async reset). Unlike a data CDC (launch clock edge vs capture clock edge), RDC is triggered by an asynchronous reset edge relative to a running clock; deassertion must be synchronized per receiving clock (recovery/removal checks).</li>
               <li><strong>RDC Fixes &amp; Reset Reconvergence:</strong> Synchronize reset release using an <strong>asynchronous assertion, synchronous deassertion</strong> reset synchronizer (AASD), check recovery/removal on the deasserting edge, guard against <em>reset reconvergence</em> where two differently synchronized reset branches drive the same logic, and sequence resets cleanly via PMU or isolation clamps.</li>
-              <li><strong>Glitch-Free Clock Mux Switching:</strong> Never switch 2 async clocks with a raw combo <code>sel ? clk1 : clk0</code> mux or a standalone 2-FF synchronizer on <code>sel</code>; cross-gate mutual feedback enables (<code>~en1</code> / <code>~en0</code>) through negative-edge enable flops per clock branch so the active clock disables low before the incoming clock turns on.</li>
+              <li><strong>Glitch-Free Clock Mux Switching:</strong> Never switch 2 async clocks with a raw combo <code>sel ? clk1 : clk0</code> mux or a standalone 2-FF synchronizer on <code>sel</code>; cross-gate mutual feedback enables (<code>~en1</code> / <code>~en0</code>) through a 2-stage synchronizer (posedge FF + negedge FF) per clock branch for asynchronous clocks so the active clock disables low cleanly before the incoming clock turns on.</li>
               <li><strong>SDC Precedence &amp; Gray-Bus Skew:</strong> Blanket <code>set_clock_groups -asynchronous</code> (or <code>set_false_path</code>) can override <code>set_max_delay</code> and disable inter-clock timing checks—exact exception precedence is <strong>tool-specific</strong> (always verify with <code>report_exceptions</code> / <code>check_timing</code>). Use <code>set_clock_groups -asynchronous</code> only for isolated 1-bit syncs; constrain multi-bit Gray FIFO pointers with <code>set_max_delay -datapath_only &lt; min(T_src, T_dst)</code> plus <code>set_bus_skew</code> to a small fraction of the destination period (per CDC methodology) so successive Gray values cannot overlap at the synchronizer inputs.</li>
               <li><strong>MTBF &amp; Placement:</strong> <code>MTBF = exp(t_r / &tau;) / (T_w &times; f_clk &times; f_data)</code>, where resolution time <code>t_r = (N_sync &minus; 1)&middot;T_dst &minus; t_su &minus; t_route</code> shrinks directly with interconnect delay—tag sync chains with <code>ASYNC_REG</code> / <code>DONT_TOUCH</code> for adjacent placement, and compute chip-wide MTBF across all synchronizers (<code>1 / &Sigma;(1/MTBF_i)</code>).</li>
             </ul>
@@ -802,11 +802,11 @@ Failure: src sends a 1-cycle (20ns) pulse; per-bit 2-FF on a 4-bit event code
   -&gt; dst samples mixed old/new code (incoherency) and may double-count.
 Correct (single event): toggle in src, 2-FF sync level in dst, XOR edge-detect.
 // src domain
-always @(posedge clk_src) if (event) evt_tgl &lt;= ~evt_tgl;
+always @(posedge clk_src or negedge rst_src_n) if (!rst_src_n) evt_tgl &lt;= 1'b0; else if (evt_in) evt_tgl &lt;= ~evt_tgl;
 // dst domain
-always @(posedge clk_dst) {evt_sync, evt_meta} &lt;= {evt_meta, evt_tgl};
-assign evt_pulse_dst = evt_sync ^ evt_sync_d; // registered edge detect
-Timing assumption: events spaced &gt; ~2 dst cycles + sync latency apart;
+always @(posedge clk_dst or negedge rst_dst_n) if (!rst_dst_n) {evt_sync_d, evt_sync, evt_meta} &lt;= 3'b0; else {evt_sync_d, evt_sync, evt_meta} &lt;= {evt_sync, evt_meta, evt_tgl};
+assign evt_pulse_dst = evt_sync ^ evt_sync_d; // edge detect on registered sync
+Timing assumption: events spaced &gt; ~1.5–2 dst cycles apart;
   faster bursts need a Gray counter or async FIFO instead.
 Verification: CDC structural tool (no unsynchronized crossings, no reconvergence),
   formal/protocol check that no event is lost at max rate, gate-level sim with
@@ -838,8 +838,8 @@ Verification: CDC structural tool (no unsynchronized crossings, no reconvergence
     </div>
   </footer>
 
-  <script src="script.js?v=20261229c"></script>
+  <script src="script.js?v=20261230a"></script>
   <script src="cdc.js"></script>
   <script src="sgx-diagrams.js"></script>
-<script src="topics-anim.js?v=20261229c" defer></script></body>
+<script src="topics-anim.js?v=20261230a" defer></script></body>
 </html>

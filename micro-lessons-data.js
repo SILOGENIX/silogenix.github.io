@@ -73,7 +73,7 @@
   "minutes": 6,
   "code": {
    "file": "signed_sat_add.v",
-   "text": "module signed_sat_add (input wire signed [3:0] a, b, output reg signed [3:0] sat_sum);\n  wire signed [4:0] full = a + b;\n  always @(*) begin\n    if (full > 5'sd7) sat_sum = 4'sd7;\n    else if (full < -5'sd8) sat_sum = -4'sd8;\n    else sat_sum = full[3:0];\n  end\nendmodule"
+   "text": "module signed_sat_add (input wire signed [3:0] a, b, output reg signed [3:0] sat_sum);\n  wire signed [4:0] full = a + b;\n  always @(*) begin\n    if (full > 5'sd7) sat_sum = 4'sd7;\n    else if (full < -5'sd8) sat_sum = 4'sh8;\n    else sat_sum = full[3:0];\n  end\nendmodule"
   },
   "topicId": "num_sys",
   "topicTitle": "Number Systems, Two's Complement & Arithmetic",
@@ -154,12 +154,12 @@
    "question": "How is “Number Systems, Two's Complement & Arithmetic” best verified in the example?",
    "options": [
     "AND, OR, NOT, XOR, XNOR, NAND/NOR universality, K-Maps, and combinational minimization.",
-    "module tb_twos_ovf; logic signed [3:0] a = 4'sd6, b = 4'sd5; logic signed [4:0] wide_sum; initial begin wide_sum = a + b; assert(wide_sum == 11); $dis",
+    "Unsigned binary, signed two's complement range, sign extension, Gray codes, and saturation arithmetic.",
     "1P vs 2P vs True Dual-Port SRAM compilers, read-write collisions, banked access, and MBIST/ECC.",
     "Async-assert sync-deassert reset synchronizers, reset trees, Recovery/Removal timing, and RDC."
    ],
    "answer": 1,
-   "explain": "From the lesson: module tb_twos_ovf; logic signed [3:0] a = 4'sd6, b = 4'sd5; logic signed [4:0] wide_sum; initial begin wide_sum = a + b; assert(wide_sum == 11); $dis"
+   "explain": "From the lesson: Unsigned binary, signed two's complement range, sign extension, Gray codes, and saturation arithmetic."
   },
   "index": 4,
   "prev": "num_sys-design-notes",
@@ -247,7 +247,7 @@
    "question": "Which point is a key takeaway of “Boolean Logic & Universal Gates”?",
    "options": [
     "Ripple-carry vs. carry-lookahead adders, multipliers, and synthesizable Verilog datapaths.",
-    "CMOS Logical Effort & Delay Reality: In standard-cell libraries, 2-input NAND2 has lower logical effort ( g = 4/3 ) than 2-input NOR2 ( g = 5/3 ). At…",
+    "CMOS Logical Effort & Delay Reality: In standard-cell libraries, 2-input NAND2 has lower logical effort ( g = 4/3 ) than 2-input…",
     "Modports, OOP inheritance/polymorphism, constrained randomization, queues/associative arrays & TLM sync.",
     "Metastability, MTBF, 2-flop synchronizers, handshake protocols, and Gray-coded Async FIFOs."
    ],
@@ -314,7 +314,7 @@
    "options": [
     "Ripple-carry vs. carry-lookahead adders, multipliers, and synthesizable Verilog datapaths.",
     "Modports, OOP inheritance/polymorphism, constrained randomization, queues/associative arrays & TLM sync.",
-    "Glitch & Hazard Control: Reconverging paths with unequal delay cause 1-0-1 static hazards; add consensus product terms or register outputs cleanly on…",
+    "Glitch & Hazard Control: Reconverging paths with unequal delay cause 1-0-1 static hazards; add consensus product terms or registe…",
     "Metastability, MTBF, 2-flop synchronizers, handshake protocols, and Gray-coded Async FIFOs."
    ],
    "answer": 2,
@@ -349,11 +349,11 @@
    "options": [
     "Ripple-carry vs. carry-lookahead adders, multipliers, and synthesizable Verilog datapaths.",
     "Modports, OOP inheritance/polymorphism, constrained randomization, queues/associative arrays & TLM sync.",
-    "module tb_universal_nand; logic a, b, y_not, y_and, y_or; universal_nand dut (.*); initial begin for (int i = 0; i < 4; i++) begin {a, b} = i[1:0]; #5",
+    "AND, OR, NOT, XOR, XNOR, NAND/NOR universality, K-Maps, and combinational minimization.",
     "Metastability, MTBF, 2-flop synchronizers, handshake protocols, and Gray-coded Async FIFOs."
    ],
    "answer": 2,
-   "explain": "From the lesson: module tb_universal_nand; logic a, b, y_not, y_and, y_or; universal_nand dut (.*); initial begin for (int i = 0; i < 4; i++) begin {a, b} = i[1:0]; #5"
+   "explain": "From the lesson: AND, OR, NOT, XOR, XNOR, NAND/NOR universality, K-Maps, and combinational minimization."
   },
   "index": 10,
   "prev": "boolean_universal-design-notes",
@@ -380,7 +380,7 @@
    "options": [
     "Ripple-carry vs. carry-lookahead adders, multipliers, and synthesizable Verilog datapaths.",
     "Modports, OOP inheritance/polymorphism, constrained randomization, queues/associative arrays & TLM sync.",
-    "Common Bug: Assuming NOR is always slower regardless of transistor sizing—if PMOS stack width is scaled 2–3×, fall/rise times match NAND at the cost…",
+    "Common Bug: Assuming NOR is always slower regardless of transistor sizing—if PMOS stack width is scaled 2–3×, fall/rise times mat…",
     "Metastability, MTBF, 2-flop synchronizers, handshake protocols, and Gray-coded Async FIFOs."
    ],
    "answer": 2,
@@ -442,7 +442,7 @@
    "options": [
     "D, JK, and T flip-flops, synchronous vs. asynchronous reset, counters, and Moore/Mealy FSMs.",
     "Stimulus generation, $monitor/$display debugging, reference models, and automated PASS/FAIL checkers.",
-    "Ripple-Carry vs. Carry-Lookahead (CLA): RCA propagates carry linearly ( O(N) gates), whereas CLA precomputes Generate ( G=A&B ) and Propagate ( P=A^B…",
+    "Ripple-Carry vs. Carry-Lookahead (CLA): RCA propagates carry linearly ( O(N) gates), whereas CLA precomputes Generate ( G=A&B ) a…",
     "Setup/hold paths, SDC constraints, clock skew, On-Chip Variation (OCV), and timing closure."
    ],
    "answer": 2,
@@ -571,7 +571,7 @@
     "Preventing simulation-vs-synthesis races, unintended latches, and delta-cycle bugs.",
     "Immediate/concurrent assertions (SVA), constrained random stimulus, functional coverage, and UVM phases.",
     "Closing setup WNS/TNS and hold violations across MMMC corners using Vt swapping, useful skew, and ECOs.",
-    "Moore vs. Mealy FSM: Moore outputs depend only on current state (safe registered outputs, +1 cycle latency). Mealy outputs depend on state + inputs (…"
+    "Moore vs. Mealy FSM: Moore outputs depend only on current state (safe registered outputs, +1 cycle latency). Mealy outputs depend…"
    ],
    "answer": 3,
    "explain": "From the lesson: Moore vs. Mealy FSM: Moore outputs depend only on current state (safe registered outputs, +1 cycle latency). Mealy outputs depend on state + inputs (zero-cycle response, risks combinational path glitches)."
@@ -682,7 +682,7 @@
   "id": "sv_constructs-deep-dive",
   "kind": "deep",
   "title": "Blocking (=), Non-Blocking (<=) & SV always_comb — Deep Dive",
-  "bodyHtml": "<ul><li><strong>SystemVerilog Advantages:</strong> <code>always_comb</code> checks sensitivity completeness and fires at t=0, <code>always_ff</code> flags accidental multi-drivers, and <code>logic</code> replaces ambiguous <code>wire</code> vs <code>reg</code>.</li></ul>",
+  "bodyHtml": "<ul><li><strong>SystemVerilog Advantages:</strong> <code>always_comb</code> checks sensitivity completeness and fires at t=0, <code>always_ff</code> flags accidental multi-drivers, and <code>logic</code> replaces single-driver <code>wire</code>/<code>reg</code> (use <code>wire</code> for resolved <code>inout</code> or multi-driver nets).</li></ul>",
   "minutes": 5,
   "topicId": "sv_constructs",
   "topicTitle": "Blocking (=), Non-Blocking (<=) & SV always_comb",
@@ -696,13 +696,13 @@
   "quiz": {
    "question": "Which point is a key takeaway of “Blocking (=), Non-Blocking (<=) & SV always_comb”?",
    "options": [
-    "SystemVerilog Advantages: always_comb checks sensitivity completeness and fires at t=0, always_ff flags accidental multi-drivers, and logic replaces…",
+    "SystemVerilog Advantages: always_comb checks sensitivity completeness and fires at t=0, always_ff flags accidental multi-drivers,…",
     "Trading registers and latency for higher F_max, lower multiplier area, and balanced logic cones.",
     "Symbolic state-space exploration across reachable states from reset using assume constraints, assert invariants, cover reachabili…",
     "Process conversion, constant propagation, FSM encoding, arithmetic optimization, ICG inference & Liberty mapping."
    ],
    "answer": 0,
-   "explain": "From the lesson: SystemVerilog Advantages: always_comb checks sensitivity completeness and fires at t=0, always_ff flags accidental multi-drivers, and logic replaces ambiguous wire vs reg ."
+   "explain": "From the lesson: SystemVerilog Advantages: always_comb checks sensitivity completeness and fires at t=0, always_ff flags accidental multi-drivers, and logic replaces single-driver wire / reg (use wire for resolved inout or multi-driver…"
   },
   "index": 21,
   "prev": "sv_constructs-concept",
@@ -717,7 +717,7 @@
   "minutes": 6,
   "code": {
    "file": "safe_pipeline.sv",
-   "text": "module safe_pipeline #(parameter W = 8) (\n  input  logic         clk, rst_n, en,\n  input  logic [W-1:0] d_in,\n  output logic [W-1:0] q_out\n);\n  logic [W-1:0] next_val;\n  always_comb begin\n    next_val = en ? (d_in + 8'd1) : q_out; // Combo: blocking '='\n  end\n  always_ff @(posedge clk or negedge rst_n) begin\n    if (!rst_n) q_out <= '0;\n    else        q_out <= next_val;        // Sequential: NBA '<='\n  end\nendmodule"
+   "text": "module safe_pipeline #(parameter W = 8) (\n  input  logic         clk, rst_n, en,\n  input  logic [W-1:0] d_in,\n  output logic [W-1:0] q_out\n);\n  logic [W-1:0] next_val;\n  always_comb begin\n    next_val = en ? (d_in + W'(1)) : q_out; // Combo: blocking '='\n  end\n  always_ff @(posedge clk or negedge rst_n) begin\n    if (!rst_n) q_out <= '0;\n    else        q_out <= next_val;        // Sequential: NBA '<='\n  end\nendmodule"
   },
   "topicId": "sv_constructs",
   "topicTitle": "Blocking (=), Non-Blocking (<=) & SV always_comb",
@@ -825,7 +825,7 @@
    "question": "Which point is a key takeaway of “RTL Optimization (Pipelining, Retiming & Resource Sharing)”?",
    "options": [
     "Backpressure timing isolation, RAW/Control hazards, data forwarding bypasses, and stall/flush orchestration.",
-    "Pipelining: Inserts DFF stages inside deep adder/multiplier cones to halve critical-path T_comb and boost F_max at the expense of +1 cycle latency.",
+    "Pipelining: Inserts DFF stages inside deep adder/multiplier cones to halve critical-path T_comb and boost F_max at the expense of…",
     "Clean clock generation, latch-based ICG cells, synchronous dividers vs ripple clocks, and glitch-free muxing.",
     "PN junction physics, NMOS/PMOS switch networks, CMOS inverter VTC, noise margins & sub-5nm FinFET/GAAFET."
    ],
@@ -892,7 +892,7 @@
    "options": [
     "Backpressure timing isolation, RAW/Control hazards, data forwarding bypasses, and stall/flush orchestration.",
     "Clean clock generation, latch-based ICG cells, synchronous dividers vs ripple clocks, and glitch-free muxing.",
-    "Do Not Over-Share Control Logic: Resource-sharing small adders often costs more MUX + wire congestion than two dedicated adders; apply sharing mainly…",
+    "Do Not Over-Share Control Logic: Resource-sharing small adders often costs more MUX + wire congestion than two dedicated adders;…",
     "PN junction physics, NMOS/PMOS switch networks, CMOS inverter VTC, noise margins & sub-5nm FinFET/GAAFET."
    ],
    "answer": 2,
@@ -911,7 +911,7 @@
   "minutes": 5,
   "code": {
    "file": "tb_tdm_mul.sv",
-   "text": "module tb_tdm_mul;\n  logic clk=0, rst_n=0, phase; logic [7:0] a, b, c, d, p0, p1;\n  always #5 clk = ~clk;\n  // Golden reference: p0 = a*b on phase 0, p1 = c*d on phase 1\n  initial begin\n    #12 rst_n = 1; phase = 0; a=8'd6; b=8'd7; c=8'd5; d=8'd9;\n    @(posedge clk); #1; assert(p0 == 8'd42);\n    phase = 1; @(posedge clk); #1; assert(p1 == 8'd45);\n    $display(\"PASS: TDM shared multiplier matched dual-multiplier golden output\");\n  end\nendmodule"
+   "text": "module tb_rtl_pipe_opt;\n  logic clk=0, rst_n=0; logic [7:0] a=0, b=0, c=0; logic [15:0] sum_q;\n  rtl_pipe_opt dut (.clk(clk), .rst_n(rst_n), .a(a), .b(b), .c(c), .sum_q(sum_q));\n  always #5 clk = ~clk;\n  initial begin\n    #12 rst_n = 1; a=8'd4; b=8'd5; c=8'd3;\n    @(posedge clk); @(posedge clk); #1;\n    assert(sum_q == 16'd12) else $fatal(1, \"Mismatch: %0d\", sum_q);\n    $display(\"PASS: 2-stage pipelined adder matched golden sum=12\");\n    $finish;\n  end\nendmodule"
   },
   "topicId": "rtl_opt",
   "topicTitle": "RTL Optimization (Pipelining, Retiming & Resource Sharing)",
@@ -927,11 +927,11 @@
    "options": [
     "Backpressure timing isolation, RAW/Control hazards, data forwarding bypasses, and stall/flush orchestration.",
     "Clean clock generation, latch-based ICG cells, synchronous dividers vs ripple clocks, and glitch-free muxing.",
-    "module tb_tdm_mul; logic clk=0, rst_n=0, phase; logic [7:0] a, b, c, d, p0, p1; always #5 clk = ~clk; // Golden reference: p0 = a*b on phase 0, p1 = c",
+    "Trading registers and latency for higher F_max, lower multiplier area, and balanced logic cones.",
     "PN junction physics, NMOS/PMOS switch networks, CMOS inverter VTC, noise margins & sub-5nm FinFET/GAAFET."
    ],
    "answer": 2,
-   "explain": "From the lesson: module tb_tdm_mul; logic clk=0, rst_n=0, phase; logic [7:0] a, b, c, d, p0, p1; always #5 clk = ~clk; // Golden reference: p0 = a*b on phase 0, p1 = c"
+   "explain": "From the lesson: Trading registers and latency for higher F_max, lower multiplier area, and balanced logic cones."
   },
   "index": 28,
   "prev": "rtl_opt-design-notes",
@@ -958,7 +958,7 @@
    "options": [
     "Backpressure timing isolation, RAW/Control hazards, data forwarding bypasses, and stall/flush orchestration.",
     "Clean clock generation, latch-based ICG cells, synchronous dividers vs ripple clocks, and glitch-free muxing.",
-    "Common Bug: Pipelining a valid data signal without delaying its paired valid / last sideband control by the same N stages—corrupting downstream frami…",
+    "Common Bug: Pipelining a valid data signal without delaying its paired valid / last sideband control by the same N stages—corrupt…",
     "PN junction physics, NMOS/PMOS switch networks, CMOS inverter VTC, noise margins & sub-5nm FinFET/GAAFET."
    ],
    "answer": 2,
@@ -1020,7 +1020,7 @@
    "options": [
     "1P vs 2P vs True Dual-Port SRAM compilers, read-write collisions, banked access, and MBIST/ECC.",
     "Async-assert sync-deassert reset synchronizers, reset trees, Recovery/Removal timing, and RDC.",
-    "Ready/Valid Rules: Downstream backpressure ( ready=0 ) freezes valid payload; a Skid Buffer adds a backup entry so in_ready derives strictly from a r…",
+    "Ready/Valid Rules: Downstream backpressure ( ready=0 ) freezes valid payload; a Skid Buffer adds a backup entry so in_ready deriv…",
     "Inverter VTC, logical effort, CV²f dynamic power, leakage, clock gating, and MTCMOS."
    ],
    "answer": 2,
@@ -1149,7 +1149,7 @@
     "Modports, OOP inheritance/polymorphism, constrained randomization, queues/associative arrays & TLM sync.",
     "Metastability, MTBF, 2-flop synchronizers, handshake protocols, and Gray-coded Async FIFOs.",
     "Non-blocking crossbars vs shared buses, address map decoding, DECERR guards, skid buffers, and protocol bridges.",
-    "Register File (Multi-Port Flops): Built from standard-cell latches/flops; supports many simultaneous read/write ports with 0-cycle async read, optima…"
+    "Register File (Multi-Port Flops): Built from standard-cell latches/flops; supports many simultaneous read/write ports with 0-cycl…"
    ],
    "answer": 3,
    "explain": "From the lesson: Register File (Multi-Port Flops): Built from standard-cell latches/flops; supports many simultaneous read/write ports with 0-cycle async read, optimal below ~1 KB."
@@ -1198,7 +1198,7 @@
   "id": "mem_arch-design-notes",
   "kind": "notes",
   "title": "Memory Architecture (SRAM, Dual-Port, Banking & ECC) — Design Notes",
-  "bodyHtml": "<ul><li><strong>Read-After-Write Forwarding:</strong> On 1P/2P SRAM when <code>rd_addr == wr_addr</code> simultaneously, either instantiate write-first bypass MUX logic around the SRAM or assert a deterministic collision guard.</li><li><strong>Power Saving:</strong> Assert <code>cen=1</code> / chip-deselect on idle banks to cut precharge/sense-amp power.</li></ul>",
+  "bodyHtml": "<ul><li><strong>Read-After-Write Forwarding:</strong> On 2P (1R+1W) / TDP SRAM when <code>rd_addr == wr_addr</code> simultaneously, either instantiate write-first bypass MUX logic around the SRAM or assert a deterministic collision guard.</li><li><strong>Power Saving:</strong> Assert <code>cen=1</code> / chip-deselect on idle banks to cut precharge/sense-amp power.</li></ul>",
   "minutes": 4,
   "topicId": "mem_arch",
   "topicTitle": "Memory Architecture (SRAM, Dual-Port, Banking & ECC)",
@@ -1212,13 +1212,13 @@
   "quiz": {
    "question": "Which design guidance applies to “Memory Architecture (SRAM, Dual-Port, Banking & ECC)”?",
    "options": [
-    "Read-After-Write Forwarding: On 1P/2P SRAM when rd_addr == wr_addr simultaneously, either instantiate write-first bypass MUX logic around the SRAM or…",
+    "Read-After-Write Forwarding: On 2P (1R+1W) / TDP SRAM when rd_addr == wr_addr simultaneously, either instantiate write-first bypa…",
     "Modports, OOP inheritance/polymorphism, constrained randomization, queues/associative arrays & TLM sync.",
     "Metastability, MTBF, 2-flop synchronizers, handshake protocols, and Gray-coded Async FIFOs.",
     "Non-blocking crossbars vs shared buses, address map decoding, DECERR guards, skid buffers, and protocol bridges."
    ],
    "answer": 0,
-   "explain": "From the lesson: Read-After-Write Forwarding: On 1P/2P SRAM when rd_addr == wr_addr simultaneously, either instantiate write-first bypass MUX logic around the SRAM or assert a deterministic collision guard. Power Saving: Assert cen=1 /…"
+   "explain": "From the lesson: Read-After-Write Forwarding: On 2P (1R+1W) / TDP SRAM when rd_addr == wr_addr simultaneously, either instantiate write-first bypass MUX logic around the SRAM or assert a deterministic collision guard. Power Saving: Asse…"
   },
   "index": 37,
   "prev": "mem_arch-rtl",
@@ -1247,13 +1247,13 @@
   "quiz": {
    "question": "How is “Memory Architecture (SRAM, Dual-Port, Banking & ECC)” best verified in the example?",
    "options": [
-    "module tb_dp_ram_collision; // Detect same-address simultaneous write hazard across Port A & Port B property p_no_dual_write_collision; @(posedge clk)",
+    "1P vs 2P vs True Dual-Port SRAM compilers, read-write collisions, banked access, and MBIST/ECC.",
     "Modports, OOP inheritance/polymorphism, constrained randomization, queues/associative arrays & TLM sync.",
     "Metastability, MTBF, 2-flop synchronizers, handshake protocols, and Gray-coded Async FIFOs.",
     "Non-blocking crossbars vs shared buses, address map decoding, DECERR guards, skid buffers, and protocol bridges."
    ],
    "answer": 0,
-   "explain": "From the lesson: module tb_dp_ram_collision; // Detect same-address simultaneous write hazard across Port A & Port B property p_no_dual_write_collision; @(posedge clk)"
+   "explain": "From the lesson: 1P vs 2P vs True Dual-Port SRAM compilers, read-write collisions, banked access, and MBIST/ECC."
   },
   "index": 38,
   "prev": "mem_arch-design-notes",
@@ -1278,7 +1278,7 @@
   "quiz": {
    "question": "Which pitfall / interview point belongs to “Memory Architecture (SRAM, Dual-Port, Banking & ECC)”?",
    "options": [
-    "Common Bug: Expecting zero-cycle combinational read from a compiled SRAM macro (forces RTL rework when moving from inferred flip-flops to foundry SRA…",
+    "Common Bug: Expecting zero-cycle combinational read from a compiled SRAM macro (forces RTL rework when moving from inferred flip-…",
     "Modports, OOP inheritance/polymorphism, constrained randomization, queues/associative arrays & TLM sync.",
     "Metastability, MTBF, 2-flop synchronizers, handshake protocols, and Gray-coded Async FIFOs.",
     "Non-blocking crossbars vs shared buses, address map decoding, DECERR guards, skid buffers, and protocol bridges."
@@ -1340,7 +1340,7 @@
   "quiz": {
    "question": "Which point is a key takeaway of “SV Interfaces, Classes, Randomization, Queues & Mailboxes”?",
    "options": [
-    "Interfaces & Modports: Bundle bus wires once with explicit directional views ( modport drv , modport mon ) and synchronous clocking blocks eliminatin…",
+    "Interfaces & Modports: Bundle bus wires once with explicit directional views ( modport drv , modport mon ) and synchronous clocki…",
     "Stimulus generation, $monitor/$display debugging, reference models, and automated PASS/FAIL checkers.",
     "Setup/hold paths, SDC constraints, clock skew, On-Chip Variation (OCV), and timing closure.",
     "Synthesis, floorplanning, power grid, standard-cell placement, CTS, routing, and DRC/LVS sign-off."
@@ -1454,7 +1454,7 @@
   "id": "testbenches-deep-dive",
   "kind": "deep",
   "title": "Self-Checking Testbenches — Deep Dive",
-  "bodyHtml": "<p>Visual waveform inspection does not scale beyond trivial blocks. Self-checking testbenches drive constrained stimulus, predict golden outputs in a behavioral reference model, and assert mismatches immediately with <code>$display(\"FAIL...\")</code> or <code>$error</code>.</p>",
+  "bodyHtml": "<p>Key engineering takeaway for <strong>Self-Checking Testbenches</strong>:</p><p>Stimulus generation, $monitor/$display debugging, reference models, and automated PASS/FAIL checkers.</p><p>Review the <a href=\"verification.html\">Open Verification Hub</a> and verify boundary conditions, timing assumptions, and corner cases before moving on.</p>",
   "minutes": 5,
   "topicId": "testbenches",
   "topicTitle": "Self-Checking Testbenches",
@@ -1489,7 +1489,7 @@
   "minutes": 6,
   "code": {
    "file": "tb_selfcheck.v",
-   "text": "module tb_selfcheck;\n  reg clk=0, d; wire q;\n  always #5 clk = ~clk;\n  initial begin\n    d = 1'b1; @(posedge clk); #1;\n    if (q === 1'b1) $display(\"PASS: Captured d=1 cleanly\");\n    else            $display(\"FAIL: Capture mismatch\");\n    $finish;\n  end\nendmodule"
+   "text": "module tb_selfcheck;\n  reg clk=0, d=0; wire q;\n  dff_dut dut (.clk(clk), .d(d), .q(q)); // 1-cycle D flip-flop\n  always #5 clk = ~clk;\n  initial begin\n    d = 1'b1; @(posedge clk); #1;\n    if (q === 1'b1) $display(\"PASS: Captured d=1 cleanly\");\n    else            $display(\"FAIL: Capture mismatch\");\n    $finish;\n  end\nendmodule"
   },
   "topicId": "testbenches",
   "topicTitle": "Self-Checking Testbenches",
@@ -1582,7 +1582,7 @@
   "id": "sva_uvm-deep-dive",
   "kind": "deep",
   "title": "SystemVerilog Assertions (SVA) & UVM — Deep Dive",
-  "bodyHtml": "<p><strong>SVA</strong> checks temporal protocol invariants cycle-by-cycle (such as AXI VALID stability until READY), while <strong>UVM</strong> standardizes reusable verification components (Driver, Monitor, Agent, Sequencer, Env, Scoreboard) across build, connect, run, and report phases.</p>",
+  "bodyHtml": "<p>Key engineering takeaway for <strong>SystemVerilog Assertions (SVA) &amp; UVM</strong>:</p><p>Immediate/concurrent assertions (SVA), constrained random stimulus, functional coverage, and UVM phases.</p><p>Review the <a href=\"verification.html\">Launch SVA &amp; UVM Generator</a> and verify boundary conditions, timing assumptions, and corner cases before moving on.</p>",
   "minutes": 5,
   "topicId": "sva_uvm",
   "topicTitle": "SystemVerilog Assertions (SVA) & UVM",
@@ -1695,7 +1695,7 @@
    "options": [
     "Clean clock generation, latch-based ICG cells, synchronous dividers vs ripple clocks, and glitch-free muxing.",
     "PN junction physics, NMOS/PMOS switch networks, CMOS inverter VTC, noise margins & sub-5nm FinFET/GAAFET.",
-    "Symbolic state-space exploration across reachable states from reset using assume constraints, assert invariants, cover reachability, and shortest Cou…",
+    "Symbolic state-space exploration across reachable states from reset using assume constraints, assert invariants, cover reachabili…",
     "Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130 and GF180."
    ],
    "answer": 2,
@@ -1727,7 +1727,7 @@
     "Clean clock generation, latch-based ICG cells, synchronous dividers vs ripple clocks, and glitch-free muxing.",
     "PN junction physics, NMOS/PMOS switch networks, CMOS inverter VTC, noise margins & sub-5nm FinFET/GAAFET.",
     "Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130 and GF180.",
-    "assert / assume / cover & Counterexamples (CEX): assume property bounds legal environment inputs, assert property proves DUT invariants across reacha…"
+    "assert / assume / cover & Counterexamples (CEX): assume property bounds legal environment inputs, assert property proves DUT inva…"
    ],
    "answer": 3,
    "explain": "From the lesson: assert / assume / cover & Counterexamples (CEX): assume property bounds legal environment inputs, assert property proves DUT invariants across reachable states (emitting a shortest CEX input trace from reset when violat…"
@@ -1761,7 +1761,7 @@
    "options": [
     "Clean clock generation, latch-based ICG cells, synchronous dividers vs ripple clocks, and glitch-free muxing.",
     "PN junction physics, NMOS/PMOS switch networks, CMOS inverter VTC, noise margins & sub-5nm FinFET/GAAFET.",
-    "Symbolic state-space exploration across reachable states from reset using assume constraints, assert invariants, cover reachability, and shortest Cou…",
+    "Symbolic state-space exploration across reachable states from reset using assume constraints, assert invariants, cover reachabili…",
     "Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130 and GF180."
    ],
    "answer": 2,
@@ -1790,7 +1790,7 @@
   "quiz": {
    "question": "Which design guidance applies to “Formal Verification (Reachability, Invariants, Assumes & CEX)”?",
    "options": [
-    "Avoid Over-Constraining: contradictory assume statements cause vacuous passes —always validate assertions with companion cover witness traces and ins…",
+    "Avoid Over-Constraining: contradictory assume statements cause vacuous passes —always validate assertions with companion cover wi…",
     "Clean clock generation, latch-based ICG cells, synchronous dividers vs ripple clocks, and glitch-free muxing.",
     "PN junction physics, NMOS/PMOS switch networks, CMOS inverter VTC, noise margins & sub-5nm FinFET/GAAFET.",
     "Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130 and GF180."
@@ -1825,13 +1825,13 @@
   "quiz": {
    "question": "How is “Formal Verification (Reachability, Invariants, Assumes & CEX)” best verified in the example?",
    "options": [
-    "// Formal SVA Properties for Synchronous FIFO Safety assume property (@(posedge clk) disable iff (!rst_n) !(full && wr_en)); assume property (@(posedg",
+    "Symbolic state-space exploration across reachable states from reset using assume constraints, assert invariants, cover reachabili…",
     "Clean clock generation, latch-based ICG cells, synchronous dividers vs ripple clocks, and glitch-free muxing.",
     "PN junction physics, NMOS/PMOS switch networks, CMOS inverter VTC, noise margins & sub-5nm FinFET/GAAFET.",
     "Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130 and GF180."
    ],
    "answer": 0,
-   "explain": "From the lesson: // Formal SVA Properties for Synchronous FIFO Safety assume property (@(posedge clk) disable iff (!rst_n) !(full && wr_en)); assume property (@(posedg"
+   "explain": "From the lesson: Symbolic state-space exploration across reachable states from reset using assume constraints, assert invariants, cover reachability, and shortest Counterexamples (CEX)."
   },
   "index": 56,
   "prev": "formal_verif-design-notes",
@@ -1856,7 +1856,7 @@
   "quiz": {
    "question": "Which pitfall / interview point belongs to “Formal Verification (Reachability, Invariants, Assumes & CEX)”?",
    "options": [
-    "Common Bug: Under-constraining async inputs causing impossible counterexamples, or forgetting cover checks against vacuous proofs. Interview Q: Why v…",
+    "Common Bug: Under-constraining async inputs causing impossible counterexamples, or forgetting cover checks against vacuous proofs…",
     "Clean clock generation, latch-based ICG cells, synchronous dividers vs ripple clocks, and glitch-free muxing.",
     "PN junction physics, NMOS/PMOS switch networks, CMOS inverter VTC, noise margins & sub-5nm FinFET/GAAFET.",
     "Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130 and GF180."
@@ -1918,7 +1918,7 @@
   "quiz": {
    "question": "Which point is a key takeaway of “Clock Architecture (PLLs, ICGs, Glitch-Free Mux & Skew)”?",
    "options": [
-    "Integrated Clock Gating (ICG): Combines a negative-level latch ( if (!clk) en_lat = en | scan_en ) with an AND gate so enable transitions never chop…",
+    "Integrated Clock Gating (ICG): Combines a negative-level latch ( if (!clk) en_lat = en | scan_en ) with an AND gate so enable tra…",
     "Async-assert sync-deassert reset synchronizers, reset trees, Recovery/Removal timing, and RDC.",
     "Inverter VTC, logical effort, CV²f dynamic power, leakage, clock gating, and MTCMOS.",
     "DUT & Testbench, WNS & TNS, Metastability & MTBF, SVA & Coverage, AMBA, ICG, and Client-Side Model Scope."
@@ -1970,7 +1970,7 @@
   "id": "clock_arch-design-notes",
   "kind": "notes",
   "title": "Clock Architecture (PLLs, ICGs, Glitch-Free Mux & Skew) — Design Notes",
-  "bodyHtml": "<ul><li><strong>DFT Scan Bypass:</strong> Always OR <code>scan_en</code> / <code>test_clk_en</code> inside every ICG and clock-gating mux so ATPG shift patterns reach every flip-flop.</li><li><strong>CTS Balance:</strong> Keep generated clocks minimal to avoid fragmented skew groups during Clock Tree Synthesis.</li></ul>",
+  "bodyHtml": "<ul><li><strong>DFT Scan Bypass:</strong> OR <code>scan_en</code> inside every ICG cell; for clock muxes, bypass <code>sel</code> in <code>test_mode</code> to select a single scan clock (never OR two async clocks together).</li><li><strong>CTS Balance:</strong> Keep generated clocks minimal to avoid fragmented skew groups during Clock Tree Synthesis.</li></ul>",
   "minutes": 4,
   "topicId": "clock_arch",
   "topicTitle": "Clock Architecture (PLLs, ICGs, Glitch-Free Mux & Skew)",
@@ -1985,12 +1985,12 @@
    "question": "Which design guidance applies to “Clock Architecture (PLLs, ICGs, Glitch-Free Mux & Skew)”?",
    "options": [
     "Async-assert sync-deassert reset synchronizers, reset trees, Recovery/Removal timing, and RDC.",
-    "DFT Scan Bypass: Always OR scan_en / test_clk_en inside every ICG and clock-gating mux so ATPG shift patterns reach every flip-flop. CTS Balance: Kee…",
+    "DFT Scan Bypass: OR scan_en inside every ICG cell; for clock muxes, bypass sel in test_mode to select a single scan clock (never…",
     "Inverter VTC, logical effort, CV²f dynamic power, leakage, clock gating, and MTCMOS.",
     "DUT & Testbench, WNS & TNS, Metastability & MTBF, SVA & Coverage, AMBA, ICG, and Client-Side Model Scope."
    ],
    "answer": 1,
-   "explain": "From the lesson: DFT Scan Bypass: Always OR scan_en / test_clk_en inside every ICG and clock-gating mux so ATPG shift patterns reach every flip-flop. CTS Balance: Keep generated clocks minimal to avoid fragmented skew groups during Cloc…"
+   "explain": "From the lesson: DFT Scan Bypass: OR scan_en inside every ICG cell; for clock muxes, bypass sel in test_mode to select a single scan clock (never OR two async clocks together). CTS Balance: Keep generated clocks minimal to avoid fragmen…"
   },
   "index": 61,
   "prev": "clock_arch-rtl",
@@ -2020,12 +2020,12 @@
    "question": "How is “Clock Architecture (PLLs, ICGs, Glitch-Free Mux & Skew)” best verified in the example?",
    "options": [
     "Async-assert sync-deassert reset synchronizers, reset trees, Recovery/Removal timing, and RDC.",
-    "module tb_glitch_free_mux; logic clk0=0, clk1=0, rst_n=0, sel=0, out_clk; always #5 clk0 = ~clk0; always #7 clk1 = ~clk1; // Assert minimum pulse widt",
+    "Clean clock generation, latch-based ICG cells, synchronous dividers vs ripple clocks, and glitch-free muxing.",
     "Inverter VTC, logical effort, CV²f dynamic power, leakage, clock gating, and MTCMOS.",
     "DUT & Testbench, WNS & TNS, Metastability & MTBF, SVA & Coverage, AMBA, ICG, and Client-Side Model Scope."
    ],
    "answer": 1,
-   "explain": "From the lesson: module tb_glitch_free_mux; logic clk0=0, clk1=0, rst_n=0, sel=0, out_clk; always #5 clk0 = ~clk0; always #7 clk1 = ~clk1; // Assert minimum pulse widt"
+   "explain": "From the lesson: Clean clock generation, latch-based ICG cells, synchronous dividers vs ripple clocks, and glitch-free muxing."
   },
   "index": 62,
   "prev": "clock_arch-design-notes",
@@ -2051,7 +2051,7 @@
    "question": "Which pitfall / interview point belongs to “Clock Architecture (PLLs, ICGs, Glitch-Free Mux & Skew)”?",
    "options": [
     "Async-assert sync-deassert reset synchronizers, reset trees, Recovery/Removal timing, and RDC.",
-    "Common Bug: Raw combinational clock gating ( assign gclk = clk & en ) when en changes while clk=1 —producing runt glitch pulses that trigger spurious…",
+    "Common Bug: Raw combinational clock gating ( assign gclk = clk & en ) when en changes while clk=1 —producing runt glitch pulses t…",
     "Inverter VTC, logical effort, CV²f dynamic power, leakage, clock gating, and MTCMOS.",
     "DUT & Testbench, WNS & TNS, Metastability & MTBF, SVA & Coverage, AMBA, ICG, and Client-Side Model Scope."
    ],
@@ -2113,7 +2113,7 @@
    "question": "Which point is a key takeaway of “Reset Architecture (AASD Synchronizer, Sync vs Async & RDC)”?",
    "options": [
     "Metastability, MTBF, 2-flop synchronizers, handshake protocols, and Gray-coded Async FIFOs.",
-    "Async Assert / Sync Deassert (AASD): Asserts reset immediately even if clocks are halted (important for PLL lock/POR), while releasing reset cleanly…",
+    "Async Assert / Sync Deassert (AASD): Asserts reset immediately even if clocks are halted (important for PLL lock/POR), while rele…",
     "Non-blocking crossbars vs shared buses, address map decoding, DECERR guards, skid buffers, and protocol bridges.",
     "Unsigned binary, signed two's complement range, sign extension, Gray codes, and saturation arithmetic."
    ],
@@ -2180,7 +2180,7 @@
    "options": [
     "Metastability, MTBF, 2-flop synchronizers, handshake protocols, and Gray-coded Async FIFOs.",
     "Non-blocking crossbars vs shared buses, address map decoding, DECERR guards, skid buffers, and protocol bridges.",
-    "Datapath Reset Reduction: Reset only control FSMs, valid bits, pointers, and status registers; skip reset pins on wide pipeline data payloads to cut…",
+    "Datapath Reset Reduction: Reset only control FSMs, valid bits, pointers, and status registers; skip reset pins on wide pipeline d…",
     "Unsigned binary, signed two's complement range, sign extension, Gray codes, and saturation arithmetic."
    ],
    "answer": 2,
@@ -2199,7 +2199,7 @@
   "minutes": 5,
   "code": {
    "file": "tb_aasd_reset.sv",
-   "text": "module tb_aasd_reset;\n  logic clk=0, ext_rst_n=0, sync_rst_n;\n  always #5 clk = ~clk;\n  // Async assert: sync_rst_n drops immediately on ext_rst_n=0\n  // Sync release: sync_rst_n rises ONLY synchronously on posedge clk after 2 cycles\n  assert property (@(posedge clk) ext_rst_n |-> ##2 sync_rst_n);\nendmodule"
+   "text": "module tb_aasd_reset;\n  logic clk=0, ext_rst_n=0, test_mode=0, rst_sync_n;\n  reset_sync_aasd dut (.clk(clk), .ext_rst_n(ext_rst_n), .test_mode(test_mode), .rst_sync_n(rst_sync_n));\n  always #5 clk = ~clk;\n  // Async assert: rst_sync_n drops immediately on ext_rst_n=0\n  // Sync release: stays 0 on cycle 1, rises synchronously on 2nd posedge clk\n  assert property (@(posedge clk) disable iff (!ext_rst_n || test_mode)\n    $rose(ext_rst_n) |-> (!rst_sync_n ##1 !rst_sync_n ##1 rst_sync_n));\n  initial begin\n    #13 ext_rst_n = 1;\n    repeat (4) @(posedge clk);\n    $finish;\n  end\nendmodule"
   },
   "topicId": "reset_arch",
   "topicTitle": "Reset Architecture (AASD Synchronizer, Sync vs Async & RDC)",
@@ -2215,11 +2215,11 @@
    "options": [
     "Metastability, MTBF, 2-flop synchronizers, handshake protocols, and Gray-coded Async FIFOs.",
     "Non-blocking crossbars vs shared buses, address map decoding, DECERR guards, skid buffers, and protocol bridges.",
-    "module tb_aasd_reset; logic clk=0, ext_rst_n=0, sync_rst_n; always #5 clk = ~clk; // Async assert: sync_rst_n drops immediately on ext_rst_n=0 // Sync",
+    "Async-assert sync-deassert reset synchronizers, reset trees, Recovery/Removal timing, and RDC.",
     "Unsigned binary, signed two's complement range, sign extension, Gray codes, and saturation arithmetic."
    ],
    "answer": 2,
-   "explain": "From the lesson: module tb_aasd_reset; logic clk=0, ext_rst_n=0, sync_rst_n; always #5 clk = ~clk; // Async assert: sync_rst_n drops immediately on ext_rst_n=0 // Sync"
+   "explain": "From the lesson: Async-assert sync-deassert reset synchronizers, reset trees, Recovery/Removal timing, and RDC."
   },
   "index": 68,
   "prev": "reset_arch-design-notes",
@@ -2246,7 +2246,7 @@
    "options": [
     "Metastability, MTBF, 2-flop synchronizers, handshake protocols, and Gray-coded Async FIFOs.",
     "Non-blocking crossbars vs shared buses, address map decoding, DECERR guards, skid buffers, and protocol bridges.",
-    "Common Bug: Routing raw external rst_n directly to hundreds of flops without an AASD synchronizer—causing random boot failures due to reset skew acro…",
+    "Common Bug: Routing raw external rst_n directly to hundreds of flops without an AASD synchronizer—causing random boot failures du…",
     "Unsigned binary, signed two's complement range, sign extension, Gray codes, and saturation arithmetic."
    ],
    "answer": 2,
@@ -2308,7 +2308,7 @@
    "options": [
     "Setup/hold paths, SDC constraints, clock skew, On-Chip Variation (OCV), and timing closure.",
     "Synthesis, floorplanning, power grid, standard-cell placement, CTS, routing, and DRC/LVS sign-off.",
-    "Conceptual Digital Model vs Analog Silicon Physics: In-browser educational simulations model cycle/sampling boundaries deterministically ( 0 / 1 ); r…",
+    "Conceptual Digital Model vs Analog Silicon Physics: In-browser educational simulations model cycle/sampling boundaries determinis…",
     "AND, OR, NOT, XOR, XNOR, NAND/NOR universality, K-Maps, and combinational minimization."
    ],
    "answer": 2,
@@ -2455,7 +2455,7 @@
   "minutes": 6,
   "code": {
    "file": "sta_constraints.sdc",
-   "text": "# Core Clock & False/Multicycle Exceptions\ncreate_clock -name clk_core -period 4.0 [get_ports clk]\nset_clock_uncertainty -setup 0.15 [get_clocks clk_core]\nset_false_path -from [get_clocks clk_a] -to [get_clocks clk_b]"
+   "text": "# Core Clocks & Exceptions (bidirectional async group + MCP)\ncreate_clock -name clk_core -period 4.0 [get_ports clk]\ncreate_clock -name clk_aux  -period 6.0 [get_ports clk_aux]\nset_clock_uncertainty -setup 0.15 [get_clocks clk_core]\nset_clock_uncertainty -hold  0.05 [get_clocks clk_core]\nset_clock_groups -asynchronous -group [get_clocks clk_core] -group [get_clocks clk_aux]\nset_multicycle_path 2 -setup -from [get_pins slow_src_reg*/CP] -to [get_pins slow_dst_reg*/D]\nset_multicycle_path 1 -hold  -from [get_pins slow_src_reg*/CP] -to [get_pins slow_dst_reg*/D]"
   },
   "topicId": "sta_closure",
   "topicTitle": "Static Timing Analysis (STA)",
@@ -2562,7 +2562,7 @@
   "quiz": {
    "question": "Which point is a key takeaway of “Timing Closure (Useful Skew, MMMC/POCV, CRPR & ECO)”?",
    "options": [
-    "Setup Closure Moves: Upsize high-fanout drivers, swap critical gates/flops to faster LVT/ULVT cells, clone saturated drivers, insert buffers on long…",
+    "Setup Closure Moves: Upsize high-fanout drivers, swap critical gates/flops to faster LVT/ULVT cells, clone saturated drivers, ins…",
     "Process conversion, constant propagation, FSM encoding, arithmetic optimization, ICG inference & Liberty mapping.",
     "On-chip AMBA handshakes, serial buses, high-speed interconnects, and DMA/CSR integration.",
     "D, JK, and T flip-flops, synchronous vs. asynchronous reset, counters, and Moore/Mealy FSMs."
@@ -2629,7 +2629,7 @@
    "question": "Which design guidance applies to “Timing Closure (Useful Skew, MMMC/POCV, CRPR & ECO)”?",
    "options": [
     "Process conversion, constant propagation, FSM encoding, arithmetic optimization, ICG inference & Liberty mapping.",
-    "Fix Hold Late, Protect Setup Early: Close major setup paths before aggressive hold fixing; post-route, prefer Vt-swapping and gate sizing inside spar…",
+    "Fix Hold Late, Protect Setup Early: Close major setup paths before aggressive hold fixing; post-route, prefer Vt-swapping and gat…",
     "On-chip AMBA handshakes, serial buses, high-speed interconnects, and DMA/CSR integration.",
     "D, JK, and T flip-flops, synchronous vs. asynchronous reset, counters, and Moore/Mealy FSMs."
    ],
@@ -2649,7 +2649,7 @@
   "minutes": 5,
   "code": {
    "file": "signoff_closure.sdc",
-   "text": "// Representative Signoff Timing Constraints & Derate Checks\ncreate_clock -name clk_sys -period 2.5 [get_ports clk_sys]\nset_timing_derate -early 0.94 -late 1.06 [current_design]\nset_propagated_clock [all_clocks]"
+   "text": "# Representative Signoff Timing Constraints & Derate Checks\ncreate_clock -name clk_sys -period 2.5 [get_ports clk_sys]\nset_timing_derate -early 0.94 -late 1.06 [current_design]\nset_propagated_clock [all_clocks]"
   },
   "topicId": "timing_closure",
   "topicTitle": "Timing Closure (Useful Skew, MMMC/POCV, CRPR & ECO)",
@@ -2664,12 +2664,12 @@
    "question": "How is “Timing Closure (Useful Skew, MMMC/POCV, CRPR & ECO)” best verified in the example?",
    "options": [
     "Process conversion, constant propagation, FSM encoding, arithmetic optimization, ICG inference & Liberty mapping.",
-    "// Representative Signoff Timing Constraints & Derate Checks create_clock -name clk_sys -period 2.5 [get_ports clk_sys] set_timing_derate -early 0.94 ",
+    "Closing setup WNS/TNS and hold violations across MMMC corners using Vt swapping, useful skew, and ECOs.",
     "On-chip AMBA handshakes, serial buses, high-speed interconnects, and DMA/CSR integration.",
     "D, JK, and T flip-flops, synchronous vs. asynchronous reset, counters, and Moore/Mealy FSMs."
    ],
    "answer": 1,
-   "explain": "From the lesson: // Representative Signoff Timing Constraints & Derate Checks create_clock -name clk_sys -period 2.5 [get_ports clk_sys] set_timing_derate -early 0.94 "
+   "explain": "From the lesson: Closing setup WNS/TNS and hold violations across MMMC corners using Vt swapping, useful skew, and ECOs."
   },
   "index": 82,
   "prev": "timing_closure-design-notes",
@@ -2695,7 +2695,7 @@
    "question": "Which pitfall / interview point belongs to “Timing Closure (Useful Skew, MMMC/POCV, CRPR & ECO)”?",
    "options": [
     "Process conversion, constant propagation, FSM encoding, arithmetic optimization, ICG inference & Liberty mapping.",
-    "Common Bug: Over-fixing setup by dropping ultra-leaky LVT across non-critical paths or breaking hold margins in adjacent fast paths via reckless usef…",
+    "Common Bug: Over-fixing setup by dropping ultra-leaky LVT across non-critical paths or breaking hold margins in adjacent fast pat…",
     "On-chip AMBA handshakes, serial buses, high-speed interconnects, and DMA/CSR integration.",
     "D, JK, and T flip-flops, synchronous vs. asynchronous reset, counters, and Moore/Mealy FSMs."
    ],
@@ -2757,7 +2757,7 @@
    "question": "Which point is a key takeaway of “Logic Synthesis (Elaboration, Boolean Opt & Tech Mapping)”?",
    "options": [
     "PN junction physics, NMOS/PMOS switch networks, CMOS inverter VTC, noise margins & sub-5nm FinFET/GAAFET.",
-    "1. Elaboration & GTECH: Resolves parameters, unrolls generate loops, strips dead-code constants, and converts procedural always blocks into unmapped…",
+    "1. Elaboration & GTECH: Resolves parameters, unrolls generate loops, strips dead-code constants, and converts procedural always b…",
     "Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130 and GF180.",
     "Preventing simulation-vs-synthesis races, unintended latches, and delta-cycle bugs."
    ],
@@ -2886,7 +2886,7 @@
    "options": [
     "Inverter VTC, logical effort, CV²f dynamic power, leakage, clock gating, and MTCMOS.",
     "DUT & Testbench, WNS & TNS, Metastability & MTBF, SVA & Coverage, AMBA, ICG, and Client-Side Model Scope.",
-    "Inverter VTC & Noise Margins: Steep transition region yields wide NM_H = V_OH - V_IH and NM_L = V_IL - V_OL , regenerating degraded logic levels at e…",
+    "Inverter VTC & Noise Margins: Steep transition region yields wide NM_H = V_OH - V_IH and NM_L = V_IL - V_OL , regenerating degrad…",
     "Trading registers and latency for higher F_max, lower multiplier area, and balanced logic cones."
    ],
    "answer": 2,
@@ -3015,7 +3015,7 @@
     "Non-blocking crossbars vs shared buses, address map decoding, DECERR guards, skid buffers, and protocol bridges.",
     "Unsigned binary, signed two's complement range, sign extension, Gray codes, and saturation arithmetic.",
     "Backpressure timing isolation, RAW/Control hazards, data forwarding bypasses, and stall/flush orchestration.",
-    "Low-Power Toolkit: Integrated Clock Gating (ICG) stops idle clock toggling; Multi-Vt (HVT/SVT/LVT) balances leakage vs speed; DVFS scales voltage & f…"
+    "Low-Power Toolkit: Integrated Clock Gating (ICG) stops idle clock toggling; Multi-Vt (HVT/SVT/LVT) balances leakage vs speed; DVF…"
    ],
    "answer": 3,
    "explain": "From the lesson: Low-Power Toolkit: Integrated Clock Gating (ICG) stops idle clock toggling; Multi-Vt (HVT/SVT/LVT) balances leakage vs speed; DVFS scales voltage & frequency; MTCMOS power switches + UPF retention clamp inactive power d…"
@@ -3140,13 +3140,13 @@
   "quiz": {
    "question": "Which point is a key takeaway of “Bus Interconnect (Crossbars, Arbiters, Decoders & Bridges)”?",
    "options": [
-    "Shared Bus vs Crossbar vs NoC: Shared AHB buses serialize masters cleanly on low-area cores; M×N Crossbars grant concurrent non-conflicting Master-to…",
+    "Shared Bus vs Crossbar vs NoC: Shared AHB buses serialize masters cleanly on low-area cores; M×N Crossbars grant concurrent non-c…",
     "Synthesis, floorplanning, power grid, standard-cell placement, CTS, routing, and DRC/LVS sign-off.",
     "AND, OR, NOT, XOR, XNOR, NAND/NOR universality, K-Maps, and combinational minimization.",
     "1P vs 2P vs True Dual-Port SRAM compilers, read-write collisions, banked access, and MBIST/ECC."
    ],
    "answer": 0,
-   "explain": "From the lesson: Shared Bus vs Crossbar vs NoC: Shared AHB buses serialize masters cleanly on low-area cores; M×N Crossbars grant concurrent non-conflicting Master-to-Slave paths (e.g., M0&rarr;SRAM while M1&rarr;DDR) using per-slave ro…"
+   "explain": "From the lesson: Shared Bus vs Crossbar vs NoC: Shared AHB buses serialize masters cleanly on low-area cores; M×N Crossbars grant concurrent non-conflicting Master-to-Slave paths (e.g., M0→SRAM while M1→DDR) using per-slave round-robin/…"
   },
   "index": 97,
   "prev": "bus_interconnect-concept",
@@ -3161,7 +3161,7 @@
   "minutes": 6,
   "code": {
    "file": "xbar_addr_arb.v",
-   "text": "module xbar_addr_arb (\n  input  wire        m0_req, m1_req,\n  input  wire [7:0]  m0_addr, m1_addr,\n  output reg         sel_s0, sel_s1, decerr, gnt_m0\n);\n  wire [7:0] active_addr = m0_req ? m0_addr : m1_addr;\n  always @(*) begin\n    gnt_m0 = m0_req;\n    sel_s0 = (active_addr[7:6] == 2'b00);\n    sel_s1 = (active_addr[7:6] == 2'b01);\n    decerr = (m0_req | m1_req) && !(sel_s0 | sel_s1);\n  end\nendmodule"
+   "text": "module xbar_addr_arb (\n  input  wire        m0_req, m1_req,\n  input  wire [7:0]  m0_addr, m1_addr,\n  output reg         sel_s0, sel_s1, decerr, gnt_m0\n);\n  wire [7:0] active_addr = m0_req ? m0_addr : m1_addr;\n  always @(*) begin\n    gnt_m0 = m0_req;\n    sel_s0 = (m0_req | m1_req) && (active_addr[7:6] == 2'b00);\n    sel_s1 = (m0_req | m1_req) && (active_addr[7:6] == 2'b01);\n    decerr = (m0_req | m1_req) && !(sel_s0 | sel_s1);\n  end\nendmodule"
   },
   "topicId": "bus_interconnect",
   "topicTitle": "Bus Interconnect (Crossbars, Arbiters, Decoders & Bridges)",
@@ -3207,7 +3207,7 @@
    "question": "Which design guidance applies to “Bus Interconnect (Crossbars, Arbiters, Decoders & Bridges)”?",
    "options": [
     "Synthesis, floorplanning, power grid, standard-cell placement, CTS, routing, and DRC/LVS sign-off.",
-    "Prevent Deadlock: Ensure strict AXI ID-ordered responses per master or assign unique reorder FIFOs per ID; isolate APB peripherals behind dedicated A…",
+    "Prevent Deadlock: Ensure strict AXI ID-ordered responses per master or assign unique reorder FIFOs per ID; isolate APB peripheral…",
     "AND, OR, NOT, XOR, XNOR, NAND/NOR universality, K-Maps, and combinational minimization.",
     "1P vs 2P vs True Dual-Port SRAM compilers, read-write collisions, banked access, and MBIST/ECC."
    ],
@@ -3227,7 +3227,7 @@
   "minutes": 5,
   "code": {
    "file": "tb_xbar_decerr.sv",
-   "text": "module tb_xbar_decerr;\n  logic [15:0] addr; logic decerr;\n  // Unmapped hole address must assert decerr within 1 cycle and never lock VALID/READY\n  // assert property (@(posedge clk) (valid && unmapped) |=> decerr);\nendmodule"
+   "text": "module tb_xbar_decerr;\n  logic [15:0] addr; logic decerr;\n  // Unmapped hole address must assert decerr within 1 cycle and never lock VALID/READY\n  // Combinational decode: assert property (@(posedge clk) ((m0_req || m1_req) && unmapped) |-> decerr);\nendmodule"
   },
   "topicId": "bus_interconnect",
   "topicTitle": "Bus Interconnect (Crossbars, Arbiters, Decoders & Bridges)",
@@ -3242,12 +3242,12 @@
    "question": "How is “Bus Interconnect (Crossbars, Arbiters, Decoders & Bridges)” best verified in the example?",
    "options": [
     "Synthesis, floorplanning, power grid, standard-cell placement, CTS, routing, and DRC/LVS sign-off.",
-    "module tb_xbar_decerr; logic [15:0] addr; logic decerr; // Unmapped hole address must assert decerr within 1 cycle and never lock VALID/READY // asser",
+    "Non-blocking crossbars vs shared buses, address map decoding, DECERR guards, skid buffers, and protocol bridges.",
     "AND, OR, NOT, XOR, XNOR, NAND/NOR universality, K-Maps, and combinational minimization.",
     "1P vs 2P vs True Dual-Port SRAM compilers, read-write collisions, banked access, and MBIST/ECC."
    ],
    "answer": 1,
-   "explain": "From the lesson: module tb_xbar_decerr; logic [15:0] addr; logic decerr; // Unmapped hole address must assert decerr within 1 cycle and never lock VALID/READY // asser"
+   "explain": "From the lesson: Non-blocking crossbars vs shared buses, address map decoding, DECERR guards, skid buffers, and protocol bridges."
   },
   "index": 100,
   "prev": "bus_interconnect-design-notes",
@@ -3273,7 +3273,7 @@
    "question": "Which pitfall / interview point belongs to “Bus Interconnect (Crossbars, Arbiters, Decoders & Bridges)”?",
    "options": [
     "Synthesis, floorplanning, power grid, standard-cell placement, CTS, routing, and DRC/LVS sign-off.",
-    "Common Bug: Overlapping slave address windows or missing default error slave—causing silent bus hangs when firmware reads an unmapped CSR. Interview…",
+    "Common Bug: Overlapping slave address windows or missing default error slave—causing silent bus hangs when firmware reads an unma…",
     "AND, OR, NOT, XOR, XNOR, NAND/NOR universality, K-Maps, and combinational minimization.",
     "1P vs 2P vs True Dual-Port SRAM compilers, read-write collisions, banked access, and MBIST/ECC."
    ],
@@ -3320,7 +3320,7 @@
   "id": "pd_flow-deep-dive",
   "kind": "deep",
   "title": "RTL-to-GDSII Physical Design — Deep Dive",
-  "bodyHtml": "<p>Back-end physical implementation translates a synthesized gate-level netlist into foundry masks (GDSII): <strong>Floorplanning</strong> places SRAM/PLL macros and power grids; <strong>Placement</strong> legalizes standard cells minimizing wirelength and congestion; <strong>CTS</strong> builds balanced clock trees; <strong>Routing</strong> connects metal tracks and clears DRC/LVS.</p>",
+  "bodyHtml": "<p>Key engineering takeaway for <strong>RTL-to-GDSII Physical Design</strong>:</p><p>Synthesis, floorplanning, power grid, standard-cell placement, CTS, routing, and DRC/LVS sign-off.</p><p>Review the <a href=\"asic-flow.html\">Explore 16-Stage ASIC Flow</a> and verify boundary conditions, timing assumptions, and corner cases before moving on.</p>",
   "minutes": 5,
   "topicId": "pd_flow",
   "topicTitle": "RTL-to-GDSII Physical Design",
@@ -3448,7 +3448,7 @@
   "id": "dft_scan-deep-dive",
   "kind": "deep",
   "title": "Scan Chains, ATPG, MBIST & JTAG — Deep Dive",
-  "bodyHtml": "<p>Design-for-Testability makes manufactured silicon observable and controllable on ATE testers: <strong>Scan</strong> stitches muxed SDFF flops into serial shift chains controlled by <code>scan_en</code>; <strong>ATPG</strong> generates Stuck-At (SA0/SA1) and at-speed LOC transition patterns; <strong>MBIST</strong> executes March-C checks around SRAMs; <strong>JTAG</strong> provides IEEE 1149.1 TAP boundary access.</p>",
+  "bodyHtml": "<p>Key engineering takeaway for <strong>Scan Chains, ATPG, MBIST &amp; JTAG</strong>:</p><p>Stuck-at/transition fault models, scan compression, March algorithms, and IEEE 1149.1 boundary scan.</p><p>Review the <a href=\"asic-flow.html\">Inspect DFT in ASIC Flow</a> and verify boundary conditions, timing assumptions, and corner cases before moving on.</p>",
   "minutes": 5,
   "topicId": "dft_scan",
   "topicTitle": "Scan Chains, ATPG, MBIST & JTAG",
@@ -3545,7 +3545,7 @@
   "id": "soc_protocols-concept",
   "kind": "concept",
   "title": "AMBA (APB / AHB / AXI), SPI, I2C, PCIe & CXL — Core Concept",
-  "bodyHtml": "<p class=\"ml-lead\">On-chip AMBA handshakes, serial buses, high-speed interconnects, and DMA/CSR integration.</p><p>SoC fabric architectures separate low-power CSR buses from high-bandwidth memory fabrics: <strong>APB</strong> uses non-pipelined 2-cycle SETUP/ACCESS; <strong>AHB</strong> overlaps Address and Data phases cleanly; <strong>AXI4</strong> decouples 5 independent VALID/READY channels supporting burst out-of-order execution and 4KB boundary protection.</p>",
+  "bodyHtml": "<p class=\"ml-lead\">On-chip AMBA handshakes, serial buses, high-speed interconnects, and DMA/CSR integration.</p><p>SoC fabric architectures separate low-power CSR buses from high-bandwidth memory fabrics: <strong>APB</strong> uses non-pipelined 2-cycle SETUP/ACCESS; <strong>AHB</strong> overlaps Address and Data phases cleanly; <strong>AXI4</strong> decouples 5 independent VALID/READY channels supporting out-of-order R/B completions across distinct IDs (AXI4 removed W interleaving/<code>WID</code>) and 4KB boundary protection.</p>",
   "minutes": 4,
   "topicId": "soc_protocols",
   "topicTitle": "AMBA (APB / AHB / AXI), SPI, I2C, PCIe & CXL",
@@ -3576,7 +3576,7 @@
   "id": "soc_protocols-deep-dive",
   "kind": "deep",
   "title": "AMBA (APB / AHB / AXI), SPI, I2C, PCIe & CXL — Deep Dive",
-  "bodyHtml": "<p>SoC fabric architectures separate low-power CSR buses from high-bandwidth memory fabrics: <strong>APB</strong> uses non-pipelined 2-cycle SETUP/ACCESS; <strong>AHB</strong> overlaps Address and Data phases cleanly; <strong>AXI4</strong> decouples 5 independent VALID/READY channels supporting burst out-of-order execution and 4KB boundary protection.</p>",
+  "bodyHtml": "<p>Key engineering takeaway for <strong>AMBA (APB / AHB / AXI), SPI, I2C, PCIe &amp; CXL</strong>:</p><p>On-chip AMBA handshakes, serial buses, high-speed interconnects, and DMA/CSR integration.</p><p>Review the <a href=\"protocols.html\">Launch AMBA Protocol Studio</a> and verify boundary conditions, timing assumptions, and corner cases before moving on.</p>",
   "minutes": 5,
   "topicId": "soc_protocols",
   "topicTitle": "AMBA (APB / AHB / AXI), SPI, I2C, PCIe & CXL",
@@ -3611,7 +3611,7 @@
   "minutes": 6,
   "code": {
    "file": "apb_phase_fsm.v",
-   "text": "// APB Slave Response: Active strictly when PSEL && PENABLE\nalways @(posedge pclk or negedge presetn) begin\n  if (!presetn) ctrl_reg <= 8'h00;\n  else if (psel && penable && pwrite && (paddr[3:0] == 4'h0))\n    ctrl_reg <= pwdata[7:0];\nend"
+   "text": "// APB Slave Response: Active strictly when PSEL && PENABLE\nalways @(posedge pclk or negedge presetn) begin\n  if (!presetn) ctrl_reg <= 8'h00;\n  else if (psel && penable && pready && pwrite && (paddr[3:0] == 4'h0))\n    ctrl_reg <= pwdata[7:0];\nend"
   },
   "topicId": "soc_protocols",
   "topicTitle": "AMBA (APB / AHB / AXI), SPI, I2C, PCIe & CXL",
@@ -3673,7 +3673,7 @@
   "id": "open_eda-concept",
   "kind": "concept",
   "title": "Yosys, OpenROAD & OpenLane — Core Concept",
-  "bodyHtml": "<p class=\"ml-lead\">Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130 and GF180.</p><p>Open-source silicon tooling enables full RTL-to-GDSII flows without proprietary licenses: <strong>Yosys</strong> elaborates and synthesizes Verilog into Sky130 standard cells, <strong>OpenSTA</strong> computes setup/hold timing, and <strong>OpenROAD / OpenLane</strong> orchestrate floorplanning, CTS, global/detailed routing, and Magic/KLayout DRC/LVS signoff.</p>",
+  "bodyHtml": "<p class=\"ml-lead\">Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130 and GF180.</p><p>Open-source silicon tooling enables full RTL-to-GDSII flows without proprietary licenses: <strong>Yosys</strong> elaborates and synthesizes Verilog into Sky130 standard cells, <strong>OpenSTA</strong> computes setup/hold timing, and <strong>OpenROAD / OpenLane</strong> orchestrate floorplanning, CTS, global/detailed routing, and Magic/KLayout DRC and Netgen LVS signoff.</p>",
   "minutes": 4,
   "topicId": "open_eda",
   "topicTitle": "Yosys, OpenROAD & OpenLane",
@@ -3704,7 +3704,7 @@
   "id": "open_eda-deep-dive",
   "kind": "deep",
   "title": "Yosys, OpenROAD & OpenLane — Deep Dive",
-  "bodyHtml": "<p>Open-source silicon tooling enables full RTL-to-GDSII flows without proprietary licenses: <strong>Yosys</strong> elaborates and synthesizes Verilog into Sky130 standard cells, <strong>OpenSTA</strong> computes setup/hold timing, and <strong>OpenROAD / OpenLane</strong> orchestrate floorplanning, CTS, global/detailed routing, and Magic/KLayout DRC/LVS signoff.</p>",
+  "bodyHtml": "<p>Key engineering takeaway for <strong>Yosys, OpenROAD &amp; OpenLane</strong>:</p><p>Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130 and GF180.</p><p>Review the <a href=\"synthesis.html\">Open Synthesis Studio</a> and verify boundary conditions, timing assumptions, and corner cases before moving on.</p>",
   "minutes": 5,
   "topicId": "open_eda",
   "topicTitle": "Yosys, OpenROAD & OpenLane",
@@ -3735,10 +3735,10 @@
   "id": "open_eda-rtl",
   "kind": "rtl",
   "title": "Yosys, OpenROAD & OpenLane — RTL Worked Example",
-  "bodyHtml": "<p>Study the synthesizable example <code>yosys_synth.ys</code>, then open it in the workspace and change one parameter or input at a time.</p><p>Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130 and GF180.</p>",
+  "bodyHtml": "<p>Study the synthesizable example <code>sky130_demo.v</code>, then open it in the workspace and change one parameter or input at a time.</p><p>Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130 and GF180.</p>",
   "minutes": 6,
   "code": {
-   "file": "yosys_synth.ys",
+   "file": "sky130_demo.v",
    "text": "// Reference RTL module for Yosys Sky130 Synthesis Flow\nmodule sky130_demo (input wire clk, rst_n, d, output reg q);\n  always @(posedge clk or negedge rst_n)\n    q <= !rst_n ? 1'b0 : d;\nendmodule"
   },
   "topicId": "open_eda",
@@ -3751,7 +3751,7 @@
   "workspaceLabel": "Open Synthesis Studio",
   "topicUrl": "topics.html?topic=open_eda",
   "quiz": {
-   "question": "The worked example yosys_synth.ys mainly demonstrates…",
+   "question": "The worked example sky130_demo.v mainly demonstrates…",
    "options": [
     "DUT & Testbench, WNS & TNS, Metastability & MTBF, SVA & Coverage, AMBA, ICG, and Client-Side Model Scope.",
     "Trading registers and latency for higher F_max, lower multiplier area, and balanced logic cones.",
@@ -3801,7 +3801,7 @@
   "id": "glossary_ref-concept",
   "kind": "concept",
   "title": "Core Terminology & Engineering Disclaimer — Core Concept",
-  "bodyHtml": "<p class=\"ml-lead\">DUT &amp; Testbench, WNS &amp; TNS, Metastability &amp; MTBF, SVA &amp; Coverage, AMBA, ICG, and Client-Side Model Scope.</p><table class=\"mini-table\" style=\"margin-bottom:0.85rem;\"><thead><tr><th>Term</th><th>Engineering Definition</th></tr></thead><tbody>\n<tr><td><strong>DUT &amp; Testbench</strong></td><td>Design Under Test (the RTL module being verified) paired with a simulation wrapper driving stimulus and checking outputs.</td></tr>\n<tr><td><strong>WNS &amp; TNS</strong></td><td>Worst Negative Slack (worst single violating path) and Total Negative Slack (sum of all negative path slacks) in STA.</td></tr>\n<tr><td><strong>Metastability &amp; MTBF</strong></td><td>Indeterminate flop output state from setup/hold violations at async crossings; Mean Time Between Failures improves exponentially per sync flop.</td></tr>\n<tr><td><strong>SVA &amp; Coverage</strong></td><td>SystemVerilog Assertions check temporal protocol rules while functional coverage tracks which corner cases stimulus actually exercised.</td></tr>\n<tr><td><strong>AMBA (APB/AHB/AXI)</strong></td><td>ARM on-chip bus family: APB (low-power registers), AHB (pipelined single-channel), and AXI (5-channel burst &amp; out-of-order).</td></tr>\n<tr><td><strong>ICG (Clock Gating)</strong></td><td>Standard cell combining a latch and AND gate to safely disable clocks to idle flip-flops and cut dynamic power.</td></tr>\n</tbody></table>\n<div class=\"lint-item\" id=\"disclaimer\" style=\"border-left:3px solid #F5B942;\"><div class=\"lint-head\"><span class=\"sev-badge warn\">EDUCATIONAL SIMULATORS VS COMMERCIAL EDA</span></div><p class=\"lint-msg\">Silogenix client-side simulators (Logic Play, Verilog Play, Lint, CDC/RDC, Synthesis/STA estimators, Power calculator, AMBA protocol visualizers, and Debug Arena) provide deterministic educational models in the browser for microarchitecture intuition and interview mastery. They do <strong>not</strong> invoke licensed commercial EDA compilers or sign-off engines (Synopsys VCS/DC/PrimeTime, Cadence Xcelium/Genus/Tempus, or Siemens Questa/SpyGlass).</p></div>",
+  "bodyHtml": "<p class=\"ml-lead\">DUT &amp; Testbench, WNS &amp; TNS, Metastability &amp; MTBF, SVA &amp; Coverage, AMBA, ICG, and Client-Side Model Scope.</p><table class=\"mini-table\" style=\"margin-bottom:0.85rem;\"><thead><tr><th>Term</th><th>Engineering Definition</th></tr></thead><tbody>\n<tr><td><strong>DUT &amp; Testbench</strong></td><td>Design Under Test (the RTL module being verified) paired with a simulation wrapper driving stimulus and checking outputs.</td></tr>\n<tr><td><strong>WNS &amp; TNS</strong></td><td>Worst Negative Slack (worst single violating path) and Total Negative Slack (sum of worst negative slack across violating endpoints) in STA.</td></tr>\n<tr><td><strong>Metastability &amp; MTBF</strong></td><td>Indeterminate flop output state from setup/hold violations at async crossings; Mean Time Between Failures improves exponentially per sync flop.</td></tr>\n<tr><td><strong>SVA &amp; Coverage</strong></td><td>SystemVerilog Assertions check temporal protocol rules while functional coverage tracks which corner cases stimulus actually exercised.</td></tr>\n<tr><td><strong>AMBA (APB/AHB/AXI)</strong></td><td>ARM on-chip bus family: APB (low-power registers), AHB (pipelined single-channel), and AXI (5-channel burst &amp; out-of-order).</td></tr>\n<tr><td><strong>ICG (Clock Gating)</strong></td><td>Standard cell combining a latch and AND gate to safely disable clocks to idle flip-flops and cut dynamic power.</td></tr>\n</tbody></table>\n<div class=\"lint-item\" id=\"disclaimer\" style=\"border-left:3px solid #F5B942;\"><div class=\"lint-head\"><span class=\"sev-badge warn\">EDUCATIONAL SIMULATORS VS COMMERCIAL EDA</span></div><p class=\"lint-msg\">Silogenix client-side simulators (Logic Play, Verilog Play, Lint, CDC/RDC, Synthesis/STA estimators, Power calculator, AMBA protocol visualizers, and Debug Arena) provide deterministic educational models in the browser for microarchitecture intuition and interview mastery. They do <strong>not</strong> invoke licensed commercial EDA compilers or sign-off engines (Synopsys VCS/DC/PrimeTime, Cadence Xcelium/Genus/Tempus, Siemens Questa, or Synopsys SpyGlass).</p></div>",
   "minutes": 4,
   "topicId": "glossary_ref",
   "topicTitle": "Core Terminology & Engineering Disclaimer",
@@ -3832,7 +3832,7 @@
   "id": "glossary_ref-deep-dive",
   "kind": "deep",
   "title": "Core Terminology & Engineering Disclaimer — Deep Dive",
-  "bodyHtml": "<table class=\"mini-table\" style=\"margin-bottom:0.85rem;\"><thead><tr><th>Term</th><th>Engineering Definition</th></tr></thead><tbody>\n<tr><td><strong>DUT &amp; Testbench</strong></td><td>Design Under Test (the RTL module being verified) paired with a simulation wrapper driving stimulus and checking outputs.</td></tr>\n<tr><td><strong>WNS &amp; TNS</strong></td><td>Worst Negative Slack (worst single violating path) and Total Negative Slack (sum of all negative path slacks) in STA.</td></tr>\n<tr><td><strong>Metastability &amp; MTBF</strong></td><td>Indeterminate flop output state from setup/hold violations at async crossings; Mean Time Between Failures improves exponentially per sync flop.</td></tr>\n<tr><td><strong>SVA &amp; Coverage</strong></td><td>SystemVerilog Assertions check temporal protocol rules while functional coverage tracks which corner cases stimulus actually exercised.</td></tr>\n<tr><td><strong>AMBA (APB/AHB/AXI)</strong></td><td>ARM on-chip bus family: APB (low-power registers), AHB (pipelined single-channel), and AXI (5-channel burst &amp; out-of-order).</td></tr>\n<tr><td><strong>ICG (Clock Gating)</strong></td><td>Standard cell combining a latch and AND gate to safely disable clocks to idle flip-flops and cut dynamic power.</td></tr>\n</tbody></table>\n<div class=\"lint-item\" id=\"disclaimer\" style=\"border-left:3px solid #F5B942;\"><div class=\"lint-head\"><span class=\"sev-badge warn\">EDUCATIONAL SIMULATORS VS COMMERCIAL EDA</span></div><p class=\"lint-msg\">Silogenix client-side simulators (Logic Play, Verilog Play, Lint, CDC/RDC, Synthesis/STA estimators, Power calculator, AMBA protocol visualizers, and Debug Arena) provide deterministic educational models in the browser for microarchitecture intuition and interview mastery. They do <strong>not</strong> invoke licensed commercial EDA compilers or sign-off engines (Synopsys VCS/DC/PrimeTime, Cadence Xcelium/Genus/Tempus, or Siemens Questa/SpyGlass).</p></div>",
+  "bodyHtml": "<p>Key engineering takeaway for <strong>Core Terminology &amp; Engineering Disclaimer</strong>:</p><p>DUT &amp; Testbench, WNS &amp; TNS, Metastability &amp; MTBF, SVA &amp; Coverage, AMBA, ICG, and Client-Side Model Scope.</p><p>Review the <a href=\"roadmaps.html\">Track Progress in Roadmaps</a> and verify boundary conditions, timing assumptions, and corner cases before moving on.</p>",
   "minutes": 5,
   "topicId": "glossary_ref",
   "topicTitle": "Core Terminology & Engineering Disclaimer",

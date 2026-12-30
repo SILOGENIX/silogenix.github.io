@@ -70,7 +70,7 @@ document.getElementById('judge-run').onclick=()=>{const pr=PROBLEMS[+sel.value];
       ref: (steps) => steps.map((s) => { const y = [ (s.a+s.b)&15, (s.a-s.b)&15, s.a&s.b, s.a^s.b ][s.op]; return { y, zero: y === 0 ? 1 : 0 }; }) },
     { id: "prio8", name: "Priority encoder (8-to-3)", kind: "comb",
       spec: "Module prio8: input req[7:0]; outputs idx[2:0], valid. idx = index of highest set bit; valid=0 (idx=0) when req==0.",
-      hint: "if/else chain from req[7] down, or a casez — check bit-select support by testing.",
+      hint: "if/else chain from req[7] down (note: casez is not supported in the browser sim).",
       ports: { in: [["req",8]], out: [["idx",3],["valid",1]] },
       starter: "module prio8 (input wire [7:0] req, output reg [2:0] idx, output reg valid);\n  always @* begin\n    // your code\n  end\nendmodule",
       gen: () => [{req:0},{req:1},{req:128},{req:255}].concat(randSteps(33, 36, (r) => ({ req: r() % 256 }))),
@@ -104,7 +104,7 @@ document.getElementById('judge-run').onclick=()=>{const pr=PROBLEMS[+sel.value];
       gen: () => { const bits = [1,0,1,1,0,1,1,1,0,1,1,0,0,1,0,1,1,1,1,0,1,0,1,1]; return [{rst:1,din:0}].concat(bits.map((b)=>({rst:0,din:b}))); },
       ref: (steps) => { let h = 0, det = 0; return steps.map((s) => { if (s.rst) { h = 0; det = 0; } else { h = ((h << 1) & 15) | s.din; det = h === 11 ? 1 : 0; } return { detected: det }; }); } },
     { id: "fifo2", name: "2-entry FIFO (4-bit)", kind: "seq",
-      spec: "Module fifo2: inputs clk, rst (synchronous), wr_en, rd_en, din[3:0]; outputs dout[3:0], full, empty. Depth 2. Writes when full and reads when empty are ignored; simultaneous wr+rd when neither full nor empty keeps occupancy. dout shows the head entry (0 when empty). rst clears occupancy and dout.",
+      spec: "Module fifo2: inputs clk, rst (synchronous), wr_en, rd_en, din[3:0]; outputs dout[3:0], full, empty. Depth 2. Reads when empty are ignored; writes when full are ignored unless a simultaneous read occurs (wr+rd when non-empty pops and pushes, keeping occupancy). dout shows the head entry (0 when empty). rst clears occupancy and dout.",
       hint: "Two data registers + a 2-bit occupancy count; head is always entry0, shift on read.",
       ports: { in: [["rst",1],["wr_en",1],["rd_en",1],["din",4]], out: [["dout",4],["full",1],["empty",1]] },
       starter: "module fifo2 (input wire clk, rst, wr_en, rd_en, input wire [3:0] din,\n              output wire [3:0] dout, output wire full, empty);\n  // your code\nendmodule",
@@ -141,7 +141,7 @@ document.getElementById('judge-run').onclick=()=>{const pr=PROBLEMS[+sel.value];
     steps.forEach((s, i) => {
       const snap = res.timeline.find((t) => t.values.mark === i);
       const got = {};
-      prob.ports.out.forEach(([n,w]) => { got[n] = snap ? (snap.values[n] & ((1 << w) - 1)) : null; });
+      prob.ports.out.forEach(([n,w]) => { got[n] = snap && (n in snap.values) ? ((snap.values[n] & ((w >= 32 ? 0xFFFFFFFF : (1 << w) - 1))) >>> 0) : null; });
       const ok = prob.ports.out.every(([n]) => got[n] === expected[i][n]);
       if (!ok) { fails++; if (!firstFail) firstFail = { step: i, inputs: s, expected: expected[i], got }; }
       rows.push({ step: i, inputs: s, expected: expected[i], got, ok });

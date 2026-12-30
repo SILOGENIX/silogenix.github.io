@@ -107,17 +107,21 @@ endmodule`
   output reg  [7:0] dout,
   output wire       full, empty
 );
-  reg [2:0] count;
-  reg [7:0] slot_q;
+  reg [2:0] count; reg [1:0] wptr, rptr; reg [7:0] mem [0:3];
+  wire do_wr = wr_en && !full;
+  wire do_rd = rd_en && !empty;
   assign empty = (count == 3'd0);
   assign full  = (count == 3'd4);
   always @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin count <= 3'd0; dout <= 8'h00; slot_q <= 8'h00; end
+    if (!rst_n) begin count <= 3'd0; wptr <= 2'd0; rptr <= 2'd0; dout <= 8'h00; end
     else begin
-      if (wr_en && !full) slot_q <= din;
-      if (rd_en && !empty) dout <= slot_q;
-      if (wr_en && !rd_en) count <= count + 3'd1;
-      else if (rd_en && !wr_en) count <= count - 3'd1;
+      if (do_wr) begin mem[wptr] <= din; wptr <= wptr + 2'd1; end
+      if (do_rd) begin dout <= mem[rptr]; rptr <= rptr + 2'd1; end
+      case ({do_wr, do_rd})
+        2'b10: count <= count + 3'd1;
+        2'b01: count <= count - 3'd1;
+        default: count <= count;
+      endcase
     end
   end
 endmodule`
@@ -138,7 +142,13 @@ endmodule`
     if (!rst_n) begin mask <= 4'b1111; gnt <= 4'b0000; end
     else if (mreq[0]) begin gnt <= 4'b0001; mask <= 4'b1110; end
     else if (mreq[1]) begin gnt <= 4'b0010; mask <= 4'b1100; end
-    else begin gnt <= req[2] ? 4'b0100 : 4'b1000; mask <= 4'b1111; end
+    else if (mreq[2]) begin gnt <= 4'b0100; mask <= 4'b1000; end
+    else if (mreq[3]) begin gnt <= 4'b1000; mask <= 4'b1111; end
+    else if (req[0])  begin gnt <= 4'b0001; mask <= 4'b1110; end
+    else if (req[1])  begin gnt <= 4'b0010; mask <= 4'b1100; end
+    else if (req[2])  begin gnt <= 4'b0100; mask <= 4'b1000; end
+    else if (req[3])  begin gnt <= 4'b1000; mask <= 4'b1111; end
+    else              begin gnt <= 4'b0000; mask <= mask;    end
   end
 endmodule`
     },
@@ -158,7 +168,7 @@ endmodule`
   always @(posedge pclk or negedge presetn) begin
     if (!presetn) begin csr_ctrl <= 8'h00; prdata <= 8'h00; end
     else if (psel && penable && pwrite) csr_ctrl <= pwdata;
-    else if (psel && penable && !pwrite) prdata <= csr_ctrl;
+    else if (psel && !penable && !pwrite) prdata <= csr_ctrl; // latch in SETUP for 0-wait ACCESS
   end
 endmodule`
     },
@@ -1232,7 +1242,7 @@ elaborate soc_top</pre>` }
               title: "SDC Timing Constraints & Liberty Loading",
               summary: "Applies clock definitions, I/O delays, and exceptions from .sdc alongside standard-cell delay/power tables from .lib/.db.",
               sections: [
-                { heading: "1. SDC & Liberty Setup", open: true, html: `<p>Provides Worst-Case Slow (<code>SS</code>) and Best-Case Fast (<code>FF</code>) Liberty timing tables plus physical LEF/CapTables before optimization.</p><div class="formula-box">create_clock -period 4.0 [get_ports clk]\nset_input_delay -max 1.2 -clock clk [all_inputs]</div>` }
+                { heading: "1. SDC & Liberty Setup", open: true, html: `<p>Provides Worst-Case Slow (<code>SS</code>) and Best-Case Fast (<code>FF</code>) Liberty timing tables plus physical LEF/CapTables before optimization.</p><div class="formula-box">create_clock -period 4.0 [get_ports clk]\nset_input_delay -max 1.2 -clock clk [remove_from_collection [all_inputs] [get_ports clk]]</div>` }
               ]
             },
             {

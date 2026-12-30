@@ -496,6 +496,7 @@
           lastKind = "wire";
           lastRange = { msb: 0, lsb: 0, width: 1 };
           if (ts.is("reg") || ts.is("wire") || ts.is("logic")) lastKind = ts.next().value;
+          if (ts.is("signed") || ts.is("unsigned")) ts.next();
           if (ts.is("[")) lastRange = parseWidth(ts, mod.params);
           const sigName = ts.next().value;
           ensureSignal(sigName, { dir: lastDir, kind: lastKind, ...lastRange });
@@ -646,7 +647,7 @@
         for (const p of expr.parts) {
           const r = evalExpr(p, state, widths, currentTime);
           const pw = Math.min(32, r.width || 1);
-          combined = ((combined << pw) | maskValue(r.value, pw)) >>> 0;
+          combined = (((pw >= 32 ? 0 : (combined << pw))) | maskValue(r.value, pw)) >>> 0;
           totalW += pw;
         }
         return { value: maskValue(combined, Math.min(32, totalW)), width: Math.min(32, totalW) };
@@ -684,8 +685,8 @@
           case "&": return { value: maskValue(lv & rv, w), width: w };
           case "|": return { value: maskValue(lv | rv, w), width: w };
           case "^": return { value: maskValue(lv ^ rv, w), width: w };
-          case "<<": return { value: maskValue(lv << rv, w), width: w };
-          case ">>": return { value: maskValue(lv >>> rv, w), width: w };
+          case "<<": return { value: rv >= 32 ? 0 : maskValue(lv << rv, w), width: w };
+          case ">>": return { value: rv >= 32 ? 0 : maskValue(lv >>> rv, w), width: w };
           case "==":
           case "===": return { value: lv === rv ? 1 : 0, width: 1 };
           case "!=":
@@ -728,7 +729,9 @@
       let shift = 0;
       for (let i = lhs.targets.length - 1; i >= 0; i--) {
         const t = lhs.targets[i];
-        const tw = widths[t.name] || 1;
+        const tw = (t.type === "slice_lhs" && t.msb)
+          ? (t.lsb ? Math.abs(evalExpr(t.msb, readState, widths, currentTime).value - evalExpr(t.lsb, readState, widths, currentTime).value) + 1 : 1)
+          : (widths[t.name] || 1);
         writeLValue(t, maskValue(val >>> shift, tw), targetState, readState, widths, currentTime);
         shift += tw;
       }

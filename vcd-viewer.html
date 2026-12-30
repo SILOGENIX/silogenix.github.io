@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261229c" />
+  <link rel="stylesheet" href="styles.css?v=20261230a" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -140,7 +140,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261229c"></script>
+  <script src="script.js?v=20261230a"></script>
   <script>
   (function () {
     "use strict";
@@ -242,7 +242,7 @@ b0110 $
           if (!Number.isNaN(nt)) { t = nt; if (t > endTime) endTime = t; }
         } else if (/^[bB]([01xXzZ]+)\s+(\S+)$/.test(line)) {
           const [, bits, id] = line.match(/^[bB]([01xXzZ]+)\s+(\S+)$/);
-          if (changes[id]) changes[id].push({ t, val: bits.toLowerCase() });
+          if (changes[id]) changes[id].push({ t, val: bits.toLowerCase() }); else unsupported++;
         } else if (/^([01xXzZ])(\S+)$/.test(line)) {
           const [, bit, id] = line.match(/^([01xXzZ])(\S+)$/);
           if (changes[id]) changes[id].push({ t, val: bit.toLowerCase() }); else unsupported++;
@@ -254,10 +254,10 @@ b0110 $
     function fmtVal(val, width, radix) {
       if (width === 1) return val;
       if (/[xz]/.test(val)) return val.toUpperCase();
-      const num = parseInt(val, 2);
-      if (Number.isNaN(num)) return val;
+      let num;
+      try { num = BigInt("0b" + val); } catch (_) { return val; }
       if (radix === "bin") return "b" + val.padStart(width, "0");
-      if (radix === "dec") return String(num);
+      if (radix === "dec") return num.toString(10);
       return "0x" + num.toString(16).toUpperCase();
     }
 
@@ -281,8 +281,8 @@ b0110 $
             ? '<span class="tag amber" style="margin:0 0 0 auto;font-size:0.62rem;padding:0.06rem 0.3rem;">RST</span>'
             : "";
         return `<label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;color:var(--text);">
-          <input type="checkbox" data-sig="${s.id}" ${checked} />
-          <span>${s.name}${s.width > 1 ? "[" + (s.width - 1) + ":0]" : ""}</span>${role}
+          <input type="checkbox" data-sig="${String(s.id).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}" ${checked} />
+          <span>${String(s.name).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}${s.width > 1 ? "[" + (s.width - 1) + ":0]" : ""}</span>${role}
         </label>`;
       }).join("");
       sigListEl.querySelectorAll("input[data-sig]").forEach((cb) => {
@@ -325,7 +325,7 @@ b0110 $
         const yBot = yTop + 22;
         const yMid = (yTop + yBot) / 2;
         const evs = state.changes[s.id] || [];
-        parts.push(`<text x="8" y="${yMid + 4}" fill="var(--wave-text)" font-size="10" font-weight="600">${s.name}</text>`);
+        parts.push(`<text x="8" y="${yMid + 4}" fill="var(--wave-text)" font-size="10" font-weight="600">${String(s.name).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</text>`);
 
         if (s.width === 1) {
           let d = "";
@@ -431,5 +431,5 @@ b0110 $
     loadText(SAMPLE_VCD, "Async FIFO sample");
   })();
   </script>
-<script src="topics-anim.js?v=20261229c" defer></script></body>
+<script src="topics-anim.js?v=20261230a" defer></script></body>
 </html>

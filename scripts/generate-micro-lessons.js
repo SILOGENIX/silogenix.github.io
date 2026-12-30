@@ -23,7 +23,7 @@ const strip = (html) =>
   String(html || "")
     .replace(/<[^>]+>/g, " ")
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&mu;/g, "µ").replace(/&approx;/g, "≈").replace(/&times;/g, "×")
+    .replace(/&mu;/g, "µ").replace(/&approx;/g, "≈").replace(/&times;/g, "×").replace(/&rarr;/g, "→").replace(/&tau;/g, "τ").replace(/&minus;/g, "−").replace(/&middot;/g, "·").replace(/&Sigma;/g, "Σ").replace(/&le;/g, "≤").replace(/&ge;/g, "≥").replace(/&bull;/g, "•")
     .replace(/\s+/g, " ").trim();
 const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -38,7 +38,7 @@ const DIFF = ["Beginner", "Beginner", "Intermediate", "Intermediate", "Advanced"
 function quizFor(topic, idx, kind, correctText) {
   const pool = [1, 7, 13].map((off) => topics[(idx + off) % topics.length]);
   const distractors = pool.map((p) => trunc(p.lead, 130));
-  const correct = trunc(correctText, 150);
+  const correct = trunc(correctText, 130);
   const options = [...distractors];
   const answer = (idx + kind.length) % 4;
   options.splice(answer, 0, correct);
@@ -74,7 +74,7 @@ topics.forEach((t, ti) => {
   add("concept", "concept", `${t.title} — Core Concept`,
     `<p class="ml-lead">${esc(t.lead)}</p>${intro}`, 4, t.lead);
   add("deep", "deep-dive", `${t.title} — Deep Dive`,
-    listPart || intro, 5, firstLi ? strip(firstLi) : t.lead);
+    listPart || `<p>Key engineering takeaway for <strong>${esc(t.title)}</strong>:</p><p>${esc(t.lead)}</p><p>Review the <a href="${t.studio[0]}">${esc(t.studio[1])}</a> and verify boundary conditions, timing assumptions, and corner cases before moving on.</p>`, 5, firstLi ? strip(firstLi) : t.lead);
   add("rtl", "rtl", `${t.title} — RTL Worked Example`,
     `<p>Study the synthesizable example <code>${esc(t.rtlFile || "example.v")}</code>, then open it in the workspace and change one parameter or input at a time.</p><p>${esc(t.lead)}</p>`,
     6, t.lead, { file: t.rtlFile || "example.v", text: t.rtl });
@@ -82,7 +82,7 @@ topics.forEach((t, ti) => {
     t.designNotes, 4, strip(t.designNotes));
   if (t.verifRtl) add("verif", "verification", `${t.title} — Verification Example`,
     `<p>Self-checking verification for this topic (<code>${esc(t.verifFile || "tb.sv")}</code>):</p>`,
-    5, strip(t.verifRtl).slice(0, 150) || t.lead,
+    5, t.lead,
     { file: t.verifFile || "tb.sv", text: t.verifRtl });
   add("debug", "debug-check", `${t.title} — Debug & Interview Check`,
     t.bugsAndIq ||

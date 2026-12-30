@@ -244,7 +244,7 @@ if (yearEl) {
       keys: ["logic-play", "verilog-play", "protocols", "block-diagram", "labs"],
       items: [
         ["logic-play.html", "Drag-and-Drop Logic Simulator", "Gates, Universal NAND/NOR, D/JK/T flops, adjustable clock & RTL export"],
-        ["verilog-play.html", "Verilog RTL Workbench (40+ IPs)", "Categorized IP catalog, params, Control/Datapath & GTKWave waveforms"],
+        ["verilog-play.html", "Verilog RTL Workbench (60+ IPs)", "Categorized IP catalog, params, Control/Datapath & GTKWave waveforms"],
         ["protocols.html", "AMBA & SoC Interconnect Studio", "AXI4, AXI4-Lite, AXI-Stream, Full AHB vs AHB-Lite & APB bridges"],
         ["block-diagram.html", "SoC Block Diagram Builder", "Explicit interfaces, address map decode, CDC checks & top RTL/TB sim"],
         ["labs.html", "Interactive Visual Engineering Labs", "Semiconductor CMOS, Clock/Reset, DFT Scan/Fault & 5-Stage CPU Pipeline"]
@@ -1961,9 +1961,9 @@ quizOptions.forEach((btn) => {
     { title: "Interactive Block Diagram Builder", desc: "Wire CPUSS, Bridges, DMA, Async FIFO, PMBus visually, audit CDC & generate soc_top.v", tag: "CAD Studio", url: "block-diagram.html" },
     { title: "Verification Hub (UVM & SVA)", desc: "Generate UVM agent/scoreboard templates, SVA assertions & functional covergroups", tag: "DV Hub", url: "verification.html" },
     { title: "IP Showcase & Portfolio Builder", desc: "Document RTL/SoC/CDC/UVM projects & export Markdown PORTFOLIO.md, JSON, or PDF", tag: "Portfolio", url: "portfolio.html" },
-    { title: "Interview Prep Hub (101 Q&As)", desc: "All 8 categories + 31 SVG diagrams + Mastery Quiz (Samsung, Qualcomm, ADI, Rambus)", tag: "101 Q&As", url: "interview.html" },
+    { title: "Interview Prep Hub (103 Q&As)", desc: "All 8 categories + 32 SVG diagrams + Mastery Quiz (Samsung, Qualcomm, ADI, Rambus)", tag: "103 Q&As", url: "interview.html" },
     { title: "VLSI Topics & A-Z Glossary", desc: "Complete front-end/back-end topic directory and searchable VLSI glossary", tag: "Glossary", url: "topics.html" },
-    { title: "VLSI Learning Roadmaps", desc: "5-stage structured roadmap from digital gates to signoff & verification", tag: "Roadmap", url: "roadmaps.html" },
+    { title: "VLSI Learning Roadmaps", desc: "9 structured learning tracks from digital gates to signoff & verification", tag: "Roadmap", url: "roadmaps.html" },
     { title: "AXI4 5 Channels, OOO, Narrow/Unaligned & 4KB Limit", desc: "AW/W/B/AR/R channels, VALID/READY SVA, ARID/AWID, WSTRB lanes & Q-Channel clock gating", tag: "AMBA Q&A", url: "interview.html#iq-axi-masterclass" },
     { title: "AHB Multi-Master, SPLIT vs RETRY & 1KB Wrap", desc: "Dummy/Default master, HSPLITx, 2-cycle ERROR response, early termination & wrap boundary", tag: "AMBA Q&A", url: "interview.html#iq-ahb-deep-ocp" },
     { title: "APB PSEL vs PENABLE 1-Clock Delay & Timing", desc: "SETUP phase vs ACCESS phase waveform, HREADY/PREADY wait-state protocol", tag: "AMBA Q&A", url: "interview.html#iq-apb-timing" },
@@ -2047,7 +2047,7 @@ quizOptions.forEach((btn) => {
       : INDEX.slice(0, 12);
     activeIdx = 0;
     if (!currentMatches.length) {
-      resultsEl.innerHTML = `<p style="padding:1rem;color:var(--muted);text-align:center;font-size:0.86rem;">No exact match found. Try <a href="interview.html" style="color:var(--accent);">Interview Prep (101 Q&amp;As)</a> or <a href="topics.html" style="color:var(--accent);">Topics &amp; Glossary</a>.</p>`;
+      resultsEl.innerHTML = `<p style="padding:1rem;color:var(--muted);text-align:center;font-size:0.86rem;">No exact match found. Try <a href="interview.html" style="color:var(--accent);">Interview Prep (103 Q&amp;As)</a> or <a href="topics.html" style="color:var(--accent);">Topics &amp; Glossary</a>.</p>`;
       return;
     }
     resultsEl.innerHTML = currentMatches.map((m, i) => `

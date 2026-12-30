@@ -1,6 +1,6 @@
 # Silogenix (`silogenix.github.io`)
 
-Open-access VLSI & ASIC engineering workstation spanning **23 HTML pages** across RTL design, verification, timing, low power, protocols, physical design, and interview preparation.
+Open-access VLSI & ASIC engineering workstation spanning **35 HTML pages** across RTL design, verification, timing, low power, protocols, physical design, and interview preparation.
 
 ## Platform Overview
 
@@ -27,6 +27,7 @@ Open-access VLSI & ASIC engineering workstation spanning **23 HTML pages** acros
   - **Verification Studio (`verification.html`)** — SystemVerilog, OOP, randomization, SVA assertions, coverage, and UVM hub.
   - **Interview Preparation (`interview.html`)** — 101+ Q&As with diagrams, experience-based mock rounds (0–3 to 8+ yrs), and timed challenges.
   - **Guided Silicon Projects (`projects.html`)** — 5 milestone-driven end-to-end projects.
+  - **Real-Time Projects (`real-time-projects.html`)** — 10 industry-scenario projects with diagrams, microarch/FSM views, and editable RTL/TB simulation.
   - **IP Portfolio (`portfolio.html`)** — Project showcase with exportable Markdown & JSON summaries.
 
 ## Deployment

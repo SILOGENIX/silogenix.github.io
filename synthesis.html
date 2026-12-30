@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261229c" />
+  <link rel="stylesheet" href="styles.css?v=20261230a" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -207,7 +207,7 @@
                 <tr><td><code>*.v / *.sv / flist</code></td><td>Synthesizable RTL source files and filelist order.</td></tr>
                 <tr><td><code>design.sdc</code></td><td><code>create_clock</code>, input/output delays, false/multicycle paths, max transition/cap.</td></tr>
                 <tr><td><code>stdcell.lib / .db</code></td><td>Liberty cell timing tables (NLDM/CCS), pin caps, area, and leakage/internal power.</td></tr>
-                <tr><td><code>tech.lef / .capTbl</code></td><td>Physical cell sizes, metal layers, and RC parasitic tables (for physical synthesis).</td></tr>
+                <tr><td><code>tech.lef / macro.lef / .capTbl</code></td><td>Metal/via rules (tech.lef), cell sizes/pins (macro.lef), and RC parasitic tables (for physical synthesis).</td></tr>
                 <tr><td><code>power.upf / .cpf</code></td><td>Low-power domains, retention flops, isolation cells, and level shifters.</td></tr>
               </tbody>
             </table>
@@ -222,7 +222,7 @@
                 <tr><td><code>mapped_netlist.v</code></td><td>Gate-level Verilog netlist using foundry cells; handed to P&amp;R (Innovus/ICC2) &amp; LEC.</td></tr>
                 <tr><td><code>mapped.sdc</code></td><td>Updated constraints with synthesized clocks/scan/ICG names for P&amp;R.</td></tr>
                 <tr><td><code>design.sdf</code></td><td>Standard Delay Format cell &amp; estimated net delays for gate-level simulation.</td></tr>
-                <tr><td><code>design.db / .ddc</code></td><td>Saved tool binary database for reloading or incremental optimization.</td></tr>
+                <tr><td><code>design.ddc / .db</code></td><td>Saved design DB (<code>.ddc</code> in DC; <code>.db</code> is compiled lib in DC or design DB in Legacy Genus) for reloading or incremental optimization.</td></tr>
                 <tr><td><code>scan_def / .scandef</code></td><td>Scan-chain ordering info when DFT scan insertion runs during synthesis.</td></tr>
               </tbody>
             </table>
@@ -265,7 +265,7 @@
                 <td><strong>Area Breakdown</strong></td>
                 <td><code>report_area &gt; area.rpt</code></td>
                 <td><code>report_area &gt; area.rpt</code></td>
-                <td>Combinational, sequential, non-combinational, macro, and total area in &micro;m&sup2;.</td>
+                <td>Combinational, sequential, macro/blackbox (subset of non-combinational), and total area in &micro;m&sup2;.</td>
               </tr>
               <tr>
                 <td><strong>Power Analysis</strong></td>
@@ -359,7 +359,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261229c"></script>
-  <script src="verilog-sim.js?v=20261229c"></script><script src="synthesis.js?v=20261229c"></script>
-<script src="topics-anim.js?v=20261229c" defer></script></body>
+  <script src="script.js?v=20261230a"></script>
+  <script src="verilog-sim.js?v=20261230a"></script><script src="synthesis.js?v=20261230a"></script>
+<script src="topics-anim.js?v=20261230a" defer></script></body>
 </html>

@@ -351,16 +351,16 @@ create_clock -name sys_clk -period $clk_period [get_ports clk]`,
 
   const RTL_12 = [
     ["1. Basic Logic Gates", "verilog-play.html?ip=logic_gates", "c1_gates"],
-    ["2. Half & Full Adder", "verilog-play.html?ip=full_adder", "c2_adder"],
-    ["3. Mux & Demux", "verilog-play.html?ip=mux2", "c3_mux"],
-    ["4. Encoder & Decoder", "verilog-play.html?ip=prio_enc", "c4_enc"],
+    ["2. Half & Full Adder", "verilog-play.html?ip=full_adder", "c3_addsub"],
+    ["3. Mux & Demux", "verilog-play.html?ip=mux2", "c2_mux4"],
+    ["4. Encoder & Decoder", "verilog-play.html?ip=prio_enc", "c9_prio"],
     ["5. Comparator", "verilog-play.html?ip=comparator_n", null],
     ["6. D Flip-Flop", "verilog-play.html?ip=dff", "c5_dff_cntr"],
     ["7. Shift Register", "verilog-play.html?ip=shift_reg", null],
     ["8. Up/Down Counter", "verilog-play.html?ip=counter4", "c5_dff_cntr"],
-    ["9. Clock Divider", "verilog-play.html?ip=clk_div", "c6_clk_div"],
-    ["10. FSM Sequence Detector", "verilog-play.html?ip=fsm_seq", "c8_fsm_seq"],
-    ["11. Simple ALU", "verilog-play.html?ip=alu_ctrl", "c7_alu"],
+    ["9. Clock Divider", "verilog-play.html?ip=clk_div", "c8_clkdiv"],
+    ["10. FSM Sequence Detector", "verilog-play.html?ip=fsm_seq", "c6_fsm1011"],
+    ["11. Simple ALU", "verilog-play.html?ip=alu_ctrl", null],
     ["12. Synchronous FIFO", "verilog-play.html?ip=sync_fifo", "c11_sync_fifo"]
   ];
 

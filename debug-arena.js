@@ -1,4 +1,4 @@
-/* Silogenix V2.1 — Flagship Silicon Debug Arena (10 Real-World Scenarios with Live Verilog Execution) */
+/* Silogenix V2.1 — Flagship Silicon Debug Arena (14 Real-World Scenarios with Live Verilog Execution) */
 (function () {
   const selectorEl = document.getElementById("dbg-selector");
   const titleEl = document.getElementById("dbg-title");
@@ -541,9 +541,10 @@ endmodule`,
 // New min arrival: Tc2q (0.15ns) + DEL_BUF (0.45ns) = 0.60ns >= Th (0.20) + Skew (0.30)
 // SDC enabling automated hold fixing during CTS/post-route optimization:
 // set_fix_hold [all_clocks]
-module shift_pair_eco_note (input wire clk, input wire d, output reg q1);
-  // Synthesized netlist inserts CLKBUF_DLY on q0->q1 D-pin during P&R hold repair.
-  always @(posedge clk) q1 <= d;
+module shift_pair (input wire clk, input wire d, output reg q1);
+  reg q0;
+  // Synthesized netlist inserts DEL_BUF delay cell on q0->q1 D-pin during P&R hold repair.
+  always @(posedge clk) begin q0 <= d; q1 <= q0; end
 endmodule`,
       rootCause: "Hold validates that newly launched data from edge `N` does not race through fast silicon and overwrite edge `N`'s capture at the downstream flop (`Arrival_min >= Hold + Skew`). `T_clk` does not appear in the equation.",
       verif: "Signoff across FF + High-Vdd early corners (`set_fix_hold`, PrimeTime `check_timing` & SDF min-delay GLS).",
@@ -868,7 +869,7 @@ endmodule`,
       diff: "Beginner",
       simMode: "verilog",
       problem: "Summing two 4-bit unsigned numbers (`12 + 7 = 19`) into a 4-bit target silently drops bit [4] carry, causing downstream threshold checks (`full_sum > 15`) to stay permanently `0`!",
-      expAct: "Expected: Carry bit [4] preserved in 5-bit `full_sum` (`19 > 15` -> `gt15=1`).\nActual: `assign full_sum = a + b` on 4-bit operands keeps result 4-bit (`3`), silently losing overflow!",
+      expAct: "Expected: Carry bit [4] preserved in 5-bit `full_sum` (`19 > 15` -> `gt15=1`).\nActual: `wire [3:0] narrow = a + b;` truncates the 4-bit sum to `3`, silently losing carry bit [4]!",
       arch: "4-bit a + 4-bit b -> 4-bit Truncation -> Lost Carry MSB",
       bugFile: "buggy_width_add.v",
       tbFile: "tb_width_add.v",

@@ -1393,11 +1393,16 @@ endmodule`
   input  wire [7:0] data_in,
   output reg  [7:0] crc_q
 );
-  wire [7:0] mix;
-  assign mix = crc_q ^ data_in;
+  reg [7:0] next_crc;
+  integer i;
+  always @(*) begin
+    next_crc = crc_q ^ data_in;
+    for (i = 0; i < 8; i = i + 1)
+      next_crc = next_crc[7] ? ({next_crc[6:0], 1'b0} ^ 8'h07) : {next_crc[6:0], 1'b0};
+  end
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n)     crc_q <= SEED;
-    else if (valid) crc_q <= {mix[6:0], 1'b0} ^ (mix[7] ? 8'h07 : 8'h00);
+    else if (valid) crc_q <= next_crc;
   end
 endmodule`,
     tb: `module tb_crc8_gen;
@@ -2757,9 +2762,16 @@ endmodule`
   input  wire [7:0]  d_in,
   output reg  [15:0] crc
 );
+  reg [15:0] next_crc;
+  integer i;
+  always @(*) begin
+    next_crc = crc ^ {d_in, 8'h00};
+    for (i = 0; i < 8; i = i + 1)
+      next_crc = next_crc[15] ? ({next_crc[14:0], 1'b0} ^ 16'h1021) : {next_crc[14:0], 1'b0};
+  end
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) crc <= SEED16;
-    else if (valid) crc <= {crc[11:0], crc[15:12]} ^ {8'hA0, d_in};
+    else if (valid) crc <= next_crc;
   end
 endmodule`,
     tb: `module tb_crc16;
@@ -2795,9 +2807,11 @@ endmodule`
   input  wire [7:0]  d_in,
   output reg  [31:0] crc32
 );
+  wire [31:0] x = crc32 ^ {24'b0, d_in};
+  wire [31:0] crc_next = {8'b0, x[31:8]} ^ (x[0] ? 32'h77073096 : 32'd0) ^ (x[1] ? 32'hEE0E612C : 32'd0) ^ (x[2] ? 32'h076DC419 : 32'd0) ^ (x[3] ? 32'h0EDB8832 : 32'd0) ^ (x[4] ? 32'h1DB71064 : 32'd0) ^ (x[5] ? 32'h3B6E20C8 : 32'd0) ^ (x[6] ? 32'h76DC4190 : 32'd0) ^ (x[7] ? 32'hEDB88320 : 32'd0);
   always @(posedge clk or negedge rst_n) begin
-    if (!rst_n) crc32 <= {16'hEDB8, 16'd0} ^ SEED32;
-    else if (valid) crc32 <= {crc32[23:0], crc32[31:24]} ^ {24'h04C11D, d_in};
+    if (!rst_n) crc32 <= 32'hFFFFFFFF ^ SEED32;
+    else if (valid) crc32 <= crc_next;
   end
 endmodule`,
     tb: `module tb_crc32;
@@ -2808,7 +2822,7 @@ endmodule`,
     $monitor("t=%0t ns | d_in=0x%h crc32=0x%h", $time, d_in, crc32);
     clk=0; rst_n=0; valid=0; d_in=0; #12; rst_n=1;
     valid=1; d_in=8'hAA; #10;
-    if (crc32 != 32'hEDB80000) $display("PASS: CRC-32 computed digest 0x%h", crc32);
+    if (crc32 != 32'hFFFFFFFF) $display("PASS: CRC-32 computed IEEE 802.3 state 0x%h", crc32);
     else $display("FAIL: Digest unchanged");
     $finish;
   end

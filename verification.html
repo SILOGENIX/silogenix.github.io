@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261229c" />
+  <link rel="stylesheet" href="styles.css?v=20261230a" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -139,7 +139,7 @@
             <span class="tag green">SVA &bull; Protocol Checks</span>
             <h3>APB &amp; AXI Handshake Assertions</h3>
             <p>Concurrent properties verify protocol transitions AND payload stability throughout stalls / wait states:</p>
-            <div class="formula-box">property p_apb_access_and_hold;&#10;  @(posedge pclk) disable iff (!presetn)&#10;  (psel &amp;&amp; !penable) |-&gt; ##1 (psel &amp;&amp; penable);&#10;endproperty&#10;property p_apb_wait_stable;&#10;  @(posedge pclk) disable iff (!presetn)&#10;  (psel &amp;&amp; (!penable || !pready)) |-&gt; ##1 (psel &amp;&amp; $stable({paddr, pwrite, pwdata}));&#10;endproperty&#10;assert property (p_apb_access_and_hold);&#10;assert property (p_apb_wait_stable);</div>
+            <div class="formula-box">property p_apb_access_and_hold;&#10;  @(posedge pclk) disable iff (!presetn)&#10;  (psel &amp;&amp; !penable) |-&gt; ##1 (psel &amp;&amp; penable);&#10;endproperty&#10;property p_apb_wait_stable;&#10;  @(posedge pclk) disable iff (!presetn)&#10;  (psel &amp;&amp; penable &amp;&amp; !pready) |-&gt; ##1 (psel &amp;&amp; penable &amp;&amp; $stable({paddr, pwrite}) &amp;&amp; (!pwrite || $stable(pwdata)));&#10;endproperty&#10;assert property (p_apb_access_and_hold);&#10;assert property (p_apb_wait_stable);</div>
             <div class="formula-box">property p_axi_aw_hold;&#10;  @(posedge aclk) disable iff (!aresetn)&#10;  (awvalid &amp;&amp; !awready) |-&gt; ##1 (awvalid &amp;&amp; $stable({awid, awaddr, awlen, awsize, awburst}));&#10;endproperty&#10;property p_axi_w_hold;&#10;  @(posedge aclk) disable iff (!aresetn)&#10;  (wvalid &amp;&amp; !wready) |-&gt; ##1 (wvalid &amp;&amp; $stable({wdata, wstrb, wlast}));&#10;endproperty&#10;assert property (p_axi_aw_hold); assert property (p_axi_w_hold);</div>
           </article>
 
@@ -340,10 +340,10 @@ endgroup</pre></div>
           <div class="card"><strong>Assertions (SVA)</strong><p>Cycle-accurate protocol rules checked continuously, including in formal.</p><pre class="vx-rtl-pre">a_stable: assert property (
   @(posedge clk) awvalid &amp;&amp; !awready
   |=&gt; $stable(awaddr));</pre></div>
-          <div class="card"><strong>Formal: assume vs guarantee</strong><p><code>assume</code> constrains inputs (environment contract); <code>assert</code> is the guarantee to prove. Over-strong assumptions prove nothing — audit them, and distinguish bounded (BMC) results from full proofs.</p><pre class="vx-rtl-pre">assume property (!awvalid || awready
+          <div class="card"><strong>Formal: assume vs guarantee</strong><p><code>assume</code> constrains inputs (environment contract); <code>assert</code> is the guarantee to prove. Over-strong assumptions prove nothing — audit them, and distinguish bounded (BMC) results from full proofs.</p><pre class="vx-rtl-pre">assume property (@(posedge aclk) awvalid |-&gt;
   ##[0:4] awready); // env fairness
-assert property (bvalid |-&gt;
-  $past(awvalid &amp;&amp; awready));</pre></div>
+assert property (@(posedge aclk) disable iff (!aresetn)
+  bvalid |-&gt; (aw_done_cnt &gt; 0 &amp;&amp; w_done_cnt &gt; 0));</pre></div>
         </div>
         <div class="card" style="margin-top:1rem;">
           <h3 style="margin-top:0;">Worked example: AXI4-Lite register slave verification</h3>
@@ -409,7 +409,7 @@ assert property (bvalid |-&gt;
   </footer>
 
   <script src="verilog-sim.js"></script>
-  <script src="script.js?v=20261229c"></script>
+  <script src="script.js?v=20261230a"></script>
   <script src="verification.js"></script>
-<script src="topics-anim.js?v=20261229c" defer></script></body>
+<script src="topics-anim.js?v=20261230a" defer></script></body>
 </html>

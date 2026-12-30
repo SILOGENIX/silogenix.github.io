@@ -299,8 +299,9 @@ endmodule`
     const widths = {};
     lines.forEach((raw) => {
       const line = raw.replace(/\/\/.*$/, "");
-      const decl = line.match(/\b(?:input|output|wire|reg|logic)\b(?:\s+(?:wire|reg|logic))?\s*(?:\[(\d+):(\d+)\])?\s+([^;)]+)/);
-      if (decl) {
+      const declRe = /\b(?:input|output|inout|wire|reg|logic)\b(?:\s+(?:wire|reg|logic|signed|unsigned))*\s*(?:\[(\d+):(\d+)\])?\s+([^;)]+?)(?=,\s*(?:input|output|inout|wire|reg|logic)\b|[;)]|$)/g;
+      let decl;
+      while ((decl = declRe.exec(line)) !== null) {
         const w = decl[1] !== undefined ? Math.abs(parseInt(decl[1], 10) - parseInt(decl[2], 10)) + 1 : 1;
         decl[3].split(",").forEach((s) => {
           const name = s.trim().replace(/=.*$/, "").trim();
@@ -376,7 +377,7 @@ endmodule`
       if (mode === "comb") {
         if (/\bif\s*\(/.test(line)) combHasIf = true;
         if (/\belse\b/.test(line)) combHasElse = true;
-        if (/<=\s*[^=]/.test(line)) {
+        if (!/\b(?:if|while)\s*\(/.test(line) && /<=\s*[^=]/.test(line)) {
           findings.push({
             sev: "WARN",
             rule: "LINT-003",
@@ -388,7 +389,7 @@ endmodule`
       }
 
       if (mode === "seq") {
-        if (/^\s*[a-zA-Z_]\w*(?:\[[^\]]+\])?\s*=\s*[^=]/.test(line) && !/\bfor\s*\(/.test(line)) {
+        if (/(?:^|;|:\s*|\)\s*|\belse\s+)[a-zA-Z_]\w*(?:\[[^\]]+\])?\s*=\s*[^=]/.test(line) && !/\bfor\s*\(/.test(line) && !/\b(?:if|while)\s*\([^)]*=/.test(line)) {
           findings.push({
             sev: "ERR",
             rule: "LINT-002",
@@ -420,7 +421,7 @@ endmodule`
         inCase = false;
       }
 
-      const litAssign = line.match(/^\s*(?:assign\s+)?([a-zA-Z_]\w*)\s*(?:<=|=)\s*(\d+)'[bBdDhHoO][0-9a-fA-FxXzZ_]+\s*;/);
+      const litAssign = line.match(/(?:^|;|:\s*|\)\s*|\belse\s+|\bassign\s+)([a-zA-Z_]\w*)\s*(?:<=|=)\s*(\d+)'[bBdDhHoO][0-9a-fA-FxXzZ_]+\s*;/);
       if (litAssign) {
         const sig = litAssign[1];
         const litW = parseInt(litAssign[2], 10);
@@ -548,7 +549,7 @@ endmodule`
           edges.push({ kind: em[1], sig: em[2] });
         }
         if (edges.length >= 2) {
-          const nonResetClks = edges.filter((e) => !/rst|reset|clr|preset/i.test(e.sig));
+          const nonResetClks = edges.filter((e) => !/rst|reset|clr|preset|por/i.test(e.sig));
           if (nonResetClks.length > 1) {
             findings.push({
               sev: "FATAL",

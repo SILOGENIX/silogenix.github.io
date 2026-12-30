@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261229c" />
+  <link rel="stylesheet" href="styles.css?v=20261230a" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -261,7 +261,7 @@
             <div class="formula-box" style="margin-top:0.75rem;">Variation Progression:
 &bull; OCV: Flat global +/- derate on launch vs capture trees (over-pessimistic).
 &bull; AOCV: Stage-depth &amp; distance tables scale derate (deeper paths average out mismatch).
-&bull; POCV: Statistical Gaussian (mean + 3*sigma) per cell instance.
+&bull; POCV: Stores (mean, sigma) per cell; combines path variance via RSS sqrt(sum(sigma_i^2)).
 &bull; CRPR: Removes common shared launch/capture tree pessimism cleanly.
 &bull; SI / Crosstalk: Coupled neighboring victim-aggressor Miller capacitance shifts delta delay.</div>
           </div>
@@ -327,7 +327,7 @@ paths can make hold period/duty-cycle dependent - check the actual edges.)</div>
     <h3>Exceptions and clock definitions</h3>
     <table><thead><tr><th>Construct</th><th>Correct use</th><th>Trap</th></tr></thead><tbody>
     <tr><td>Half-cycle path</td><td>Launch posedge, capture negedge (or vice versa); budget ~T/2, duty cycle matters</td><td>Assuming 50% duty cycle when the PLL/clock mux does not guarantee it</td></tr>
-    <tr><td><code>set_multicycle_path N</code></td><td>Data genuinely stable for N cycles; pair with <code>-hold N-1</code> adjustment</td><td>Setup-only multicycle silently moves the hold edge and creates false hold failures (or masks real ones)</td></tr>
+    <tr><td><code>set_multicycle_path N</code></td><td>Data genuinely stable for N cycles; pair with <code>-hold N-1</code> adjustment</td><td>Setup-only multicycle silently moves the hold edge and makes hold overly strict and creates false hold failures</td></tr>
     <tr><td><code>set_false_path</code></td><td>Functionally impossible or properly synchronized crossings only</td><td>Masking a real violation; precedence vs max-delay is tool-dependent - audit exceptions</td></tr>
     <tr><td><code>create_generated_clock</code></td><td>Divided/multiplied/muxed clocks derived from a source pin</td><td>Defining the divided clock as independent loses source latency/phase relationship</td></tr>
     <tr><td><code>set_clock_groups</code></td><td>Declare truly asynchronous/logically exclusive clock sets</td><td>Blanket async groups disable needed max-delay/skew checks on CDC buses</td></tr>
@@ -356,7 +356,7 @@ set_multicycle_path 1 -hold  -from [get_cells u_slow/*] -to [get_cells u_cap/*]
       <li><strong>Post-route</strong>: extracted parasitics + SI/crosstalk. ECO sizing/VT swaps, detour/congestion fixes, final MMMC sign-off incl. recovery/removal and CDC exception audit.</li>
     </ul>
     <h3>Debug scenario</h3>
-    <p>Setup passes at the slow corner but silicon fails at high voltage: suspect hold/min-delay or a multicycle hold-edge error, not setup. Reproduce in STA at the fast corner, inspect the exact launch/capture edges in the report, check for a missing <code>-hold</code> multicycle adjustment and for CRPR being double-counted, then fix with delay insertion - not by relaxing the clock period.</p>
+    <p>Setup passes at the slow corner but silicon fails at high voltage: suspect hold/min-delay or a multicycle hold-edge error, not setup. Reproduce in STA at the fast corner, inspect the exact launch/capture edges in the report, check for a missing <code>-hold</code> multicycle adjustment and for CRPR being disabled or misconfigured, then fix with delay insertion - not by relaxing the clock period.</p>
     <h3>Interview questions</h3>
     <ul>
       <li>Why does positive skew help setup but hurt hold? When would you deliberately add useful skew?</li>
@@ -393,8 +393,8 @@ set_multicycle_path 1 -hold  -from [get_cells u_slow/*] -to [get_cells u_cap/*]
     </div>
   </footer>
 
-  <script src="script.js?v=20261229c"></script>
+  <script src="script.js?v=20261230a"></script>
   <script src="timing.js"></script>
   <script src="sgx-diagrams.js"></script>
-<script src="topics-anim.js?v=20261229c" defer></script></body>
+<script src="topics-anim.js?v=20261230a" defer></script></body>
 </html>
