@@ -366,6 +366,25 @@ set_multicycle_path 1 -hold  -from [get_cells u_slow/*] -to [get_cells u_cap/*]
       <li>Why must a divide-by-2 flop output use <code>create_generated_clock</code> instead of a new <code>create_clock</code>?</li>
     </ul>
   </div></section>
+    <section class="section section-alt" id="phase10-sta-rec-rem">
+      <div class="container">
+        <div class="card">
+          <span class="tag violet">Tool 4 &bull; Recovery / Removal &amp; Boundary I/O Reference</span>
+          <div class="grid-2" style="gap:0.75rem;margin-top:0.45rem;">
+            <div class="formula-box" style="margin:0;">Recovery (setup-like for async reset release):
+  Slack_rec = (T_clk + T_cap_clk - T_uncert) - (T_rst_arr_max + T_rec)
+Removal  (hold-like for async reset release):
+  Slack_rem = (T_rst_arr_min) - (T_cap_clk + T_uncert + T_rem)</div>
+            <div class="formula-box" style="margin:0;">Primary I/O Budget (always set BOTH -max &amp; -min!):
+  set_input_delay  -max &lt;t_co_ext+t_pcb&gt; -clock clk [get_ports in_sig]
+  set_input_delay  -min &lt;t_cd_ext+t_pcb&gt; -clock clk [get_ports in_sig]
+  set_output_delay -max &lt;t_su_ext+t_pcb&gt; -clock clk [get_ports out_sig]
+  set_output_delay -min &lt;-t_h_ext+t_pcb&gt; -clock clk [get_ports out_sig]</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   <section class="section" data-guide="roadmap-phase2" aria-label="Static Timing Analysis Guide"><div class="container">
 <h2>Static Timing Analysis Guide</h2><p>STA checks setup and hold on every path across process, voltage and temperature corners. Slack = required time − arrival time; negative slack is a violation that must be fixed by logic, placement, or constraint correction.</p>
 <h3>Worked example</h3><p>Clock period 2 ns, clock-to-Q 0.2 ns, logic 1.5 ns, setup 0.1 ns, skew 0.05 ns: slack = 2 − (0.2+1.5+0.1) + 0.05 = 0.25 ns, met with margin.</p>
@@ -393,7 +412,7 @@ set_multicycle_path 1 -hold  -from [get_cells u_slow/*] -to [get_cells u_cap/*]
     </div>
   </footer>
 
-  <script src="script.js?v=20261231a"></script>
+  <script src="script.js?v=20261231b"></script>
   <script src="timing.js"></script>
   <script src="sgx-diagrams.js"></script>
 <script src="topics-anim.js?v=20261230a" defer></script></body>

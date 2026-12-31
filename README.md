@@ -1,6 +1,6 @@
 # Silogenix (`silogenix.github.io`)
 
-Open-access VLSI & ASIC engineering workstation spanning **35 HTML pages** across RTL design, verification, timing, low power, protocols, physical design, and interview preparation.
+Open-access VLSI & ASIC engineering workstation spanning **40 HTML pages** across RTL design, verification, timing, low power, protocols, physical design, and interview preparation.
 
 ## Platform Overview
 
@@ -23,7 +23,12 @@ Open-access VLSI & ASIC engineering workstation spanning **35 HTML pages** acros
   - **AMBA Protocols (`protocols.html`)** — AXI4/AXI4-Lite/AXI-Stream timelines, AHB vs. AHB-Lite, and APB bridges.
   - **ASIC Design Flow (`asic-flow.html`)** — 16-stage RTL-to-GDSII pipeline covering synthesis, floorplanning, CTS, routing, DFT, and signoff.
 - **Practice & Build**
-  - **RTL Challenge Arena (`challenges.html`)** — 20 beginner-to-expert coding challenges with sample and hidden corner-case checks.
+  - **RTL Challenge Arena (`challenges.html`)** — 40 beginner-to-expert coding challenges with sample/hidden checks, explicit reveal, copy, and side-by-side compare.
+  - **SystemVerilog Academy (`sv-academy.html`)** — 22 IEEE 1800 topics with Verilog comparisons, exercises, and interview Qs.
+  - **Formal Verification Lab (`formal-lab.html`)** — 6 core formal topics + 10 projects with explicitly labeled precomputed CEX traces.
+  - **UCIe & Serial Protocols Lab (`ucie-lab.html`)** — 15 UCIe die-to-die modules + SPI/I2C/UART.
+  - **Microarchitecture Design Studio (`uarch-studio.html`)** — 12 spec-to-RTL SoC IP blueprints.
+  - **RISC-V Processor Design Academy (`riscv-academy.html`)** — 18 progressive RV32I lessons.
   - **Verification Studio (`verification.html`)** — SystemVerilog, OOP, randomization, SVA assertions, coverage, and UVM hub.
   - **Interview Preparation (`interview.html`)** — 101+ Q&As with diagrams, experience-based mock rounds (0–3 to 8+ yrs), and timed challenges.
   - **Guided Silicon Projects (`projects.html`)** — 5 milestone-driven end-to-end projects.
