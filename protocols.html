@@ -269,6 +269,19 @@
         <div id="proto-spec-doc"></div>
       </div>
     </section>
+    <section class="section section-alt" id="phase6-ucie-banner">
+      <div class="container">
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+          <div>
+            <span class="tag violet">Flagship Chiplet Module &bull; UCIe + Serial Protocols</span>
+            <h3 style="margin:0.3rem 0 0.25rem;">UCIe Die-to-Die (FDI/RDI, Flits, CRC, Retry, LTSSM) &amp; SPI / I2C / UART</h3>
+            <p style="margin:0;color:var(--muted);font-size:0.86rem;">Explore 18 structured protocol modules covering chiplet interconnects, replay buffers, sideband, link training, recovery, and serial protocol debugging.</p>
+          </div>
+          <a href="ucie-lab.html" class="btn btn-primary btn-sm">Launch UCIe &amp; Serial Lab &rarr;</a>
+        </div>
+      </div>
+    </section>
+
   <section class="section" data-guide="roadmap-phase2" aria-label="Bus Protocol Guide"><div class="container">
 <h2>Bus Protocol Guide</h2><p>AMBA APB, AHB and AXI trade simplicity for performance. AXI's independent read/write channels with VALID/READY handshakes allow outstanding transactions, but demand careful deadlock and ordering analysis.</p>
 <h3>Worked example</h3><p>An AXI write burst: AW handshake, four W beats with WLAST on the last, then B response. Stall READY mid-burst and confirm data remains stable while VALID is high.</p>
