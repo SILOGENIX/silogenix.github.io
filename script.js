@@ -246,6 +246,9 @@ if (yearEl) {
         ["logic-play.html", "Drag-and-Drop Logic Simulator", "Gates, Universal NAND/NOR, D/JK/T flops, adjustable clock & RTL export"],
         ["verilog-play.html", "Verilog RTL Workbench (60+ IPs)", "Categorized IP catalog, params, Control/Datapath & GTKWave waveforms"],
         ["protocols.html", "AMBA & SoC Interconnect Studio", "AXI4, AXI4-Lite, AXI-Stream, Full AHB vs AHB-Lite & APB bridges"],
+        ["ucie-lab.html", "UCIe & Serial Protocols Lab", "Flagship chiplet D2D (FDI/RDI, flits, CRC, retry, LTSSM) + SPI/I2C/UART"],
+        ["uarch-studio.html", "Microarchitecture Studio (12 IPs)", "Arbiter, FIFO, DMA, IRQ, scheduler, mem/cache, xbar, retry, CRC, UCIe"],
+        ["riscv-academy.html", "RISC-V Processor Academy (18 Lessons)", "RV32I formats, decode, ALU, single-cycle, 5-stage pipe, hazards & forwarding"],
         ["block-diagram.html", "SoC Block Diagram Builder", "Explicit interfaces, address map decode, CDC checks & top RTL/TB sim"],
         ["labs.html", "Interactive Visual Engineering Labs", "Semiconductor CMOS, Clock/Reset, DFT Scan/Fault & 5-Stage CPU Pipeline"]
       ]
@@ -270,7 +273,9 @@ if (yearEl) {
       items: [
         ["challenges.html", "RTL Challenge Arena (Levels 1–4)", "Beginner-to-Expert coding tasks with hidden grader tests & waveforms"],
         ["debug-arena.html", "Silicon Debug Arena (14 Cases)", "Buggy RTL, testbench reproduction, failing waveforms & verified fixes"],
+        ["sv-academy.html", "SystemVerilog Academy (22 Topics)", "Types, interfaces, clocking blocks, OOP, constraints, queues & coverage"],
         ["verification.html", "SystemVerilog, SVA & UVM Hub", "Data types, OOP, randomization, assertions & coverage generator"],
+        ["formal-lab.html", "Formal Verification Lab (10 Projects)", "Safety/liveness, invariants, assume-guarantee & precomputed CEX traces"],
         ["interview.html", "Interview Prep & Mastery Quiz", "Curated VLSI Q&A across 8 interview categories, mock tracks & diagnostics"]
       ]
     },
@@ -2055,6 +2060,11 @@ quizOptions.forEach((btn) => {
     { title: "Waveform Debugging Studio (VCD Viewer)", desc: "Client-side VCD subset parser, Async FIFO sample trace, signal selection, Hex/Bin/Dec radix, zoom & cursor", tag: "V5 Tool", url: "vcd-viewer.html" },
     { title: "Engineering Report Analyzer", desc: "Deterministic parser for Lint, Synthesis, STA, CDC & Formal text reports with severity counts & guidance", tag: "V5 Tool", url: "report-analyzer.html" },
     { title: "AMBA Protocol Studio (AXI4, AHB, APB)", desc: "Interactive AXI4/Lite/Stream visualizer, Full AHB SPLIT/RETRY vs AHB-Lite, APB bridges & deadlock debugger", tag: "AMBA Protocols", url: "protocols.html" },
+    { title: "SystemVerilog Academy (22 Topics)", desc: "Data types, packed/unpacked arrays, interfaces, clocking blocks, OOP, constraints, queues, SVA & coverage", tag: "SV Academy", url: "sv-academy.html" },
+    { title: "Formal Verification Lab (10 Projects)", desc: "Safety vs liveness, invariants, assume-guarantee, BMC vs proof & precomputed CEX traces", tag: "Formal Lab", url: "formal-lab.html" },
+    { title: "UCIe Die-to-Die & Serial Protocol Lab", desc: "FDI/RDI, 68B/256B flits, CRC, retry/replay, sideband, LTSSM training, recovery + SPI/I2C/UART", tag: "UCIe Lab", url: "ucie-lab.html" },
+    { title: "Microarchitecture Design Studio (12 IPs)", desc: "Spec-to-RTL blueprints: arbiter, FIFO, regfile, DMA, IRQ, scheduler, DDR, cache, AXI xbar, retry, CRC, UCIe", tag: "uArch Studio", url: "uarch-studio.html" },
+    { title: "RISC-V RV32I Processor Design Academy", desc: "18 progressive lessons from instruction formats to 5-stage pipeline, forwarding, hazards & verification", tag: "RISC-V", url: "riscv-academy.html" },
     { title: "SystemVerilog Verification Studio", desc: "SV data types, interfaces, OOP, constrained randomization, SVA, functional coverage & verification labs", tag: "Verification", url: "verification.html" },
     { title: "RTL Microarchitecture Studio", desc: "Sync/Async FIFO, Round-Robin Arbiter, Skid Buffer, Ready/Valid pipeline & resource sharing labs", tag: "Design Labs", url: "basic-ips.html" },
     { title: "16-Stage ASIC Design Flow & PD Studio", desc: "Clickable RTL-to-GDSII flow from elaboration & synthesis through CTS, IR drop & ECO", tag: "ASIC Flow", url: "asic-flow.html" },
