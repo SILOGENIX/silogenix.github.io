@@ -683,20 +683,37 @@ window.SilogenixWave = (function () {
 
   function render(container, result, opts = {}) {
     if (!container) return;
-    const signals = (result && result.signals ? result.signals : []).slice(0, opts.maxSignals || 12);
+    const allSignals = (result && result.signals ? result.signals : []).slice(0, opts.maxSignals || 16);
+    const classifyGroup = (s) => {
+      if (s.group) return s.group;
+      const n = s.name.toLowerCase();
+      if (/^(clk|pclk|wclk|rclk|aclk|bck|sck|scl|rst|reset|arst|preset|srst)|_clk$|_rst|_rst_n$/.test(n)) return "clk";
+      return (s.width || 1) > 1 ? "bus" : "ctrl";
+    };
     const timeline = (result && result.timeline) || [];
-    if (!signals.length || !timeline.length || (timeline.length <= 1 && (result.endTime || 0) === 0)) {
+    if (!allSignals.length || !timeline.length || (timeline.length <= 1 && (result.endTime || 0) === 0)) {
       container.innerHTML = `<div class="gtkw-panel"><div class="gtkw-toolbar"><span class="gtkw-badge concept">NO MULTI-CYCLE TRACE</span></div><div style="padding:1rem;background:var(--wave-bg);color:var(--wave-muted);font-size:0.84rem;font-family:var(--mono);">No multi-cycle signal transitions recorded. Add <code>#delay</code> steps or clock toggles in the testbench to trace waveforms.</div></div>`;
       return;
     }
 
     const totalTime = Math.max(result.endTime || 0, timeline[timeline.length - 1].time || 0, 10);
     let zoom = opts.zoom || 1;
-    let selectedSig = signals[0] ? signals[0].name : null;
+    let radix = opts.radix || "hex";
+    let groupFilter = "all";
+    const fmtBus = (val, width) => {
+      if (typeof val === "string") return val.toUpperCase();
+      const u = val >>> 0;
+      if (radix === "bin") return "b" + u.toString(2).padStart(Math.min(width || 4, 16), "0");
+      if (radix === "dec") return String(u);
+      return "0x" + u.toString(16).toUpperCase();
+    };
+    let selectedSig = allSignals[0] ? allSignals[0].name : null;
     let cursorTime = typeof opts.cursorTime === "number" ? opts.cursorTime : (timeline[0].time || 0);
     const isIllustrative = Boolean(opts.illustrative);
 
     function draw() {
+      const signals = groupFilter === "all" ? allSignals : allSignals.filter((s) => classifyGroup(s) === groupFilter);
+      if (!signals.length) { groupFilter = "all"; return draw(); }
       const labelW = 112;
       const baseChartW = 540;
       const chartW = Math.round(baseChartW * zoom);
@@ -791,7 +808,7 @@ window.SilogenixWave = (function () {
       }
       const selObj = signals.find((s) => s.name === selectedSig) || signals[0];
       const selRaw = curSnap && selObj ? (curSnap.values[selObj.name] ?? 0) : 0;
-      const selValStr = typeof selRaw === "string" ? selRaw.toUpperCase() : (selObj && selObj.width > 1 ? `0x${(selRaw >>> 0).toString(16).toUpperCase()} (${selRaw})` : `${selRaw ? 1 : 0}`);
+      const selValStr = typeof selRaw === "string" ? selRaw.toUpperCase() : (selObj && selObj.width > 1 ? fmtBus(selRaw, selObj.width) : `${selRaw ? 1 : 0}`);
 
       container.innerHTML = `
         <div class="gtkw-panel">
@@ -801,11 +818,23 @@ window.SilogenixWave = (function () {
               ${isIllustrative ? "ILLUSTRATIVE WAVEFORM" : "LIVE SIMULATED OUTPUT"}
             </span>
             <div class="gtkw-controls">
+              <select class="gtkw-btn" data-wave-radix aria-label="Waveform radix" title="Display radix">
+                <option value="hex"${radix === "hex" ? " selected" : ""}>HEX</option>
+                <option value="bin"${radix === "bin" ? " selected" : ""}>BIN</option>
+                <option value="dec"${radix === "dec" ? " selected" : ""}>DEC</option>
+              </select>
+              <select class="gtkw-btn" data-wave-group aria-label="Signal group filter" title="Filter signal group">
+                <option value="all"${groupFilter === "all" ? " selected" : ""}>All (${allSignals.length})</option>
+                <option value="clk"${groupFilter === "clk" ? " selected" : ""}>Clk/Rst</option>
+                <option value="ctrl"${groupFilter === "ctrl" ? " selected" : ""}>1-bit</option>
+                <option value="bus"${groupFilter === "bus" ? " selected" : ""}>Buses</option>
+              </select>
               <button type="button" class="gtkw-btn" data-wave-act="prev" title="Previous sample point">&larr; Edge</button>
               <button type="button" class="gtkw-btn" data-wave-act="next" title="Next sample point">Edge &rarr;</button>
               <button type="button" class="gtkw-btn" data-wave-act="zoom-out" title="Zoom out">-</button>
               <button type="button" class="gtkw-btn" data-wave-act="zoom-fit" title="Reset zoom">${Math.round(zoom * 100)}%</button>
               <button type="button" class="gtkw-btn" data-wave-act="zoom-in" title="Zoom in">+</button>
+              ${!isIllustrative ? `<button type="button" class="gtkw-btn" data-wave-act="export-vcd" title="Export IEEE 1364 VCD">.VCD</button>` : ""}
             </div>
           </div>
           <div class="gtkw-scroll">
@@ -876,6 +905,10 @@ window.SilogenixWave = (function () {
         });
       }
 
+      const rSel = container.querySelector("[data-wave-radix]");
+      if (rSel) rSel.addEventListener("change", () => { radix = rSel.value; draw(); });
+      const gSel = container.querySelector("[data-wave-group]");
+      if (gSel) gSel.addEventListener("change", () => { groupFilter = gSel.value; draw(); });
       container.querySelectorAll("[data-wave-act]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const act = btn.dataset.waveAct;
@@ -885,6 +918,17 @@ window.SilogenixWave = (function () {
           else if (act === "next") {
             const nextPt = timeline.find((p) => p.time > cursorTime + 0.5);
             cursorTime = nextPt ? nextPt.time : timeline[timeline.length - 1].time;
+          } else if (act === "export-vcd" && window.SilogenixExportVCD) {
+            const vcd = window.SilogenixExportVCD(result, result.dutName || "wave");
+            if (vcd) {
+              const b = new Blob([vcd], { type: "text/plain" });
+              const a = document.createElement("a");
+              a.href = URL.createObjectURL(b);
+              a.download = `${result.dutName || "wave"}.vcd`;
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+            }
+            return;
           } else if (act === "prev") {
             const prevPts = timeline.filter((p) => p.time < cursorTime - 0.5);
             cursorTime = prevPts.length ? prevPts[prevPts.length - 1].time : timeline[0].time;
