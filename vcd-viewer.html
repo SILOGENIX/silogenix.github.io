@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261230a" />
+  <link rel="stylesheet" href="styles.css?v=20261231a" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -140,7 +140,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261230a"></script>
+  <script src="script.js?v=20261231a"></script>
   <script>
   (function () {
     "use strict";
@@ -211,21 +211,35 @@ b0110 $
       }
       const signals = [];
       const idMap = {};
-      const varRe = /\$var\s+\w+\s+(\d+)\s+(\S+)\s+(\S+)(?:\s+\[[^\]]+\])?\s+\$end/g;
+      const header = text.slice(0, text.indexOf("$enddefinitions"));
+      const scopes = [];
+      const hdrTok = /\$(scope|upscope|var)\b([^$]*?)\$end/g;
       let m;
-      while ((m = varRe.exec(text)) !== null) {
-        const width = parseInt(m[1], 10);
-        const id = m[2];
-        const name = m[3];
-        if (!idMap[id]) {
-          const sig = { id, name, width };
-          signals.push(sig);
-          idMap[id] = sig;
+      while ((m = hdrTok.exec(header)) !== null) {
+        const kind = m[1], arg = m[2].trim();
+        if (kind === "scope") {
+          const parts = arg.split(/\s+/);
+          if (parts.length >= 2) scopes.push(parts[1]);
+        } else if (kind === "upscope") {
+          scopes.pop();
+        } else if (kind === "var") {
+          const vm = arg.match(/^\w+\s+(\d+)\s+(\S+)\s+(\S+)/);
+          if (vm) {
+            const width = parseInt(vm[1], 10);
+            const id = vm[2];
+            const scope = scopes.join(".") || "top";
+            const name = scopes.length ? `${scope}.${vm[3]}` : vm[3];
+            if (!idMap[id]) {
+              const sig = { id, name, shortName: vm[3], scope, width };
+              signals.push(sig);
+              idMap[id] = sig;
+            }
+          }
         }
       }
       if (!signals.length) throw new Error("No $var signal definitions found.");
 
-      const body = text.split("$enddefinitions")[1].replace(/^\s*\$end\s*/, "");
+      const body = text.slice(text.indexOf("$enddefinitions") + 15).replace(/^\s*\$end\s*/, "");
       const changes = {};
       signals.forEach((s) => (changes[s.id] = []));
       let t = 0;
@@ -234,9 +248,17 @@ b0110 $
       const tsM = text.match(/\$timescale\s+([^$]+)\$end/);
       const timescale = tsM ? tsM[1].trim() : "";
       const lines = body.split(/\r?\n/);
+      let inComment = false, inDumpOff = false;
       for (const raw of lines) {
         const line = raw.trim();
-        if (!line || line.startsWith("$")) continue;
+        if (!line) continue;
+        if (inComment) { if (line.includes("$end")) inComment = false; continue; }
+        if (line.startsWith("$comment")) { if (!line.includes("$end")) inComment = true; continue; }
+        if (line.startsWith("$dumpoff")) { inDumpOff = true; unsupported++; continue; }
+        if (line.startsWith("$dumpon")) { inDumpOff = false; continue; }
+        if (line.startsWith("$dumpvars")) { continue; }
+        if (line.startsWith("$")) continue;
+        if (inDumpOff) continue;
         if (line.startsWith("#")) {
           const nt = parseInt(line.slice(1), 10);
           if (!Number.isNaN(nt)) { t = nt; if (t > endTime) endTime = t; }
