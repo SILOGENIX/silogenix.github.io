@@ -30,6 +30,12 @@
   const runSampleBtn = document.getElementById("ch-run-sample");
   const submitBtn = document.getElementById("ch-submit-grade");
   const resetBtn = document.getElementById("ch-reset-btn");
+  const copyBtn = document.getElementById("ch-copy-rtl");
+  const revealBtn = document.getElementById("ch-reveal-sol");
+  const userCompareEl = document.getElementById("ch-user-compare");
+  const learnNotesEl = document.getElementById("ch-learn-notes");
+  const metaBarEl = document.getElementById("ch-meta-bar");
+  const revealedSet = new Set();
 
   const WEEKLY_IDS = ["c5_dff_cntr", "c10_rr_arb", "c13_skid", "c17_axi_lite"];
   const SOLVED_KEY = "silogenix_rtl_challenges_solved_v3";
@@ -299,6 +305,286 @@
       tbHid: `module tb_hid; reg clk,rn,en; reg [7:0] a,b; wire [15:0] acc; pipe_mac dut(.clk(clk),.rst_n(rn),.en(en),.a(a),.b(b),.acc(acc)); always #5 clk=~clk;\ninitial begin clk=0;rn=0;en=0;a=5;b=6;#12;rn=1; en=1;#10; a=2;b=4;#10; en=0;#12; if(acc==38) $display("PASS_HIDDEN: Pipelined 5*6 + 2*4 = 38 verified"); else $display("FAIL_HIDDEN: acc=%d",acc); $finish; end endmodule`,
       refRtl: `module pipe_mac #(parameter W = 8) (input wire clk, rst_n, en, input wire [W-1:0] a, b, output reg [15:0] acc);\n  reg en_d; reg [15:0] p_reg;\n  always @(posedge clk or negedge rst_n) begin\n    if (!rst_n) begin en_d<=0; p_reg<=0; acc<=0; end\n    else begin\n      en_d <= en; if (en) p_reg <= a * b;\n      if (en_d) acc <= acc + p_reg;\n    end\n  end\nendmodule`,
       explain: "Notice `en_d` pipeline balancing: delaying `en` by 1 flop prevents accumulating stale products on idle cycles."
+    },
+    {
+      id: "c21_demux", lvl: "L1", title: "21. 1:4 Demultiplexer", file: "demux1to4.v", estMin: 5,
+      stmt: "Route 1-bit input `d` to one of four outputs `y[3:0]` selected by `sel[1:0]`; all unselected outputs must be `0`.",
+      ports: "Inputs: d, sel[1:0]\nOutputs: y[3:0]",
+      timing: "Pure combinational (0-cycle). Avoid latches by defaulting y = 4'b0000.",
+      starter: `module demux1to4 (input wire d, input wire [1:0] sel, output reg [3:0] y);\n  always @(*) begin\n    y = 4'b0000;\n  end\nendmodule`,
+      tbVis: `module tb_vis; reg d; reg [1:0] sel; wire [3:0] y; demux1to4 dut(.d(d),.sel(sel),.y(y));\ninitial begin d=1; sel=2'd2; #5; if(y===4'b0100) $display("PASS_SAMPLE: sel=2 -> 0100"); else $display("FAIL_SAMPLE: y=%b",y); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg d, ok; reg [1:0] sel; wire [3:0] y; demux1to4 dut(.d(d),.sel(sel),.y(y));\ninitial begin ok=1; d=1; sel=0;#5; if(y!==4'b0001) ok=0; sel=1;#5; if(y!==4'b0010) ok=0; sel=3;#5; if(y!==4'b1000) ok=0; d=0; sel=2;#5; if(y!==4'b0000) ok=0; if(ok) $display("PASS_HIDDEN: All 4 demux outputs verified"); else $display("FAIL_HIDDEN: y=%b",y); $finish; end endmodule`,
+      refRtl: `module demux1to4 (input wire d, input wire [1:0] sel, output reg [3:0] y);\n  always @(*) begin\n    y = 4'b0000;\n    y[sel] = d;\n  end\nendmodule`,
+      explain: "Defaulting `y = 4'b0000` before `y[sel] = d` prevents latches and keeps unselected bits cleanly driven low.",
+      mistakes: "Forgetting the default assignment leaves previous output bits latched in simulation.",
+      iq: "How do you avoid latch inference in a demux `case` statement?",
+      related: "topics.html?topic=boolean_universal"
+    },
+    {
+      id: "c22_encoder", lvl: "L1", title: "22. 4:2 Binary Encoder (One-Hot)", file: "enc4to2.v", estMin: 5,
+      stmt: "Convert a one-hot 4-bit input `in[3:0]` into a 2-bit binary index `y[1:0]` with `valid = |in`.",
+      ports: "Inputs: in[3:0]\nOutputs: y[1:0], valid",
+      timing: "Pure combinational.",
+      starter: `module enc4to2 (input wire [3:0] in, output reg [1:0] y, output wire valid);\n  assign valid = 1'b0;\n  always @(*) y = 2'd0;\nendmodule`,
+      tbVis: `module tb_vis; reg [3:0] in; wire [1:0] y; wire v; enc4to2 dut(.in(in),.y(y),.valid(v));\ninitial begin in=4'b0100; #5; if(y==2'd2 && v) $display("PASS_SAMPLE: 0100 -> 2"); else $display("FAIL_SAMPLE: y=%d v=%b",y,v); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg [3:0] in; wire [1:0] y; wire v; reg ok; enc4to2 dut(.in(in),.y(y),.valid(v));\ninitial begin ok=1; in=4'b0000;#5; if(v||y!=0) ok=0; in=4'b0001;#5; if(!v||y!=0) ok=0; in=4'b0010;#5; if(!v||y!=1) ok=0; in=4'b1000;#5; if(!v||y!=3) ok=0; if(ok) $display("PASS_HIDDEN: Encoder cases verified"); else $display("FAIL_HIDDEN"); $finish; end endmodule`,
+      refRtl: `module enc4to2 (input wire [3:0] in, output reg [1:0] y, output wire valid);\n  assign valid = |in;\n  always @(*) begin\n    case (in)\n      4'b0001: y = 2'd0;\n      4'b0010: y = 2'd1;\n      4'b0100: y = 2'd2;\n      4'b1000: y = 2'd3;\n      default: y = 2'd0;\n    endcase\n  end\nendmodule`,
+      explain: "A `default` branch makes the case complete for non-one-hot inputs; add a `valid` flag to distinguish `in=0000` from `in=0001`.",
+      mistakes: "Omitting `valid` makes idle `4'b0000` indistinguishable from `4'b0001`.",
+      iq: "Why does a binary encoder need a `valid` output?",
+      related: "topics.html?topic=boolean_universal"
+    },
+    {
+      id: "c23_decoder", lvl: "L1", title: "23. 2:4 Decoder with Enable", file: "dec2to4.v", estMin: 5,
+      stmt: "When `en=1`, assert one-hot `y[in] = 1'b1`; when `en=0`, drive `y = 4'b0000`.",
+      ports: "Inputs: en, in[1:0]\nOutputs: y[3:0]",
+      timing: "Pure combinational.",
+      starter: `module dec2to4 (input wire en, input wire [1:0] in, output wire [3:0] y);\n  assign y = 4'b0000;\nendmodule`,
+      tbVis: `module tb_vis; reg en; reg [1:0] in; wire [3:0] y; dec2to4 dut(.en(en),.in(in),.y(y));\ninitial begin en=1; in=2'd3; #5; if(y===4'b1000) $display("PASS_SAMPLE: en=1, in=3 -> 1000"); else $display("FAIL_SAMPLE: y=%b",y); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg en, ok; reg [1:0] in; wire [3:0] y; dec2to4 dut(.en(en),.in(in),.y(y));\ninitial begin ok=1; en=0; in=2'd2;#5; if(y!==4'b0000) ok=0; en=1; in=2'd0;#5; if(y!==4'b0001) ok=0; in=2'd1;#5; if(y!==4'b0010) ok=0; in=2'd2;#5; if(y!==4'b0100) ok=0; if(ok) $display("PASS_HIDDEN: Decoder enable & all codes verified"); else $display("FAIL_HIDDEN"); $finish; end endmodule`,
+      refRtl: `module dec2to4 (input wire en, input wire [1:0] in, output wire [3:0] y);\n  assign y = en ? (4'b0001 << in) : 4'b0000;\nendmodule`,
+      explain: "Left-shifting `4'b0001` by `in` produces a concise, glitch-minimized parameterized decoder structure.",
+      mistakes: "Forgetting to gate the shift output with `en`.",
+      iq: "How do decoders build larger address decode trees?",
+      related: "topics.html?topic=bus_interconnect"
+    },
+    {
+      id: "c24_half_adder", lvl: "L1", title: "24. Half Adder", file: "half_adder.v", estMin: 4,
+      stmt: "Compute 1-bit `sum = a ^ b` and `carry = a & b`.",
+      ports: "Inputs: a, b\nOutputs: sum, carry",
+      timing: "Pure combinational.",
+      starter: `module half_adder (input wire a, b, output wire sum, carry);\n  assign sum = 1'b0;\n  assign carry = 1'b0;\nendmodule`,
+      tbVis: `module tb_vis; reg a,b; wire s,c; half_adder dut(.a(a),.b(b),.sum(s),.carry(c));\ninitial begin a=1;b=1;#5; if(!s && c) $display("PASS_SAMPLE: 1+1 -> s=0 c=1"); else $display("FAIL_SAMPLE"); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg a,b,ok; wire s,c; half_adder dut(.a(a),.b(b),.sum(s),.carry(c));\ninitial begin ok=1; a=0;b=0;#5; if(s||c) ok=0; a=0;b=1;#5; if(!s||c) ok=0; a=1;b=0;#5; if(!s||c) ok=0; a=1;b=1;#5; if(s||!c) ok=0; if(ok) $display("PASS_HIDDEN: Half adder exhaustive"); else $display("FAIL_HIDDEN"); $finish; end endmodule`,
+      refRtl: `module half_adder (input wire a, b, output wire sum, carry);\n  assign sum   = a ^ b;\n  assign carry = a & b;\nendmodule`,
+      explain: "Foundation of ripple-carry, carry-save, and compressor arithmetic trees.",
+      mistakes: "Swapping XOR and AND or missing carry bit.",
+      iq: "How many half adders and OR gates build a full adder?",
+      related: "topics.html?topic=adders_alu"
+    },
+    {
+      id: "c25_full_adder", lvl: "L1", title: "25. Full Adder", file: "full_adder.v", estMin: 5,
+      stmt: "Compute 1-bit `sum` and `cout` from `a`, `b`, and `cin`.",
+      ports: "Inputs: a, b, cin\nOutputs: sum, cout",
+      timing: "Pure combinational.",
+      starter: `module full_adder (input wire a, b, cin, output wire sum, cout);\n  assign sum = 1'b0;\n  assign cout = 1'b0;\nendmodule`,
+      tbVis: `module tb_vis; reg a,b,ci; wire s,co; full_adder dut(.a(a),.b(b),.cin(ci),.sum(s),.cout(co));\ninitial begin a=1;b=1;ci=0;#5; if(!s && co) $display("PASS_SAMPLE: 1+1+0 -> 10"); else $display("FAIL_SAMPLE"); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg a,b,ci,ok; wire s,co; full_adder dut(.a(a),.b(b),.cin(ci),.sum(s),.cout(co));\ninitial begin ok=1; a=0;b=0;ci=0;#5; if(s||co) ok=0; a=1;b=0;ci=1;#5; if(s||!co) ok=0; a=1;b=1;ci=1;#5; if(!s||!co) ok=0; a=0;b=1;ci=0;#5; if(!s||co) ok=0; if(ok) $display("PASS_HIDDEN: Full adder verified"); else $display("FAIL_HIDDEN"); $finish; end endmodule`,
+      refRtl: `module full_adder (input wire a, b, cin, output wire sum, cout);\n  assign {cout, sum} = a + b + cin;\nendmodule`,
+      explain: "Generate `G = a & b` and Propagate `P = a ^ b` give `sum = P ^ cin`, `cout = G | (P & cin)` (equivalent to `{cout, sum} = a + b + cin`).",
+      mistakes: "Writing `a & b | b & cin` and dropping `a & cin`.",
+      iq: "Compare Ripple-Carry Adder vs Carry-Lookahead Adder delay.",
+      related: "topics.html?topic=adders_alu"
+    },
+    {
+      id: "c26_dff", lvl: "L2", title: "26. D Flip-Flop (Async Reset + Enable)", file: "dff_en.v", estMin: 6,
+      stmt: "Positive-edge DFF with active-low async reset (`rst_n`) and synchronous enable (`en`). Hold `q` when `en=0`.",
+      ports: "Inputs: clk, rst_n, en, d\nOutputs: q",
+      timing: "Reset asserts immediately; data updates on posedge clk when en=1.",
+      starter: `module dff_en (input wire clk, rst_n, en, d, output reg q);\n  always @(posedge clk) q <= d;\nendmodule`,
+      tbVis: `module tb_vis; reg clk=0,rn=0,en=0,d=1; wire q; dff_en dut(.clk(clk),.rst_n(rn),.en(en),.d(d),.q(q)); always #5 clk=~clk;\ninitial begin #12; rn=1; en=1; #10; if(q===1) $display("PASS_SAMPLE: q captured 1"); else $display("FAIL_SAMPLE: q=%b",q); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg clk=0,rn=0,en=0,d=1,ok=1; wire q; dff_en dut(.clk(clk),.rst_n(rn),.en(en),.d(d),.q(q)); always #5 clk=~clk;\ninitial begin #12; if(q!==0) ok=0; rn=1; en=1; d=1; #10; if(q!==1) ok=0; en=0; d=0; #10; if(q!==1) ok=0; rn=0; #2; if(q!==0) ok=0; if(ok) $display("PASS_HIDDEN: Async reset & enable hold verified"); else $display("FAIL_HIDDEN"); $finish; end endmodule`,
+      refRtl: `module dff_en (input wire clk, rst_n, en, d, output reg q);\n  always @(posedge clk or negedge rst_n) begin\n    if (!rst_n)  q <= 1'b0;\n    else if (en) q <= d;\n  end\nendmodule`,
+      explain: "Notice the async reset branch runs on `negedge rst_n`, while `en` acts as a clock-enable (preferable to gating `clk` directly).",
+      mistakes: "Mixing sync reset logic with `negedge rst_n` or gating `clk & en` directly.",
+      iq: "What is the difference between recovery/removal and setup/hold timing?",
+      related: "topics.html?topic=seq_flops_fsm"
+    },
+    {
+      id: "c27_updown_cnt", lvl: "L2", title: "27. 4-Bit Up/Down Counter", file: "updown_cnt4.v", estMin: 8,
+      stmt: "Increment `q` when `en && up`, decrement when `en && !up`, hold when `!en`. Synchronous active-low `rst_n`.",
+      ports: "Inputs: clk, rst_n, en, up\nOutputs: q[3:0]",
+      timing: "1-cycle registered update on posedge clk.",
+      starter: `module updown_cnt4 (input wire clk, rst_n, en, up, output reg [3:0] q);\n  always @(posedge clk) if(!rst_n) q <= 4'd0;\nendmodule`,
+      tbVis: `module tb_vis; reg clk=0,rn=0,en=1,up=1; wire [3:0] q; updown_cnt4 dut(.clk(clk),.rst_n(rn),.en(en),.up(up),.q(q)); always #5 clk=~clk;\ninitial begin #10; rn=1; #22; if(q==4'd2) $display("PASS_SAMPLE: counted up to 2"); else $display("FAIL_SAMPLE: q=%d",q); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg clk=0,rn=0,en=1,up=1,ok=1; wire [3:0] q; updown_cnt4 dut(.clk(clk),.rst_n(rn),.en(en),.up(up),.q(q)); always #5 clk=~clk;\ninitial begin #10; rn=1; #30; if(q!=4'd3) ok=0; up=0; #20; if(q!=4'd1) ok=0; en=0; #10; if(q!=4'd1) ok=0; en=1; up=0; #20; if(q!=4'd15) ok=0; if(ok) $display("PASS_HIDDEN: Up/down/hold/wrap verified"); else $display("FAIL_HIDDEN: q=%d",q); $finish; end endmodule`,
+      refRtl: `module updown_cnt4 (input wire clk, rst_n, en, up, output reg [3:0] q);\n  always @(posedge clk) begin\n    if (!rst_n)  q <= 4'd0;\n    else if (en) q <= up ? (q + 4'd1) : (q - 4'd1);\n  end\nendmodule`,
+      explain: "4-bit unsigned arithmetic wraps naturally `0 -> 15` on decrement and `15 -> 0` on increment.",
+      mistakes: "Using integer literals `1` without sizing (lint width warning) or forgetting `!en` hold.",
+      iq: "Why can binary counters glitch when decoded combinationally?",
+      related: "topics.html?topic=seq_flops_fsm"
+    },
+    {
+      id: "c28_shift_reg", lvl: "L2", title: "28. 4-Bit Shift Register (Left)", file: "shift_reg4.v", estMin: 8,
+      stmt: "On `posedge clk`, reset to `0`; if `load`, capture `d_in[3:0]`; else if `en`, shift left bringing in `sin` at LSB.",
+      ports: "Inputs: clk, rst_n, load, en, sin, d_in[3:0]\nOutputs: q[3:0]",
+      timing: "Sync load has higher priority than shift enable.",
+      starter: `module shift_reg4 (input wire clk, rst_n, load, en, sin, input wire [3:0] d_in, output reg [3:0] q);\n  always @(posedge clk or negedge rst_n) if(!rst_n) q <= 4'd0;\nendmodule`,
+      tbVis: `module tb_vis; reg clk=0,rn=0,ld=0,en=0,sin=0; reg [3:0] di=4'b0101; wire [3:0] q; shift_reg4 dut(.clk(clk),.rst_n(rn),.load(ld),.en(en),.sin(sin),.d_in(di),.q(q)); always #5 clk=~clk;\ninitial begin #12; rn=1; ld=1; #10; ld=0; en=1; sin=1; #10; if(q===4'b1011) $display("PASS_SAMPLE: 0101<<1|1 = 1011"); else $display("FAIL_SAMPLE: q=%b",q); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg clk=0,rn=0,ld=0,en=0,sin=0,ok=1; reg [3:0] di=4'b1001; wire [3:0] q; shift_reg4 dut(.clk(clk),.rst_n(rn),.load(ld),.en(en),.sin(sin),.d_in(di),.q(q)); always #5 clk=~clk;\ninitial begin #12; rn=1; ld=1; en=1; #10; if(q!==4'b1001) ok=0; ld=0; sin=0; #10; if(q!==4'b0010) ok=0; en=0; #10; if(q!==4'b0010) ok=0; if(ok) $display("PASS_HIDDEN: Priority load & shift verified"); else $display("FAIL_HIDDEN: q=%b",q); $finish; end endmodule`,
+      refRtl: `module shift_reg4 (input wire clk, rst_n, load, en, sin, input wire [3:0] d_in, output reg [3:0] q);\n  always @(posedge clk or negedge rst_n) begin\n    if (!rst_n)    q <= 4'd0;\n    else if (load) q <= d_in;\n    else if (en)   q <= {q[2:0], sin};\n  end\nendmodule`,
+      explain: "Concatenation `{q[2:0], sin}` shifts MSB out and feeds `sin` into bit 0 in zero extra gates.",
+      mistakes: "Writing `{sin, q[3:1]}` (right shift) instead of left shift.",
+      iq: "How do shift registers map to DFT scan chains?",
+      related: "topics.html?topic=dft_scan"
+    },
+    {
+      id: "c29_ring_cnt", lvl: "L2", title: "29. 4-Bit One-Hot Ring Counter", file: "ring_cnt4.v", estMin: 8,
+      stmt: "Reset to `4'b0001`. On each `posedge clk` with `en=1`, rotate the single `1` left (`0001 → 0010 → 0100 → 1000 → 0001`).",
+      ports: "Inputs: clk, rst_n, en\nOutputs: q[3:0]",
+      timing: "4-state one-hot rotation.",
+      starter: `module ring_cnt4 (input wire clk, rst_n, en, output reg [3:0] q);\n  always @(posedge clk or negedge rst_n) if(!rst_n) q <= 4'b0001;\nendmodule`,
+      tbVis: `module tb_vis; reg clk=0,rn=0,en=1; wire [3:0] q; ring_cnt4 dut(.clk(clk),.rst_n(rn),.en(en),.q(q)); always #5 clk=~clk;\ninitial begin #12; rn=1; #20; if(q===4'b0100) $display("PASS_SAMPLE: rotated to 0100"); else $display("FAIL_SAMPLE: q=%b",q); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg clk=0,rn=0,en=1,ok=1; wire [3:0] q; ring_cnt4 dut(.clk(clk),.rst_n(rn),.en(en),.q(q)); always #5 clk=~clk;\ninitial begin #12; if(q!==4'b0001) ok=0; rn=1; #10; if(q!==4'b0010) ok=0; #20; if(q!==4'b1000) ok=0; #10; if(q!==4'b0001) ok=0; if(ok) $display("PASS_HIDDEN: Full 4-state ring verified"); else $display("FAIL_HIDDEN: q=%b",q); $finish; end endmodule`,
+      refRtl: `module ring_cnt4 (input wire clk, rst_n, en, output reg [3:0] q);\n  always @(posedge clk or negedge rst_n) begin\n    if (!rst_n)  q <= 4'b0001;\n    else if (en) q <= {q[2:0], q[3]};\n  end\nendmodule`,
+      explain: "Ring counters provide glitch-free one-hot phase strobes without a separate binary decoder.",
+      mistakes: "Resetting to `4'b0000` (locks the counter in the all-zero dead state!).",
+      iq: "Compare Ring vs Johnson counter state counts for N flip-flops.",
+      related: "topics.html?topic=seq_flops_fsm"
+    },
+    {
+      id: "c30_johnson_cnt", lvl: "L2", title: "30. 4-Bit Johnson Counter", file: "johnson_cnt4.v", estMin: 8,
+      stmt: "Twisted-ring counter resetting to `4'b0000`. On `en=1`, shift left feeding inverted MSB `~q[3]` into LSB (8-state cycle).",
+      ports: "Inputs: clk, rst_n, en\nOutputs: q[3:0]",
+      timing: "0000 → 0001 → 0011 → 0111 → 1111 → 1110 → 1100 → 1000 → 0000.",
+      starter: `module johnson_cnt4 (input wire clk, rst_n, en, output reg [3:0] q);\n  always @(posedge clk or negedge rst_n) if(!rst_n) q <= 4'b0000;\nendmodule`,
+      tbVis: `module tb_vis; reg clk=0,rn=0,en=1; wire [3:0] q; johnson_cnt4 dut(.clk(clk),.rst_n(rn),.en(en),.q(q)); always #5 clk=~clk;\ninitial begin #12; rn=1; #30; if(q===4'b0111) $display("PASS_SAMPLE: 0111 after 3 steps"); else $display("FAIL_SAMPLE: q=%b",q); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg clk=0,rn=0,en=1,ok=1; wire [3:0] q; johnson_cnt4 dut(.clk(clk),.rst_n(rn),.en(en),.q(q)); always #5 clk=~clk;\ninitial begin #12; rn=1; #40; if(q!==4'b1111) ok=0; #20; if(q!==4'b1100) ok=0; #20; if(q!==4'b0000) ok=0; if(ok) $display("PASS_HIDDEN: 8-state Johnson cycle verified"); else $display("FAIL_HIDDEN: q=%b",q); $finish; end endmodule`,
+      refRtl: `module johnson_cnt4 (input wire clk, rst_n, en, output reg [3:0] q);\n  always @(posedge clk or negedge rst_n) begin\n    if (!rst_n)  q <= 4'b0000;\n    else if (en) q <= {q[2:0], ~q[3]};\n  end\nendmodule`,
+      explain: "Only 1 bit flips per cycle (like Gray code) and every state is decoded with a single 2-input gate.",
+      mistakes: "Feeding `q[3]` instead of `~q[3]` turns it into a ring counter stuck at 0.",
+      iq: "Why does an N-bit Johnson counter have 2N states instead of 2^N?",
+      related: "topics.html?topic=seq_flops_fsm"
+    },
+    {
+      id: "c31_barrel_shift", lvl: "L2", title: "31. 8-Bit Barrel Shifter", file: "barrel_shift8.v", estMin: 10,
+      stmt: "Shift `in[7:0]` by `shamt[2:0]` bits logically left when `dir=0`, right when `dir=1` (single cycle).",
+      ports: "Inputs: in[7:0], shamt[2:0], dir\nOutputs: y[7:0]",
+      timing: "Pure combinational O(log N) MUX tree.",
+      starter: `module barrel_shift8 (input wire [7:0] in, input wire [2:0] shamt, input wire dir, output wire [7:0] y);\n  assign y = in;\nendmodule`,
+      tbVis: `module tb_vis; reg [7:0] in; reg [2:0] sh; reg dir; wire [7:0] y; barrel_shift8 dut(.in(in),.shamt(sh),.dir(dir),.y(y));\ninitial begin in=8'h15; sh=3'd2; dir=0; #5; if(y===8'h54) $display("PASS_SAMPLE: 0x15 << 2 = 0x54"); else $display("FAIL_SAMPLE: y=%h",y); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg [7:0] in; reg [2:0] sh; reg dir, ok; wire [7:0] y; barrel_shift8 dut(.in(in),.shamt(sh),.dir(dir),.y(y));\ninitial begin ok=1; in=8'hA4; sh=3'd2; dir=1;#5; if(y!==8'h29) ok=0; in=8'hFF; sh=3'd7; dir=0;#5; if(y!==8'h80) ok=0; in=8'h5A; sh=3'd0; dir=1;#5; if(y!==8'h5A) ok=0; if(ok) $display("PASS_HIDDEN: Left/right/zero shifts verified"); else $display("FAIL_HIDDEN"); $finish; end endmodule`,
+      refRtl: `module barrel_shift8 (input wire [7:0] in, input wire [2:0] shamt, input wire dir, output wire [7:0] y);\n  assign y = dir ? (in >> shamt) : (in << shamt);\nendmodule`,
+      explain: "Synthesizes into `log2(W) = 3` levels of 2:1 MUXes (shift by 1, 2, 4).",
+      mistakes: "Confusing logical right shift `>>` with arithmetic right shift `>>>`.",
+      iq: "How many 2:1 MUX stages build a 32-bit barrel shifter?",
+      related: "topics.html?topic=adders_alu"
+    },
+    {
+      id: "c32_alu", lvl: "L3", title: "32. 8-Bit ALU with Zero & Carry", file: "alu8.v", estMin: 12,
+      stmt: "Ops: `00`=ADD, `01`=SUB, `10`=AND, `11`=XOR. Output 8-bit `y`, `zero=(y==0)`, and `carry` (for ADD/SUB).",
+      ports: "Inputs: a[7:0], b[7:0], op[1:0]\nOutputs: y[7:0], zero, carry",
+      timing: "Pure combinational.",
+      starter: `module alu8 (input wire [7:0] a, b, input wire [1:0] op, output reg [7:0] y, output wire zero, output reg carry);\n  assign zero = 1'b0;\n  always @(*) begin y = 8'd0; carry = 1'b0; end\nendmodule`,
+      tbVis: `module tb_vis; reg [7:0] a,b; reg [1:0] op; wire [7:0] y; wire z,c; alu8 dut(.a(a),.b(b),.op(op),.y(y),.zero(z),.carry(c));\ninitial begin a=8'hF0; b=8'h20; op=2'b00; #5; if(y===8'h10 && c && !z) $display("PASS_SAMPLE: F0+20=10 C=1"); else $display("FAIL_SAMPLE: y=%h c=%b",y,c); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg [7:0] a,b; reg [1:0] op, ok; wire [7:0] y; wire z,c; alu8 dut(.a(a),.b(b),.op(op),.y(y),.zero(z),.carry(c));\ninitial begin ok=1; a=8'h55;b=8'h55;op=2'b01;#5; if(y!==0||!z||c) ok=0; a=8'h0F;b=8'h33;op=2'b10;#5; if(y!==8'h03||c) ok=0; a=8'hAA;b=8'hFF;op=2'b11;#5; if(y!==8'h55||z) ok=0; if(ok) $display("PASS_HIDDEN: All 4 ALU ops & flags verified"); else $display("FAIL_HIDDEN"); $finish; end endmodule`,
+      refRtl: `module alu8 (input wire [7:0] a, b, input wire [1:0] op, output reg [7:0] y, output wire zero, output reg carry);\n  assign zero = (y == 8'd0);\n  always @(*) begin\n    carry = 1'b0;\n    case (op)\n      2'b00: {carry, y} = a + b;\n      2'b01: {carry, y} = a - b;\n      2'b10: y = a & b;\n      default: y = a ^ b;\n    endcase\n  end\nendmodule`,
+      explain: "Defaulting `carry = 1'b0` before `case` prevents latch inference on logic ops AND/XOR.",
+      mistakes: "Leaving `carry` unassigned in AND/XOR branches (infers a latch!).",
+      iq: "How do you compute signed overflow `V` for ADD and SUB?",
+      related: "topics.html?topic=adders_alu"
+    },
+    {
+      id: "c33_sp_ram", lvl: "L3", title: "33. 4x8 Single-Port Sync RAM", file: "sp_ram4x8.v", estMin: 12,
+      stmt: "Synchronous 4×8 RAM (register-backed for browser sim): on `posedge clk`, if `we` write `din` to slot `addr`; read `dout` synchronously (read-first).",
+      ports: "Inputs: clk, we, addr[1:0], din[7:0]\nOutputs: dout[7:0]",
+      timing: "1-cycle synchronous read latency.",
+      starter: `module sp_ram4x8 (input wire clk, we, input wire [1:0] addr, input wire [7:0] din, output reg [7:0] dout);\n  reg [7:0] m0, m1, m2, m3;\n  always @(posedge clk) dout <= 8'd0;\nendmodule`,
+      tbVis: `module tb_vis; reg clk=0,we=0; reg [1:0] addr=0; reg [7:0] din=0; wire [7:0] dout; sp_ram4x8 dut(.clk(clk),.we(we),.addr(addr),.din(din),.dout(dout)); always #5 clk=~clk;\ninitial begin we=1; addr=2'd3; din=8'hA5; #10; we=0; #10; if(dout===8'hA5) $display("PASS_SAMPLE: read back 0xA5"); else $display("FAIL_SAMPLE: dout=%h",dout); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg clk=0,we=0,ok=1; reg [1:0] addr=0; reg [7:0] din=0; wire [7:0] dout; sp_ram4x8 dut(.clk(clk),.we(we),.addr(addr),.din(din),.dout(dout)); always #5 clk=~clk;\ninitial begin we=1; addr=2'd0; din=8'h11; #10; addr=2'd3; din=8'hEE; #10; we=0; addr=2'd0; #10; if(dout!==8'h11) ok=0; addr=2'd3; #10; if(dout!==8'hEE) ok=0; if(ok) $display("PASS_HIDDEN: SP RAM read/write boundaries verified"); else $display("FAIL_HIDDEN: dout=%h",dout); $finish; end endmodule`,
+      refRtl: `module sp_ram4x8 (input wire clk, we, input wire [1:0] addr, input wire [7:0] din, output reg [7:0] dout);\n  reg [7:0] m0, m1, m2, m3;\n  always @(posedge clk) begin\n    if (we) case (addr) 2'd0: m0<=din; 2'd1: m1<=din; 2'd2: m2<=din; default: m3<=din; endcase\n    case (addr) 2'd0: dout<=m0; 2'd1: dout<=m1; 2'd2: dout<=m2; default: dout<=m3; endcase\n  end\nendmodule`,
+      explain: "Standard read-first BRAM/SRAM inference template: no reset on the memory array so synthesis maps it cleanly to RAM.",
+      mistakes: "Adding async reset over all `mem[i]` entries (forces flip-flop array instead of SRAM!).",
+      iq: "Why can't foundry SRAM macros be reset in one cycle?",
+      related: "topics.html?topic=mem_arch"
+    },
+    {
+      id: "c34_dp_ram", lvl: "L3", title: "34. 4x8 Simple Dual-Port RAM", file: "dp_ram4x8.v", estMin: 12,
+      stmt: "Independent write port (`we, waddr, din`) and synchronous read port (`raddr, dout`) sharing a 4×8 memory.",
+      ports: "Inputs: clk, we, waddr[1:0], raddr[1:0], din[7:0]\nOutputs: dout[7:0]",
+      timing: "Allows simultaneous read and write on different addresses.",
+      starter: `module dp_ram4x8 (input wire clk, we, input wire [1:0] waddr, raddr, input wire [7:0] din, output reg [7:0] dout);\n  reg [7:0] m0, m1, m2, m3;\n  always @(posedge clk) dout <= 8'd0;\nendmodule`,
+      tbVis: `module tb_vis; reg clk=0,we=0; reg [1:0] wa=0,ra=0; reg [7:0] din=0; wire [7:0] dout; dp_ram4x8 dut(.clk(clk),.we(we),.waddr(wa),.raddr(ra),.din(din),.dout(dout)); always #5 clk=~clk;\ninitial begin we=1; wa=2'd2; din=8'h5C; #10; we=0; ra=2'd2; #10; if(dout===8'h5C) $display("PASS_SAMPLE: DP read 0x5C"); else $display("FAIL_SAMPLE: dout=%h",dout); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg clk=0,we=0,ok=1; reg [1:0] wa=0,ra=0; reg [7:0] din=0; wire [7:0] dout; dp_ram4x8 dut(.clk(clk),.we(we),.waddr(wa),.raddr(ra),.din(din),.dout(dout)); always #5 clk=~clk;\ninitial begin we=1; wa=2'd1; din=8'h33; #10; wa=2'd3; din=8'h77; ra=2'd1; #10; if(dout!==8'h33) ok=0; we=0; ra=2'd3; #10; if(dout!==8'h77) ok=0; if(ok) $display("PASS_HIDDEN: Simultaneous DP write+read verified"); else $display("FAIL_HIDDEN"); $finish; end endmodule`,
+      refRtl: `module dp_ram4x8 (input wire clk, we, input wire [1:0] waddr, raddr, input wire [7:0] din, output reg [7:0] dout);\n  reg [7:0] m0, m1, m2, m3;\n  always @(posedge clk) begin\n    if (we) case (waddr) 2'd0: m0<=din; 2'd1: m1<=din; 2'd2: m2<=din; default: m3<=din; endcase\n    case (raddr) 2'd0: dout<=m0; 2'd1: dout<=m1; 2'd2: dout<=m2; default: dout<=m3; endcase\n  end\nendmodule`,
+      explain: "Core building block of FIFOs and line buffers; separate `waddr`/`raddr` enables 1R+1W per cycle.",
+      mistakes: "Assuming `waddr == raddr` returns new data without explicit write-first bypass logic.",
+      iq: "Contrast 1P, 2P (1R+1W), and True Dual-Port (2R/W) SRAMs.",
+      related: "topics.html?topic=mem_arch"
+    },
+    {
+      id: "c35_fixed_arb", lvl: "L3", title: "35. 4-Master Fixed-Priority Arbiter", file: "fixed_arb4.v", estMin: 10,
+      stmt: "Grant highest-priority requesting master (`req[0]` highest, `req[3]` lowest). `gnt` must be one-hot or `4'b0000`.",
+      ports: "Inputs: req[3:0]\nOutputs: gnt[3:0]",
+      timing: "Pure combinational.",
+      starter: `module fixed_arb4 (input wire [3:0] req, output reg [3:0] gnt);\n  always @(*) gnt = 4'b0000;\nendmodule`,
+      tbVis: `module tb_vis; reg [3:0] req; wire [3:0] gnt; fixed_arb4 dut(.req(req),.gnt(gnt));\ninitial begin req=4'b1010; #5; if(gnt===4'b0010) $display("PASS_SAMPLE: req=1010 -> gnt=0010"); else $display("FAIL_SAMPLE: gnt=%b",gnt); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg [3:0] req, ok; wire [3:0] gnt; fixed_arb4 dut(.req(req),.gnt(gnt));\ninitial begin ok=1; req=4'b0000;#5; if(gnt!==4'b0000) ok=0; req=4'b1111;#5; if(gnt!==4'b0001) ok=0; req=4'b1100;#5; if(gnt!==4'b0100) ok=0; req=4'b1000;#5; if(gnt!==4'b1000) ok=0; if(ok) $display("PASS_HIDDEN: Fixed priority & idle verified"); else $display("FAIL_HIDDEN"); $finish; end endmodule`,
+      refRtl: `module fixed_arb4 (input wire [3:0] req, output reg [3:0] gnt);\n  always @(*) begin\n    if      (req[0]) gnt = 4'b0001;\n    else if (req[1]) gnt = 4'b0010;\n    else if (req[2]) gnt = 4'b0100;\n    else if (req[3]) gnt = 4'b1000;\n    else             gnt = 4'b0000;\n  end\nendmodule`,
+      explain: "Zero-state arbiter; also expressible as `req & (~req + 4'd1)` (isolate lowest set bit).",
+      mistakes: "Forgetting the `else gnt = 4'b0000` case (grants a master when idle!).",
+      iq: "When does fixed-priority arbitration cause starvation?",
+      related: "topics.html?topic=bus_interconnect"
+    },
+    {
+      id: "c36_apb_master", lvl: "L3", title: "36. APB Single-Transfer Master FSM", file: "apb_master.v", estMin: 18,
+      stmt: "Implement IDLE→SETUP→ACCESS FSM. On `start`, assert `psel=1, penable=0` for 1 cycle, then `psel=1, penable=1` until `pready=1`, asserting `done` for 1 cycle.",
+      ports: "Inputs: pclk, presetn, start, pready\nOutputs: psel, penable, done",
+      timing: "Minimum 2-cycle transfer; holds ACCESS while pready==0.",
+      starter: `module apb_master (input wire pclk, presetn, start, pready, output reg psel, penable, done);\n  always @(posedge pclk or negedge presetn) if(!presetn) begin psel<=0; penable<=0; done<=0; end\nendmodule`,
+      tbVis: `module tb_vis; reg clk=0,rn=0,st=0,pr=1; wire ps,pe,dn; apb_master dut(.pclk(clk),.presetn(rn),.start(st),.pready(pr),.psel(ps),.penable(pe),.done(dn)); always #5 clk=~clk;\ninitial begin #12; rn=1; st=1; #10; st=0; #10; if(ps && pe) $display("PASS_SAMPLE: reached ACCESS"); else $display("FAIL_SAMPLE: ps=%b pe=%b",ps,pe); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg clk=0,rn=0,st=0,pr=0,ok=1; wire ps,pe,dn; apb_master dut(.pclk(clk),.presetn(rn),.start(st),.pready(pr),.psel(ps),.penable(pe),.done(dn)); always #5 clk=~clk;\ninitial begin #12; rn=1; st=1; #10; st=0; if(!(ps && !pe)) ok=0; #10; if(!(ps && pe && !dn)) ok=0; #10; if(!(ps && pe)) ok=0; pr=1; #10; if(!dn || ps || pe) ok=0; if(ok) $display("PASS_HIDDEN: APB SETUP/wait/ACCESS/done verified"); else $display("FAIL_HIDDEN: ps=%b pe=%b dn=%b",ps,pe,dn); $finish; end endmodule`,
+      refRtl: `module apb_master (input wire pclk, presetn, start, pready, output reg psel, penable, done);\n  localparam IDLE=2'd0, SETUP=2'd1, ACCESS=2'd2;\n  reg [1:0] state;\n  always @(posedge pclk or negedge presetn) begin\n    if (!presetn) begin state<=IDLE; psel<=0; penable<=0; done<=0; end\n    else begin\n      done <= 1'b0;\n      case (state)\n        IDLE:   if (start) begin state<=SETUP; psel<=1; penable<=0; end\n        SETUP:  begin state<=ACCESS; psel<=1; penable<=1; end\n        ACCESS: if (pready) begin state<=IDLE; psel<=0; penable<=0; done<=1; end\n        default: state <= IDLE;\n      endcase\n    end\n  end\nendmodule`,
+      explain: "Clean registered APB master outputs guarantee `PSEL` asserts strictly one cycle before `PENABLE` and holds throughout wait states.",
+      mistakes: "Asserting `psel` and `penable` simultaneously on the first cycle (skips SETUP phase).",
+      iq: "Which APB signals must remain stable when `PREADY == 0`?",
+      related: "protocols.html"
+    },
+    {
+      id: "c37_regfile", lvl: "L4", title: "37. 4x8 Register File (x0 Hardwired 0)", file: "regfile4x8.v", estMin: 12,
+      stmt: "RISC-V-style register file: 2 async read ports (`rs1, rs2`), 1 sync write port (`we, rd, wdata`). Register `0` must always read `0` even if written!",
+      ports: "Inputs: clk, rst_n, we, rd[1:0], rs1[1:0], rs2[1:0], wdata[7:0]\nOutputs: rdata1[7:0], rdata2[7:0]",
+      timing: "Async reads, sync write on posedge clk.",
+      starter: `module regfile4x8 (input wire clk, rst_n, we, input wire [1:0] rd, rs1, rs2, input wire [7:0] wdata, output wire [7:0] rdata1, rdata2);\n  assign rdata1 = 8'd0;\n  assign rdata2 = 8'd0;\nendmodule`,
+      tbVis: `module tb_vis; reg clk=0,rn=0,we=0; reg [1:0] rd=0,r1=0,r2=0; reg [7:0] wd=0; wire [7:0] d1,d2; regfile4x8 dut(.clk(clk),.rst_n(rn),.we(we),.rd(rd),.rs1(r1),.rs2(r2),.wdata(wd),.rdata1(d1),.rdata2(d2)); always #5 clk=~clk;\ninitial begin #12; rn=1; we=1; rd=2'd1; wd=8'h42; #10; we=0; r1=2'd1; #2; if(d1===8'h42) $display("PASS_SAMPLE: r1=0x42"); else $display("FAIL_SAMPLE: d1=%h",d1); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg clk=0,rn=0,we=0,ok=1; reg [1:0] rd=0,r1=0,r2=0; reg [7:0] wd=0; wire [7:0] d1,d2; regfile4x8 dut(.clk(clk),.rst_n(rn),.we(we),.rd(rd),.rs1(r1),.rs2(r2),.wdata(wd),.rdata1(d1),.rdata2(d2)); always #5 clk=~clk;\ninitial begin #12; rn=1; we=1; rd=2'd0; wd=8'hFF; #10; rd=2'd2; wd=8'h99; #10; we=0; r1=2'd0; r2=2'd2; #2; if(d1!==8'h00 || d2!==8'h99) ok=0; if(ok) $display("PASS_HIDDEN: x0 hardwired 0 & dual read verified"); else $display("FAIL_HIDDEN: d1=%h d2=%h",d1,d2); $finish; end endmodule`,
+      refRtl: `module regfile4x8 (input wire clk, rst_n, we, input wire [1:0] rd, rs1, rs2, input wire [7:0] wdata, output wire [7:0] rdata1, rdata2);\n  reg [7:0] rf1, rf2, rf3;\n  assign rdata1 = (rs1==2'd1) ? rf1 : (rs1==2'd2) ? rf2 : (rs1==2'd3) ? rf3 : 8'd0;\n  assign rdata2 = (rs2==2'd1) ? rf1 : (rs2==2'd2) ? rf2 : (rs2==2'd3) ? rf3 : 8'd0;\n  always @(posedge clk or negedge rst_n) begin\n    if (!rst_n) begin rf1<=0; rf2<=0; rf3<=0; end\n    else if (we) begin\n      if (rd==2'd1) rf1 <= wdata;\n      else if (rd==2'd2) rf2 <= wdata;\n      else if (rd==2'd3) rf3 <= wdata;\n    end\n  end\nendmodule`,
+      explain: "Omitting storage for `x0` saves area and guarantees `x0 == 0` under all conditions (including reset and stray writes).",
+      mistakes: "Allowing `we && rd==0` to overwrite `x0`.",
+      iq: "How do pipelined CPUs handle WB-to-ID simultaneous write/read on the same register?",
+      related: "projects.html"
+    },
+    {
+      id: "c38_async_fifo_ptr", lvl: "L4", title: "38. Async FIFO Gray Pointer + Full Flag", file: "gray_ptr_full.v", estMin: 18,
+      stmt: "Implement the write-side pointer of a depth-4 Async FIFO: registered 3-bit `wbin`, registered `wgray`, and registered `full` checking top-2 MSB inverted vs `rq2_rgray`.",
+      ports: "Inputs: wclk, wrst_n, wr_en, rq2_rgray[2:0]\nOutputs: wgray[2:0], full",
+      timing: "Register Gray pointer in wclk domain BEFORE CDC sync (zero combinational glitches!).",
+      starter: `module gray_ptr_full (input wire wclk, wrst_n, wr_en, input wire [2:0] rq2_rgray, output reg [2:0] wgray, output reg full);\n  always @(posedge wclk or negedge wrst_n) if(!wrst_n) begin wgray<=0; full<=0; end\nendmodule`,
+      tbVis: `module tb_vis; reg clk=0,rn=0,we=0; reg [2:0] rq=0; wire [2:0] wg; wire f; gray_ptr_full dut(.wclk(clk),.wrst_n(rn),.wr_en(we),.rq2_rgray(rq),.wgray(wg),.full(f)); always #5 clk=~clk;\ninitial begin #12; rn=1; we=1; #40; if(f && wg===3'b110) $display("PASS_SAMPLE: full at wgray=110 (bin=4)"); else $display("FAIL_SAMPLE: f=%b wg=%b",f,wg); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg clk=0,rn=0,we=0,ok=1; reg [2:0] rq=0; wire [2:0] wg; wire f; gray_ptr_full dut(.wclk(clk),.wrst_n(rn),.wr_en(we),.rq2_rgray(rq),.wgray(wg),.full(f)); always #5 clk=~clk;\ninitial begin #12; rn=1; we=1; #50; if(!f || wg!==3'b110) ok=0; rq=3'b001; #10; if(f) ok=0; if(ok) $display("PASS_HIDDEN: Full hold & release on rq2 advance verified"); else $display("FAIL_HIDDEN: f=%b wg=%b",f,wg); $finish; end endmodule`,
+      refRtl: `module gray_ptr_full (input wire wclk, wrst_n, wr_en, input wire [2:0] rq2_rgray, output reg [2:0] wgray, output reg full);\n  reg [2:0] wbin;\n  wire [2:0] wbin_n = wbin + ((wr_en && !full) ? 3'd1 : 3'd0);\n  wire [2:0] wgray_n = wbin_n ^ (wbin_n >> 1);\n  always @(posedge wclk or negedge wrst_n) begin\n    if (!wrst_n) begin wbin<=0; wgray<=0; full<=0; end\n    else begin\n      wbin  <= wbin_n;\n      wgray <= wgray_n;\n      full  <= (wgray_n == {~rq2_rgray[2:1], rq2_rgray[0]});\n    end\n  end\nendmodule`,
+      explain: "Follows Cummings' style: `wgray_n` feeds both the registered `wgray` flop (clean CDC launch) and the registered `full` flag (zero combinational loop).",
+      mistakes: "Comparing `wgray` (old) instead of `wgray_n` (next), or outputting combinational `wgray_n` directly across CDC.",
+      iq: "Why must Gray full comparison invert the top TWO MSBs instead of only the single MSB?",
+      related: "cdc.html"
+    },
+    {
+      id: "c39_spi_shift", lvl: "L4", title: "39. SPI Mode-0 8-Bit Shift Engine", file: "spi_shift8.v", estMin: 18,
+      stmt: "On `start`, load `tx_data[7:0]`, drive `busy=1`, `cs_n=0`, and MSB onto `mosi`. Shift 8 bits out MSB-first using `sclk` toggle (2 cycles/bit), finishing with `done=1`.",
+      ports: "Inputs: clk, rst_n, start, tx_data[7:0]\nOutputs: sclk, cs_n, mosi, busy, done",
+      timing: "SPI Mode 0 (CPOL=0, CPHA=0): MOSI changes on falling sclk, sampled on rising sclk.",
+      starter: `module spi_shift8 (input wire clk, rst_n, start, input wire [7:0] tx_data, output reg sclk, cs_n, mosi, busy, done);\n  always @(posedge clk or negedge rst_n) if(!rst_n) begin sclk<=0; cs_n<=1; mosi<=0; busy<=0; done<=0; end\nendmodule`,
+      tbVis: `module tb_vis; reg clk=0,rn=0,st=0; reg [7:0] td=8'hA5; wire sck,csn,mosi,bsy,dn; spi_shift8 dut(.clk(clk),.rst_n(rn),.start(st),.tx_data(td),.sclk(sck),.cs_n(csn),.mosi(mosi),.busy(bsy),.done(dn)); always #5 clk=~clk;\ninitial begin #12; rn=1; st=1; #10; st=0; if(!csn && bsy && mosi) $display("PASS_SAMPLE: CS low, MSB=1 driven"); else $display("FAIL_SAMPLE: csn=%b mosi=%b",csn,mosi); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg clk=0,rn=0,st=0,ok=1; reg [7:0] td=8'hA5; wire sck,csn,mosi,bsy,dn; spi_shift8 dut(.clk(clk),.rst_n(rn),.start(st),.tx_data(td),.sclk(sck),.cs_n(csn),.mosi(mosi),.busy(bsy),.done(dn)); always #5 clk=~clk;\ninitial begin #12; rn=1; st=1; #10; st=0; if(mosi!==1 || csn!==0) ok=0; #160; if(!dn || !csn || bsy) ok=0; if(ok) $display("PASS_HIDDEN: SPI 8-bit frame completed cleanly"); else $display("FAIL_HIDDEN: dn=%b csn=%b bsy=%b",dn,csn,bsy); $finish; end endmodule`,
+      refRtl: `module spi_shift8 (input wire clk, rst_n, start, input wire [7:0] tx_data, output reg sclk, cs_n, mosi, busy, done);\n  reg [7:0] sh; reg [3:0] bcnt;\n  always @(posedge clk or negedge rst_n) begin\n    if (!rst_n) begin sclk<=0; cs_n<=1; mosi<=0; busy<=0; done<=0; sh<=0; bcnt<=0; end\n    else begin\n      done <= 1'b0;\n      if (!busy && start) begin\n        busy<=1; cs_n<=0; sclk<=0; mosi<=tx_data[7]; sh<={tx_data[6:0],1'b0}; bcnt<=4'd7;\n      end else if (busy) begin\n        sclk <= ~sclk;\n        if (sclk) begin\n          if (bcnt == 4'd0) begin busy<=0; cs_n<=1; done<=1; sclk<=0; end\n          else begin mosi<=sh[7]; sh<={sh[6:0],1'b0}; bcnt<=bcnt-4'd1; end\n        end\n      end\n    end\n  end\nendmodule`,
+      explain: "MOSI updates strictly when `sclk` is about to fall (`sclk == 1 -> 0`), giving a full half-period of setup time before the slave samples on rising `sclk`.",
+      mistakes: "Updating `mosi` on the rising edge of `sclk` violates Mode-0 CPHA=0 setup/hold.",
+      iq: "Explain all four SPI modes (`CPOL`, `CPHA`).",
+      related: "protocols.html"
+    },
+    {
+      id: "c40_retry_ctrl", lvl: "L4", title: "40. Link-Layer Retry Timeout Controller", file: "retry_ctrl.v", estMin: 18,
+      stmt: "Track an unacknowledged flit: when `tx_valid` pulses, arm a countdown of `TIMEOUT=4` cycles (`waiting=1`). On `ack`, clear `waiting`; if countdown hits 0 without `ack`, pulse `retry_req=1` (up to `MAX_RETRY=2`, then assert sticky `link_err=1`).",
+      ports: "Inputs: clk, rst_n, tx_valid, ack\nOutputs: waiting, retry_req, link_err",
+      timing: "Core mechanism inside PCIe/UCIe Data Link Layer replay/retry engines.",
+      starter: `module retry_ctrl (input wire clk, rst_n, tx_valid, ack, output reg waiting, retry_req, link_err);\n  always @(posedge clk or negedge rst_n) if(!rst_n) begin waiting<=0; retry_req<=0; link_err<=0; end\nendmodule`,
+      tbVis: `module tb_vis; reg clk=0,rn=0,txv=0,ack=0; wire w,rr,err; retry_ctrl dut(.clk(clk),.rst_n(rn),.tx_valid(txv),.ack(ack),.waiting(w),.retry_req(rr),.link_err(err)); always #5 clk=~clk;\ninitial begin #12; rn=1; txv=1; #10; txv=0; #10; ack=1; #10; ack=0; if(!w && !rr && !err) $display("PASS_SAMPLE: ACK cleared timer cleanly"); else $display("FAIL_SAMPLE: w=%b rr=%b err=%b",w,rr,err); $finish; end endmodule`,
+      tbHid: `module tb_hid; reg clk=0,rn=0,txv=0,ack=0,ok=1; wire w,rr,err; retry_ctrl dut(.clk(clk),.rst_n(rn),.tx_valid(txv),.ack(ack),.waiting(w),.retry_req(rr),.link_err(err)); always #5 clk=~clk;\ninitial begin #12; rn=1; txv=1; #10; txv=0; #40; if(!rr || err) ok=0; #40; if(!rr || err) ok=0; #40; if(!err || w) ok=0; if(ok) $display("PASS_HIDDEN: 2 retries then sticky link_err verified"); else $display("FAIL_HIDDEN: w=%b rr=%b err=%b",w,rr,err); $finish; end endmodule`,
+      refRtl: `module retry_ctrl (input wire clk, rst_n, tx_valid, ack, output reg waiting, retry_req, link_err);\n  reg [2:0] tmr; reg [1:0] retries;\n  always @(posedge clk or negedge rst_n) begin\n    if (!rst_n) begin waiting<=0; retry_req<=0; link_err<=0; tmr<=0; retries<=0; end\n    else begin\n      retry_req <= 1'b0;\n      if (tx_valid && !waiting && !link_err) begin waiting<=1; tmr<=3'd3; retries<=0; end\n      else if (waiting) begin\n        if (ack) begin waiting<=0; tmr<=0; retries<=0; end\n        else if (tmr == 3'd0) begin\n          if (retries == 2'd2) begin waiting<=0; link_err<=1; end\n          else begin retry_req<=1; tmr<=3'd3; retries<=retries+2'd1; end\n        end else tmr <= tmr - 3'd1;\n      end\n    end\n  end\nendmodule`,
+      explain: "Models the core replay timer used in UCIe/PCIe link layers: ACK cancels the countdown, repeated timeouts trigger replay requests, and exhausting `MAX_RETRY` escalates to link error/retrain.",
+      mistakes: "Not clearing `retry_req` to `0` by default (holds sticky instead of pulsing), or counting `TIMEOUT+1` cycles.",
+      iq: "How do ACK/NAK sequence numbers prevent duplicate flit delivery during replay?",
+      related: "real-time-projects.html"
     }
   ];
 
@@ -378,13 +664,7 @@
         renderWeeklyBar();
         statusEl.className = "sim-status ok";
         statusEl.textContent = `CHALLENGE SOLVED ✓ Hidden grader passed — Reference Solution & Trade-Offs unlocked below!`;
-        if (solPanel) {
-          solPanel.classList.remove("hidden");
-          if (refExplainEl) refExplainEl.textContent = c.explain;
-          if (refRtlEl) {
-            refRtlEl.innerHTML = window.SilogenixHighlightVerilog ? window.SilogenixHighlightVerilog(c.refRtl) : c.refRtl;
-          }
-        }
+        showSolutionPanel(c);
       } else if (passedSim) {
         statusEl.className = "sim-status ok";
         statusEl.textContent = "Sample test passed! Click 'Submit & Grade Hidden Suite' to verify all corner cases and unlock the reference solution.";
@@ -396,6 +676,20 @@
       statusEl.className = "sim-status err";
       statusEl.textContent = `Verilog Compile / Syntax Error: ${err.message}`;
       if (consoleEl) consoleEl.textContent = err.message;
+    }
+  }
+
+  function showSolutionPanel(c) {
+    if (!solPanel) return;
+    solPanel.classList.remove("hidden");
+    if (refExplainEl) refExplainEl.textContent = c.explain || "";
+    if (refRtlEl) refRtlEl.innerHTML = window.SilogenixHighlightVerilog ? window.SilogenixHighlightVerilog(c.refRtl) : c.refRtl;
+    if (userCompareEl) userCompareEl.innerHTML = window.SilogenixHighlightVerilog ? window.SilogenixHighlightVerilog(rtlEl.value) : rtlEl.value;
+    if (learnNotesEl) {
+      const parts = [];
+      if (c.mistakes) parts.push(`<strong>Common Mistake:</strong> ${c.mistakes}`);
+      if (c.iq) parts.push(`<strong>Interview Q:</strong> ${c.iq}`);
+      learnNotesEl.innerHTML = parts.join("<br/>");
     }
   }
 
@@ -417,14 +711,14 @@
     rtlEl.dispatchEvent(new Event("input", { bubbles: true }));
     tbEl.value = c.tbVis;
     tbEl.dispatchEvent(new Event("input", { bubbles: true }));
+    if (metaBarEl) {
+      const est = c.estMin || (c.lvl === "L1" ? 6 : c.lvl === "L2" ? 10 : c.lvl === "L3" ? 15 : 20);
+      const rel = c.related ? `<a href="${c.related}" style="color:var(--accent);">Related Topic &rarr;</a>` : "";
+      metaBarEl.innerHTML = `<span class="file-chip">Est. ${est} min</span><span class="file-chip">${c.lvl}</span>${rel}`;
+    }
     if (solPanel) {
-      if (solvedSet.has(c.id)) {
-        solPanel.classList.remove("hidden");
-        if (refExplainEl) refExplainEl.textContent = c.explain;
-        if (refRtlEl) refRtlEl.innerHTML = window.SilogenixHighlightVerilog ? window.SilogenixHighlightVerilog(c.refRtl) : c.refRtl;
-      } else {
-        solPanel.classList.add("hidden");
-      }
+      if (solvedSet.has(c.id) || revealedSet.has(c.id)) showSolutionPanel(c);
+      else solPanel.classList.add("hidden");
     }
     renderTree(searchEl ? searchEl.value : "");
     renderWeeklyBar();
@@ -434,6 +728,14 @@
   if (runSampleBtn) runSampleBtn.addEventListener("click", () => executeSuite(false));
   if (submitBtn) submitBtn.addEventListener("click", () => executeSuite(true));
   if (resetBtn) resetBtn.addEventListener("click", () => loadChallenge(activeIdx));
+  if (copyBtn) copyBtn.addEventListener("click", () => {
+    try { navigator.clipboard.writeText(rtlEl.value); copyBtn.textContent = "Copied!"; setTimeout(() => { copyBtn.textContent = "Copy RTL"; }, 1200); } catch (_) {}
+  });
+  if (revealBtn) revealBtn.addEventListener("click", () => {
+    const c = CHALLENGES[activeIdx];
+    revealedSet.add(c.id);
+    showSolutionPanel(c);
+  });
   if (searchEl) searchEl.addEventListener("input", () => renderTree(searchEl.value));
 
   let initIdx = 0;

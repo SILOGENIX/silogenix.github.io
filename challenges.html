@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261230a" />
+  <link rel="stylesheet" href="styles.css?v=20261231a" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -93,13 +93,15 @@
           <div>
             <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
               <span id="ch-level-badge" class="tag green">Level 1 &bull; Beginner</span>
-              <h2 id="ch-title" style="margin:0;">1. Logic &amp; Even-Parity Unit</h2>
+              <h2 id="ch-title" style="margin:0;">1. Logic &amp; Odd-Parity (XOR) Unit</h2>
             </div>
-            <p id="ch-progress-label" style="margin-top:0.25rem;">Solved: 0 / 20 Challenges (Saved locally in browser storage)</p>
+            <p id="ch-progress-label" style="margin-top:0.25rem;">Solved: 0 / 40 Challenges (Saved locally in browser storage)</p>
           </div>
           <div class="lab-controls">
             <button type="button" id="ch-run-sample" class="btn btn-ghost btn-sm">Run Sample Test</button>
             <button type="button" id="ch-submit-grade" class="btn btn-primary btn-sm">Submit &amp; Grade Hidden Suite</button>
+            <button type="button" id="ch-copy-rtl" class="btn btn-ghost btn-sm">Copy RTL</button>
+            <button type="button" id="ch-reveal-sol" class="btn btn-ghost btn-sm">Reveal Solution</button>
             <button type="button" id="ch-reset-btn" class="btn btn-ghost btn-sm">Reset Starter RTL</button>
           </div>
         </div>
@@ -120,6 +122,7 @@
                 <div class="formula-box" id="ch-spec-box" style="margin:0;"></div>
                 <div class="formula-box" id="ch-timing-box" style="margin:0;"></div>
               </div>
+              <div id="ch-meta-bar" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;font-size:0.78rem;color:var(--muted);"></div>
             </div>
 
             <div class="editor-grid">
@@ -181,7 +184,11 @@
               <span class="tag green">Unlocked Reference Solution &amp; Trade-Offs</span>
               <h3 style="margin:0.35rem 0;">Reference Architecture, Alternative Approaches &amp; Notes</h3>
               <p id="ch-ref-explain" style="margin-bottom:0.65rem;"></p>
-              <pre id="ch-ref-rtl" class="vx-rtl-pre" data-lang="verilog"></pre>
+              <div class="editor-grid" style="margin-top:0.4rem;">
+                <div><span class="file-chip">Your Submission</span><pre id="ch-user-compare" class="vx-rtl-pre" data-lang="verilog" style="margin-top:0.35rem;"></pre></div>
+                <div><span class="file-chip">Reference Solution</span><pre id="ch-ref-rtl" class="vx-rtl-pre" data-lang="verilog" style="margin-top:0.35rem;"></pre></div>
+              </div>
+              <div id="ch-learn-notes" style="margin-top:0.65rem;font-size:0.84rem;color:var(--muted);line-height:1.55;"></div>
             </div>
           </div>
         </div>
@@ -204,7 +211,7 @@
   </footer>
 
   <script src="verilog-sim.js"></script>
-  <script src="script.js?v=20261230a"></script>
+  <script src="script.js?v=20261231a"></script>
   <script src="challenges.js"></script>
-<script src="topics-anim.js?v=20261230a" defer></script></body>
+<script src="topics-anim.js?v=20261231a" defer></script></body>
 </html>
