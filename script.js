@@ -574,6 +574,29 @@ window.SilogenixHighlightVerilog = function (source) {
       });
     }
 
+    ta.addEventListener("keydown", (e) => {
+      if (e.key === "Tab" && !ta.readOnly) {
+        e.preventDefault();
+        const start = ta.selectionStart, end = ta.selectionEnd;
+        const val = protoDesc ? protoDesc.get.call(ta) : ta.value;
+        if (e.shiftKey && start === end) {
+          const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+          if (val.slice(lineStart, lineStart + 2) === "  ") {
+            const nv = val.slice(0, lineStart) + val.slice(lineStart + 2);
+            if (protoDesc) protoDesc.set.call(ta, nv); else ta.value = nv;
+            ta.selectionStart = ta.selectionEnd = Math.max(lineStart, start - 2);
+            updateView();
+            ta.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        } else {
+          const nv = val.slice(0, start) + "  " + val.slice(end);
+          if (protoDesc) protoDesc.set.call(ta, nv); else ta.value = nv;
+          ta.selectionStart = ta.selectionEnd = start + 2;
+          updateView();
+          ta.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      }
+    });
     ta.addEventListener("input", updateView);
     ta.addEventListener("scroll", () => {
       gutter.scrollTop = ta.scrollTop;
@@ -613,6 +636,47 @@ window.SilogenixHighlightStaticRtl = function (rootEl) {
 window.SilogenixHighlightStaticRtl(document);
 
 // --- Silogenix Shared GTKWave-Inspired Digital Waveform Viewer + Collapsible Workspace Helper ---
+window.SilogenixExportVCD = function (result, name) {
+  if (!result || !result.signals || !result.timeline || !result.timeline.length) return "";
+  const idChars = "!#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+  const idFor = (i) => {
+    let n = i, s = "";
+    do { s = idChars[n % idChars.length] + s; n = Math.floor(n / idChars.length); } while (n > 0);
+    return s;
+  };
+  const lines = [
+    "$date", "  Silogenix RTL Playground VCD Export", "$end",
+    "$version", "  Silogenix Client-Side Verilog Sim", "$end",
+    "$timescale 1ns $end",
+    `$scope module ${name || result.dutName || "top"} $end`
+  ];
+  const ids = {};
+  result.signals.forEach((sig, i) => {
+    const code = idFor(i);
+    ids[sig.name] = { code, width: sig.width || 1 };
+    lines.push(`$var wire ${sig.width || 1} ${code} ${sig.name} $end`);
+  });
+  lines.push("$upscope $end", "$enddefinitions $end");
+  const prev = {};
+  result.timeline.forEach((pt, idx) => {
+    lines.push(`#${Math.round(pt.time || 0)}`);
+    if (idx === 0) lines.push("$dumpvars");
+    for (const sig of result.signals) {
+      const val = pt.values[sig.name];
+      const info = ids[sig.name];
+      const str = (val === "x" || val === "X" || val === "z" || val === "Z")
+        ? String(val).toLowerCase()
+        : (info.width === 1 ? (val ? "1" : "0") : ((val >>> 0).toString(2).padStart(info.width, "0")));
+      if (idx === 0 || prev[sig.name] !== str) {
+        prev[sig.name] = str;
+        lines.push(info.width === 1 ? `${str}${info.code}` : `b${str} ${info.code}`);
+      }
+    }
+    if (idx === 0) lines.push("$end");
+  });
+  return lines.join("\n") + "\n";
+};
+
 window.SilogenixWave = (function () {
   const esc = (s) =>
     String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

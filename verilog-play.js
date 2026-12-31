@@ -35,6 +35,9 @@
   const resetBtn = document.getElementById("reset-btn");
   const saveCustomBtn = document.getElementById("save-custom-btn");
   const dlRtlBtn = document.getElementById("vp-dl-rtl");
+  const dlVcdBtn = document.getElementById("vp-dl-vcd");
+  const copyRtlBtn = document.getElementById("vp-copy-rtl");
+  const compileBtn = document.getElementById("vp-compile-btn");
 
   const animPlayBtn = document.getElementById("vp-anim-play");
   const animPauseBtn = document.getElementById("vp-anim-pause");
@@ -360,6 +363,7 @@
       lastSimResult = result;
       const lines = result.logs.map((l) => l.text);
       const hasFail = lines.some((t) => /\bFAIL\b/i.test(t));
+      const hasPass = lines.some((t) => /\bPASS\b/i.test(t));
       const zeroCycle = !result.timeline || (result.timeline.length <= 1 && (result.endTime || 0) === 0);
 
       if (simStatus) {
@@ -368,10 +372,13 @@
           simStatus.textContent = `Zero-cycle simulation (0 ns) — add #delay steps or clock toggles in ${result.tbName || "testbench"} to inspect edges.`;
         } else if (hasFail) {
           simStatus.className = "sim-status err";
-          simStatus.textContent = `Testbench reported FAIL on ${result.dutName} — inspect console & GTKWave trace.`;
-        } else {
+          simStatus.textContent = `Testbench reported FAIL on ${result.dutName} — inspect console & waveform trace.`;
+        } else if (hasPass) {
           simStatus.className = "sim-status ok";
-          simStatus.textContent = `Educational simulation passed (in-browser engine, not Icarus/VCS) — — ${result.dutName} verified by ${result.tbName} (${result.timeline.length} timesteps, 0–${result.endTime} ns).`;
+          simStatus.textContent = `Educational simulation passed (in-browser engine, not Icarus/VCS) — ${result.dutName} verified by ${result.tbName} (${result.timeline.length} timesteps, 0–${result.endTime} ns).`;
+        } else {
+          simStatus.className = "sim-status warn";
+          simStatus.textContent = `Simulation finished with NO PASS/FAIL assertions (in-browser engine) — ${result.dutName} (${result.timeline.length} timesteps, 0–${result.endTime} ns).`;
         }
       }
 
@@ -488,6 +495,35 @@
   rtlEditor.addEventListener("input", onEdit);
   tbEditor.addEventListener("input", onEdit);
   if (runBtn) runBtn.addEventListener("click", runSimulation);
+  if (compileBtn) compileBtn.addEventListener("click", () => {
+    try {
+      const mods = window.SilogenixVerilog.parse(`${rtlEditor.value}\n${tbEditor.value}`);
+      const summary = mods.map((m) => `${m.name} (${(m.ports || []).length} ports)`).join(", ");
+      if (simStatus) { simStatus.className = "sim-status ok"; simStatus.textContent = `Compile OK (in-browser parser): ${summary || "parsed cleanly"}`; }
+      if (simConsole) simConsole.textContent = `Syntax check passed.\nModules: ${summary}`;
+      if (logCount) logCount.textContent = `${mods.length} modules`;
+    } catch (err) {
+      if (simStatus) { simStatus.className = "sim-status err"; simStatus.textContent = `Compile Error: ${err.message}`; }
+      if (simConsole) simConsole.textContent = `Compile Error: ${err.message}`;
+    }
+  });
+  if (copyRtlBtn) copyRtlBtn.addEventListener("click", () => {
+    try { navigator.clipboard.writeText(rtlEditor.value); copyRtlBtn.textContent = "Copied!"; setTimeout(() => { copyRtlBtn.textContent = "Copy RTL"; }, 1200); } catch (_) {}
+  });
+  if (dlVcdBtn) dlVcdBtn.addEventListener("click", () => {
+    if (!lastSimResult || !window.SilogenixExportVCD) {
+      if (simStatus) { simStatus.className = "sim-status warn"; simStatus.textContent = "Run a simulation first before exporting VCD."; }
+      return;
+    }
+    const vcd = window.SilogenixExportVCD(lastSimResult, lastSimResult.dutName || "dut");
+    if (!vcd) return;
+    const blob = new Blob([vcd], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${lastSimResult.dutName || "sim"}.vcd`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  });
   if (resetBtn) resetBtn.addEventListener("click", () => loadIp(currentKey));
   if (saveCustomBtn) {
     saveCustomBtn.addEventListener("click", () => {
