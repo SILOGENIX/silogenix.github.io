@@ -13,6 +13,16 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
+  const fmtInline = (s) =>
+    esc(s)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+
+  const fmtRich = (s) =>
+    String(s || "")
+      .replace(/`([^`]+)`/g, (_, c) => `<code>${esc(c)}</code>`)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+
   function highlightCode(text, lang) {
     if (window.SilogenixHighlightVerilog && (!lang || lang === "verilog" || lang === "sv" || lang === "systemverilog")) {
       return window.SilogenixHighlightVerilog(text);
@@ -75,7 +85,7 @@
                 .map((it) => {
                   const idx = data.indexOf(it);
                   const chk = doneSet.has(it.id) ? " ✓" : "";
-                  return `<button type="button" class="lp-add-btn vp-select-btn doc-topic-btn${idx === activeIdx ? " active" : ""}" data-ac-idx="${idx}">${esc(it.title)}${chk}</button>`;
+                  return `<button type="button" class="lp-add-btn vp-select-btn doc-topic-btn${idx === activeIdx ? " active" : ""}" data-ac-idx="${idx}">${esc(String(it.title).replace(/`/g, ""))}${chk}</button>`;
                 })
                 .join("")}
             </div>
@@ -124,9 +134,9 @@
             Mark Complete
           </label>
         </div>
-        <h2 style="margin:0.5rem 0 0.35rem;">${esc(it.title)}</h2>
-        <p style="margin:0;color:var(--muted);line-height:1.58;">${it.summary || ""}</p>
-        ${it.notice ? `<div class="sim-status warn" style="margin-top:0.65rem;">${esc(it.notice)}</div>` : ""}
+        <h2 style="margin:0.5rem 0 0.35rem;">${fmtInline(it.title)}</h2>
+        <p style="margin:0;color:var(--muted);line-height:1.58;">${fmtRich(it.summary || "")}</p>
+        ${it.notice ? `<div class="sim-status warn" style="margin-top:0.65rem;">${fmtInline(it.notice)}</div>` : ""}
         <div style="display:flex;gap:0.5rem;margin-top:0.75rem;flex-wrap:wrap;">
           <button type="button" class="btn btn-ghost btn-sm" id="ac-prev" ${activeIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
           <button type="button" class="btn btn-primary btn-sm" id="ac-next" ${activeIdx === data.length - 1 ? "disabled" : ""}>Next &rarr;</button>
@@ -135,7 +145,7 @@
       </div>`;
 
       if (it.objectives && it.objectives.length) {
-        html += section("Learning Objectives", `<ul style="margin:0;padding-left:1.2rem;line-height:1.6;">${it.objectives.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>`);
+        html += section("Learning Objectives", `<ul style="margin:0;padding-left:1.2rem;line-height:1.6;">${it.objectives.map((o) => `<li>${fmtInline(o)}</li>`).join("")}</ul>`);
       }
       if (it.spec) {
         html += section("Functional Specification & Interface", `<div class="formula-box" style="margin:0;white-space:pre-wrap;">${esc(it.spec)}</div>`);
@@ -147,7 +157,7 @@
         html += section(it.svgTitle || "Architecture / Timing Diagram", `<div style="overflow:auto;">${it.svg}</div>`);
       }
       if (it.body) {
-        html += section(it.bodyTitle || "Engineering Explanation", `<div style="line-height:1.62;font-size:0.9rem;">${it.body}</div>`);
+        html += section(it.bodyTitle || "Engineering Explanation", `<div style="line-height:1.62;font-size:0.9rem;">${fmtRich(it.body)}</div>`);
       }
       if (it.compare) {
         html += section(it.compare.title || "Verilog vs SystemVerilog Comparison", `<div class="grid-2" style="gap:0.7rem;">
@@ -168,19 +178,19 @@
         html += section(it.waveTitle || "Waveform Trace", `<div id="ac-wave-host"></div>`);
       }
       if (it.cexWave) {
-        html += section("Precomputed Counterexample (CEX) Trace — Illustrative", `<p style="font-size:0.84rem;color:var(--muted);margin:0 0 0.5rem;">${esc(it.cexExplain || "")}</p><div id="ac-cex-host"></div>`);
+        html += section("Precomputed Counterexample (CEX) Trace — Illustrative", `<p style="font-size:0.84rem;color:var(--muted);margin:0 0 0.5rem;">${fmtInline(it.cexExplain || "")}</p><div id="ac-cex-host"></div>`);
       }
       if (it.extra) {
-        html += section(it.extraTitle || "Datapath, Corner Cases & Synthesis Notes", `<div style="line-height:1.6;font-size:0.88rem;">${it.extra}</div>`);
+        html += section(it.extraTitle || "Datapath, Corner Cases & Synthesis Notes", `<div style="line-height:1.6;font-size:0.88rem;">${fmtRich(it.extra)}</div>`);
       }
       if (it.mistakes && it.mistakes.length) {
-        html += section("Common Mistakes & Debug Scenarios", `<ul style="margin:0;padding-left:1.2rem;line-height:1.6;">${it.mistakes.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>`);
+        html += section("Common Mistakes & Debug Scenarios", `<ul style="margin:0;padding-left:1.2rem;line-height:1.6;">${it.mistakes.map((m) => `<li>${fmtInline(m)}</li>`).join("")}</ul>`);
       }
       if (it.iq && it.iq.length) {
-        html += section("Interview Questions", `<ul style="margin:0;padding-left:1.2rem;line-height:1.6;">${it.iq.map((q) => `<li>${q}</li>`).join("")}</ul>`);
+        html += section("Interview Questions", `<ul style="margin:0;padding-left:1.2rem;line-height:1.6;">${it.iq.map((q) => `<li>${fmtRich(q)}</li>`).join("")}</ul>`);
       }
       if (it.exercise) {
-        html += section("Practical Exercise", `<p style="margin:0;line-height:1.6;">${it.exercise}</p>`);
+        html += section("Practical Exercise", `<p style="margin:0;line-height:1.6;">${fmtRich(it.exercise)}</p>`);
       }
       if (it.related && it.related.length) {
         html += section("Related Topics", `<div style="display:flex;gap:0.45rem;flex-wrap:wrap;">${it.related.map(([label, href]) => `<a class="btn btn-ghost btn-sm" href="${esc(href)}">${esc(label)}</a>`).join("")}</div>`);

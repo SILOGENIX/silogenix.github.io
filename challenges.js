@@ -686,9 +686,10 @@
     if (refRtlEl) refRtlEl.innerHTML = window.SilogenixHighlightVerilog ? window.SilogenixHighlightVerilog(c.refRtl) : c.refRtl;
     if (userCompareEl) userCompareEl.innerHTML = window.SilogenixHighlightVerilog ? window.SilogenixHighlightVerilog(rtlEl.value) : rtlEl.value;
     if (learnNotesEl) {
+      const fmtC = (s) => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/`([^`]+)`/g, "<code>$1</code>");
       const parts = [];
-      if (c.mistakes) parts.push(`<strong>Common Mistake:</strong> ${c.mistakes}`);
-      if (c.iq) parts.push(`<strong>Interview Q:</strong> ${c.iq}`);
+      if (c.mistakes) parts.push(`<strong>Common Mistake:</strong> ${fmtC(c.mistakes)}`);
+      if (c.iq) parts.push(`<strong>Interview Q:</strong> ${fmtC(c.iq)}`);
       learnNotesEl.innerHTML = parts.join("<br/>");
     }
   }
