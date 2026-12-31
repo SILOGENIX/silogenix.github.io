@@ -1170,6 +1170,7 @@
         assignLines.push(`  assign ${y} = ${exprMap[n.type]};`);
       } else if (def.cat === "flop") {
         const clk = isWired(n.id, "CLK") ? driverFor(n.id, "CLK") : "clk";
+        if (!isWired(n.id, "CLK") && !portDecls.some((d) => /\bclk\b/.test(d))) portDecls.unshift("input wire clk");
         const rName = regMap[n.id];
         const wName = netOf[`${n.id}:Q`];
         assignLines.push(`  assign ${wName} = ${rName};`);

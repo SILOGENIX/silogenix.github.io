@@ -48,8 +48,8 @@
           verifRtl: `module tb_twos_ovf;\n  logic signed [3:0] a = 4'sd6, b = 4'sd5; logic signed [4:0] wide_sum;\n  initial begin wide_sum = a + b; assert(wide_sum == 11); $display("PASS"); end\nendmodule`,
           bugsAndIq: `<ul><li><strong>Common Bug:</strong> Mixing unsigned literals with signed signals forces Verilog expressions to evaluate completely unsigned!</li></ul>`,
           rtlFile: "signed_sat_add.v",
-          rtl: `module signed_sat_add (input wire signed [3:0] a, b, output reg signed [3:0] sat_sum);\n  wire signed [4:0] full = a + b;\n  always @(*) begin\n    if (full > 5'sd7) sat_sum = 4'sd7;\n    else if (full < -5'sd8) sat_sum = -4'sd8;\n    else sat_sum = full[3:0];\n  end\nendmodule`,
-          svg: `<svg viewBox="0 0 560 110" width="100%"><rect x="20" y="20" width="140" height="70" rx="7" fill="#111D2E" stroke="#22C5E5"/><text x="90" y="50" fill="#22C5E5" font-size="10" font-weight="700" text-anchor="middle">Sign-Extend [4:0]</text><text x="90" y="68" fill="#9AAABD" font-size="8.2" text-anchor="middle">5'sd(a) + 5'sd(b)</text><line x1="160" y1="55" x2="220" y2="55" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/><rect x="220" y="20" width="150" height="70" rx="7" fill="#17263A" stroke="#F5B942"/><text x="295" y="50" fill="#F5B942" font-size="10" font-weight="700" text-anchor="middle">Overflow Clamp</text><text x="295" y="68" fill="#9AAABD" font-size="8.2" text-anchor="middle">[-8 .. +7] Guard</text><line x1="370" y1="55" x2="425" y2="55" stroke="#00FF66" stroke-width="2" class="vx-flow-wire"/><rect x="425" y="20" width="115" height="70" rx="7" fill="#0D261C" stroke="#00FF66"/><text x="482" y="59" fill="#00FF66" font-size="10" font-weight="700" text-anchor="middle">sat_sum[3:0]</text></svg>`,
+          rtl: `module signed_sat_add (input wire signed [3:0] a, b, output reg signed [3:0] sat_sum);\n  wire signed [4:0] full = a + b;\n  always @(*) begin\n    if (full > 5'sd7) sat_sum = 4'sd7;\n    else if (full < -5'sd8) sat_sum = 4'sh8;\n    else sat_sum = full[3:0];\n  end\nendmodule`,
+          svg: `<svg viewBox="0 0 560 110" width="100%"><rect x="20" y="20" width="140" height="70" rx="7" fill="#111D2E" stroke="#22C5E5"/><text x="90" y="50" fill="#22C5E5" font-size="10" font-weight="700" text-anchor="middle">Sign-Extend [4:0]</text><text x="90" y="68" fill="#9AAABD" font-size="8.2" text-anchor="middle">signed'({a[3],a}) + signed'({b[3],b})</text><line x1="160" y1="55" x2="220" y2="55" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/><rect x="220" y="20" width="150" height="70" rx="7" fill="#17263A" stroke="#F5B942"/><text x="295" y="50" fill="#F5B942" font-size="10" font-weight="700" text-anchor="middle">Overflow Clamp</text><text x="295" y="68" fill="#9AAABD" font-size="8.2" text-anchor="middle">[-8 .. +7] Guard</text><line x1="370" y1="55" x2="425" y2="55" stroke="#00FF66" stroke-width="2" class="vx-flow-wire"/><rect x="425" y="20" width="115" height="70" rx="7" fill="#0D261C" stroke="#00FF66"/><text x="482" y="59" fill="#00FF66" font-size="10" font-weight="700" text-anchor="middle">sat_sum[3:0]</text></svg>`,
           wave: { endTime: 30, signals: [{ name: "a", width: 4 }, { name: "b", width: 4 }, { name: "sat_sum", width: 4 }], timeline: [{ time: 0, values: { a: 3, b: 2, sat_sum: 5 } }, { time: 10, values: { a: 6, b: 5, sat_sum: 7 } }, { time: 20, values: { a: 10, b: 10, sat_sum: 8 } }] }
         },
         {
@@ -175,8 +175,11 @@ endmodule`,
             timeline: [
               { time: 0, values: { clk: 0, din: 1, state: 0, det: 0 } },
               { time: 5, values: { clk: 1, din: 1, state: 1, det: 0 } },
+              { time: 10, values: { clk: 0, din: 0, state: 1, det: 0 } },
               { time: 15, values: { clk: 1, din: 0, state: 2, det: 0 } },
+              { time: 20, values: { clk: 0, din: 1, state: 2, det: 0 } },
               { time: 25, values: { clk: 1, din: 1, state: 3, det: 1 } },
+              { time: 30, values: { clk: 0, din: 0, state: 3, det: 1 } },
               { time: 35, values: { clk: 1, din: 0, state: 2, det: 0 } }
             ]
           }
@@ -195,7 +198,7 @@ endmodule`,
           lead: "Preventing simulation-vs-synthesis races, unintended latches, and delta-cycle bugs.",
           studio: ["lint.html", "Test Rules in RTL Lint Studio"],
           body: `<p>Follow the two golden Verilog rules: <strong>(1)</strong> Always use <code>&lt;=</code> non-blocking assignments inside clocked <code>always @(posedge clk)</code> / <code>always_ff</code> blocks. <strong>(2)</strong> Always use <code>=</code> blocking assignments inside combinational <code>always @(*)</code> / <code>always_comb</code> blocks with pre-case defaults so tools never infer latches.</p>
-<ul><li><strong>SystemVerilog Advantages:</strong> <code>always_comb</code> checks sensitivity completeness and fires at t=0, <code>always_ff</code> flags accidental multi-drivers, and <code>logic</code> replaces ambiguous <code>wire</code> vs <code>reg</code>.</li></ul>`,
+<ul><li><strong>SystemVerilog Advantages:</strong> <code>always_comb</code> checks sensitivity completeness and fires at t=0, <code>always_ff</code> flags accidental multi-drivers, and <code>logic</code> replaces single-driver <code>wire</code>/<code>reg</code> (use <code>wire</code> for resolved <code>inout</code> or multi-driver nets).</li></ul>`,
           rtlFile: "safe_pipeline.sv",
           rtl: `module safe_pipeline #(parameter W = 8) (
   input  logic         clk, rst_n, en,
@@ -204,7 +207,7 @@ endmodule`,
 );
   logic [W-1:0] next_val;
   always_comb begin
-    next_val = en ? (d_in + 8'd1) : q_out; // Combo: blocking '='
+    next_val = en ? (d_in + W'(1)) : q_out; // Combo: blocking '='
   end
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) q_out <= '0;
@@ -233,15 +236,16 @@ endmodule`,
 <ul><li><strong>Pipelining:</strong> Inserts DFF stages inside deep adder/multiplier cones to halve critical-path <code>T_comb</code> and boost <code>F_max</code> at the expense of +1 cycle latency.</li><li><strong>Register Retiming:</strong> Moves existing flip-flops forward or backward across combinational boundaries (preserving cycle-exact I/O behavior) to equalize stage slacks without adding latency.</li><li><strong>Resource Sharing:</strong> Time-multiplexes a single expensive operator (e.g., 16x16 multiplier) across cycles or mutex branches via a small input MUX instead of instantiating duplicate datapaths.</li><li><strong>Late-Signal Relocation &amp; Strength Reduction:</strong> Push late-arriving control signals toward the final 2:1 output MUX, and convert constant multiplies (<code>x * 4</code>, <code>x % 8</code>) into zero-gate wire shifts (<code>{x, 2'b0}</code>, <code>x[2:0]</code>).</li></ul>`,
           designNotes: `<ul><li><strong>Do Not Over-Share Control Logic:</strong> Resource-sharing small adders often costs more MUX + wire congestion than two dedicated adders; apply sharing mainly to DSP multipliers, dividers, and CRC/AES engines.</li><li><strong>Formal LEC Impact:</strong> Retiming moves flip-flop boundaries, so synthesis must write a guidance file (<code>.svf</code> / Formality setup) so LEC maps retimed registers cleanly.</li></ul>`,
           verifFile: "tb_tdm_mul.sv",
-          verifRtl: `module tb_tdm_mul;
-  logic clk=0, rst_n=0, phase; logic [7:0] a, b, c, d, p0, p1;
+          verifRtl: `module tb_rtl_pipe_opt;
+  logic clk=0, rst_n=0; logic [7:0] a=0, b=0, c=0; logic [15:0] sum_q;
+  rtl_pipe_opt dut (.clk(clk), .rst_n(rst_n), .a(a), .b(b), .c(c), .sum_q(sum_q));
   always #5 clk = ~clk;
-  // Golden reference: p0 = a*b on phase 0, p1 = c*d on phase 1
   initial begin
-    #12 rst_n = 1; phase = 0; a=8'd6; b=8'd7; c=8'd5; d=8'd9;
-    @(posedge clk); #1; assert(p0 == 8'd42);
-    phase = 1; @(posedge clk); #1; assert(p1 == 8'd45);
-    $display("PASS: TDM shared multiplier matched dual-multiplier golden output");
+    #12 rst_n = 1; a=8'd4; b=8'd5; c=8'd3;
+    @(posedge clk); @(posedge clk); #1;
+    assert(sum_q == 16'd12) else $fatal(1, "Mismatch: %0d", sum_q);
+    $display("PASS: 2-stage pipelined adder matched golden sum=12");
+    $finish;
   end
 endmodule`,
           bugsAndIq: `<ul><li><strong>Common Bug:</strong> Pipelining a valid data signal without delaying its paired <code>valid</code>/<code>last</code> sideband control by the same N stages—corrupting downstream framing.</li><li><strong>Interview Q:</strong> Explain the difference between pipelining and retiming. <em>Answer:</em> Pipelining adds new register stages (increasing throughput and cycle latency); retiming repositions existing registers across logic gates (keeping exact cycle latency unchanged).</li></ul>`,
@@ -265,12 +269,14 @@ endmodule`,
           svg: `<svg viewBox="0 0 560 130" width="100%"><rect x="20" y="24" width="125" height="80" rx="8" fill="#111D2E" stroke="#22C5E5"/><text x="82" y="55" fill="#22C5E5" font-size="10" font-weight="700" text-anchor="middle">Stage 1: a + b</text><text x="82" y="74" fill="#9AAABD" font-size="8.2" text-anchor="middle">Tcomb/2 delay</text><line x1="145" y1="64" x2="215" y2="64" stroke="#F5B942" stroke-width="2" class="vx-flow-wire"/><rect x="215" y="24" width="110" height="80" rx="8" fill="#17263A" stroke="#F5B942"/><text x="270" y="55" fill="#F5B942" font-size="10" font-weight="700" text-anchor="middle">PIPE DFF</text><text x="270" y="74" fill="#9AAABD" font-size="8.2" text-anchor="middle">s1_ab / s1_c</text><line x1="325" y1="64" x2="395" y2="64" stroke="#00FF66" stroke-width="2" class="vx-flow-wire"/><rect x="395" y="24" width="140" height="80" rx="8" fill="#0D261C" stroke="#00FF66"/><text x="465" y="55" fill="#00FF66" font-size="10" font-weight="700" text-anchor="middle">Stage 2: s1_ab+s1_c</text><text x="465" y="74" fill="#9AAABD" font-size="8.2" text-anchor="middle">Doubled Fmax!</text></svg>`,
           wave: {
             endTime: 50,
-            signals: [{ name: "clk", width: 1 }, { name: "a", width: 8 }, { name: "s1_ab", width: 8 }, { name: "sum_q", width: 8 }],
+            signals: [{ name: "clk", width: 1 }, { name: "a", width: 8 }, { name: "b", width: 8 }, { name: "c", width: 8 }, { name: "s1_ab", width: 16 }, { name: "sum_q", width: 16 }],
             timeline: [
-              { time: 0, values: { clk: 0, a: 4, s1_ab: 0, sum_q: 0 } },
-              { time: 10, values: { clk: 1, a: 4, s1_ab: 9, sum_q: 0 } },
-              { time: 20, values: { clk: 1, a: 6, s1_ab: 11, sum_q: 12 } },
-              { time: 30, values: { clk: 1, a: 8, s1_ab: 15, sum_q: 16 } }
+              { time: 0, values: { clk: 0, a: 4, b: 5, c: 3, s1_ab: 0, sum_q: 0 } },
+              { time: 5, values: { clk: 1, a: 4, b: 5, c: 3, s1_ab: 9, sum_q: 0 } },
+              { time: 10, values: { clk: 0, a: 6, b: 5, c: 3, s1_ab: 9, sum_q: 0 } },
+              { time: 15, values: { clk: 1, a: 6, b: 5, c: 3, s1_ab: 11, sum_q: 12 } },
+              { time: 20, values: { clk: 0, a: 8, b: 7, c: 1, s1_ab: 11, sum_q: 12 } },
+              { time: 25, values: { clk: 1, a: 8, b: 7, c: 1, s1_ab: 15, sum_q: 14 } }
             ]
           }
         },
@@ -293,7 +299,7 @@ endmodule`,
           studio: ["verilog-play.html?ex=dp_ram", "Simulate Dual-Port RAM"],
           body: `<p>On-chip storage trades area density against port bandwidth and timing latency:</p>
 <ul><li><strong>Register File (Multi-Port Flops):</strong> Built from standard-cell latches/flops; supports many simultaneous read/write ports with 0-cycle async read, optimal below ~1 KB.</li><li><strong>1P Single-Port vs 2P / True Dual-Port SRAM:</strong> Foundry-compiled 6T/8T bitcells deliver high density above ~4 KB with 1-cycle synchronous read latency. True Dual-Port adds two independent R/W interfaces with simultaneous same-address write hazard flags.</li><li><strong>Memory Banking &amp; ECC:</strong> Interleaving wide buffers into smaller sub-banks lowers dynamic bitline power and eases macro floorplanning; <strong>SECDED (72b = 64b + 8 parity)</strong> detects double-bit and corrects single-bit soft errors.</li></ul>`,
-          designNotes: `<ul><li><strong>Read-After-Write Forwarding:</strong> On 1P/2P SRAM when <code>rd_addr == wr_addr</code> simultaneously, either instantiate write-first bypass MUX logic around the SRAM or assert a deterministic collision guard.</li><li><strong>Power Saving:</strong> Assert <code>cen=1</code> / chip-deselect on idle banks to cut precharge/sense-amp power.</li></ul>`,
+          designNotes: `<ul><li><strong>Read-After-Write Forwarding:</strong> On 2P (1R+1W) / TDP SRAM when <code>rd_addr == wr_addr</code> simultaneously, either instantiate write-first bypass MUX logic around the SRAM or assert a deterministic collision guard.</li><li><strong>Power Saving:</strong> Assert <code>cen=1</code> / chip-deselect on idle banks to cut precharge/sense-amp power.</li></ul>`,
           verifFile: "tb_dp_ram_collision.sv",
           verifRtl: `module tb_dp_ram_collision;
   // Detect same-address simultaneous write hazard across Port A & Port B
@@ -324,12 +330,14 @@ endmodule`,
           svg: `<svg viewBox="0 0 560 130" width="100%"><rect x="20" y="22" width="130" height="86" rx="7" fill="#111D2E" stroke="#22C5E5"/><text x="85" y="52" fill="#22C5E5" font-size="10" font-weight="700" text-anchor="middle">Port A (R/W)</text><text x="85" y="72" fill="#9AAABD" font-size="8.2" text-anchor="middle">addr_a, din_a, we_a</text><line x1="150" y1="65" x2="210" y2="65" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/><rect x="210" y="18" width="140" height="94" rx="8" fill="#17263A" stroke="#00FF66"/><text x="280" y="50" fill="#00FF66" font-size="10.5" font-weight="700" text-anchor="middle">True DP SRAM Array</text><text x="280" y="70" fill="#F5B942" font-size="8.2" text-anchor="middle">Collision Check (A==B)</text><text x="280" y="88" fill="#9AAABD" font-size="8" text-anchor="middle">MBIST + ECC Wrapper</text><line x1="350" y1="65" x2="410" y2="65" stroke="#4EC9B0" stroke-width="2" class="vx-flow-wire"/><rect x="410" y="22" width="130" height="86" rx="7" fill="#111D2E" stroke="#4EC9B0"/><text x="475" y="52" fill="#4EC9B0" font-size="10" font-weight="700" text-anchor="middle">Port B (R/W)</text><text x="475" y="72" fill="#9AAABD" font-size="8.2" text-anchor="middle">addr_b, din_b, we_b</text></svg>`,
           wave: {
             endTime: 50,
-            signals: [{ name: "clk", width: 1 }, { name: "we_a", width: 1 }, { name: "addr_a", width: 4 }, { name: "dout_b", width: 8 }, { name: "wr_collision", width: 1 }],
+            signals: [{ name: "clk", width: 1 }, { name: "we_a", width: 1 }, { name: "we_b", width: 1 }, { name: "addr_a", width: 4 }, { name: "dout_b", width: 8 }, { name: "wr_collision", width: 1 }],
             timeline: [
-              { time: 0, values: { clk: 0, we_a: 1, addr_a: 3, dout_b: 0, wr_collision: 0 } },
-              { time: 10, values: { clk: 1, we_a: 1, addr_a: 3, dout_b: 0, wr_collision: 0 } },
-              { time: 20, values: { clk: 1, we_a: 0, addr_a: 3, dout_b: 0xA5, wr_collision: 0 } },
-              { time: 30, values: { clk: 1, we_a: 1, addr_a: 3, dout_b: 0xA5, wr_collision: 1 } }
+              { time: 0, values: { clk: 0, we_a: 1, we_b: 0, addr_a: 3, dout_b: 0, wr_collision: 0 } },
+              { time: 5, values: { clk: 1, we_a: 1, we_b: 0, addr_a: 3, dout_b: 0, wr_collision: 0 } },
+              { time: 10, values: { clk: 0, we_a: 0, we_b: 0, addr_a: 3, dout_b: 0, wr_collision: 0 } },
+              { time: 15, values: { clk: 1, we_a: 0, we_b: 0, addr_a: 3, dout_b: 0xA5, wr_collision: 0 } },
+              { time: 20, values: { clk: 0, we_a: 1, we_b: 1, addr_a: 3, dout_b: 0xA5, wr_collision: 1 } },
+              { time: 25, values: { clk: 1, we_a: 1, we_b: 1, addr_a: 3, dout_b: 0xA5, wr_collision: 1 } }
             ]
           }
         }
@@ -360,7 +368,8 @@ endmodule`,
           body: `<p>Visual waveform inspection does not scale beyond trivial blocks. Self-checking testbenches drive constrained stimulus, predict golden outputs in a behavioral reference model, and assert mismatches immediately with <code>$display("FAIL...")</code> or <code>$error</code>.</p>`,
           rtlFile: "tb_selfcheck.v",
           rtl: `module tb_selfcheck;
-  reg clk=0, d; wire q;
+  reg clk=0, d=0; wire q;
+  dff_dut dut (.clk(clk), .d(d), .q(q)); // 1-cycle D flip-flop
   always #5 clk = ~clk;
   initial begin
     d = 1'b1; @(posedge clk); #1;
@@ -375,8 +384,10 @@ endmodule`,
             signals: [{ name: "clk", width: 1 }, { name: "d", width: 1 }, { name: "q", width: 1 }],
             timeline: [
               { time: 0, values: { clk: 0, d: 1, q: 0 } },
-              { time: 10, values: { clk: 1, d: 1, q: 1 } },
-              { time: 20, values: { clk: 0, d: 0, q: 1 } },
+              { time: 5, values: { clk: 1, d: 1, q: 1 } },
+              { time: 10, values: { clk: 0, d: 0, q: 1 } },
+              { time: 15, values: { clk: 1, d: 0, q: 0 } },
+              { time: 20, values: { clk: 0, d: 0, q: 0 } },
               { time: 25, values: { clk: 1, d: 0, q: 0 } }
             ]
           }
@@ -434,9 +445,11 @@ endmodule`,
             signals: [{ name: "clk", width: 1 }, { name: "req0", width: 1 }, { name: "req1", width: 1 }, { name: "gnt0", width: 1 }, { name: "gnt1", width: 1 }],
             timeline: [
               { time: 0, values: { clk: 0, req0: 0, req1: 1, gnt0: 0, gnt1: 1 } },
-              { time: 10, values: { clk: 1, req0: 1, req1: 1, gnt0: 1, gnt1: 0 } },
-              { time: 20, values: { clk: 1, req0: 1, req1: 0, gnt0: 1, gnt1: 0 } },
-              { time: 30, values: { clk: 1, req0: 0, req1: 0, gnt0: 0, gnt1: 0 } }
+              { time: 5, values: { clk: 1, req0: 1, req1: 1, gnt0: 1, gnt1: 0 } },
+              { time: 10, values: { clk: 0, req0: 1, req1: 0, gnt0: 1, gnt1: 0 } },
+              { time: 15, values: { clk: 1, req0: 1, req1: 0, gnt0: 1, gnt1: 0 } },
+              { time: 20, values: { clk: 0, req0: 0, req1: 0, gnt0: 0, gnt1: 0 } },
+              { time: 25, values: { clk: 1, req0: 0, req1: 0, gnt0: 0, gnt1: 0 } }
             ]
           }
         }
@@ -455,7 +468,7 @@ endmodule`,
           studio: ["roadmaps.html", "Try Glitch-Free Clock Mux Challenge"],
           body: `<p>Every sequential element inside an SoC depends on clean, low-jitter, glitch-free clock delivery:</p>
 <ul><li><strong>Integrated Clock Gating (ICG):</strong> Combines a negative-level latch (<code>if (!clk) en_lat = en | scan_en</code>) with an AND gate so enable transitions never chop active clock pulses.</li><li><strong>Glitch-Free 2:1 Clock Mux:</strong> Never use <code>assign gclk = sel ? clk1 : clk0</code> or a standalone 2-FF synchronizer on <code>sel</code>! Cross-gate mutual feedback enables (<code>~s1_d2</code> / <code>~s0_d2</code>) through negative-edge enable flops per clock leg so the outgoing clock disables cleanly during its low phase before the incoming clock enables (kept distinct from AASD reset trees).</li><li><strong>Divided Clocks vs Clock Enables:</strong> Avoid feeding one flop Q output directly into another flop's CLK pin (ripple skew); prefer synchronous counter clock enables or foundry ICG dividers with <code>create_generated_clock</code>.</li></ul>`,
-          designNotes: `<ul><li><strong>DFT Scan Bypass:</strong> Always OR <code>scan_en</code> / <code>test_clk_en</code> inside every ICG and clock-gating mux so ATPG shift patterns reach every flip-flop.</li><li><strong>CTS Balance:</strong> Keep generated clocks minimal to avoid fragmented skew groups during Clock Tree Synthesis.</li></ul>`,
+          designNotes: `<ul><li><strong>DFT Scan Bypass:</strong> OR <code>scan_en</code> inside every ICG cell; for clock muxes, bypass <code>sel</code> in <code>test_mode</code> to select a single scan clock (never OR two async clocks together).</li><li><strong>CTS Balance:</strong> Keep generated clocks minimal to avoid fragmented skew groups during Clock Tree Synthesis.</li></ul>`,
           verifFile: "tb_glitch_free_mux.sv",
           verifRtl: `module tb_glitch_free_mux;
   logic clk0=0, clk1=0, rst_n=0, sel=0, out_clk;
@@ -483,13 +496,15 @@ endmodule`,
           svg: `<svg viewBox="0 0 560 125" width="100%"><rect x="18" y="22" width="125" height="80" rx="7" fill="#111D2E" stroke="#22C5E5"/><text x="80" y="54" fill="#22C5E5" font-size="10" font-weight="700" text-anchor="middle">clk0 + negedge 2FF</text><text x="80" y="74" fill="#9AAABD" font-size="8" text-anchor="middle">~sel &amp; ~s1_d2</text><line x1="143" y1="62" x2="215" y2="62" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/><rect x="215" y="22" width="130" height="80" rx="7" fill="#17263A" stroke="#F5B942"/><text x="280" y="54" fill="#F5B942" font-size="10" font-weight="700" text-anchor="middle">clk1 + negedge 2FF</text><text x="280" y="74" fill="#9AAABD" font-size="8" text-anchor="middle">sel &amp; ~s0_d2</text><line x1="345" y1="62" x2="410" y2="62" stroke="#00FF66" stroke-width="2" class="vx-flow-wire"/><rect x="410" y="22" width="130" height="80" rx="7" fill="#0D261C" stroke="#00FF66"/><text x="475" y="54" fill="#00FF66" font-size="10" font-weight="700" text-anchor="middle">OR Combine</text><text x="475" y="74" fill="#9AAABD" font-size="8" text-anchor="middle">Zero Runt Pulses!</text></svg>`,
           wave: {
             endTime: 60,
-            signals: [{ name: "clk0", width: 1 }, { name: "sel", width: 1 }, { name: "s0_d2", width: 1 }, { name: "s1_d2", width: 1 }, { name: "clk_out", width: 1 }],
+            signals: [{ name: "clk0", width: 1 }, { name: "clk1", width: 1 }, { name: "sel", width: 1 }, { name: "s0_d2", width: 1 }, { name: "s1_d2", width: 1 }, { name: "clk_out", width: 1 }],
             timeline: [
-              { time: 0, values: { clk0: 0, sel: 0, s0_d2: 1, s1_d2: 0, clk_out: 0 } },
-              { time: 10, values: { clk0: 1, sel: 0, s0_d2: 1, s1_d2: 0, clk_out: 1 } },
-              { time: 20, values: { clk0: 0, sel: 1, s0_d2: 1, s1_d2: 0, clk_out: 0 } },
-              { time: 30, values: { clk0: 0, sel: 1, s0_d2: 0, s1_d2: 0, clk_out: 0 } },
-              { time: 40, values: { clk0: 0, sel: 1, s0_d2: 0, s1_d2: 1, clk_out: 1 } }
+              { time: 0, values: { clk0: 0, clk1: 1, sel: 0, s0_d2: 1, s1_d2: 0, clk_out: 0 } },
+              { time: 10, values: { clk0: 1, clk1: 0, sel: 0, s0_d2: 1, s1_d2: 0, clk_out: 1 } },
+              { time: 20, values: { clk0: 0, clk1: 1, sel: 1, s0_d2: 1, s1_d2: 0, clk_out: 0 } },
+              { time: 30, values: { clk0: 1, clk1: 0, sel: 1, s0_d2: 1, s1_d2: 0, clk_out: 1 } },
+              { time: 40, values: { clk0: 0, clk1: 1, sel: 1, s0_d2: 0, s1_d2: 0, clk_out: 0 } },
+              { time: 50, values: { clk0: 1, clk1: 0, sel: 1, s0_d2: 0, s1_d2: 1, clk_out: 0 } },
+              { time: 56, values: { clk0: 0, clk1: 1, sel: 1, s0_d2: 0, s1_d2: 1, clk_out: 1 } }
             ]
           }
         },
@@ -504,11 +519,18 @@ endmodule`,
           designNotes: `<ul><li><strong>Datapath Reset Reduction:</strong> Reset only control FSMs, valid bits, pointers, and status registers; skip reset pins on wide pipeline data payloads to cut area and reset-tree routing congestion.</li><li><strong>DFT Scan Override:</strong> Add <code>scan_mode ? ext_rst_n : sync_rst_n</code> MUX at reset synchronizer outputs so ATPG scan patterns control reset freely.</li></ul>`,
           verifFile: "tb_aasd_reset.sv",
           verifRtl: `module tb_aasd_reset;
-  logic clk=0, ext_rst_n=0, sync_rst_n;
+  logic clk=0, ext_rst_n=0, test_mode=0, rst_sync_n;
+  reset_sync_aasd dut (.clk(clk), .ext_rst_n(ext_rst_n), .test_mode(test_mode), .rst_sync_n(rst_sync_n));
   always #5 clk = ~clk;
-  // Async assert: sync_rst_n drops immediately on ext_rst_n=0
-  // Sync release: sync_rst_n rises ONLY synchronously on posedge clk after 2 cycles
-  assert property (@(posedge clk) ext_rst_n |-> ##2 sync_rst_n);
+  // Async assert: rst_sync_n drops immediately on ext_rst_n=0
+  // Sync release: stays 0 on cycle 1, rises synchronously on 2nd posedge clk
+  assert property (@(posedge clk) disable iff (!ext_rst_n || test_mode)
+    $rose(ext_rst_n) |-> (!rst_sync_n ##1 !rst_sync_n ##1 rst_sync_n));
+  initial begin
+    #13 ext_rst_n = 1;
+    repeat (4) @(posedge clk);
+    $finish;
+  end
 endmodule`,
           bugsAndIq: `<ul><li><strong>Common Bug:</strong> Routing raw external <code>rst_n</code> directly to hundreds of flops without an AASD synchronizer—causing random boot failures due to reset skew across the die.</li><li><strong>Interview Q:</strong> Explain Recovery vs Removal time. <em>Answer:</em> Recovery is the minimum time an asynchronous reset must deassert <em>before</em> the active clock edge (analogous to setup); Removal is the minimum time it must stay asserted <em>after</em> the active edge (analogous to hold).</li></ul>`,
           rtlFile: "reset_sync_aasd.v",
@@ -534,6 +556,7 @@ endmodule`,
               { time: 0, values: { clk: 0, ext_rst_n: 0, rff1: 0, rst_sync_n: 0 } },
               { time: 13, values: { clk: 0, ext_rst_n: 1, rff1: 0, rst_sync_n: 0 } },
               { time: 20, values: { clk: 1, ext_rst_n: 1, rff1: 1, rst_sync_n: 0 } },
+              { time: 25, values: { clk: 0, ext_rst_n: 1, rff1: 1, rst_sync_n: 0 } },
               { time: 30, values: { clk: 1, ext_rst_n: 1, rff1: 1, rst_sync_n: 1 } }
             ]
           }
@@ -579,10 +602,14 @@ endmodule`,
           body: `<p>STA performs static structural path analysis across Worst-Case Slow (SS) and Best-Case Fast (FF) corners using SDC constraints (<code>create_clock</code>, <code>set_false_path</code>, <code>set_multicycle_path</code>) without requiring dynamic simulation stimulus.</p>
 <ul><li><strong>Setup Slack:</strong> <code>T_clk + T_skew - T_su - T_unc - (T_c2q + T_comb) >= 0</code></li><li><strong>Hold Slack (Freq Independent!):</strong> <code>T_c2q + T_comb - T_hold - T_skew - T_unc >= 0</code></li></ul>`,
           rtlFile: "sta_constraints.sdc",
-          rtl: `# Core Clock & False/Multicycle Exceptions
+          rtl: `# Core Clocks & Exceptions (bidirectional async group + MCP)
 create_clock -name clk_core -period 4.0 [get_ports clk]
+create_clock -name clk_aux  -period 6.0 [get_ports clk_aux]
 set_clock_uncertainty -setup 0.15 [get_clocks clk_core]
-set_false_path -from [get_clocks clk_a] -to [get_clocks clk_b]`,
+set_clock_uncertainty -hold  0.05 [get_clocks clk_core]
+set_clock_groups -asynchronous -group [get_clocks clk_core] -group [get_clocks clk_aux]
+set_multicycle_path 2 -setup -from [get_pins slow_src_reg*/CP] -to [get_pins slow_dst_reg*/D]
+set_multicycle_path 1 -hold  -from [get_pins slow_src_reg*/CP] -to [get_pins slow_dst_reg*/D]`,
           svg: `<svg viewBox="0 0 560 120" width="100%"><rect x="25" y="25" width="90" height="68" rx="7" fill="#111D2E" stroke="#22C5E5"/><text x="70" y="62" fill="#22C5E5" font-size="10" font-weight="700" text-anchor="middle">Launch FF</text><line x1="115" y1="59" x2="190" y2="59" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/><rect x="190" y="25" width="160" height="68" rx="7" fill="#17263A" stroke="#F5B942"/><text x="270" y="56" fill="#F5B942" font-size="10" font-weight="700" text-anchor="middle">Comb Cloud (T_comb)</text><text x="270" y="75" fill="#9AAABD" font-size="8.5" text-anchor="middle">Max vs Min Corners</text><line x1="350" y1="59" x2="430" y2="59" stroke="#00FF66" stroke-width="2" class="vx-flow-wire"/><rect x="430" y="25" width="100" height="68" rx="7" fill="#0D261C" stroke="#00FF66"/><text x="480" y="62" fill="#00FF66" font-size="10" font-weight="700" text-anchor="middle">Capture FF</text></svg>`
         },
         {
@@ -595,7 +622,7 @@ set_false_path -from [get_clocks clk_a] -to [get_clocks clk_b]`,
 <ul><li><strong>Setup Closure Moves:</strong> Upsize high-fanout drivers, swap critical gates/flops to faster <strong>LVT/ULVT</strong> cells, clone saturated drivers, insert buffers on long RC nets, apply <strong>Useful Skew</strong> (delay capture clock selectively when next stage has spare setup slack), or add an RTL pipeline cut.</li><li><strong>Hold Closure Moves:</strong> Insert minimum-area delay cells on short data paths, downsize drivers, or swap to slower <strong>HVT</strong> cells (hold checks must pass at FF/min corners without breaking SS setup!).</li><li><strong>Signoff Precision:</strong> Enable <strong>CPPR/CRPR</strong> (Clock Reconvergence Pessimism Removal) so common launch/capture clock buffers are not double-derated by OCV/AOCV/POCV.</li></ul>`,
           designNotes: `<ul><li><strong>Fix Hold Late, Protect Setup Early:</strong> Close major setup paths before aggressive hold fixing; post-route, prefer Vt-swapping and gate sizing inside spare tracks over tearing up dense routing via Metal/Base ECOs.</li></ul>`,
           verifFile: "signoff_closure.sdc",
-          verifRtl: `// Representative Signoff Timing Constraints & Derate Checks
+          verifRtl: `# Representative Signoff Timing Constraints & Derate Checks
 create_clock -name clk_sys -period 2.5 [get_ports clk_sys]
 set_timing_derate -early 0.94 -late 1.06 [current_design]
 set_propagated_clock [all_clocks]`,
@@ -685,7 +712,7 @@ endmodule`,
           verifRtl: `module tb_xbar_decerr;
   logic [15:0] addr; logic decerr;
   // Unmapped hole address must assert decerr within 1 cycle and never lock VALID/READY
-  // assert property (@(posedge clk) (valid && unmapped) |=> decerr);
+  // Combinational decode: assert property (@(posedge clk) ((m0_req || m1_req) && unmapped) |-> decerr);
 endmodule`,
           bugsAndIq: `<ul><li><strong>Common Bug:</strong> Overlapping slave address windows or missing default error slave—causing silent bus hangs when firmware reads an unmapped CSR.</li><li><strong>Interview Q:</strong> Why does AXI require bursts not to cross a 4 KB boundary? <em>Answer:</em> 4 KB matches the minimum slave address decode page granularity so a single burst never crosses from one slave peripheral into another mid-burst.</li></ul>`,
           rtlFile: "xbar_addr_arb.v",
@@ -697,12 +724,12 @@ endmodule`,
   wire [7:0] active_addr = m0_req ? m0_addr : m1_addr;
   always @(*) begin
     gnt_m0 = m0_req;
-    sel_s0 = (active_addr[7:6] == 2'b00);
-    sel_s1 = (active_addr[7:6] == 2'b01);
+    sel_s0 = (m0_req | m1_req) && (active_addr[7:6] == 2'b00);
+    sel_s1 = (m0_req | m1_req) && (active_addr[7:6] == 2'b01);
     decerr = (m0_req | m1_req) && !(sel_s0 | sel_s1);
   end
 endmodule`,
-          svg: `<svg viewBox="0 0 560 125" width="100%"><rect x="20" y="22" width="115" height="80" rx="7" fill="#111D2E" stroke="#22C5E5"/><text x="77" y="54" fill="#22C5E5" font-size="10" font-weight="700" text-anchor="middle">M0 / M1 Masters</text><text x="77" y="73" fill="#9AAABD" font-size="8" text-anchor="middle">AW / AR Channels</text><line x1="135" y1="62" x2="195" y2="62" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/><rect x="195" y="18" width="165" height="88" rx="8" fill="#17263A" stroke="#F5B942"/><text x="277" y="50" fill="#F5B942" font-size="10" font-weight="700" text-anchor="middle">Crossbar + Addr Dec</text><text x="277" y="69" fill="#9AAABD" font-size="8" text-anchor="middle">RR Arbiter + Skid Slice</text><text x="277" y="86" fill="#F87171" font-size="7.8" text-anchor="middle">Unmapped -&gt; DECERR</text><line x1="360" y1="62" x2="420" y2="62" stroke="#00FF66" stroke-width="2" class="vx-flow-wire"/><rect x="420" y="22" width="120" height="80" rx="7" fill="#0D261C" stroke="#00FF66"/><text x="480" y="54" fill="#00FF66" font-size="10" font-weight="700" text-anchor="middle">S0 / S1 / APB</text><text x="480" y="73" fill="#9AAABD" font-size="8" text-anchor="middle">Base/Mask Decode</text></svg>`,
+          svg: `<svg viewBox="0 0 560 125" width="100%"><rect x="20" y="22" width="115" height="80" rx="7" fill="#111D2E" stroke="#22C5E5"/><text x="77" y="54" fill="#22C5E5" font-size="10" font-weight="700" text-anchor="middle">M0 / M1 Masters</text><text x="77" y="73" fill="#9AAABD" font-size="8" text-anchor="middle">AW / AR Channels</text><line x1="135" y1="62" x2="195" y2="62" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/><rect x="195" y="18" width="165" height="88" rx="8" fill="#17263A" stroke="#F5B942"/><text x="277" y="50" fill="#F5B942" font-size="10" font-weight="700" text-anchor="middle">Crossbar + Addr Dec</text><text x="277" y="69" fill="#9AAABD" font-size="8" text-anchor="middle">Fixed-Priority Arb (M0&gt;M1)</text><text x="277" y="86" fill="#F87171" font-size="7.8" text-anchor="middle">Unmapped -&gt; DECERR</text><line x1="360" y1="62" x2="420" y2="62" stroke="#00FF66" stroke-width="2" class="vx-flow-wire"/><rect x="420" y="22" width="120" height="80" rx="7" fill="#0D261C" stroke="#00FF66"/><text x="480" y="54" fill="#00FF66" font-size="10" font-weight="700" text-anchor="middle">S0 / S1 / APB</text><text x="480" y="73" fill="#9AAABD" font-size="8" text-anchor="middle">Base/Mask Decode</text></svg>`,
           wave: {
             endTime: 40,
             signals: [{ name: "m0_req", width: 1 }, { name: "m0_addr", width: 8 }, { name: "sel_s0", width: 1 }, { name: "sel_s1", width: 1 }, { name: "decerr", width: 1 }],
@@ -710,7 +737,7 @@ endmodule`,
               { time: 0, values: { m0_req: 1, m0_addr: 0x10, sel_s0: 1, sel_s1: 0, decerr: 0 } },
               { time: 10, values: { m0_req: 1, m0_addr: 0x50, sel_s0: 0, sel_s1: 1, decerr: 0 } },
               { time: 20, values: { m0_req: 1, m0_addr: 0xC0, sel_s0: 0, sel_s1: 0, decerr: 1 } },
-              { time: 30, values: { m0_req: 0, m0_addr: 0x00, sel_s0: 1, sel_s1: 0, decerr: 0 } }
+              { time: 30, values: { m0_req: 0, m0_addr: 0x00, sel_s0: 0, sel_s1: 0, decerr: 0 } }
             ]
           }
         },
@@ -750,12 +777,12 @@ end`,
           title: "AMBA (APB / AHB / AXI), SPI, I2C, PCIe & CXL",
           lead: "On-chip AMBA handshakes, serial buses, high-speed interconnects, and DMA/CSR integration.",
           studio: ["protocols.html", "Launch AMBA Protocol Studio"],
-          body: `<p>SoC fabric architectures separate low-power CSR buses from high-bandwidth memory fabrics: <strong>APB</strong> uses non-pipelined 2-cycle SETUP/ACCESS; <strong>AHB</strong> overlaps Address and Data phases cleanly; <strong>AXI4</strong> decouples 5 independent VALID/READY channels supporting burst out-of-order execution and 4KB boundary protection.</p>`,
+          body: `<p>SoC fabric architectures separate low-power CSR buses from high-bandwidth memory fabrics: <strong>APB</strong> uses non-pipelined 2-cycle SETUP/ACCESS; <strong>AHB</strong> overlaps Address and Data phases cleanly; <strong>AXI4</strong> decouples 5 independent VALID/READY channels supporting out-of-order R/B completions across distinct IDs (AXI4 removed W interleaving/<code>WID</code>) and 4KB boundary protection.</p>`,
           rtlFile: "apb_phase_fsm.v",
           rtl: `// APB Slave Response: Active strictly when PSEL && PENABLE
 always @(posedge pclk or negedge presetn) begin
   if (!presetn) ctrl_reg <= 8'h00;
-  else if (psel && penable && pwrite && (paddr[3:0] == 4'h0))
+  else if (psel && penable && pready && pwrite && (paddr[3:0] == 4'h0))
     ctrl_reg <= pwdata[7:0];
 end`,
           svg: `<svg viewBox="0 0 560 120" width="100%"><rect x="20" y="25" width="125" height="68" rx="6" fill="#111D2E" stroke="#22C5E5"/><text x="82" y="62" fill="#22C5E5" font-size="9.5" font-weight="700" text-anchor="middle">AXI4 Master (5-Ch)</text><line x1="145" y1="59" x2="210" y2="59" stroke="#22C5E5" stroke-width="2" class="vx-flow-wire"/><rect x="210" y="25" width="135" height="68" rx="6" fill="#17263A" stroke="#F5B942"/><text x="277" y="62" fill="#F5B942" font-size="9.5" font-weight="700" text-anchor="middle">AXI2APB Bridge</text><line x1="345" y1="59" x2="415" y2="59" stroke="#00FF66" stroke-width="2" class="vx-flow-wire"/><rect x="415" y="25" width="120" height="68" rx="6" fill="#0D261C" stroke="#00FF66"/><text x="475" y="62" fill="#00FF66" font-size="9.5" font-weight="700" text-anchor="middle">APB Peripherals</text></svg>`
@@ -773,8 +800,8 @@ end`,
           title: "Yosys, OpenROAD & OpenLane",
           lead: "Open-source RTL synthesis and automated ASIC tape-out flows on open PDKs like Sky130 and GF180.",
           studio: ["synthesis.html", "Open Synthesis Studio"],
-          body: `<p>Open-source silicon tooling enables full RTL-to-GDSII flows without proprietary licenses: <strong>Yosys</strong> elaborates and synthesizes Verilog into Sky130 standard cells, <strong>OpenSTA</strong> computes setup/hold timing, and <strong>OpenROAD / OpenLane</strong> orchestrate floorplanning, CTS, global/detailed routing, and Magic/KLayout DRC/LVS signoff.</p>`,
-          rtlFile: "yosys_synth.ys",
+          body: `<p>Open-source silicon tooling enables full RTL-to-GDSII flows without proprietary licenses: <strong>Yosys</strong> elaborates and synthesizes Verilog into Sky130 standard cells, <strong>OpenSTA</strong> computes setup/hold timing, and <strong>OpenROAD / OpenLane</strong> orchestrate floorplanning, CTS, global/detailed routing, and Magic/KLayout DRC and Netgen LVS signoff.</p>`,
+          rtlFile: "sky130_demo.v",
           rtl: `// Reference RTL module for Yosys Sky130 Synthesis Flow
 module sky130_demo (input wire clk, rst_n, d, output reg q);
   always @(posedge clk or negedge rst_n)
@@ -790,13 +817,13 @@ endmodule`,
           studio: ["roadmaps.html", "Track Progress in Roadmaps"],
           body: `<table class="mini-table" style="margin-bottom:0.85rem;"><thead><tr><th>Term</th><th>Engineering Definition</th></tr></thead><tbody>
 <tr><td><strong>DUT &amp; Testbench</strong></td><td>Design Under Test (the RTL module being verified) paired with a simulation wrapper driving stimulus and checking outputs.</td></tr>
-<tr><td><strong>WNS &amp; TNS</strong></td><td>Worst Negative Slack (worst single violating path) and Total Negative Slack (sum of all negative path slacks) in STA.</td></tr>
+<tr><td><strong>WNS &amp; TNS</strong></td><td>Worst Negative Slack (worst single violating path) and Total Negative Slack (sum of worst negative slack across violating endpoints) in STA.</td></tr>
 <tr><td><strong>Metastability &amp; MTBF</strong></td><td>Indeterminate flop output state from setup/hold violations at async crossings; Mean Time Between Failures improves exponentially per sync flop.</td></tr>
 <tr><td><strong>SVA &amp; Coverage</strong></td><td>SystemVerilog Assertions check temporal protocol rules while functional coverage tracks which corner cases stimulus actually exercised.</td></tr>
 <tr><td><strong>AMBA (APB/AHB/AXI)</strong></td><td>ARM on-chip bus family: APB (low-power registers), AHB (pipelined single-channel), and AXI (5-channel burst &amp; out-of-order).</td></tr>
 <tr><td><strong>ICG (Clock Gating)</strong></td><td>Standard cell combining a latch and AND gate to safely disable clocks to idle flip-flops and cut dynamic power.</td></tr>
 </tbody></table>
-<div class="lint-item" id="disclaimer" style="border-left:3px solid #F5B942;"><div class="lint-head"><span class="sev-badge warn">EDUCATIONAL SIMULATORS VS COMMERCIAL EDA</span></div><p class="lint-msg">Silogenix client-side simulators (Logic Play, Verilog Play, Lint, CDC/RDC, Synthesis/STA estimators, Power calculator, AMBA protocol visualizers, and Debug Arena) provide deterministic educational models in the browser for microarchitecture intuition and interview mastery. They do <strong>not</strong> invoke licensed commercial EDA compilers or sign-off engines (Synopsys VCS/DC/PrimeTime, Cadence Xcelium/Genus/Tempus, or Siemens Questa/SpyGlass).</p></div>`,
+<div class="lint-item" id="disclaimer" style="border-left:3px solid #F5B942;"><div class="lint-head"><span class="sev-badge warn">EDUCATIONAL SIMULATORS VS COMMERCIAL EDA</span></div><p class="lint-msg">Silogenix client-side simulators (Logic Play, Verilog Play, Lint, CDC/RDC, Synthesis/STA estimators, Power calculator, AMBA protocol visualizers, and Debug Arena) provide deterministic educational models in the browser for microarchitecture intuition and interview mastery. They do <strong>not</strong> invoke licensed commercial EDA compilers or sign-off engines (Synopsys VCS/DC/PrimeTime, Cadence Xcelium/Genus/Tempus, Siemens Questa, or Synopsys SpyGlass).</p></div>`,
           rtlFile: "glossary_tb_dut.v",
           rtl: `module dut_icg_example (input wire clk, en, d, output reg q);
   wire gclk = clk & en; // Simplified conceptual gate (use latch ICG in silicon)

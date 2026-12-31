@@ -911,21 +911,24 @@ endmodule`
   assign wgray_next = wbin_next ^ (wbin_next >> 1);
   assign rgray_next = rbin_next ^ (rbin_next >> 1);
 
-  // Full checks upper 2 MSB inverted vs lower MSB match on 3-bit Gray pointer (depth=4):
-  assign full  = (wgray_next == {~rq2[2], ~rq2[1], rq2[0]});
-  assign empty = (rgray_next == wq2);
+  // Registered full/empty (avoids combinational loop): depth=4, 3-bit Gray ptr
+  reg full_q, empty_q;
+  assign full  = full_q;
+  assign empty = empty_q;
 
   always @(posedge wclk or negedge rst_n) begin
-    if (!rst_n) begin wbin <= 3'd0; wptr_gray <= 3'd0; rq1 <= 3'd0; rq2 <= 3'd0; end
+    if (!rst_n) begin wbin <= 3'd0; wptr_gray <= 3'd0; rq1 <= 3'd0; rq2 <= 3'd0; full_q <= 1'b0; end
     else begin
+      full_q <= (wgray_next == {~rq2[2], ~rq2[1], rq2[0]});
       wbin <= wbin_next; wptr_gray <= wgray_next; // Register Gray BEFORE sync!
       rq1 <= rptr_gray; rq2 <= rq1;
     end
   end
 
   always @(posedge rclk or negedge rst_n) begin
-    if (!rst_n) begin rbin <= 3'd0; rptr_gray <= 3'd0; wq1 <= 3'd0; wq2 <= 3'd0; end
+    if (!rst_n) begin rbin <= 3'd0; rptr_gray <= 3'd0; wq1 <= 3'd0; wq2 <= 3'd0; empty_q <= 1'b1; end
     else begin
+      empty_q <= (rgray_next == wq2);
       rbin <= rbin_next; rptr_gray <= rgray_next;
       wq1 <= wptr_gray; wq2 <= wq1;
     end
@@ -946,8 +949,10 @@ endmodule`,
     #14 rst_n = 1;
     wr_en = 1; #45; wr_en = 0;
     if (full == 1'b1) $display("PASS: Async Gray FIFO detected FULL cleanly at 4 pushes");
+    else $display("FAIL: Async Gray FIFO did not assert FULL");
     #20 rd_en = 1; #60; rd_en = 0;
     if (empty == 1'b1) $display("PASS: Async Gray FIFO drained back to EMPTY");
+    else $display("FAIL: Async Gray FIFO did not drain to EMPTY");
     $finish;
   end
 endmodule`
@@ -984,11 +989,14 @@ endmodule`
           : res.timeline.map((pt) => `t=${pt.time}ns`).join("\n");
       }
       if (logCountEl) logCountEl.textContent = `${logLines.length} lines`;
+      const hasPass = logLines.some((l) => /\bPASS\b/.test(l));
       if (statusEl) {
-        statusEl.className = hasFail ? "sim-status err" : "sim-status ok";
+        statusEl.className = hasFail ? "sim-status err" : (hasPass ? "sim-status ok" : "sim-status warn");
         statusEl.textContent = hasFail
           ? `Testbench reported FAIL — check log below.`
-          : `Testbench passed — ${res.dutName} verified by ${res.tbName} (${res.timeline.length} timesteps, 0–${res.endTime} ns).`;
+          : (hasPass
+            ? `Testbench passed — ${res.dutName} verified by ${res.tbName} (${res.timeline.length} timesteps, 0–${res.endTime} ns).`
+            : `Simulation finished with NO PASS/FAIL assertions — ${res.dutName} (${res.timeline.length} timesteps).`);
       }
     } catch (err) {
       if (statusEl) {

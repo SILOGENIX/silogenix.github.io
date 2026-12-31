@@ -362,13 +362,13 @@ Path Group: clk_sys | Path Type: max (Setup, Corner: SS_0p81v_m40c)
   slack (VIOLATED)                            -0.64`
     },
     hold_fail: {
-      badge: "HOLD VIOLATED (-0.28 ns)",
+      badge: "HOLD VIOLATED (-0.06 ns)",
       start: "u_shift/s0_q (CLK @ 0.00)",
       end: "u_shift/s1_q (CLK @ 0.00)",
       cell: "0.15 ns (direct)",
       net: "0.04 ns",
-      crpr: "+0.11 ns",
-      slack: "-0.28 ns (VIOLATED)",
+      crpr: "-0.11 ns",
+      slack: "-0.06 ns (VIOLATED)",
       fix: "Zero combinational logic between s0 and s1 plus +0.26 ns positive CTS skew to capture flop causes data to overtake hold check. Insert DELBUF / HVT delay buffer on s0_q -> s1_d data path!",
       body: `Startpoint: u_shift/s0_q_reg (rising edge-triggered FF clocked by clk_sys)
 Endpoint:   u_shift/s1_q_reg (rising edge-triggered FF clocked by clk_sys)
@@ -384,12 +384,12 @@ Path Group: clk_sys | Path Type: min (Hold, Corner: FF_0p99v_125c)
 
   clock clk_sys (rise edge)          0.00      0.00
   clock network delay (propagated)   0.68      0.68
-  clock reconvergence pessimism     +0.11      0.79
-  clock uncertainty                 +0.06      0.85
-  u_shift/s1_q_reg/D hold           +0.04      0.89
-  data required time                           0.89
+  clock reconvergence pessimism     -0.11      0.57
+  clock uncertainty                 +0.06      0.63
+  u_shift/s1_q_reg/D hold           +0.04      0.67
+  data required time                           0.67
   --------------------------------------------------
-  slack (VIOLATED)                            -0.28`
+  slack (VIOLATED)                            -0.06`
     },
     crpr_pass: {
       badge: "SIGNOFF PASS (+0.42 ns)",
@@ -440,13 +440,13 @@ Path Type:  max (Setup, 100 MHz PCLK = 10.00 ns)
 
   const SDC_CASES = {
     mcp_no_hold: {
-      buggy: "set_multicycle_path 3 -setup -from [get_pins mul_a*] -to [get_pins mac_q*]\n# Missing -hold 2 -> STA moves Hold check to cycle 2 (+2*T_clk) and inserts MASSIVE fake delay buffers!",
-      fixed: "set_multicycle_path 3 -setup -from [get_pins mul_a*] -to [get_pins mac_q*]\nset_multicycle_path 2 -hold  -from [get_pins mul_a*] -to [get_pins mac_q*]",
+      buggy: "set_multicycle_path 3 -setup -from [get_pins mul_a_reg*/CP] -to [get_pins mac_q_reg*/D]\n# Missing -hold 2 -> STA moves Hold check to cycle 2 (+2*T_clk) and inserts MASSIVE fake delay buffers!",
+      fixed: "set_multicycle_path 3 -setup -from [get_pins mul_a_reg*/CP] -to [get_pins mac_q_reg*/D]\nset_multicycle_path 2 -hold  -from [get_pins mul_a_reg*/CP] -to [get_pins mac_q_reg*/D]",
       diag: "ERROR CAUGHT: Setup MCP=3 pushes capture edge forward to T=3, and default Hold tracks 1 cycle prior (T=2 -> huge hold failure!). Adding `set_multicycle_path 2 -hold` pulls hold check cleanly back to launch edge T=0."
     },
     false_on_bus: {
       buggy: "set_clock_groups -asynchronous -group {clk_a} -group {clk_b}\n# Overrides set_max_delay and disables skew checks on Gray FIFO pointers too!",
-      fixed: "# Isolate static/1-bit synced paths only; bound Gray-bus CDC skew explicitly:\nset_max_delay 3.5 -datapath_only -from [get_pins u_src_gray*/C] -to [get_pins u_sync*/D]\nset_bus_skew  3.5 -from [get_pins u_src_gray*/C] -to [get_pins u_sync*/D]\nset_false_path -from [get_pins cfg_static_reg/Q] # Only truly static config pins",
+      fixed: "# Isolate static/1-bit synced paths only; bound Gray-bus CDC skew explicitly:\n# Vivado XDC (-datapath_only / set_bus_skew); in PrimeTime use set_max_delay -ignore_clock_latency (< min T_clk):\nset_max_delay 3.5 -datapath_only -from [get_pins u_src_gray*/C] -to [get_pins u_sync*/D]\nset_bus_skew  3.5 -from [get_pins u_src_gray*/C] -to [get_pins u_sync*/D]\nset_false_path -from [get_pins cfg_static_reg/Q] # Only truly static config pins",
       diag: "ERROR CAUGHT: Blanket `set_clock_groups -asynchronous` or `set_false_path` cuts ALL timing checks and overrides `set_max_delay`! Constrain Gray FIFO buses with `set_max_delay -datapath_only` + `set_bus_skew` (< min period)."
     },
     missing_gen_clk: {
@@ -456,7 +456,7 @@ Path Type:  max (Setup, 100 MHz PCLK = 10.00 ns)
     },
     no_io_delay: {
       buggy: "# Primary I/O pins spi_miso / spi_mosi left unconstrained in block-level SDC!",
-      fixed: "set_input_delay  -max 2.2 -clock clk_sys [get_ports spi_miso]\nset_output_delay -max 1.8 -clock clk_sys [get_ports spi_mosi]",
+      fixed: "set_input_delay  -max 2.2 -clock clk_sys [get_ports spi_miso]\nset_input_delay  -min 0.4 -clock clk_sys [get_ports spi_miso]\nset_output_delay -max 1.8 -clock clk_sys [get_ports spi_mosi]\nset_output_delay -min -0.2 -clock clk_sys [get_ports spi_mosi]",
       diag: "ERROR CAUGHT: Unconstrained boundary I/O masks slow PCB/adjacent-block timing budgets and breaks external capture/launch STA."
     }
   };

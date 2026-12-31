@@ -43,7 +43,7 @@
       blocks: ["APB decode", "UART TX/RX + baud gen", "SPI shift engine", "I2C bit engine", "IRQ aggregator"],
       signals: ["pclk, presetn, PSEL/PENABLE/PWRITE", "uart_tx/rx", "sclk, mosi, miso, cs_n", "scl, sda (open-drain)"],
       skills: ["Serial protocols", "APB timing", "open-drain signalling", "register-map design"],
-      rtl: "module uart_tx #(parameter DIV=4) (input wire clk, rst_n, start,\n  input wire [7:0] data, output reg tx, busy);\n  reg [9:0] sh; reg [15:0] cnt; reg [3:0] bits;\n  always @(posedge clk or negedge rst_n)\n    if (!rst_n) begin tx<=1; busy<=0; cnt<=0; bits<=0; sh<=10'h3FF; end\n    else if (!busy && start) begin sh<={1'b1,data,1'b0}; busy<=1; cnt<=0; bits<=0; end\n    else if (busy) begin\n      if (cnt==DIV-1) begin cnt<=0; tx<=sh[0]; sh<={1'b1,sh[9:1]};\n        bits<=bits+1; if (bits==9) begin busy<=0; tx<=1; end end\n      else cnt<=cnt+1;\n    end\nendmodule // DIV scaled for simulation; 868 = 100MHz/115200 in hardware",
+      rtl: "module uart_tx #(parameter DIV=4) (input wire clk, rst_n, start,\n  input wire [7:0] data, output reg tx, busy);\n  reg [9:0] sh; reg [15:0] cnt; reg [3:0] bits;\n  always @(posedge clk or negedge rst_n)\n    if (!rst_n) begin tx<=1; busy<=0; cnt<=0; bits<=0; sh<=10'h3FF; end\n    else if (!busy && start) begin tx<=1'b0; sh<={1'b1,data,1'b1}; busy<=1; cnt<=0; bits<=0; end\n    else if (busy) begin\n      if (cnt==DIV-1) begin cnt<=0;\n        if (bits==9) begin busy<=0; tx<=1'b1; end\n        else begin tx<=sh[0]; sh<={1'b1,sh[9:1]}; bits<=bits+1; end end\n      else cnt<=cnt+1;\n    end\nendmodule // DIV scaled for simulation; 868 = 100MHz/115200 in hardware",
       tb: "Loopback UART TX→RX at two baud rates; SPI slave model per mode; I2C slave ACK/NACK; APB protocol checker (setup/access phases).",
       pitfalls: ["I2C SDA driven push-pull instead of open-drain", "SPI sample edge off by half cycle", "Baud divisor rounding error budget"],
       links: [["basic-ips.html","Basic IPs"],["protocols.html","Protocol Studio"],["lint.html","Lint"]] },
@@ -53,7 +53,7 @@
       blocks: ["mtime counter", "Compare + MTIP", "Pending/mask registers", "Priority encoder", "Claim/complete handshake"],
       signals: ["clk, rst_n", "mmio addr/wdata/rdata", "irq_src[15:0]", "mtip, meip, irq_id[3:0]"],
       skills: ["CSR/MMIO design", "priority arbitration", "level vs edge interrupts"],
-      rtl: "module mtimer (input wire clk, rst_n, wr_en,\n  input wire [63:0] cmp_in, output wire mtip);\n  reg [63:0] mtime, mtimecmp;\n  assign mtip = (mtime >= mtimecmp);\n  always @(posedge clk or negedge rst_n)\n    if (!rst_n) begin mtime<=0; mtimecmp<=64'hFFFF_FFFF_FFFF_FFFF; end\n    else begin mtime <= mtime + 1; if (wr_en) mtimecmp <= cmp_in; end\nendmodule // write mtimecmp high word first to avoid spurious MTIP (document in spec)",
+      rtl: "module mtimer (input wire clk, rst_n, wr_en,\n  input wire [63:0] cmp_in, output wire mtip);\n  reg [63:0] mtime, mtimecmp;\n  assign mtip = (mtime >= mtimecmp);\n  always @(posedge clk or negedge rst_n)\n    if (!rst_n) begin mtime<=0; mtimecmp<=64'hFFFF_FFFF_FFFF_FFFF; end\n    else begin mtime <= mtime + 1; if (wr_en) mtimecmp <= cmp_in; end\nendmodule // RISC-V Priv Spec 3.2.1 32-bit safe update: write lo=0xFFFFFFFF, then new_hi, then new_lo",
       tb: "Tick at exact compare value; interrupt priority when multiple sources fire; claim clears pending; mask blocks delivery; mtimecmp update race.",
       pitfalls: ["Spurious interrupt during 32-bit halves update of 64-bit compare", "Lost edge interrupt while masked", "Priority inversion on claim"],
       links: [["verilog-play.html","RTL Workbench"],["judge.html","Judge"],["interview.html","Interview Prep"]] },
@@ -73,7 +73,7 @@
       blocks: ["GMII RX capture", "CRC-32 engine", "Packet FIFO + length queue", "Drop controller", "Bus read interface"],
       signals: ["rx_clk, rx_dv, rxd[7:0], rx_er", "clk, rd_en, dout, frame_len", "drop_count, irq"],
       skills: ["CRC computation", "packet buffering", "CDC between PHY and SoC clocks"],
-      rtl: "module crc32_step (input wire [31:0] crc, input wire [7:0] data,\n  output wire [31:0] crc_next);\n  // Byte-parallel CRC-32 (IEEE 802.3 poly, reflected) — educational combinational step\n  wire [31:0] x = crc ^ {24'b0, data};\n  assign crc_next = {8'b0, x[31:8]} ^\n    (x[0] ? 32'hEDB88320 : 0) ^ (x[1] ? 32'h76DC4190 : 0) ^\n    (x[2] ? 32'h3B6E20C8 : 0) ^ (x[3] ? 32'h1DB71064 : 0);\nendmodule // verify against known vectors in TB before trusting (see pitfalls)",
+      rtl: "module crc32_step (input wire [31:0] crc, input wire [7:0] data,\n  output wire [31:0] crc_next);\n  // Byte-parallel IEEE 802.3 CRC-32 (reflected poly 0xEDB88320, pre-final-XOR)\n  wire [31:0] x = crc ^ {24'b0, data};\n  assign crc_next = {8'b0, x[31:8]} ^ (x[0] ? 32'h77073096 : 32'd0) ^ (x[1] ? 32'hEE0E612C : 32'd0) ^ (x[2] ? 32'h076DC419 : 32'd0) ^ (x[3] ? 32'h0EDB8832 : 32'd0) ^ (x[4] ? 32'h1DB71064 : 32'd0) ^ (x[5] ? 32'h3B6E20C8 : 32'd0) ^ (x[6] ? 32'h76DC4190 : 32'd0) ^ (x[7] ? 32'hEDB88320 : 32'd0);\nendmodule // Final FCS is ~crc after last byte ('123456789' -> 0xCBF43926)",
       tb: "Known CRC vectors (e.g. '123456789' → 0xCBF43926 with init/final XOR), runt/jumbo frame drop, back-to-back frames, FIFO-full mid-frame.",
       pitfalls: ["CRC bit ordering / init / final XOR mismatch", "Partial frame leaking to reader on overflow", "Length queue desync from data FIFO"],
       links: [["cdc.html","CDC Lab"],["debug-arena.html","Debug Arena"],["verification.html","Verification Hub"]] },
@@ -83,7 +83,7 @@
       blocks: ["AON wakeup controller", "Clock-gate control", "Sensor sampler", "Retention flop bank", "Isolation cells"],
       signals: ["clk_32k, clk_sys, rst_n", "wake_event, sleep_req", "gate_en[3:0], iso_en, ret_save/restore"],
       skills: ["Clock gating", "power domains", "retention/isolation concepts", "activity-based power estimation (educational)"],
-      rtl: "module icg (input wire clk, en, test_en, output wire gclk);\n  reg en_lat;\n  always @(negedge clk) en_lat <= en | test_en; // latch enable while clk low: glitch-free\n  assign gclk = clk & en_lat;\nendmodule",
+      rtl: "module icg (input wire clk, en, test_en, output wire gclk);\n  reg en_lat;\n  always @(*) if (!clk) en_lat = en | test_en; // transparent low-phase latch (glitch-free ICG)\n  assign gclk = clk & en_lat;\nendmodule",
       tb: "Enable toggling near clock edges (no glitch pulses), wake latency measurement, retention save/restore sequence, isolation during power-down.",
       pitfalls: ["Gating with combinational enable → clock glitches", "Forgetting test-mode override for scan", "Outputs floating into always-on logic without isolation"],
       links: [["power.html","Power Lab"],["asic-flow.html","ASIC Flow"],["lint.html","Lint"]] },
@@ -93,7 +93,7 @@
       blocks: ["SRAM macro wrapper", "March FSM", "Comparator + fail capture", "Mode mux", "Status registers"],
       signals: ["clk, rst_n", "req, we, addr, wdata, rdata, ready", "bist_start, bist_done, bist_fail, fail_addr"],
       skills: ["March algorithms", "DFT concepts", "memory timing", "FSM sequencing"],
-      rtl: "module march_fsm #(parameter AW=3) (input wire clk, rst_n, start,\n  output reg [AW-1:0] addr, output reg we, done);\n  reg [2:0] phase; // 0: w0 up, 1: r0w1 up, 2: r1w0 up, 3: r0 down, 4: done\n  always @(posedge clk or negedge rst_n)\n    if (!rst_n) begin addr<=0; we<=0; done<=0; phase<=0; end\n    else if (start && !done) begin\n      we <= (phase==0 || phase==1 || phase==2);\n      if (addr == ((1 << AW) - 1)) begin addr<=0; phase<=phase+1;\n        if (phase==3) begin done<=1; we<=0; end end\n      else addr <= addr + 1;\n    end\nendmodule // educational skeleton: add read-compare + down-count phases per March C-",
+      rtl: "module march_fsm #(parameter AW=3) (input wire clk, rst_n, start,\n  output reg [AW-1:0] addr, output reg we, done);\n  reg [2:0] phase; // Educational 4-phase up-sweep; full March C-: w0; up(r0w1,r1w0); dn(r0w1,r1w0); r0\n  always @(posedge clk or negedge rst_n)\n    if (!rst_n) begin addr<=0; we<=0; done<=0; phase<=0; end\n    else if (start && !done) begin\n      we <= (phase==0 || phase==1 || phase==2);\n      if (addr == ((1 << AW) - 1)) begin addr<=0; phase<=phase+1;\n        if (phase==3) begin done<=1; we<=0; end end\n      else addr <= addr + 1;\n    end\nendmodule // educational skeleton: add read-compare + down-count phases per March C-",
       tb: "Fault injection (stuck-at-0/1 cell) must be caught with correct fail address; clean memory passes; BIST/normal mode switch isolation.",
       pitfalls: ["March element order/direction errors missing coupling faults", "Read data sampled same cycle as address (SRAM latency)", "BIST disturbing live data without save/restore plan"],
       links: [["labs.html","Visual Labs"],["basic-ips.html","Basic IPs"],["verification.html","Verification Hub"]] },
@@ -113,7 +113,7 @@
       blocks: ["Clock divider (MCLK→BCK/WS)", "Shift register L/R", "Sample FIFO", "Underrun monitor"],
       signals: ["mclk, rst_n", "bck, ws, sdata", "fifo_wr, din[31:0], fifo_full", "underrun_irq"],
       skills: ["Audio clocking", "serial shifting", "FIFO watermark sizing"],
-      rtl: "module i2s_tx (input wire bck, rst_n, input wire [31:0] sample,\n  input wire load, output reg ws, sdata);\n  reg [31:0] sh; reg [5:0] bit_cnt;\n  always @(negedge bck or negedge rst_n)\n    if (!rst_n) begin ws<=0; sdata<=0; sh<=0; bit_cnt<=0; end\n    else begin\n      if (load && bit_cnt==0) sh <= sample;\n      sdata <= sh[31]; sh <= {sh[30:0], 1'b0};\n      bit_cnt <= bit_cnt + 1;\n      if (bit_cnt==31) begin bit_cnt<=0; ws <= ~ws; end\n    end\nendmodule // educational: align WS transition one BCK before MSB per I2S spec in full design",
+      rtl: "module i2s_tx (input wire bck, rst_n, input wire [31:0] sample,\n  input wire load, output reg ws, sdata);\n  reg [31:0] sh; reg [5:0] bit_cnt;\n  always @(negedge bck or negedge rst_n)\n    if (!rst_n) begin ws<=0; sdata<=0; sh<=0; bit_cnt<=0; end\n    else begin\n      if (load && bit_cnt==0) begin sdata <= sample[31]; sh <= {sample[30:0], 1'b0}; end\n      else begin sdata <= sh[31]; sh <= {sh[30:0], 1'b0}; end\n      bit_cnt <= bit_cnt + 1;\n      if (bit_cnt==31) begin bit_cnt<=0; ws <= ~ws; end\n    end\nendmodule // educational: align WS transition one BCK before MSB per I2S spec in full design",
       tb: "Capture sdata on BCK rising edge, reconstruct L/R samples; underrun inserts zeros not stale data; 44.1 vs 48 kHz divider ratios.",
       pitfalls: ["WS/MSB alignment off by one BCK (classic I2S bug)", "Jitter from non-integer clock division", "Channel swap L/R"],
       links: [["basic-ips.html","Basic IPs"],["verilog-play.html","RTL Workbench"],["judge.html","Judge"]] }
@@ -210,10 +210,11 @@ endmodule` },
   crc32_step dut (.crc(crc),.data(data),.crc_next(crc_next));
   initial begin
     crc=32'hFFFFFFFF; data=8'h31; #10;
-    if (crc_next==32'h50FA8EC3) $display("PASS: CRC step vector matches");
-    else $display("FAIL: crc_next=%h", crc_next);
+    if (crc_next==32'h7C231048) $display("PASS: CRC-32(0x31) = 0x%h", crc_next);
+    else $display("FAIL: crc_next=%h expected 7C231048", crc_next);
     crc=crc_next; data=8'h32; #10;
-    $display("INFO: second byte crc=%h", crc_next);
+    if (crc_next==32'hB0ACBB32) $display("PASS: CRC-32(0x31,0x32) = 0x%h", crc_next);
+    else $display("FAIL: second byte crc_next=%h expected B0ACBB32", crc_next);
     $finish;
   end
 endmodule` },
@@ -272,7 +273,10 @@ endmodule` },
   initial bck=0; always #5 bck=~bck;
   initial begin
     rst_n=0; load=0; sample=32'h80000000; #12; rst_n=1; load=1;
-    #340; #1;
+    #9;
+    if (sdata==1'b1) $display("PASS: MSB sdata=1 shifted out on slot start");
+    else $display("FAIL: sdata=%b (expected MSB 1)", sdata);
+    #330; #1;
     if (ws==1) $display("PASS: WS toggled after 32-bit slot");
     else $display("FAIL: ws=%b after slot", ws);
     #340; #1;

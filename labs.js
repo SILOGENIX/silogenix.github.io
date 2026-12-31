@@ -73,10 +73,10 @@
 
     // Conceptual Noise Margins (|dVout/dVin| = 1 thresholds) & Dynamic/Leakage Power Model
     const vthInv = 0.42 + (ratio - 1.0) * 0.04;
-    const vil = Math.max(0.15, vthInv - 0.14);
-    const vih = Math.min(0.88, vthInv + 0.14);
-    const nmL = vil;
-    const nmH = vdd - vih;
+    const vil = Math.max(0.05, vthInv - 0.177);
+    const vih = Math.min(0.95, vthInv + 0.177);
+    const nmL = Math.max(0, vil - evalCmosVout(vih, ratio));
+    const nmH = Math.max(0, evalCmosVout(vil, ratio) - vih);
     const pDynMw = alpha * tech.capPf * tech.vdd * tech.vdd * tech.freqGhz * 1.0;
     const pLeakMw = (tech.leakUw * tech.vdd) / 1000;
 
@@ -206,8 +206,8 @@
       timeline: [
         { time: 0,  values: { clk0: 0, clk1: 1, sel: 0, en0: 1, en1: 0, clk_out: 0 } },
         { time: 10, values: { clk0: 1, clk1: 0, sel: 0, en0: 1, en1: 0, clk_out: 1 } },
-        { time: 20, values: { clk0: 0, clk1: 1, sel: 1, en0: 1, en1: 0, clk_out: 0 } },
-        { time: 30, values: { clk0: 1, clk1: 0, sel: 1, en0: 0, en1: 0, clk_out: 0 } },
+        { time: 20, values: { clk0: 0, clk1: 1, sel: 1, en0: 0, en1: 0, clk_out: 0 } },
+        { time: 30, values: { clk0: 1, clk1: 0, sel: 1, en0: 0, en1: 1, clk_out: 0 } },
         { time: 40, values: { clk0: 0, clk1: 1, sel: 1, en0: 0, en1: 1, clk_out: 1 } },
         { time: 50, values: { clk0: 1, clk1: 0, sel: 1, en0: 0, en1: 1, clk_out: 0 } }
       ]
@@ -242,6 +242,7 @@
         { time: 10, values: { clk: 1, ext_rst_n: 0, rff1: 0, rst_sync_n: 0 } },
         { time: 15, values: { clk: 0, ext_rst_n: 1, rff1: 0, rst_sync_n: 0 } },
         { time: 20, values: { clk: 1, ext_rst_n: 1, rff1: 1, rst_sync_n: 0 } },
+        { time: 25, values: { clk: 0, ext_rst_n: 1, rff1: 1, rst_sync_n: 0 } },
         { time: 30, values: { clk: 1, ext_rst_n: 1, rff1: 1, rst_sync_n: 1 } }
       ]
     }
@@ -337,17 +338,18 @@
   let dftCycle = 0;
   let dftTimer = null;
   const DFT_SEQ = [
-    { phase: "SHIFT-IN #1 (scan_en=1)", en: 1, si: 1, gold: [1, 0, 0, 0], sa0: [1, 0, 0, 0], sa1: [1, 0, 0, 0] },
-    { phase: "SHIFT-IN #2 (scan_en=1)", en: 1, si: 1, gold: [1, 1, 0, 0], sa0: [1, 1, 0, 0], sa1: [1, 1, 0, 0] },
-    { phase: "CAPTURE (scan_en=0)",     en: 0, si: 0, gold: [1, 1, 1, 0], sa0: [1, 0, 1, 0], sa1: [1, 1, 1, 1] },
-    { phase: "SHIFT-OUT #1 -> ATE",     en: 1, si: 0, gold: [0, 1, 1, 1], sa0: [0, 1, 0, 1], sa1: [0, 1, 1, 1] }
+    { phase: "SHIFT-IN #1 (scan_en=1)", en: 1, si: 1, gold: [1, 0, 0, 0], sa0: [1, 0, 0, 0], sa1: [1, 0, 0, 0], so: { gold: 0, sa0: 0, sa1: 0 } },
+    { phase: "SHIFT-IN #2 (scan_en=1)", en: 1, si: 1, gold: [1, 1, 0, 0], sa0: [1, 1, 0, 0], sa1: [1, 1, 0, 0], so: { gold: 0, sa0: 0, sa1: 0 } },
+    { phase: "CAPTURE (scan_en=0)",     en: 0, si: 0, gold: [1, 1, 1, 0], sa0: [1, 0, 1, 0], sa1: [1, 1, 1, 1], so: { gold: 0, sa0: 0, sa1: 0 } },
+    { phase: "SHIFT-OUT #1 -> ATE",     en: 1, si: 0, gold: [0, 1, 1, 1], sa0: [0, 1, 0, 1], sa1: [0, 1, 1, 1], so: { gold: 0, sa0: 0, sa1: 1 } }
   ];
 
   function renderDftLab() {
     const fault = dftFaultSel ? dftFaultSel.value : "none";
     const step = DFT_SEQ[dftCycle % DFT_SEQ.length];
     const vec = fault === "sa0" ? step.sa0 : fault === "sa1" ? step.sa1 : step.gold;
-    const detected = fault !== "none" && (vec.join("") !== step.gold.join(""));
+    const soVal = fault === "sa0" ? step.so.sa0 : fault === "sa1" ? step.so.sa1 : step.so.gold;
+    const detected = fault !== "none" && (vec.join("") !== step.gold.join("") || soVal !== step.so.gold);
 
     if (dftStatus) {
       dftStatus.className = detected ? "sim-status err" : "sim-status ok";
@@ -417,9 +419,9 @@
   const CPU_PROGRAM = [
     { if: "ADD x3,x1,x2", id: "NOP",         ex: "NOP",         mem: "NOP",         wb: "NOP",         stall: 0, fwd: 0, alu: 0 },
     { if: "SUB x4,x3,x5", id: "ADD x3,x1,x2",ex: "NOP",         mem: "NOP",         wb: "NOP",         stall: 0, fwd: 0, alu: 0 },
-    { if: "LW  x6,0(x1)", id: "SUB x4,x3,x5",ex: "ADD x3,x1,x2",mem: "NOP",         wb: "NOP",         stall: 0, fwd: 1, alu: 15 },
+    { if: "LW  x6,0(x1)", id: "SUB x4,x3,x5",ex: "ADD x3,x1,x2",mem: "NOP",         wb: "NOP",         stall: 0, fwd: 0, alu: 15 },
     { if: "BEQ x4,x0,+8", id: "LW  x6,0(x1)",ex: "SUB x4,x3,x5",mem: "ADD x3=15",   wb: "NOP",         stall: 0, fwd: 1, alu: 10 },
-    { if: "FLUSH (BR)",   id: "STALL BUBBLE",ex: "LW  x6,0(x1)",mem: "SUB x4=10",   wb: "WB x3=15",    stall: 1, fwd: 0, alu: 100 }
+    { if: "ADD x7,x6,x1", id: "BEQ x4,x0,+8",ex: "LW  x6,0(x1)",mem: "SUB x4=10",   wb: "WB x3=15",    stall: 0, fwd: 0, alu: 100 }
   ];
 
   function renderCpuLab() {
@@ -428,7 +430,7 @@
     const extraStall = !fwdOn && st.fwd ? 1 : st.stall;
     if (cpuStatus) {
       cpuStatus.className = extraStall ? "sim-status warn" : "sim-status ok";
-      cpuStatus.textContent = `Cycle ${cpuCyc % CPU_PROGRAM.length} (Educational Model): EX=${st.ex} | ${fwdOn && st.fwd ? "EX->MEM Forwarding bypassed RAW hazard without stall!" : (!fwdOn && st.fwd ? "Forwarding OFF -> Hazard Stall inserted!" : (st.stall ? "Load-Use / Branch Hazard active" : "Clean 5-stage pipeline advance"))}`;
+      cpuStatus.textContent = `Cycle ${cpuCyc % CPU_PROGRAM.length} (Educational Model): EX=${st.ex} | ${fwdOn && st.fwd ? "EX/MEM -> EX Forwarding bypassed x3 RAW hazard without stall!" : (!fwdOn && st.fwd ? "Forwarding OFF -> Hazard Stall inserted!" : (st.stall ? "Load-Use / Branch Hazard active" : "Clean 5-stage pipeline advance"))}`;
     }
     if (cpuSvg) {
       const stages = [["IF", st.if, "#22C5E5"], ["ID", st.id, "#9B87F5"], ["EX", st.ex, "#F5B942"], ["MEM", st.mem, "#4EC9B0"], ["WB", st.wb, "#00FF66"]];
@@ -440,7 +442,7 @@
           ${i < 4 ? `<line x1="${x + 66}" y1="80" x2="${x + 74}" y2="80" stroke="${col}" stroke-width="2" class="vx-flow-wire"/>` : ""}`;
       }).join("");
       const fwdArc = fwdOn && st.fwd
-        ? `<path d="M 272 122 Q 230 155 190 122" fill="none" stroke="#FACC15" stroke-width="2" stroke-dasharray="4 3" class="vx-flow-wire"/><text x="230" y="164" fill="#FACC15" font-size="8.2" text-anchor="middle">EX->EX RAW Forwarding Active</text>`
+        ? `<path d="M 272 122 Q 230 155 190 122" fill="none" stroke="#FACC15" stroke-width="2" stroke-dasharray="4 3" class="vx-flow-wire"/><text x="230" y="164" fill="#FACC15" font-size="8.2" text-anchor="middle">EX/MEM -&gt; EX RAW Forwarding Active</text>`
         : `<text x="190" y="164" fill="#9AAABD" font-size="8.2" text-anchor="middle">ALU Result = ${st.alu}  |  Stall=${extraStall}</text>`;
       cpuSvg.innerHTML = `<svg viewBox="0 0 385 200" width="100%" style="background:var(--diag-bg);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);">
         ${boxes}

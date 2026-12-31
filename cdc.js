@@ -212,10 +212,13 @@ end`
 always @(posedge clk_dst) begin
   dst_bus <= src_bus; // Bit skew corrupts word!
 end`,
-      rtlFixed: `// FIXED WITH MUX-HOLD SYNCHRONIZER:
-always @(posedge clk_dst) begin
-  sync_en <= {sync_en[0], src_req};
-  if (sync_en[1]) dst_bus <= src_bus; // Held stable!
+      rtlFixed: `// FIXED WITH MUX-HOLD (src holds req & bus until ack returns!):
+always @(posedge clk_dst or negedge rst_dst_n) begin
+  if (!rst_dst_n) {sync_en, dst_bus} <= '0;
+  else begin
+    sync_en <= {sync_en[1:0], src_req_held};
+    if (sync_en[1] && !sync_en[2]) dst_bus <= src_bus; // Edge-capture while held!
+  end
 end`
     },
     stream_problem: {
@@ -243,9 +246,13 @@ end`
 always @(posedge clk_dst) begin
   dst_pkt <= src_pkt; // Torn packets + dropped words!
 end`,
-      rtlFixed: `// FIXED WITH GRAY-CODED ASYNC FIFO:
-assign wptr_gray = wptr_bin ^ (wptr_bin >> 1);
-always @(posedge clk_dst) wptr_sync <= {wptr_sync[0], wptr_gray};`
+      rtlFixed: `// FIXED WITH REGISTERED GRAY POINTER + 2-FF SYNC:
+always @(posedge clk_src or negedge rst_src_n)
+  if (!rst_src_n) wptr_gray_q <= '0;
+  else            wptr_gray_q <= wptr_bin_n ^ (wptr_bin_n >> 1);
+always @(posedge clk_dst or negedge rst_dst_n)
+  if (!rst_dst_n) {wptr_sync2, wptr_sync1} <= '0;
+  else begin wptr_sync1 <= wptr_gray_q; wptr_sync2 <= wptr_sync1; end`
     },
     gray_problem: {
       cat: "Multi-Bit Counter",
@@ -272,9 +279,13 @@ always @(posedge clk_dst) wptr_sync <= {wptr_sync[0], wptr_gray};`
 always @(posedge clk_dst) begin
   dst_cnt <= {src_cnt}; // 0111->1000 can latch 1111 or 0000!
 end`,
-      rtlFixed: `// FIXED WITH GRAY-CODE CONVERSION + 2-FF SYNC:
-assign cnt_gray = cnt_bin ^ (cnt_bin >> 1); // 1-bit changes!
-always @(posedge clk_dst) cnt_sync <= {cnt_sync[0], cnt_gray};`
+      rtlFixed: `// FIXED WITH REGISTERED GRAY COUNTER + 2-FF SYNC:
+always @(posedge clk_src or negedge rst_src_n)
+  if (!rst_src_n) cnt_gray_q <= '0;
+  else            cnt_gray_q <= cnt_bin_n ^ (cnt_bin_n >> 1); // 1-bit step, registered!
+always @(posedge clk_dst or negedge rst_dst_n)
+  if (!rst_dst_n) {cnt_sync2, cnt_sync1} <= '0;
+  else begin cnt_sync1 <= cnt_gray_q; cnt_sync2 <= cnt_sync1; end`
     },
     reconverge_problem: {
       cat: "Multi-Bit Reconvergence",
@@ -778,7 +789,7 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
       if (t >= pulseStart && t <= pulseEnd) capturedEdges++;
     }
 
-    const can2FFMiss = mode !== "toggle" && pulseNs < tD;
+    const can2FFMiss = mode !== "toggle" && pulseNs < 1.5 * tD;
     if (mode === "none") {
       pStatus.className = "sim-status err";
       pStatus.textContent = `METASTABILITY HAZARD: Direct capture without a synchronizer risks setup/hold violation on dst_ff!`;
@@ -787,7 +798,7 @@ always @(posedge clk_dst) if (req_sync_pulse) dst_bundle <= src_bundle;`
       pStatus.textContent = `MISSED PULSE ALERT: Pulse width (${pulseNs.toFixed(1)} ns) < Dst Period (${tD.toFixed(1)} ns) -> Plain 2-FF ${capturedEdges ? "barely grazes edge" : "COMPLETELY MISSES pulse"}! Switch to Toggle + 2-FF + XOR Sync.`;
     } else if (mode === "toggle") {
       pStatus.className = "sim-status ok";
-      pStatus.textContent = `CAPTURED CLEANLY: Toggle FF stretches ${pulseNs.toFixed(1)} ns pulse indefinitely until dst_clk (${tD.toFixed(1)} ns) captures toggle & emits 1 clean dst pulse!`;
+      pStatus.textContent = `CAPTURED CLEANLY: Toggle FF captures ${pulseNs.toFixed(1)} ns pulse cleanly if consecutive src pulses are spaced >= ~1.5–2x dst_clk (${(1.5*tD).toFixed(1)}–${(2*tD).toFixed(1)} ns)!`;
     } else {
       pStatus.className = "sim-status ok";
       pStatus.textContent = `2-FF SAFE CAPTURE: Pulse width (${pulseNs.toFixed(1)} ns) exceeds Dst Period (${tD.toFixed(1)} ns), hitting ${capturedEdges} dst edge(s) cleanly.`;

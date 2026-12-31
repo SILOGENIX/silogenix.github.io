@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261229c" />
+  <link rel="stylesheet" href="styles.css?v=20261230a" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -124,7 +124,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261229c"></script>
+  <script src="script.js?v=20261230a"></script>
   <script>
   (function () {
     "use strict";
@@ -193,7 +193,10 @@ INFO: Invariant ap_no_overflow PROVEN up to bound 20 (not unbounded proof)`
 
       lines.forEach((line, idx) => {
         const up = line.toUpperCase();
-        if (up.includes("ERROR") || up.includes("VIOLATION") || up.includes("VIOLATED") || /slack\s*[:(]?\s*-\d/i.test(line)) {
+        const isZeroClean = /\b(?:0|NO)\s+(?:ERROR|VIOLATION)/i.test(line) || /\bERROR_COUNT\s*[=:]\s*0\b/i.test(line);
+        const isNegSlack = /slack\s*(?:\(violated\))?\s*[:=]?\s*-\.?\d/i.test(line) || /\bwns\b[^\n]*-\.?\d/i.test(line) || /\btns\b[^\n]*-\.?\d/i.test(line);
+        const isErr = !isZeroClean && (/\b(?:FATAL|VIOLATION|VIOLATED)\b/i.test(line) || /\bERROR\b(?!_FLAG|_REG)/i.test(line) || isNegSlack);
+        if (isErr) {
           errors++;
           findings.push({ sev: "ERROR / VIOLATION", cls: "tag amber", line, num: idx + 1 });
         } else if (up.includes("WARNING") || up.includes("WARN")) {
@@ -204,7 +207,7 @@ INFO: Invariant ap_no_overflow PROVEN up to bound 20 (not unbounded proof)`
         } else if (!/^(startpoint|endpoint|data |slack|clock |path |point |-+$|=+$)/i.test(line) && !/[:=]\s*-?\d/.test(line)) {
           unsupportedLines++;
         }
-        if (/slack\s*(\(violated\))?\s*[:=]?\s*-\d/i.test(line) || /\bwns\b[^\n]*-\d/i.test(line)) negSlack++;
+        if (isNegSlack) negSlack++;
       });
 
       sumEl.innerHTML = `
@@ -259,5 +262,5 @@ INFO: Invariant ap_no_overflow PROVEN up to bound 20 (not unbounded proof)`
     analyze();
   })();
   </script>
-<script src="topics-anim.js?v=20261229c" defer></script></body>
+<script src="topics-anim.js?v=20261230a" defer></script></body>
 </html>

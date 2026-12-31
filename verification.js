@@ -23,7 +23,7 @@
       svaChecks: [
         ["AWVALID + Payload Hold", "(awvalid && !awready) |=> (awvalid && $stable({awid, awaddr, awlen, awsize, awburst}))", "Source MUST keep AWVALID high and address/burst payload unchanged during !AWREADY stalls"],
         ["WVALID + Payload Hold", "(wvalid && !wready) |=> (wvalid && $stable({wdata, wstrb, wlast}))", "Source MUST keep WVALID, WDATA, WSTRB, and WLAST unchanged during !WREADY backpressure"],
-        ["4KB Boundary Guard", "(awvalid && awready) |-> (({1'b0, awaddr[11:0]} + (({9'd0, awlen} + 13'd1) << awsize)) <= 13'h1000)", "Ensures burst never crosses a 4KB slave address boundary"],
+        ["4KB Boundary Guard", "(awvalid && awready && awburst != 2'b00) |-> (({1'b0, awaddr[11:0]} + (({9'd0, awlen} + 13'd1) << awsize)) <= 13'h1000)", "Ensures burst never crosses a 4KB slave address boundary"],
         ["WLAST Beat Accuracy", "(wvalid && wready) |-> (wlast == (beat_cnt == active_awlen))", "Verifies WLAST asserts strictly on the final beat matching queued AWLEN"]
       ],
       coverPoints: ["awlen (1..256)", "awburst (FIXED/INCR/WRAP)", "wstrb narrow/unaligned lanes", "outstanding ARID/AWID OOO"]
@@ -34,8 +34,8 @@
       rst: "hresetn",
       svaChecks: [
         ["Address Held During Wait", "!hready && (htrans inside {2'b10,2'b11}) |-> ##1 $stable(haddr)", "Locks HADDR whenever slave extends HREADY=0"],
-        ["2-Cycle Non-OKAY Envelope", "(hresp != 2'b00 && !hready) |-> ##1 (hresp != 2'b00 && hready)", "Full AHB 2-bit HRESP (ERROR/RETRY/SPLIT); AHB-Lite uses 1-bit HRESP (OKAY/ERROR) with 2-cycle ERROR"],
-        ["1KB Burst Boundary", "haddr[10] == $past(haddr[10]) || (htrans == 2'b10)", "Forces NONSEQ restart across 1KB boundary"]
+        ["2-Cycle Non-OKAY Envelope", "(hresp != 2'b00 && !hready) |-> ##1 ($stable(hresp) && hready)", "Full AHB 2-bit HRESP (ERROR/RETRY/SPLIT); AHB-Lite uses 1-bit HRESP (OKAY/ERROR) with 2-cycle ERROR"],
+        ["1KB Burst Boundary", "(htrans == 2'b11 && hready) |-> (haddr[31:10] == $past(haddr[31:10]))", "Forces NONSEQ restart across 1KB boundary"]
       ],
       coverPoints: ["htrans (IDLE/BUSY/NSEQ/SEQ)", "hsize (8/16/32b)", "hburst WRAP4/8/16 wrap-around", "WAIT cycle insertion depth"]
     },
@@ -45,7 +45,7 @@
       rst: "presetn",
       svaChecks: [
         ["SETUP to ACCESS", "(psel && !penable) |=> (psel && penable)", "Requires 1 full SETUP cycle before PENABLE strobes on the next pclk"],
-        ["Control & Data Stability", "(psel && (!penable || !pready)) |=> (psel && $stable({paddr, pwrite, pwdata}))", "Holds PSEL, PADDR, PWRITE, and PWDATA stable from SETUP through all PREADY=0 wait states"],
+        ["Control & Data Stability", "(psel && penable && !pready) |=> (psel && penable && $stable({paddr, pwrite}) && (!pwrite || $stable(pwdata)))", "Holds PSEL, PADDR, PWRITE, and PWDATA stable from SETUP through all PREADY=0 wait states"],
         ["No PENABLE Without PSEL", "penable |-> psel", "Flags illegal orphan PENABLE assertion during bus IDLE"],
         ["Access Drop After Ready", "(psel && penable && pready) |=> !penable", "Confirms clean transition to IDLE or next SETUP after handshake"]
       ],
@@ -69,7 +69,7 @@
       svaChecks: [
         ["START Condition", "(scl_sync && $fell(sda_sync)) |-> ##[1:4] fsm_state == ADDR_SHIFT", "Verifies falling SDA on high SCL starts transaction"],
         ["STOP Condition", "(scl_sync && $rose(sda_sync)) |-> ##1 start_active == 1'b0", "Confirms rising SDA on high SCL clears bus active"],
-        ["SDA Stable on High SCL", "(scl_sync && !start_det && !stop_det) |-> $stable(sda_sync)", "Checks bit stability while SCL is high"]
+        ["SDA Stable on High SCL", "(scl_sync && $past(scl_sync) && !start_det && !stop_det) |-> $stable(sda_sync)", "Checks bit stability while SCL is high"]
       ],
       coverPoints: ["STATUS_WORD / VOUT_IN cmds", "ACK vs NACK responses", "Clock stretching wait cycles", "Repeated START transitions"]
     },
@@ -337,10 +337,10 @@ endgenerate`,
     },
     sv_verif_ex: {
       code: `// Practical Verification Checklist Across Core SoC Blocks:
-// 1. FIFO:      assert (!(full && wr_en)); assert (!(empty && rd_en)); cover (almost_full ##1 full);
-// 2. Arbiter:   assert ($onehot0(gnt));   cover (req[0] && req[1] |-> ##[1:4] gnt[1]); // No starvation!
-// 3. APB:       assert ((psel && (!penable || !pready)) |=> (psel && $stable({paddr, pwrite, pwdata})));
-// 4. AXI4-Lite: assert ((awvalid && !awready) |=> (awvalid && $stable(awaddr)));
+// 1. FIFO:      assert property (@(posedge clk) !(full && wr_en)); cover property (@(posedge clk) almost_full ##1 full);
+// 2. Arbiter:   assert property (@(posedge clk) $onehot0(gnt));   cover property (@(posedge clk) (req[0] && req[1]) ##[1:4] gnt[1]);
+// 3. APB:       assert property (@(posedge pclk) (psel && penable && !pready) |=> (psel && penable && $stable({paddr, pwrite}) && (!pwrite || $stable(pwdata))));
+// 4. AXI4-Lite: assert property (@(posedge aclk) (awvalid && !awready) |=> (awvalid && $stable(awaddr)));
 // 5. FSM:       cover property (@(posedge clk) (state == IDLE) ##1 (state == RUN) ##[1:3] (state == DONE));
 // 6. Ready/Val: assert property (@(posedge clk) disable iff (!rst_n) (valid && !ready) |=> (valid && $stable(data))); // Source MUST hold payload!`,
       note: "Practical Exercises to Master:\n- Try writing and executing live self-checking Verilog checks for FIFO, Round-Robin Arbiter, APB Slave, AXI4-Lite Slave & Skid Buffer in Basic IPs (basic-ips.html) or reproducing protocol bugs in Silicon Debug Arena (debug-arena.html)!\n- Always verify both positive behavior (`assert`) AND stimulus reachability (`cover` + fault injection) so assertions never pass vacuously."

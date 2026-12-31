@@ -372,10 +372,18 @@ endmodule`
     if (!ext_rst_n) begin r1<=0; r2<=0; end
     else begin r1<=1'b1; r2<=r1; end
   end
-  always @(negedge clk_ref or negedge sync_rst_n) s0 <= !sync_rst_n ? 1'b0 : (!sel_pll && !s1);
-  always @(negedge clk_pll or negedge sync_rst_n) s1 <= !sync_rst_n ? 1'b0 : (sel_pll && !s0);
+  // Separate AASD reset sync for clk_pll (avoids RDC!) + 2-FF glitch-free mux + low-phase latch ICG
+  reg rp1, rp2, s0a, s1a, en_lat;
+  always @(posedge clk_pll or negedge ext_rst_n)
+    if (!ext_rst_n) begin rp1<=1'b0; rp2<=1'b0; end else begin rp1<=1'b1; rp2<=rp1; end
+  always @(posedge clk_ref or negedge sync_rst_n) s0a <= !sync_rst_n ? 1'b0 : (!sel_pll && !s1);
+  always @(negedge clk_ref or negedge sync_rst_n) s0  <= !sync_rst_n ? 1'b0 : s0a;
+  always @(posedge clk_pll or negedge rp2)        s1a <= !rp2        ? 1'b0 : (sel_pll && !s0);
+  always @(negedge clk_pll or negedge rp2)        s1  <= !rp2        ? 1'b0 : s1a;
+  wire mux_clk = (clk_ref & s0) | (clk_pll & s1);
+  always @(*) if (!mux_clk) en_lat = en; // low-phase latch ICG (add | scan_en in DFT)
   assign sync_rst_n = r2;
-  assign clk_out    = ((clk_ref & s0) | (clk_pll & s1)) & en;
+  assign clk_out    = mux_clk & en_lat;
 endmodule`,
       tb: `module tb_clk_rst_sub;
   reg cr, cp, rn, sel, en; wire co, srn;
@@ -384,8 +392,8 @@ endmodule`,
   initial begin
     $monitor("t=%0t | srn=%b sel=%b clk_out=%b",$time,srn,sel,co);
     cr=0;cp=0;rn=0;sel=0;en=1;#12;rn=1;#25;
-    if(srn) $display("PASS: AASD released sync_rst_n & switched clocks cleanly");
-    else $display("FAIL: sync_rst_n stayed 0");
+    if (!srn) $display("FAIL: sync_rst_n stayed 0");
+    else begin sel=1;#30;$display("PASS: AASD released sync_rst_n & mux switched to clk_pll"); end
     $finish;
   end
 endmodule`

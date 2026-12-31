@@ -74,7 +74,7 @@
   const CHALLENGES = [
     // LEVEL 1: BEGINNER
     {
-      id: "c1_gates", lvl: "L1", title: "1. Logic & Even-Parity Unit", file: "logic_parity.v",
+      id: "c1_gates", lvl: "L1", title: "1. Logic & Odd-Parity (XOR) Unit", file: "logic_parity.v",
       stmt: "Implement 2-input AND (y_and), OR (y_or), and XOR (y_xor) combinational gates cleanly.",
       ports: "Inputs: a, b (1-bit)\nOutputs: y_and, y_or, y_xor",
       timing: "Pure combinational (0-cycle).\nCorner case: toggle all 4 {a,b} states cleanly.",
@@ -97,14 +97,15 @@
     },
     {
       id: "c3_addsub", lvl: "L1", title: "3. 4-Bit Adder/Subtractor + Carry", file: "addsub4.v",
-      stmt: "When `sub=0` compute `a + b`; when `sub=1` compute `a - b` returning `{cout, sum[3:0]}`.",
+      stmt: "When `sub=0` compute `a + b`; when `sub=1` compute `a - b` returning `{cout, sum[3:0]}` (`cout` = borrow-out on `sub=1`, carry-out on `sub=0`).",
       ports: "Inputs: sub, a[3:0], b[3:0]\nOutputs: sum[3:0], cout",
       timing: "Combinational arithmetic datapath.",
       starter: `module addsub4 (input wire sub, input wire [3:0] a, b, output reg [3:0] sum, output reg cout);\n  always @(*) begin\n    {cout, sum} = a + b; // TODO: Support sub=1\n  end\nendmodule`,
       tbVis: `module tb_vis;\n  reg sub; reg [3:0] a, b; wire [3:0] sum; wire cout;\n  addsub4 dut (.sub(sub), .a(a), .b(b), .sum(sum), .cout(cout));\n  initial begin\n    sub=0; a=4'd5; b=4'd6; #10;\n    if (sum==4'd11 && !cout) $display("PASS_SAMPLE: 5+6=11"); else $display("FAIL_SAMPLE: sum=%d", sum);\n    $finish;\n  end\nendmodule`,
-      tbHid: `module tb_hid;\n  reg sub; reg [3:0] a, b; wire [3:0] sum; wire cout; reg ok;\n  addsub4 dut (.sub(sub), .a(a), .b(b), .sum(sum), .cout(cout));\n  initial begin\n    ok=1;\n    sub=0; a=4'd12; b=4'd7; #5; if (!(sum==4'd3 && cout==1)) ok=0;\n    sub=1; a=4'd9;  b=4'd4; #5; if (sum!=4'd5) ok=0;\n    if (ok) $display("PASS_HIDDEN: Overflow wrap + subtract passed"); else $display("FAIL_HIDDEN: sum=%d cout=%b", sum, cout);\n    $finish;\n  end\nendmodule`,
+      tbHid: `module tb_hid;\n  reg sub; reg [3:0] a, b; wire [3:0] sum; wire cout; reg ok;\n  addsub4 dut (.sub(sub), .a(a), .b(b), .sum(sum), .cout(cout));\n  initial begin\n    ok=1;\n    sub=0; a=4'd12; b=4'd7; #5; if (!(sum==4'd3 && cout==1)) ok=0;\n    sub=1; a=4'd9;  b=4'd4; #5; if (!(sum==4'd5 && cout==0)) ok=0;
+    sub=1; a=4'd3;  b=4'd5; #5; if (!(sum==4'd14 && cout==1)) ok=0;\n    if (ok) $display("PASS_HIDDEN: Overflow wrap + subtract passed"); else $display("FAIL_HIDDEN: sum=%d cout=%b", sum, cout);\n    $finish;\n  end\nendmodule`,
       refRtl: `module addsub4 (input wire sub, input wire [3:0] a, b, output reg [3:0] sum, output reg cout);\n  always @(*) {cout, sum} = sub ? (a - b) : (a + b);\nendmodule`,
-      explain: "Alternative: share one 4-bit adder via two's-complement inversion `a + (b ^ {4{sub}}) + sub` to cut silicon area."
+      explain: "Alternative: share one 4-bit adder via `a + (b ^ {4{sub}}) + sub`; note its carry-out is inverted borrow (`~borrow`) when `sub=1`."
     },
     {
       id: "c4_cmp", lvl: "L1", title: "4. 4-Bit Magnitude Comparator", file: "cmp4.v",
@@ -279,7 +280,7 @@
     },
     {
       id: "c19_async_gray", lvl: "L4", title: "19. Gray Pointer Unit-Distance Encoder", file: "gray_enc4.v",
-      stmt: "Convert 4-bit binary pointer `bin[3:0]` to unit-distance Gray code `gray[3:0]` and also compute `msb_eq_flip = (gray == 4'b1100)` for boundary testing.",
+      stmt: "Convert 4-bit binary pointer `bin[3:0]` to unit-distance Gray code `gray[3:0]`.",
       ports: "Inputs: bin[3:0]\nOutputs: gray[3:0]",
       timing: "Register before CDC sync flop boundary in production.",
       starter: `module gray_enc4 (input wire [3:0] bin, output wire [3:0] gray);\n  assign gray = 4'd0;\nendmodule`,

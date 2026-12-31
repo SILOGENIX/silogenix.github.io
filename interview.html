@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=20261229c" />
+  <link rel="stylesheet" href="styles.css?v=20261230a" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -93,7 +93,7 @@
         <div class="toolbar">
           <input id="iq-search" class="search-input" type="search" placeholder="Search questions (e.g., FIFO, AHB, HREADY, ICG, target_library, perl, gvim, metastability)..." aria-label="Search interview questions" />
           <div class="filter-group" role="tablist" aria-label="Filter interview questions by category">
-            <button type="button" class="filter-btn active" data-tier-filter="all">All Categories (101)</button>
+            <button type="button" class="filter-btn active" data-tier-filter="all">All Categories (103)</button>
             <button type="button" class="filter-btn" data-tier-filter="personal">Personal &amp; HR</button>
             <button type="button" class="filter-btn" data-tier-filter="fundamentals">Digital Fundamentals</button>
             <button type="button" class="filter-btn" data-tier-filter="rtl">Verilog &amp; SV</button>
@@ -628,8 +628,8 @@ assign scram_out = data_in ^ lfsr[63];</div>
               <span class="tier-badge tier-2">Lint &bull; IP Signoff</span>
               <h3>Q15. What different lint violations have you faced in your IPs?</h3>
               <div class="formula-box">1) InferLatch: Missing 'else' or 'default' in FSM next-state/comb blocks.
-2) Blocking-in-Seq (W415 / LINT-002): Blocking '=' inside always @(posedge clk).
-3) Width Mismatch (W116): Comparing 3-bit counter to 4-bit literal or truncated bus slice.
+2) Blocking-in-Seq (LINT-002 / STARC05-2.1.4.3): Blocking '=' inside always @(posedge clk).
+3) Width Mismatch (W116 / W164a): Unequal operand lengths (W116) or truncated LHS/RHS (W164a).
 4) Undriven / Unused Nets (W240 / W528): Leftover signals or tied-off ports after refactor.
 5) Multi-Driven Signal (W415): Output driven in two separate always/assign blocks.</div>
             </article>
@@ -1136,8 +1136,8 @@ set_multicycle_path 4 -hold  -from [get_clocks clk] -to [get_clocks clk]</div>
                 <text x="150" y="68" fill="#86efac" font-size="8.5" text-anchor="middle" font-weight="700">[N-2 : 0]</text>
                 <text x="210" y="68" fill="#94a3b8" font-size="8.5">Full (Gray): top 2 MSBs inverted</text>
               </svg>
-              <div class="formula-box">EMPTY: (rgray_next == wq2_rptr)
-FULL:  (wgray_next == {~rq2_wptr[N:N-1], rq2_wptr[N-2:0]})</div>
+              <div class="formula-box">EMPTY: (rgray_next == rq2_wptr)
+FULL:  (wgray_next == {~wq2_rptr[N:N-1], wq2_rptr[N-2:0]})</div>
             </article>
 
             <article class="card" data-tier="cdc_fifo" id="iq-bin2gray">
@@ -1209,15 +1209,15 @@ When rd_en pulses, consumer captures word #0 immediately and rptr steps directly
               <p>
                 Gray code wraps from max count (<code>1000</code>) back to <code>0000</code> with a <strong>1-bit change</strong> ONLY when depth is an even power of 2 (<code>2^N</code>). Wrapping at arbitrary <code>32 &rarr; 0</code> flips multiple Gray bits, risking CDC skew corruption!
               </p>
-              <div class="formula-box">How to build non-2^N Async Depth (e.g., Depth = 33 -> nearest even/next 2^6 = 64):
-&bull; Use balanced Offset-Gray Pointer: start pointer at offset = (64 - 34)/2 = 15 (even depth 34) or use a Synchronous Non-2^N Wrapper FIFO (e.g., 31-entry sync + 2-entry shallow 2^1 async FIFO) since true Gray wrap strictly requires even depth (2*k)! For Sync FIFO, simply wrap binary ptr at (ptr == 32 ? 0 : ptr + 1).</div>
+              <div class="formula-box">How to build non-2^N Async Depth (e.g., Depth = 34 needs 2*34 = 68 pointer states -> 7-bit ring = 128 states):
+&bull; Use balanced Offset-Gray Pointer across two halves around 63/64 (e.g., [30..63] &amp; [64..97], or [15..48] &amp; [79..112]) so wrap stays 1-bit Gray and top 2 MSBs invert on FULL or use a Synchronous Non-2^N Wrapper FIFO (e.g., 31-entry sync + 2-entry shallow 2^1 async FIFO) since true Gray wrap strictly requires even depth (2*k)! For Sync FIFO, simply wrap binary ptr at (ptr == 32 ? 0 : ptr + 1).</div>
             </article>
 
             <article class="card" data-tier="cdc_fifo" id="iq-rst-hi-sync">
               <span class="tier-badge tier-3">Reset Sync &bull; Active-High AASD</span>
               <h3>What Are Global Resets &amp; How to Synchronize Active-High Asynchronous Reset?</h3>
               <p>
-                <strong>Global Resets</strong> initialize chip-wide power-on state (POR/PMU reset). Use an <strong>Async-Assert / Sync-Deassert (AASD)</strong> Active-High Reset Synchronizer (with `PRE` / `FDPE` preset) so reset activates instantly on `posedge async_rst` and releases cleanly aligned to `posedge clk`:
+                <strong>Global Resets</strong> initialize chip-wide power-on state (POR/PMU reset). Use an <strong>Async-Assert / Sync-Deassert (AASD)</strong> Active-High Reset Synchronizer (with <code>PRE</code> / <code>FDPE</code> preset) so reset activates instantly on <code>posedge async_rst</code> and releases cleanly aligned to <code>posedge clk</code>:
               </p>
               <svg viewBox="0 0 400 84" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="Active-high asynchronous reset synchronizer circuit">
                 <text x="14" y="34" fill="#38bdf8" font-size="9" font-weight="700">1'b0</text>
@@ -1403,8 +1403,8 @@ assign full = (wptr_gray == {~rptr_gray_sync[2:1], rptr_gray_sync[0]});
 
 // Depth = 6 (Even non-power-of-2! Uses 4-bit offset Gray code in range [1..6] &amp; [9..14]
 // around center 8 of 16-state Gray ring, OR integer modular counter comparison in sync FIFO):
-// Offset-Gray (K = 16 - 6 = 10 -> start binary pointers at 5, wrap 10 -> 5):
-// Wrap skips 5 states symmetrically keeping MSB + Gray-1bit adjacency intact!</div>
+// Visit 12 states total ([1..6] &amp; [9..14], skipping 0,7,8,15) so top 2 Gray MSBs invert on FULL
+// and every adjacent step (6-&gt;9 = 0101-&gt;1101, 14-&gt;1 = 1001-&gt;0001) flips only 1 bit!</div>
             </article>
           </div>
         </div>
@@ -1579,7 +1579,7 @@ assign full = (wptr_gray == {~rptr_gray_sync[2:1], rptr_gray_sync[0]});
               <h3>AXI 5 Channels, <code>VALID/READY</code> SVA, Out-of-Order, Narrow/Unaligned &amp; <code>4 KB</code> Limit</h3>
               <p>
                 <strong>5 Independent Channels:</strong> Write Addr (<code>AW</code>), Write Data (<code>W</code> + <code>WSTRB</code> + <code>WLAST</code>), Write Resp (<code>B</code> + <code>BRESP</code>), Read Addr (<code>AR</code>), Read Data/Resp (<code>R</code> + <code>RLAST</code>).<br/>
-                <strong>Rules:</strong> 1) Once <code>VALID</code> asserts, hold steady until <code>READY == 1</code> (never wait for <code>READY</code> before asserting <code>VALID</code> to prevent deadlock! SVA: <code>AxVALID &amp;&amp; !AxREADY |-&gt; ##1 $stable(AxVALID)</code>). 2) <code>WDATA</code> can arrive before <code>AWADDR</code> (<code>WLAST</code> marks burst end independently of <code>AWLEN</code>). 3) <strong>OOO &amp; Interleaving:</strong> Tag bursts with unique <code>AWID/ARID</code>; identical IDs stay in-order, distinct IDs finish out-of-order.<br/>
+                <strong>Rules:</strong> 1) Once <code>VALID</code> asserts, hold steady until <code>READY == 1</code> (never wait for <code>READY</code> before asserting <code>VALID</code> to prevent deadlock! SVA: <code>AxVALID &amp;&amp; !AxREADY |-&gt; ##1 $stable(AxVALID)</code>). 2) <code>WDATA</code> can arrive before <code>AWADDR</code> (<code>WLAST</code> marks the final beat and must match <code>AWLEN + 1</code> beats). 3) <strong>OOO &amp; Interleaving:</strong> AXI4 allows out-of-order <code>R</code>/<code>B</code> completions across distinct IDs (same-ID stays in order); AXI4 removed <code>W</code> interleaving (<code>WID</code>).<br/>
                 <strong>Narrow / Unaligned &amp; 4KB Boundary:</strong> Narrow transfers shift active byte lanes per beat via <code>AxSIZE + WSTRB</code>; unaligned start addresses mask initial inactive low lanes via <code>WSTRB</code>; <code>4 KB</code> limit matches smallest virtual memory page so a burst never crosses two slave memory maps:
               </p>
               <svg viewBox="0 0 420 96" width="100%" style="margin:0.45rem 0;font-family:ui-monospace,Menlo,monospace;" aria-label="AXI 5 channels architecture and 64-bit narrow 32-bit byte lane strobe">
@@ -1938,7 +1938,7 @@ grep -E '^([^,]*,){5}[^,]*$' input.csv</div>
     </div>
   </footer>
 
-  <script src="script.js?v=20261229c"></script>
+  <script src="script.js?v=20261230a"></script>
   <script src="interview-mock.js"></script>
-<script src="topics-anim.js?v=20261229c" defer></script></body>
+<script src="topics-anim.js?v=20261230a" defer></script></body>
 </html>

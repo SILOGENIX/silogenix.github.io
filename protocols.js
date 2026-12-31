@@ -123,12 +123,12 @@
             <path d="${clkPath}" fill="none" stroke="var(--wave-hi)" stroke-width="1.6"/>
             <text x="8" y="52" fill="var(--wave-accent)" font-size="8.5" font-weight="700">${chA}</text>
             <rect x="${x0}" y="38" width="${dx * 2 - 4}" height="20" rx="3" fill="var(--wave-accent-fill)" stroke="var(--wave-accent)"/>
-            <text x="${x0 + dx - 2}" y="51" fill="var(--wave-text)" font-size="8" text-anchor="middle">${burst} LEN=${beats - 1}</text>
+            <text x="${x0 + dx - 2}" y="51" fill="var(--wave-text)" font-size="8" text-anchor="middle">${isAxis ? "TVALID=1 STREAM" : burst + " LEN=" + (beats - 1)}</text>
             <text x="8" y="81" fill="var(--wave-hi)" font-size="8.5" font-weight="700">${chD}</text>
             ${beatBoxes.join("")}
             <text x="8" y="114" fill="${crosses4K ? "var(--wave-x)" : "var(--wave-hi)"}" font-size="8.5" font-weight="700">${chR}</text>
-            <rect x="${isWr ? respX : x0 + 4}" y="100" width="${dx * 2}" height="20" rx="3" fill="${crosses4K ? "var(--wave-warn-fill)" : "var(--wave-bus-fill)"}" stroke="${crosses4K ? "var(--wave-x)" : "var(--wave-hi)"}"/>
-            <text x="${(isWr ? respX : x0 + 4) + dx}" y="113" fill="var(--wave-text)" font-size="8" text-anchor="middle">${crosses4K ? "4KB ERR!" : (isWr ? "BVALID OKAY" : (ooo ? "ID=0x3 OOO" : "ID=0x0 SEQ"))}</text>
+            <rect x="${isAxis ? x0 : (isWr ? respX : x0 + dx * 2)}" y="100" width="${dx * 2}" height="20" rx="3" fill="${crosses4K ? "var(--wave-warn-fill)" : "var(--wave-bus-fill)"}" stroke="${crosses4K ? "var(--wave-x)" : "var(--wave-hi)"}"/>
+            <text x="${(isAxis ? x0 : (isWr ? respX : x0 + dx * 2)) + dx}" y="113" fill="var(--wave-text)" font-size="8" text-anchor="middle">${isAxis ? "TREADY=1" : (crosses4K ? "4KB ERR!" : (isWr ? "BVALID OKAY" : (ooo ? "ID=0x3 OOO" : "ID=0x0 SEQ")))}</text>
           </svg>
         </div>
       </div>`;
@@ -183,8 +183,9 @@
     pushCycle({ hsel: 1, hready: 1, htrans: "NSEQ", haddr: `0x${(baseAddr & 0xFF).toString(16).toUpperCase().padStart(2, "0")}`, data_phase: "IDLE", hresp: "OKAY", hgrant: isFull ? 1 : 1 });
 
     for (let b = 0; b < beats; b++) {
-      const aNext = b + 1 < beats ? `0x${((baseAddr + (b + 1) * 4) & 0xFF).toString(16).toUpperCase().padStart(2, "0")}` : "IDLE";
-      const tNext = b + 1 < beats ? (burst === "WRAP4" ? "WRAP" : "SEQ") : "IDLE";
+      const rawNext = burst === "WRAP4" ? ((baseAddr & ~0xF) | ((baseAddr + (b + 1) * 4) & 0xF)) : (baseAddr + (b + 1) * 4);
+      const aNext = b + 1 < beats ? `0x${(rawNext & 0xFF).toString(16).toUpperCase().padStart(2, "0")}` : "IDLE";
+      const tNext = b + 1 < beats ? "SEQ" : "IDLE";
       const dLabel = isWr ? `W${b}` : `R${b}`;
 
       for (let w = 0; w < waits; w++) {

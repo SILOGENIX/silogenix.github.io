@@ -177,21 +177,22 @@
     if (useSw) tags.push("SW");
     if (useIso) tags.push("ISO");
     if (useRet) tags.push("RET");
-    if (needLs || useLs) tags.push("LS");
+    if (needLs) tags.push("LS");
     if (upfChip) upfChip.textContent = tags.length ? tags.join(" + ") : "Basic Domain";
 
     const swNet = useSw ? "VDD_SW_INT" : "VDD_SUB";
     let upf = `# IEEE 1801 UPF Power Intent — Top AON + ${dom} (${vddVal}V)\n`;
     upf += `upf_version 2.1\nset_design_top soc_top\n\n`;
-    upf += `# 1. Always-On & Switched Power Domains\n`;
-    upf += `create_power_domain PD_TOP -include_scope\n`;
-    upf += `create_power_domain ${dom} -elements {${inst}}\n\n`;
-    upf += `# 2. Supply Nets & Ports (AON=0.90V, ${dom}=${vddVal}V)\n`;
-    upf += `create_supply_net VDD_AON -domain PD_TOP\n`;
-    upf += `create_supply_net VDD_SUB -domain ${dom}\n`;
-    if (useSw) upf += `create_supply_net ${swNet} -domain ${dom}\n`;
-    upf += `create_supply_net VSS     -domain PD_TOP\n`;
-    upf += `set_domain_supply_net ${dom} -primary_power_net ${swNet} -primary_ground_net VSS\n\n`;
+    upf += `# 1. Supply Ports, Nets & Supply Sets (AON=0.90V, ${dom}=${vddVal}V)\n`;
+    upf += `create_supply_port VDD_AON -direction in\ncreate_supply_net VDD_AON\nconnect_supply_net VDD_AON -ports VDD_AON\n`;
+    upf += `create_supply_port VDD_SUB -direction in\ncreate_supply_net VDD_SUB\nconnect_supply_net VDD_SUB -ports VDD_SUB\n`;
+    if (useSw) upf += `create_supply_net ${swNet}\n`;
+    upf += `create_supply_port VSS -direction in\ncreate_supply_net VSS\nconnect_supply_net VSS -ports VSS\n`;
+    upf += `create_supply_set ss_aon -function {power VDD_AON} -function {ground VSS}\n`;
+    upf += `create_supply_set ss_${inst} -function {power ${swNet}} -function {ground VSS}\n\n`;
+    upf += `# 2. Always-On & Switched Power Domains\n`;
+    upf += `create_power_domain PD_TOP -include_scope -supply {primary ss_aon}\n`;
+    upf += `create_power_domain ${dom} -elements {${inst}} -supply {primary ss_${inst}}\n\n`;
 
     if (useSw) {
       upf += `# 3. MTCMOS Power Switch (Sleep Header)\n`;
@@ -199,29 +200,31 @@
       upf += `  -input_supply_port  {in VDD_SUB} \\\n`;
       upf += `  -output_supply_port {out ${swNet}} \\\n`;
       upf += `  -control_port       {sleep pmu_${inst}_sleep} \\\n`;
-      upf += `  -ack_port           {ack pmu_${inst}_ack}\n\n`;
+      upf += `  -ack_port           {ack pmu_${inst}_ack} \\\n`;
+      upf += `  -on_state           {ON_STATE in {!sleep}} \\\n`;
+      upf += `  -off_state          {OFF_STATE {sleep}}\n\n`;
     }
     if (useIso) {
       upf += `# 4. Output Isolation Strategy (Prevents X-propagation when off)\n`;
       upf += `set_isolation iso_${inst} -domain ${dom} -applies_to outputs \\\n`;
-      upf += `  -clamp_value 0 -isolation_supply_set PD_TOP.default\n`;
+      upf += `  -clamp_value 0 -isolation_supply_set ss_aon -location parent \\\n`;
       upf += `set_isolation_control iso_${inst} -domain ${dom} \\\n`;
       upf += `  -isolation_signal pmu_${inst}_iso_en -isolation_sense high\n\n`;
     }
     if (useRet) {
       upf += `# 5. State Retention Flip-Flops\n`;
-      upf += `set_retention ret_${inst} -domain ${dom} -retention_supply_set PD_TOP.default\n`;
+      upf += `set_retention ret_${inst} -domain ${dom} -retention_supply_set ss_aon \\\n`;
       upf += `set_retention_control ret_${inst} -domain ${dom} \\\n`;
       upf += `  -save_signal {pmu_${inst}_save high} -restore_signal {pmu_${inst}_restore high}\n\n`;
     }
-    if (useLs) {
+    if (needLs) {
       upf += `# 6. Level Shifter Strategy (${vddVal}V <-> 0.90V)\n`;
-      upf += `set_level_shifter ls_${inst} -domain ${dom} -applies_to both -rule both\n\n`;
+      upf += `set_level_shifter ls_${inst} -domain ${dom} -applies_to both -rule both -location parent\n\n`;
     }
     upf += `# 7. Power State Table\n`;
-    upf += `add_power_state PD_TOP.default -state ON  {-supply_expr {power == \`{FULL_ON, 0.90}}}\n`;
-    upf += `add_power_state ${dom}.default -state RUN {-supply_expr {power == \`{FULL_ON, ${vddVal}}}}\n`;
-    if (useSw) upf += `add_power_state ${dom}.default -state OFF {-supply_expr {power == \`{OFF}}}\n`;
+    upf += `add_power_state ss_aon -state ON  {-supply_expr {power == \`{FULL_ON, 0.90}}}\n`;
+    upf += `add_power_state ss_${inst} -state RUN {-supply_expr {power == \`{FULL_ON, ${vddVal}}}}\n`;
+    if (useSw) upf += `add_power_state ss_${inst} -state OFF {-supply_expr {power == \`{OFF}}}\n`;
 
     if (useSw && !useIso) upf = "# WARNING: switched domain without isolation \u2014 outputs float/X when powered off and can corrupt always-on logic. Enable Isolation (ISO).\n" + upf;
     if (upfChip && useSw && !useIso) upfChip.textContent += " \u26a0 NO ISO";
@@ -392,7 +395,7 @@ assign op_a = mul_valid ? raw_a : 16'd0;</pre>`
                 {
                   heading: "1. Core Power Dissipation Formulas",
                   open: true,
-                  html: `<div class="formula-box">P_switch = alpha * C_load * Vdd^2 * F_clk\nP_internal = I_sc * Vdd * tau_slew * F_clk  (~10-15% dyn power)\nP_leak = Vdd * I_leak(T, Vt)\nP_total = P_switch + P_internal + P_leak</div>`
+                  html: `<div class="formula-box">P_switch = alpha * C_load * Vdd^2 * F_clk\nP_internal = P_short_circuit + P_int_cap  (Liberty .lib table, ~10-15% dyn power)\nP_leak = Vdd * I_leak(T, Vt)\nP_total = P_switch + P_internal + P_leak</div>`
                 }
               ]
             },
