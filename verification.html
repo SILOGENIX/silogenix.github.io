@@ -380,6 +380,55 @@ assert property (@(posedge aclk) disable iff (!aresetn)
       </div>
     </section>
 
+    <section class="section" id="phase5-verif-deep">
+      <div class="container">
+        <div class="card">
+          <span class="tag green">Module D &bull; Verification &amp; SVA Deep-Dive</span>
+          <h3 style="margin:0.3rem 0 0.5rem;">SVA Temporal Operators (<code>throughout</code> / <code>until</code>), Coverage Closure &amp; UVM RAL</h3>
+          <div class="grid-3" style="gap:0.75rem;">
+            <div>
+              <strong>1. SVA Operators</strong>
+              <pre class="vx-rtl-pre" style="margin-top:0.35rem;overflow:auto;"><code>// Overlapped vs Non-Overlapped
+req |-&gt; gnt;        // same cycle
+req |=&gt; gnt;        // next cycle
+
+// Throughout (LHS holds every cycle)
+(cs_n == 0) throughout (##[1:8] done);
+
+// Until (weak) vs Until_with (inclusive)
+(busy until done);
+(busy until_with done);</code></pre>
+            </div>
+            <div>
+              <strong>2. UVM Architecture &amp; RAL</strong>
+              <ul style="margin:0.35rem 0 0 1.05rem;font-size:0.84rem;color:var(--muted);line-height:1.58;">
+                <li><strong>Hierarchy:</strong> Test &rarr; Env &rarr; Agent (Sequencer + Driver + Monitor) + Scoreboard.</li>
+                <li><strong>TLM:</strong> Monitor <code>uvm_analysis_port</code> broadcasts to scoreboard &amp; coverage subscriber.</li>
+                <li><strong>Lifecycle:</strong> <code>uvm_config_db</code> passes <code>vif</code>; <code>phase.raise_objection()</code> / <code>drop_objection()</code> gates run termination.</li>
+                <li><strong>RAL Fundamentals:</strong> Mirror register map (<code>uvm_reg_block</code> &rarr; <code>uvm_reg</code> &rarr; <code>uvm_reg_field</code>) + adapter translates <code>read()/write()</code> to APB/AXI bus transactions with built-in reset &amp; bit-bash sequences.</li>
+              </ul>
+            </div>
+            <div>
+              <strong>3. Transition Coverage &amp; APB Flow</strong>
+              <pre class="vx-rtl-pre" style="margin-top:0.35rem;overflow:auto;"><code>covergroup cg_apb @(posedge pclk);
+  cp_ph: coverpoint {psel, penable} {
+    bins idle   = {2'b00};
+    bins setup  = {2'b10};
+    bins access = {2'b11};
+    bins seq_ok = (2'b00 =&gt; 2'b10 =&gt; 2'b11 =&gt; 2'b00);
+    illegal_bins bad = {2'b01};
+  }
+endgroup</code></pre>
+            </div>
+          </div>
+          <div style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <a href="sv-academy.html" class="btn btn-sm btn-primary">Open SystemVerilog Academy (22 Topics) &rarr;</a>
+            <a href="formal-lab.html" class="btn btn-sm btn-ghost">Open Formal Verification Lab &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
   <section class="section" data-guide="roadmap-phase2" aria-label="Verification Guide"><div class="container">
 <h2>Verification Guide</h2><p>Modern verification combines constrained-random stimulus, functional coverage, assertions and scoreboards, organized by UVM. The goal is measurable confidence: coverage closure with meaningful bins, not just passing tests.</p>
 <h3>Worked example</h3><p>Write a covergroup for FIFO full/empty/simultaneous access, run constrained-random traffic, and close the holes by adjusting constraints — not by deleting bins.</p>
