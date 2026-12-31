@@ -335,6 +335,31 @@
         </div>
       </div>
     </section>
+    <section class="section section-alt" id="phase10-synth-matrix">
+      <div class="container">
+        <div class="card">
+          <span class="tag amber">Tool 3 &bull; Conceptual RTL-to-Hardware Inference Matrix</span>
+          <h3 style="margin:0.3rem 0 0.45rem;">8 Core Synthesis Patterns (Run <code>yosys -p "read_verilog d.v; proc; opt; techmap; stat"</code> Locally for Exact Gate Counts)</h3>
+          <p style="font-size:0.84rem;color:var(--muted);margin:0 0 0.6rem;"><strong>Note:</strong> Table below is conceptual hardware mapping — not live Yosys execution.</p>
+          <div style="overflow:auto;">
+            <table class="doc-table">
+              <thead><tr><th>RTL Pattern</th><th>Inferred Hardware</th><th>Key Synthesis / Lint Check</th></tr></thead>
+              <tbody>
+                <tr><td><code>case</code> / <code>?:</code> (complete)</td><td>MUX tree (2:1 / 4:1)</td><td>Incomplete branch infers unintended latch</td></tr>
+                <tr><td><code>always_ff @(posedge clk)</code></td><td>D Flip-Flop (DFF)</td><td>Use non-blocking <code>&lt;=</code>; avoid mixed async/sync reset</td></tr>
+                <tr><td><code>if (en) q &lt;= d;</code></td><td>DFF w/ feedback MUX or ICG</td><td>Low-power tools fold wide enables into latch ICG cells</td></tr>
+                <tr><td><code>q &lt;= q + 1'b1;</code></td><td>Adder + DFF bank (Counter)</td><td>Size literal to avoid width mismatch</td></tr>
+                <tr><td><code>enum</code> FSM state reg</td><td>Binary / One-Hot / Gray DFFs</td><td>One-hot cuts decode depth (FPGA); binary minimizes flops</td></tr>
+                <tr><td><code>mem[addr] &lt;= din;</code> (no rst)</td><td>SRAM / BRAM macro</td><td>Async reset on array forces flip-flop bank instead of RAM</td></tr>
+                <tr><td><code>always_comb</code> / <code>assign</code></td><td>Comb gates (NAND/NOR/XOR)</td><td>Avoid comb feedback loops &amp; partial assignments</td></tr>
+                <tr><td>Resource Sharing / Area</td><td>Shared ALU/Mul + input MUX</td><td>Area drops at the cost of MUX delay &amp; control logic</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
   <section class="section" data-guide="roadmap-phase2" aria-label="Logic Synthesis Guide"><div class="container">
 <h2>Logic Synthesis Guide</h2><p>Synthesis elaborates RTL, optimizes Boolean logic, and maps to a target cell library under timing, area and power constraints. The same RTL can produce very different netlists depending on constraints and coding style.</p>
 <h3>Worked example</h3><p>Synthesize a pipelined vs unpipelined multiplier and compare area and critical path; the pipeline register trades latency and area for frequency.</p>
@@ -359,7 +384,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261231a"></script>
+  <script src="script.js?v=20261231b"></script>
   <script src="verilog-sim.js?v=20261230a"></script><script src="synthesis.js?v=20261230a"></script>
 <script src="topics-anim.js?v=20261230a" defer></script></body>
 </html>
